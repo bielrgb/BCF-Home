@@ -4,7 +4,7 @@ const { autoUpdater } = require('electron-updater');
 
 // Update-Quelle: GitHub-Releases (bielrgb / BCF-Home, siehe package.json
 // unter "build.publish"). Geprüft wird bei JEDEM Start.
-// Ablauf (von Biel festgelegt): Sobald ein Update da ist, erscheint ein
+// Ablauf : Sobald ein Update da ist, erscheint ein
 // blockierendes Fenster – der Nutzer kann nur „Update" (lädt automatisch
 // herunter und installiert) oder „Später" wählen. Kein Wegklicken.
 autoUpdater.autoDownload = false; // Start erst per „Update"-Knopf
