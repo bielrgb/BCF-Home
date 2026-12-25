@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCF-Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;800&family=Roboto:wght@400;700&family=Open+Sans:wght@400;700&family=Montserrat:wght@400;700&family=Poppins:wght@400;700&family=Lato:wght@400;700&family=Source+Sans+3:wght@400;700&family=Nunito:wght@400;700&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#171310; --surface:#241c16; --surface2:#2e241b; --border:#3a2e23;
+  --text:#f3ece4; --muted:#a8977f; --accent:#ff7a1a; --accent-text:#1c130a;
+  --green:#3ecf6f; --red:#ff5252; --blue:#4da3ff; --radius:14px;
+  --font:'Atkinson Hyperlegible','Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hidden;font-size:15px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+button{font-family:var(--font);cursor:pointer}
+input,select,textarea{font-family:var(--font)}
+.hidden{display:none!important}
+.sep{border:0;border-top:1px solid var(--border);margin:12px 0}
+.mini-line{position:fixed;left:14px;bottom:10px;font-size:10px;color:var(--muted);letter-spacing:.04em;z-index:60;pointer-events:none}
+/* ---------- Karten ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);padding:18px 20px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.badge{display:inline-block;background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:999px;text-transform:uppercase}
+.btn{background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.ghost:hover{background:var(--surface2)}
+.btn.green{background:var(--green);color:#0c2416;width:100%}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:8px}
+.inp{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;font-size:14px}
+.inp:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+.rowline{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0}
+.rowline span:first-child{color:var(--muted)}
+.rowline span:last-child{font-weight:600;text-align:right}
+/* ---------- Vollbild-Schichten (Geburtstag, Assistent, Login) ---------- */
+.layer{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.layer .card{max-width:560px;width:100%}
+.layer h1{font-size:26px;margin:12px 0 8px}
+.layer p{color:#d8cbbd;line-height:1.6;font-size:14px}
+.brand-topleft{position:absolute;top:18px;left:22px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.brand-topleft img{width:30px;height:30px;border-radius:8px}
+.clockbox{position:absolute;top:18px;right:22px;text-align:right;font-size:13px;color:var(--muted)}
+.clockbox .t{font-size:20px;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+/* Geburtstag */
+.bday-inputs{display:flex;gap:10px;margin:16px 0}
+.bday-inputs .inp{text-align:center;font-size:18px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .5s ease}
+.confetti{position:absolute;font-size:26px;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+/* Assistent */
+.agb-box{height:200px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:13px;line-height:1.6;color:#d8cbbd;margin:12px 0}
+.checkline{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0;cursor:pointer}
+.checkline input{margin-top:3px;width:17px;height:17px;accent-color:var(--accent)}
+.switchline{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;background:var(--surface2);border:1px solid var(--border);border-radius:99px;transition:.2s;cursor:pointer}
+.switch i:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:var(--muted);border-radius:50%;transition:.2s}
+.switch input:checked + i{background:var(--accent)}
+.switch input:checked + i:before{transform:translateX(20px);background:var(--accent-text)}
+.steps{display:flex;gap:8px;margin:14px 0}
+.steps span{flex:1;height:5px;border-radius:99px;background:var(--surface2)}
+.steps span.on{background:var(--accent)}
+/* Login */
+.login-wrap{max-width:760px;width:100%;text-align:center}
+.login-wrap .willkommen{font-size:17px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.login-wrap .bigbrand{font-size:52px;font-weight:800;margin:2px 0 6px}
+.login-wrap .tagline{color:#d8cbbd;font-size:15px;margin-bottom:26px}
+.acct-cards{display:flex;gap:16px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.acct-card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);padding:18px 16px;width:180px;cursor:pointer;transition:.15s}
+.acct-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.acct-card.sel{outline:2px solid var(--accent)}
+.acct-card img,.acct-card .avatar-fallback{width:74px;height:74px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:30px;font-weight:800;color:var(--accent)}
+.acct-card .nm{font-weight:700;font-size:16px}
+.acct-card .un{color:var(--muted);font-size:12px}
+.login-form{max-width:340px;margin:0 auto;text-align:left}
+/* ---------- Hauptlayout ---------- */
+#appShell{display:flex;height:100vh}
+#sidebar{width:264px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh}
+#profileArea{padding:16px 16px 10px;display:flex;gap:12px;align-items:center}
+#profileArea img,#profileArea .avatar-fallback{width:48px;height:48px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:20px;font-weight:800;color:var(--accent);flex:none}
+#profileArea .nm{font-weight:700;font-size:15px}
+#profileArea .st{color:var(--green);font-size:12px}
+#navScroll{flex:1;overflow-y:auto;padding:4px 10px 10px}
+.nav-item{display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:14px;position:relative;margin-bottom:2px}
+.nav-item:hover{background:var(--surface2)}
+.nav-item.active{background:var(--surface2);box-shadow:inset 3px 0 0 var(--accent)}
+.nav-item .grip{color:var(--muted);font-size:11px;letter-spacing:-2px;cursor:grab;flex:none;padding-right:2px;opacity:.75}
+.nav-item .ic{width:22px;text-align:center;flex:none;font-size:16px}
+.nav-item .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-item .cnt{background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
+.nav-item .mute-ic{font-size:12px;color:var(--muted)}
+.nav-item.fixed{cursor:pointer}
+#ownBox{margin:8px 10px 12px;background:var(--bg);border:1px dashed var(--border);border-radius:10px;padding:10px}
+#ownBox h4{font-size:12px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+#sidebarFooter{border-top:1px solid var(--border);padding:10px 16px;background:var(--surface)}
+#sidebarFooter .mini{font-size:10px;color:var(--muted);margin-top:6px}
+.foot-btns{display:flex;gap:8px}
+.foot-btns button{flex:1}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh}
+#topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--surface)}
+#newsCarousel{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:7px 12px;cursor:pointer}
+#newsCarousel img{width:52px;height:38px;object-fit:cover;border-radius:8px;flex:none;background:var(--surface2)}
+#newsCarousel .nt{min-width:0}
+#newsCarousel .nh{font-size:13.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#newsCarousel .nm2{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{position:relative;background:var(--bg);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:12px;font-size:18px;flex:none}
+.icon-btn .bdg{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:1px 6px}
+#clockChip{text-align:right;flex:none}
+#clockChip .t{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+#clockChip .d{font-size:11px;color:var(--muted)}
+#weatherChip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:6px 12px;flex:none;cursor:pointer}
+#weatherChip .wt{font-weight:800;font-size:16px}
+#weatherChip .wd{font-size:11px;color:var(--muted);line-height:1.25}
+#logoFixed{width:40px;height:40px;border-radius:10px;flex:none}
+#content{flex:1;overflow-y:auto;padding:20px 22px}
+.view h2.vt{font-size:22px;margin-bottom:4px}
+.view .vsub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+/* Glocke */
+#bellPanel{position:fixed;top:64px;right:18px;width:360px;max-height:70vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);z-index:90;box-shadow:0 18px 44px rgba(0,0,0,.5);padding:14px 16px}
+#bellPanel h3{font-size:15px;display:flex;align-items:center;gap:8px}
+#bellPanel .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:16px}
+.bell-entry{padding:10px 8px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13.5px;border-radius:8px}
+.bell-entry:hover{background:var(--surface2)}
+.bell-entry.read{opacity:.45}
+.bell-entry .bt{color:var(--muted);font-size:11.5px}
+.bell-entry.prio{border:1px solid var(--red);background:rgba(255,82,82,.08)}
+.small-link{background:none;border:0;color:var(--accent);font-size:12.5px;font-weight:700}
+/* Modal */
+.modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:120;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-wrap .card{max-width:520px;width:100%;max-height:86vh;overflow-y:auto}
+.modal-wrap .card.wide{max-width:820px}
+/* Mail */
+.mail-layout{display:flex;gap:16px;align-items:flex-start}
+.mail-list{width:340px;flex:none;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 210px);overflow-y:auto;padding-right:4px}
+.mail-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;cursor:pointer;text-align:left;color:var(--text);width:100%}
+.mail-item:hover{border-color:var(--accent)}
+.mail-item.sel{outline:2px solid var(--accent)}
+.mail-item .mh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.mail-item .ms{font-weight:700;font-size:14px;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail-item .mp{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mail-item.unread{border-left:4px solid var(--accent)}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;color:#14100c}
+.pill.rot{background:#ff6b6b}.pill.orange{background:var(--accent)}.pill.grau{background:#8d8172;color:#fff}.pill.gruen{background:var(--green)}.pill.blau{background:var(--blue);color:#fff}.pill.lila{background:#b388ff}
+.mail-read{flex:1;min-width:0}
+.wichtigste{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin:14px 0;font-size:13.5px}
+.wichtigste h4{margin-bottom:8px;font-size:14px}
+.mail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+select.inp{width:auto}
+/* Labels */
+.label-item{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 13px 11px 6px;cursor:pointer;margin-bottom:8px;font-size:14px}
+.label-item:hover{border-color:var(--accent)}
+.label-item.sel{outline:2px solid var(--accent)}
+.label-item .grip{color:var(--muted);font-size:11px;letter-spacing:-2px;flex:none;opacity:.75}
+.label-item .ic{width:22px;text-align:center;flex:none}
+.label-item .tx{flex:1}
+.label-item .cnt{color:var(--muted);font-size:12px}
+.acc-body{border-top:1px solid var(--border);margin-top:10px;padding-top:10px;font-size:13.5px;line-height:1.55;color:#e8ded0;white-space:pre-wrap}
+/* Chat */
+.chat-layout{display:flex;gap:16px;align-items:stretch}
+.chat-list{width:280px;flex:none}
+.chat-partner{display:flex;gap:11px;align-items:center;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;color:var(--text);text-align:left;margin-bottom:9px}
+.chat-partner.sel{outline:2px solid var(--accent)}
+.chat-partner img,.chat-partner .avatar-fallback{width:44px;height:44px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:18px;flex:none}
+.chat-window{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-height:480px}
+.chat-head{display:flex;gap:11px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
+.chat-head img,.chat-head .avatar-fallback{width:40px;height:40px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent)}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:68%;padding:9px 13px;border-radius:18px;font-size:14px;line-height:1.45;position:relative}
+.bubble.me{align-self:flex-end;background:var(--accent);color:var(--accent-text);border-bottom-right-radius:6px}
+.bubble.them{align-self:flex-start;background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:6px}
+.bubble .ticks{font-size:11px;opacity:.75;margin-left:8px;float:right;margin-top:4px}
+.chat-inputbar{padding:12px 14px 16px;background:var(--surface2);border-top:1px solid var(--border)}
+.chat-inputrow{display:flex;gap:9px;align-items:center}
+.chat-inputrow .inp{border-radius:999px;padding:13px 18px;font-size:15px;border:2px solid var(--accent);background:var(--bg)}
+.chat-inputrow .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,122,26,.25)}
+.send-btn{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-text);border:0;font-size:18px;flex:none}
+/* Einstellungen */
+.settings-layout{display:flex;gap:18px;align-items:flex-start}
+.set-rail{width:210px;flex:none;display:flex;flex-direction:column;gap:3px}
+.set-rail button{background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:10px;font-size:14px}
+.set-rail button:hover{background:var(--surface2)}
+.set-rail button.sel{background:var(--surface2);box-shadow:inset 3px 0 0 var(--accent);font-weight:700}
+.set-body{flex:1;min-width:0}
+.set-body h3{font-size:18px;margin-bottom:6px}
+.set-body h4.sub{font-size:15px;margin:20px 0 8px}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.theme-tile{border:1px solid var(--border);border-radius:12px;padding:10px;cursor:pointer;background:var(--bg)}
+.theme-tile.sel{outline:2px solid var(--accent)}
+.theme-tile .sw{height:44px;border-radius:8px;margin-bottom:8px;border-top:4px solid}
+.theme-tile .tn{font-size:13px;font-weight:700}
+.theme-tile .td{font-size:11px;color:var(--muted)}
+.font-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:7px;cursor:pointer;background:var(--surface)}
+.font-row.sel{outline:2px solid var(--accent)}
+.apply-bar{position:sticky;bottom:0;margin-top:18px;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;font-size:14px}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
+.bg-tile{height:74px;border-radius:10px;cursor:pointer;border:1px solid var(--border)}
+.bg-tile.sel{outline:3px solid var(--accent)}
+.cat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cat-chips button{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:99px;padding:6px 14px;font-size:13px}
+.cat-chips button.sel{background:var(--accent);color:var(--accent-text);font-weight:700;border-color:var(--accent)}
+/* Kontextmenü */
+#ctxMenu{position:fixed;z-index:200;background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:12px;padding:6px;min-width:230px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+#ctxMenu button{display:block;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:9px 11px;border-radius:8px;font-size:13.5px}
+#ctxMenu button:hover{background:var(--surface2)}
+/* Projekte */
+.proj-card .status-sel{margin-top:10px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);color:var(--text);border-radius:12px;padding:11px 18px;z-index:300;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.kachel{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);padding:16px;cursor:pointer;text-align:left;color:var(--text);width:100%}
+.kachel:hover{border-color:var(--accent)}
+.kachel .kt{font-weight:700;font-size:15px;margin:6px 0 3px}
+.kachel .kd{color:var(--muted);font-size:12.5px}
+.news-big{display:flex;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;text-align:left;color:var(--text);width:100%;padding:0}
+.news-big img{width:150px;height:104px;object-fit:cover;flex:none;background:var(--surface2)}
+.news-big .nb{padding:12px 14px 12px 0}
+.news-big .nt2{font-weight:700;font-size:15px;line-height:1.35}
+.news-big .nm3{color:var(--muted);font-size:12px;margin-top:5px}
+@media (max-width:900px){#sidebar{width:210px}.mail-list{width:270px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.5</div>
+<script>
+
+/* =====================================================================
+   BCF-Home 1.0.5 – Standalone-App (Windows)
+   Ehrlichkeit: Diese App läuft lokal auf dem PC. Mails sind der
+   gekennzeichnete Stand vom 23. Dezember 2026 (Live-Abruf aller Mails
+   folgt über die verknüpfte Version). News und Wetter werden, wenn
+   möglich, live geladen – sonst steht der Stand ehrlich dran.
+   ===================================================================== */
+const VERSION = '1.0.5';
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
+};
+/* ---------- Konten ---------- */
+const ACCOUNTS = [
+  { id:'biel',      username:'biel',      name:'Biel',      initial:'B' },
+  { id:'clemens',   username:'clemens',   name:'Clemens',   initial:'C' },
+  { id:'francesco', username:'francesco', name:'Francesco', initial:'F' }
+];
+function accountSettings(){ return LS.get('accounts', {}); }
+function saveAccountSettings(s){ LS.set('accounts', s); }
+function acctCfg(id){
+  const all = accountSettings();
+  if(!all[id]) all[id] = { password:'12345', displayName:'', avatar:'', username: ACCOUNTS.find(a=>a.id===id).username };
+  return all[id];
+}
+/* ---------- Pro-Konto-Zustand ---------- */
+let currentUser = null;
+function U(){ return 'u_'+currentUser+'_'; }
+function uget(k, d){ return LS.get(U()+k, d); }
+function uset(k, v){ LS.set(U()+k, v); }
+/* ---------- Themen (50) – Nr. 5 „Kohle" ist Standard ---------- */
+const THEMES = [
+ ['Sonnenuntergang','Warm, dunkles Braun mit Orange','#171310','#241c16','#2e241b','#3a2e23','#f3ece4','#a8977f','#ff7a1a'],
+ ['Mitternacht','Tiefes Blau, ruhig','#0d1420','#16202f','#1d2a3d','#2b3d55','#e8eefc','#8fa3c0','#4da3ff'],
+ ['Wald','Dunkles Grün, erdig','#0f1a12','#18271b','#203322','#2f4a32','#e9f5ea','#93ad97','#3ecf6f'],
+ ['Rubin','Dunkelrot, kräftig','#1d0f12','#2a151a','#361c22','#4d2831','#fbecec','#c0939a','#ff5252'],
+ ['Kohle','Neutrales Graphit, sachlich','#16181a','#1f2225','#282c30','#3a3f45','#f0f1f2','#9aa1a8','#ff7a1a'],
+ ['Violett Nacht','Dunkles Lila, edel','#150f22','#1f1833','#291f45','#3d2f63','#efeafd','#a493c9','#b388ff'],
+ ['Ozean','Petrol und Türkis','#0b1a1c','#12282b','#183638','#265052','#e6f6f5','#8fbdb9','#2dd4bf'],
+ ['Kaffee','Braun wie Espresso','#171008','#241810','#2f2013','#473322','#f7ede1','#bfa586','#e0a458'],
+ ['Arktis Hell','Hell und freundlich','#eef1f4','#ffffff','#e2e7ec','#c6cfd8','#1d2733','#5d6f82','#ff7a1a'],
+ ['Sonnengelb Hell','Hell, warm, fröhlich','#fdf6e3','#fffdf4','#f7ecc9','#e8d9a0','#3a2f14','#8a7a4d','#f5b301'],
+ ['Mint Hell','Hell und frisch','#e9f7f1','#ffffff','#d8efe4','#b5dcc9','#173328','#5d8572','#12b76a'],
+ ['Rosa Hell','Hell mit Rosa-Akzent','#fdf0f3','#ffffff','#fbe0e8','#f2c2d1','#3d1f2a','#96697c','#f06595'],
+ ['Lavendel Hell','Hell und weich','#f1eefc','#ffffff','#e3dcfa','#c9bdf2','#2c2350','#7d6fb3','#7c5cff'],
+ ['Sand','Warm und hell-beige','#f6efe3','#fffaf0','#efe3cd','#ddc9a3','#382c18','#8d7c5c','#d97706'],
+ ['Himmel Hell','Hellblau, klar','#eaf4fe','#ffffff','#dcecfe','#bcd9fa','#173048','#5f83a6','#2f9eff'],
+ ['Neon City','Schwarz mit Neon-Orange','#0a0a0c','#141417','#1d1d22','#2c2c33','#f5f5f7','#9c9ca8','#ff6a00'],
+ ['Cyber Pink','Schwarz mit Pink','#140a12','#21101d','#2d1628','#472239','#fdeef8','#c48fb4','#ff4da6'],
+ ['Matrix','Schwarz-Grün, Hacker-Look','#060d06','#0c1a0c','#12240f','#1e3d1c','#e2f7e2','#7fb377','#33ff57'],
+ ['Gold Deluxe','Schwarz mit Gold','#12100a','#1e1a10','#292214','#423718','#faf3dd','#c2b280','#ffd700'],
+ ['Royal Blau','Dunkelblau mit Gold','#0a1128','#101c42','#182757','#24377a','#e9edff','#93a3d9','#f5c518'],
+ ['Bordeaux','Weinrot, elegant','#1c0d10','#2a141a','#381c23','#522a35','#f9edef','#bf959f','#c94f6d'],
+ ['Smaragd','Tiefes Grün mit Gold','#0a1a14','#10261d','#173528','#25493a','#e8f6ef','#8fbfa9','#d4af37'],
+ ['Kupfer','Dunkel mit Kupfer-Akzent','#171110','#241a18','#2f211e','#4a332c','#f7eeea','#bfa298','#e07a5f'],
+ ['Indigo','Tiefes Indigo','#0e0f26','#171838','#1f2050','#2f3170','#ebebff','#9a9cd0','#818cf8'],
+ ['Koralle','Dunkelgrau mit Koralle','#191a1c','#232527','#2d3033','#41464b','#f4f4f5','#a7adb3','#ff6f61'],
+ ['Olivenhain','Olivgrün, ruhig','#15170e','#20240f','#2a3016','#3d4722','#f2f4e6','#adb38d','#a3b86b'],
+ ['Pflaume','Dunkle Pflaume','#1a0f1e','#271529','#331c38','#4c2a55','#f7ecfa','#bd9cc7','#c77dff'],
+ ['Stahlblau','Kühles Stahlblau','#10161d','#18222c','#202d3a','#2f4356','#eaf1f7','#93a9bc','#5aa9e6'],
+ ['Terracotta','Warm, Ton und Erde','#1d120b','#2a1a10','#372314','#523620','#faf0e6','#c4a184','#e2725b'],
+ ['Flieder Nacht','Dunkel mit Flieder','#16121f','#211a2e','#2b2138','#403153','#f3eefc','#aa9cc4','#a78bfa'],
+ ['Tannengrün','Fast Schwarz-Grün','#0c1410','#14211a','#1c2f24','#2a4636','#e9f4ec','#90b39c','#4ade80'],
+ ['Schiefer','Grau-Blau, sachlich','#13181d','#1c232a','#252e37','#37434e','#edf1f4','#97a5b1','#7dd3fc'],
+ ['Honig','Dunkel mit Honiggelb','#191307','#261d0b','#33270f','#4d3c17','#fbf3dd','#cbb277','#fbbf24'],
+ ['Kirsche','Dunkel mit Kirschrot','#1c0a10','#2a1018','#371622','#542334','#fceef2','#c58b9c','#fb7185'],
+ ['Meerschaum','Dunkel mit Seegrün','#0c1815','#12241f','#19302a','#27473e','#e9f7f2','#8fbcae','#34d399'],
+ ['Anthrazit Blau','Dunkles Blau-Grau','#12161c','#1a2029','#222a35','#323e4e','#edf1f6','#98a5b5','#60a5fa'],
+ ['Mokka Hell','Hellbraun, sanft','#f4ece2','#fdf8f1','#eee0cd','#dcc7a4','#352818','#8f7c62','#b07d4f'],
+ ['Eisblau','Sehr hell, eisig','#eef6fa','#ffffff','#e0eef5','#c2dde9','#18333f','#62848f','#38bdf8'],
+ ['Pfirsich','Hell mit Pfirsich','#fdf1e7','#fffaf4','#fbe3d0','#f5c9a8','#3d2716','#9c7a5c','#fb923c'],
+ ['Salbei','Hell, Salbeigrün','#eef3ea','#fbfdf8','#e0ead6','#c4d4b0','#26331c','#72865f','#84cc16'],
+ ['Wolke','Hellgrau, neutral','#f2f3f5','#ffffff','#e6e8eb','#ccd1d6','#23272b','#6d767f','#ff7a1a'],
+ ['Zitrone','Hell mit Zitronengelb','#fbfbe9','#fffff6','#f3f3cd','#e6e6a3','#33330f','#8a8a55','#eab308'],
+ ['Grau Modern','Mittelgrau, schlicht','#1c1d1f','#26282b','#303336','#43474c','#f2f3f4','#a3a8ad','#ffa53a'],
+ ['Dunkel Petrol','Petrol, tief','#0a1517','#101f22','#16282c','#234045','#e8f4f4','#8fb3b8','#22d3ee'],
+ ['Nachtviolett','Violett fast Schwarz','#100a1a','#1a1029','#231737','#352254','#f1ebfc','#a48fc9','#a855f7'],
+ ['Feuer','Schwarz mit Feuerrot','#160b0a','#221110','#2e1715','#472623','#fceeed','#c2958e','#ef4444'],
+ ['Wüste','Sandig dunkel','#181207','#241b0d','#2f2412','#47371c','#faf2df','#c6af83','#f59e0b'],
+ ['Polarlicht','Dunkel mit Grün-Lila','#0a141f','#101f2e','#162938','#234155','#eaf6f1','#93b8ab','#4ade80'],
+ ['Roségold','Dunkel mit Roségold','#1a1214','#271a1e','#332227','#4f3138','#fbf0f2','#cda3ab','#fda4af'],
+ ['Tiefsee','Sehr dunkles Blau','#070d18','#0c1626','#111f36','#1c2f4d','#e8eefb','#8ba3c7','#38bdf8']
+].map((t,i)=>({nr:i+1,name:t[0],desc:t[1],bg:t[2],surface:t[3],surface2:t[4],border:t[5],text:t[6],muted:t[7],accent:t[8]}));
+/* ---------- Schriftarten (28) ---------- */
+const FONTS = [
+ ['Atkinson Hyperlegible',"'Atkinson Hyperlegible','Segoe UI',sans-serif"],
+ ['Segoe UI',"'Segoe UI',sans-serif"],['Inter',"'Inter','Segoe UI',sans-serif"],
+ ['Roboto',"'Roboto',sans-serif"],['Open Sans',"'Open Sans',sans-serif"],
+ ['Montserrat',"'Montserrat',sans-serif"],['Poppins',"'Poppins',sans-serif"],
+ ['Lato',"'Lato',sans-serif"],['Source Sans 3',"'Source Sans 3',sans-serif"],
+ ['Nunito',"'Nunito',sans-serif"],['Rubik',"'Rubik',sans-serif"],
+ ['Arial','Arial,sans-serif'],['Verdana','Verdana,sans-serif'],
+ ['Tahoma','Tahoma,sans-serif'],['Trebuchet MS',"'Trebuchet MS',sans-serif"],
+ ['Georgia','Georgia,serif'],['Times New Roman',"'Times New Roman',serif"],
+ ['Courier New',"'Courier New',monospace"],['Consolas','Consolas,monospace'],
+ ['Calibri','Calibri,sans-serif'],['Cambria','Cambria,serif'],
+ ['Candara','Candara,sans-serif'],['Corbel','Corbel,sans-serif'],
+ ['Franklin Gothic Medium',"'Franklin Gothic Medium',sans-serif"],
+ ['Palatino Linotype',"'Palatino Linotype',serif"],
+ ['Book Antiqua',"'Book Antiqua',serif"],['Garamond','Garamond,serif'],
+ ['Comic Sans MS',"'Comic Sans MS',cursive"]
+];
+/* ---------- Effekte (24) ---------- */
+const EFFECTS = [
+ ['Kein Effekt',''],['Glow unten Orange','fx-glow-bottom'],['Glow rundum Orange','fx-glow-all'],
+ ['Glow oben','fx-glow-top'],['Schatten tief','fx-shadow-deep'],['Rahmen leuchtend','fx-border-glow'],
+ ['Glow Wetter-Karte','fx-weather'],['Pulsierender Glow','fx-pulse'],['Neon-Kante','fx-neon'],
+ ['Weicher Schein','fx-soft'],['Glow Blau','fx-glow-blue'],['Glow Grün','fx-glow-green'],
+ ['Glow Lila','fx-glow-purple'],['Glow Rot','fx-glow-red'],['Gold-Schimmer','fx-gold'],
+ ['Eis-Glow','fx-ice'],['Doppel-Rahmen','fx-double'],['Schwebe-Schatten','fx-float'],
+ ['Glow nur Buttons','fx-btn'],['Karten-Hover-Lift','fx-lift'],['Glas-Look','fx-glass'],
+ ['Glow Sidebar','fx-side'],['Glow Glocke','fx-bell'],['Alles leicht glühen','fx-all-soft']
+];
+/* ---------- Töne (WebAudio) ---------- */
+const CLICK_TONES = ['Sanft','Hell','Tief','Blip','Pop','Tick','Klick Holz','Glas','Tropfen','Münze','Laser kurz','Blase','Feder','Knopf','Signal','Welle','Kristall','Holzblock','Mini-Ping','Retro'];
+const TYPE_TONES = ['Leise Taste','Mechanik','Weich','Klicker','Bläschen','Tippen Hell','Tippen Tief','Schreibmaschine','Gummi','Perle','Nadel','Sand','Regen','Seide','Papier','Kork','Kiesel','Federleicht','Nacht','Morgen'];
+const CHAT_TONES = ['Standard','Ping','Glocke','Tropfen','Vogel','Harfe','Blase','Signalton','Chime','Echo'];
+/* ---------- Chat-Hintergründe: 8 Kategorien, 122 Stück ---------- */
+const BG_CATS = [
+ ['Farben',200],['iPhone-Stil',210],['Samsung-Stil',160],['Muster',280],['Natur',120],['Dunkel',240],['Verläufe',320],['Pastell',340]
+];
+function buildBackgrounds(){
+  const out = [];
+  BG_CATS.forEach(([cat, baseHue])=>{
+    for(let i=0;i<15;i++){
+      const h = (baseHue + i*9) % 360;
+      const h2 = (h + 40 + i*3) % 360;
+      const dark = cat==='Dunkel' || cat==='iPhone-Stil';
+      const l1 = dark? 12+(i%4)*3 : 68+(i%4)*5;
+      const l2 = dark? 20+(i%4)*3 : 55+(i%4)*5;
+      let css;
+      if(cat==='Muster') css = `repeating-linear-gradient(45deg, hsl(${h},45%,${l1+18}%) 0 14px, hsl(${h2},45%,${l1+6}%) 14px 28px)`;
+      else if(cat==='Verläufe'||cat==='Pastell') css = `linear-gradient(160deg, hsl(${h},70%,${l1}%), hsl(${h2},70%,${l2}%))`;
+      else css = `linear-gradient(140deg, hsl(${h},55%,${l1}%), hsl(${h2},60%,${l2}%))`;
+      out.push({cat, name: cat+' '+(i+1), css});
+    }
+  });
+  out.push({cat:'Farben', name:'BCF Orange', css:'linear-gradient(150deg,#3a2412,#ff7a1a)'});
+  out.push({cat:'Dunkel', name:'BCF Kohle', css:'linear-gradient(150deg,#101214,#232629)'});
+  return out; // 8*15 + 2 = 122
+}
+const BACKGROUNDS = buildBackgrounds();
+/* ---------- Grüße (32, nach Tageszeit) ---------- */
+const GREETINGS = {
+  morgen:['Guten Morgen, {n}! ☀️','Morgen, {n}! Gut geschlafen? 🌅','Guten Morgen, {n}! Bereit für den Tag? 💪','Moin, {n}! ☕','Guten Morgen, {n}! Schön, dass du da bist 🌞','Morgen, {n}! Neuer Tag, neues Glück 🍀','Guten Morgen, {n}! Alles im Griff? ✌️','Moin Moin, {n}! 🐓'],
+  tag:['Guten Tag, {n}! 👋','Hallo, {n}! Wie läuft der Tag? 😊','Guten Tag, {n}! Alles klar bei dir? ✌️','Hi, {n}! Schön, dass du reinschaust 👋','Guten Tag, {n}! Bereit? 🚀','Hallo, {n}! Was steht an? 📋','Servus, {n}! 👋','Guten Tag, {n}! Weiter geht\u2019s 💪'],
+  abend:['Guten Abend, {n}! 🌆','Abend, {n}! Tag geschafft? 😌','Guten Abend, {n}! Alles erledigt? ✅','Hi, {n}! Schönen Abend dir 🌇','Guten Abend, {n}! Zeit zum Durchatmen 🛋️','Abend, {n}! Wie war dein Tag? 🌙','Guten Abend, {n}! Noch kurz reinschauen? 👀','Servus am Abend, {n}! 🍻'],
+  nacht:['Noch wach, {n}? 🌙','Gute Nacht, {n}! Nicht mehr lange machen 😴','Hi, {n}! Nachtschicht? 🦉','Noch kurz da, {n}? 🌌','Gute Nacht, {n}! Morgen ist auch noch ein Tag ⭐','Spät dran, {n}! Alles ruhig? 🌃','Nacht, {n}! Pass auf dich auf 🌙','Hallo Nachteule {n}! 🦉']
+};
+function greetingFor(name){
+  const h = new Date().getHours();
+  const key = h<5?'nacht':h<11?'morgen':h<18?'tag':h<23?'abend':'nacht';
+  const list = GREETINGS[key];
+  return list[Math.floor(Math.random()*list.length)].replace('{n}', name);
+}
+/* ---------- Mails: ehrlicher Stand 23.12.2026 ---------- */
+const MAIL_STAND = '23. Dezember 2026';
+const LABELS = [
+  {id:'finanzen', name:'Finanzen & Verträge', icon:'💶'},
+  {id:'gaming', name:'Gaming', icon:'🎮'},
+  {id:'behoerden', name:'Behörden & Gesundheit', icon:'🏛️'},
+  {id:'shopping', name:'Shopping & Bestellungen', icon:'🛒'},
+  {id:'sonstiges', name:'Sonstiges', icon:'📁'}
+];
+const MAILS = [
+  {id:'m1', folder:'posteingang', label:'finanzen', from:'Starlink', subject:'Zahlung fehlgeschlagen', time:'22.12.2026, 00:19', unread:false,
+   preview:'Ihre Zahlung konnte nicht verarbeitet werden …',
+   body:'Hallo,\n\nIhre Zahlung in Höhe von 75,01 € ist fehlgeschlagen.\nGrund laut Starlink: Die verwendete Zahlungsmethode (Karte) wird nicht unterstützt.\n\nBitte aktualisieren Sie Ihre Zahlungsmethode in Ihrem Starlink-Konto.\n\nIhr Starlink-Team',
+   wichtigste:[['💶 Betrag','75,01 €'],['❌ Grund','Karte wird nicht unterstützt'],['📅 Abrechnungszeitraum','startet am 28.']]},
+  {id:'m2', folder:'posteingang', label:'behoerden', from:'AOK Bayern', subject:'Eingangsbestätigung Ihrer E-Mail', time:'23.12.2026, 07:13', unread:false,
+   preview:'Wir haben Ihre E-Mail erhalten …',
+   body:'Sehr geehrter Herr De Martino,\n\nwir haben Ihre E-Mail erhalten und bestätigen Ihnen hiermit den Eingang. Ihre Anfrage zur Prüfung und Neuberechnung wird bearbeitet.\n\nMit freundlichen Grüßen\nIhre AOK Bayern',
+   wichtigste:[['📌 Status','Eingang bestätigt'],['⏳ Offen','Inhaltliche Antwort steht noch aus']]},
+  {id:'m3', folder:'posteingang', label:'behoerden', from:'AOK Bayern', subject:'Ihre Ersatzbescheinigung wurde versandt', time:'23.12.2026, 13:30', unread:false,
+   preview:'Wir haben die gewünschte Bescheinigung an Sie versandt …',
+   body:'Sehr geehrter Herr De Martino,\n\nwir haben die gewünschte Bescheinigung an Sie versandt. Sie erhalten diese in den nächsten Tagen per Post.\n\nMit freundlichen Grüßen\nIhre AOK Bayern',
+   wichtigste:[['✉️ Versand','Per Briefpost'],['⏳ Status','Ankunft noch offen'],['🩺 Wofür','Arztbesuch']]}
+];
+const MAIL_STATUSES = [
+  ['none','Kein Status','grau'],['wichtig','Wichtig','rot'],['ungelesen','Ungelesen','orange'],
+  ['spaeter','Brauche ich erst später','blau'],['loeschen','Löschen','lila'],['erledigt','Erledigt','gruen']
+];
+/* ---------- Verbundene Accounts / Dienste ---------- */
+const SERVICES = ['Gmail','Instagram','Spotify','YouTube','Discord','Twitch','Xbox','Steam','PlayStation','Battle.net','Nintendo','GitHub','Google Drive','Netflix','TikTok','Reddit','Epic Games','Riot Games'];
+/* ---------- News (Live-Versuch, sonst ehrlicher Hinweis) ---------- */
+let NEWS_ITEMS = [];
+let NEWS_IDX = 0, newsTimer = null;
+</script>
+
+<script>
+/* ---------- Sound (WebAudio) ---------- */
+let audioCtx = null;
+function beep(freq, dur, type, vol){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type||'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol||0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur||0.12));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (dur||0.12));
+  }catch(e){}
+}
+const WAVES = ['sine','triangle','square','sawtooth'];
+function playClick(idx){ if(!currentUser) return; const s = uget('settings', {}); if(s.soundsOff) return; beep(280 + (idx%20)*45, 0.1, WAVES[idx%4], 0.07); }
+function playType(idx){ const s = currentUser? uget('settings', {}) : {}; if(s.soundsOff) return; beep(500 + (idx%20)*30, 0.05, 'triangle', 0.035); }
+function playChatTone(idx){ beep(620 + (idx%10)*60, 0.18, 'sine', 0.09); setTimeout(()=>beep(880 + (idx%10)*40, 0.22, 'sine', 0.07), 120); }
+/* ---------- Helfer ---------- */
+const $ = (sel)=>document.querySelector(sel);
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){
+  const t = document.createElement('div'); t.className='toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 3200);
+}
+function displayName(id){ const c = acctCfg(id); return c.displayName || ACCOUNTS.find(a=>a.id===id).name; }
+function avatarHTML(id, size){
+  const c = acctCfg(id), a = ACCOUNTS.find(x=>x.id===id);
+  if(c.avatar) return `<img src="${c.avatar}" alt="" style="width:${size}px;height:${size}px">`;
+  return `<span class="avatar-fallback" style="width:${size}px;height:${size}px">${a.initial}</span>`;
+}
+function applyThemeFont(){
+  const s = currentUser? uget('settings', {}) : LS.get('loginSettings', {});
+  const theme = THEMES[(s.theme||5)-1] || THEMES[4];
+  const r = document.documentElement.style;
+  r.setProperty('--bg', theme.bg); r.setProperty('--surface', theme.surface);
+  r.setProperty('--surface2', theme.surface2); r.setProperty('--border', theme.border);
+  r.setProperty('--text', theme.text); r.setProperty('--muted', theme.muted);
+  r.setProperty('--accent', s.accent || theme.accent);
+  const f = FONTS.find(x=>x[0]===(s.font||'Atkinson Hyperlegible')) || FONTS[0];
+  r.setProperty('--font', f[1]);
+  document.body.className = s.effectClass || '';
+}
+function nowClock(elT, elD){
+  const n = new Date();
+  const pad = x=>String(x).padStart(2,'0');
+  if(elT) elT.textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+  if(elD) elD.textContent = n.toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
+}
+/* Effekt-Klassen */
+const fxStyle = document.createElement('style');
+fxStyle.textContent = `
+.fx-glow-bottom .card,.fx-weather .card.wetter{box-shadow:0 14px 30px rgba(255,122,26,.35)}
+.fx-glow-all .card{box-shadow:0 0 22px rgba(255,122,26,.35)}
+.fx-glow-top .card{box-shadow:0 -10px 24px rgba(255,122,26,.3)}
+.fx-shadow-deep .card{box-shadow:0 22px 44px rgba(0,0,0,.65)}
+.fx-border-glow .card{border-color:var(--accent)}
+.fx-pulse .card{animation:fxpulse 2.6s ease-in-out infinite}
+@keyframes fxpulse{0%,100%{box-shadow:0 0 6px rgba(255,122,26,.2)}50%{box-shadow:0 0 24px rgba(255,122,26,.5)}}
+.fx-neon .card{box-shadow:0 0 4px var(--accent),0 0 18px var(--accent)}
+.fx-soft .card{box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.fx-glow-blue .card{box-shadow:0 0 20px rgba(77,163,255,.4)}
+.fx-glow-green .card{box-shadow:0 0 20px rgba(62,207,111,.4)}
+.fx-glow-purple .card{box-shadow:0 0 20px rgba(179,136,255,.4)}
+.fx-glow-red .card{box-shadow:0 0 20px rgba(255,82,82,.4)}
+.fx-gold .card{box-shadow:0 0 20px rgba(255,215,0,.35)}
+.fx-ice .card{box-shadow:0 0 20px rgba(125,211,252,.4)}
+.fx-double .card{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.fx-float .card{transform:translateY(-2px)}
+.fx-btn .btn{box-shadow:0 0 16px rgba(255,122,26,.55)}
+.fx-lift .card:hover{transform:translateY(-3px);transition:.15s}
+.fx-glass .card{background:color-mix(in srgb, var(--surface) 82%, transparent);backdrop-filter:blur(4px)}
+.fx-side #sidebar{box-shadow:6px 0 22px rgba(255,122,26,.25)}
+.fx-bell #bellBtn{box-shadow:0 0 16px rgba(255,122,26,.6)}
+.fx-all-soft .card,.fx-all-soft .kachel{box-shadow:0 0 12px rgba(255,122,26,.18)}`;
+document.head.appendChild(fxStyle);
+/* =====================================================================
+   ERSTSTART: 1) Geburtstag  2) Assistent  3) Login
+   ===================================================================== */
+const root = document.getElementById('root');
+function layer(html){ root.innerHTML = `<div class="layer">${html}</div>`; $('#globalMini').classList.remove('hidden'); }
+function brandTop(){ return `<div class="brand-topleft"><img src="assets/logo.png" alt="">BCF-Home · ${VERSION}</div><div class="clockbox"><div class="t" id="layerClock">--:--:--</div><div id="layerDate"></div></div>`; }
+let layerClockTimer = null;
+function startLayerClock(){
+  clearInterval(layerClockTimer);
+  const tick = ()=>nowClock($('#layerClock'), $('#layerDate'));
+  tick(); layerClockTimer = setInterval(tick, 1000);
+}
+/* ---------- 1) Geburtstag (wird NICHT gespeichert) ---------- */
+function showBirthday(){
+  layer(`${brandTop()}
+  <div class="card pop" style="position:relative;overflow:visible">
+    <span class="badge">🎂 Nur kurz</span>
+    <h1>🎉 Wann hast du Geburtstag?</h1>
+    <p>Reine Spaß-Frage beim allerersten Start.<br>Das Datum wird <b>nicht</b> gespeichert. Versprochen. 🤞</p>
+    <hr class="sep">
+    <div class="bday-inputs">
+      <input class="inp" id="bdD" type="number" min="1" max="31" placeholder="Tag">
+      <input class="inp" id="bdM" type="number" min="1" max="12" placeholder="Monat">
+      <input class="inp" id="bdY" type="number" min="1930" max="2026" placeholder="Jahr">
+    </div>
+    <button class="btn" id="bdGo" disabled style="width:100%">Weiter ➡️</button>
+    <p style="margin-top:10px;font-size:12px;color:var(--muted)">🔒 Keine Speicherung · Kein Server · Nur lokal</p>
+  </div>`);
+  startLayerClock();
+  const check = ()=>{
+    const d=+$('#bdD').value, m=+$('#bdM').value, y=+$('#bdY').value;
+    $('#bdGo').disabled = !(d>=1&&d<=31&&m>=1&&m<=12&&y>=1930&&y<=2026);
+  };
+  ['bdD','bdM','bdY'].forEach(id=>$('#'+id).addEventListener('input', check));
+  $('#bdGo').addEventListener('click', ()=>{
+    LS.set('birthdateDone', true); // nur die Tatsache, NICHT das Datum
+    showBirthdayParty();
+  });
+}
+function showBirthdayParty(){
+  layer(`${brandTop()}
+  <div class="card pop" style="text-align:center;position:relative">
+    <div style="font-size:64px">🚀🎉</div>
+    <h1>Du bist alt genug 😎</h1>
+    <p>Alles klar – willkommen bei BCF-Home!<br>Jetzt geht's ans Einrichten. 🔧</p>
+    <hr class="sep">
+    <button class="btn" id="partyGo" style="width:100%">Weiter zur App ➡️</button>
+  </div>`);
+  startLayerClock();
+  const emojis = ['🎉','🎊','⭐','🚀','✨','🎈'];
+  for(let i=0;i<36;i++){
+    const c = document.createElement('div');
+    c.className='confetti'; c.textContent = emojis[i%emojis.length];
+    c.style.left = Math.random()*100+'vw'; c.style.top = '-40px';
+    c.style.animationDuration = (2.2+Math.random()*2.4)+'s';
+    document.querySelector('.layer').appendChild(c);
+    setTimeout(()=>c.remove(), 5200);
+  }
+  $('#partyGo').addEventListener('click', ()=>{ confettiDone(); });
+  function confettiDone(){ LS.get('setupDone', false)? showLogin() : showWizard(); }
+}
+/* ---------- 2) Einrichtungs-Assistent ---------- */
+let wizStep = 0, agbOk = false;
+function showWizard(){
+  wizStep = 0; agbOk = false;
+  renderWizard();
+}
+function renderWizard(){
+  const stepsHtml = `<div class="steps"><span class="${wizStep>=0?'on':''}"></span><span class="${wizStep>=1?'on':''}"></span><span class="${wizStep>=2?'on':''}"></span></div>`;
+  let body = '';
+  if(wizStep===0){
+    body = `<span class="badge">👋 Willkommen</span>
+    <h1>Willkommen bei BCF-Home</h1>
+    <p>Dein privater Launcher – nur für dich und deine Freunde.<br>E-Mails, Labels, News, Wetter, Chats und Projekte an einem Ort. 🏠</p>
+    <hr class="sep">
+    <p>📦 <b>Installationsordner:</b> BCF Home Launcher<br>💻 <b>Plattform:</b> Windows · Keine Adminrechte nötig<br>🔒 <b>Login:</b> Nur lokal auf diesem Gerät, kein Server</p>
+    <hr class="sep">
+    <button class="btn" id="wNext" style="width:100%">Los geht's ➡️</button>`;
+  } else if(wizStep===1){
+    body = `<span class="badge">📜 AGB</span>
+    <h1>Allgemeine Geschäftsbedingungen</h1>
+    <p>Bitte bis ganz nach unten scrollen und dann akzeptieren.</p>
+    <div class="agb-box" id="agbBox">${agbText()}</div>
+    <label class="checkline"><input type="checkbox" id="agbCheck" disabled> <span>Ich akzeptiere die AGB ✅</span></label>
+    <button class="btn" id="wNext" disabled style="width:100%">Weiter ➡️</button>`;
+  } else {
+    body = `<span class="badge">📁 Installation</span>
+    <h1>Installationsort & Optionen</h1>
+    <label class="lbl">📂 Installationsordner</label>
+    <input class="inp" id="wizPath" value="C:\\Benutzer\\BCF Home Launcher" >
+    <div class="switchline"><span>🖥️ Desktop-Verknüpfung erstellen</span><label class="switch"><input type="checkbox" id="wizDesk" checked><i></i></label></div>
+    <div class="switchline"><span>🚀 Mit Windows starten (Autostart)</span><label class="switch"><input type="checkbox" id="wizAuto"><i></i></label></div>
+    <div class="switchline"><span>🔔 Windows-Benachrichtigungen erlauben</span><label class="switch"><input type="checkbox" id="wizNotif" checked><i></i></label></div>
+    <hr class="sep">
+    <button class="btn" id="wNext" style="width:100%">✅ Fertigstellen</button>`;
+  }
+  layer(`${brandTop()}<div class="card">${stepsHtml}${body}</div>`);
+  startLayerClock();
+  if(wizStep===0){ $('#wNext').addEventListener('click', ()=>{ wizStep=1; renderWizard(); }); }
+  if(wizStep===1){
+    const box = $('#agbBox'), chk = $('#agbCheck'), btn = $('#wNext');
+    box.addEventListener('scroll', ()=>{
+      if(box.scrollTop + box.clientHeight >= box.scrollHeight - 8){ chk.disabled = false; }
+    });
+    chk.addEventListener('change', ()=>{ btn.disabled = !chk.checked; });
+    btn.addEventListener('click', ()=>{ wizStep=2; renderWizard(); });
+  }
+  if(wizStep===2){
+    $('#wNext').addEventListener('click', ()=>{
+      LS.set('setupDone', true);
+      LS.set('setupPrefs', { path: $('#wizPath').value, desktop: $('#wizDesk').checked, autostart: $('#wizAuto').checked, notif: $('#wizNotif').checked });
+      toast('✅ Einrichtung abgeschlossen');
+      showLogin();
+    });
+  }
+}
+function agbText(){
+  let t = '';
+  const parts = [
+    ['1. Zweck','BCF-Home ist ein privater Launcher für Biel, Clemens und Francesco. Er ist nicht für den öffentlichen Vertrieb bestimmt.'],
+    ['2. Lokale Daten','Alle Einstellungen und Inhalte werden nur lokal auf diesem Gerät gespeichert. Es gibt keinen Server und keine Cloud.'],
+    ['3. Bewusst ohne','Kein WhatsApp, keine Zahlungsdaten, keine Werbung, kein Tracking, keine Analyse-Tools, keine Weitergabe von Daten.'],
+    ['4. Updates','Updates kommen ausschließlich über GitHub Releases (Repo: bielrgb/BCF-Home). Vor jedem Update wird gefragt: Update oder Später.'],
+    ['5. Haftung','Die App wird ohne Gewähr bereitgestellt. Für verlorene lokale Einstellungen wird keine Haftung übernommen.'],
+    ['6. Änderungen','Diese Bedingungen können mit neuen Versionen angepasst werden. Es gilt die jeweils installierte Version.']
+  ];
+  parts.forEach(p=>{ t += `<p style="margin-bottom:12px"><b>${p[0]}</b><br>${p[1]}</p>`; });
+  return t + '<p><b>Ende der AGB.</b> Danke fürs Lesen! 🎉</p>';
+}
+/* ---------- 3) Login ---------- */
+let loginSel = null;
+function showLogin(){
+  applyThemeFont();
+  const last = LS.get('lastUser', 'biel');
+  const order = [...ACCOUNTS].sort((a,b)=> (a.id===last? -1 : b.id===last? 1 : 0));
+  loginSel = last;
+  const remembered = LS.get('remember_'+last, '');
+  layer(`${brandTop()}
+  <div class="login-wrap">
+    <img src="assets/logo.png" alt="BCF" style="width:92px;height:92px;border-radius:22px;margin-bottom:14px">
+    <div class="willkommen">Willkommen bei</div>
+    <div class="bigbrand">BCF-Home</div>
+    <div class="tagline">Eure News, Wetter und Projekte. Alles an einem Ort.</div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:10px">👤 Wähle dein Konto</p>
+    <div class="acct-cards">
+      ${order.map(a=>`<div class="acct-card ${a.id===loginSel?'sel':''}" data-acct="${a.id}">
+          ${avatarHTML(a.id, 74)}
+          <div class="nm">${esc(displayName(a.id))}</div>
+          <div class="un">@${esc(acctCfg(a.id).username)}</div>
+        </div>`).join('')}
+    </div>
+    <div class="login-form">
+      <label class="lbl">🔑 Passwort für <b id="loginWho">${esc(displayName(loginSel))}</b></label>
+      <input class="inp" id="loginPw" type="password" placeholder="Passwort eingeben" value="${esc(remembered)}">
+      <label class="checkline"><input type="checkbox" id="loginRem" ${remembered?'checked':''}> <span>Anmeldung auf diesem PC merken 💾</span></label>
+      <button class="btn" id="loginBtn" style="width:100%">Anmelden ➡️</button>
+      <p id="loginErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden">❌ Falsches Passwort. Bitte nochmal versuchen.</p>
+      <p style="color:var(--muted);font-size:12px;margin-top:10px;text-align:center">🔒 Login nur lokal auf diesem Gerät · Kein Server</p>
+    </div>
+  </div>`);
+  startLayerClock();
+  document.querySelectorAll('.acct-card').forEach(c=>{
+    c.addEventListener('click', ()=>{
+      loginSel = c.dataset.acct;
+      document.querySelectorAll('.acct-card').forEach(x=>x.classList.toggle('sel', x.dataset.acct===loginSel));
+      $('#loginWho').textContent = displayName(loginSel);
+      $('#loginPw').value = LS.get('remember_'+loginSel, '');
+      $('#loginRem').checked = !!LS.get('remember_'+loginSel, '');
+      $('#loginErr').classList.add('hidden');
+      playClick(uget0('clickTone'));
+    });
+  });
+  const doLogin = ()=>{
+    const pw = $('#loginPw').value;
+    if(pw !== acctCfg(loginSel).password){ $('#loginErr').classList.remove('hidden'); return; }
+    if($('#loginRem').checked) LS.set('remember_'+loginSel, pw); else LS.set('remember_'+loginSel, '');
+    LS.set('lastUser', loginSel);
+    enterApp(loginSel);
+  };
+  $('#loginBtn').addEventListener('click', doLogin);
+  $('#loginPw').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+}
+function uget0(k){ return LS.get('loginSettings', {})[k]||0; }
+</script>
+
+<script>
+/* =====================================================================
+   HAUPT-APP
+   ===================================================================== */
+let currentView = 'start';
+let bellOpen = false;
+function defaultNav(){
+  return [
+    {id:'email', icon:'✉️', text:'E-Mail', drag:true},
+    {id:'labels', icon:'🏷️', text:'E-Mail Labels', drag:true},
+    {id:'chats', icon:'💬', text:'Chats', drag:true},
+    {id:'instagram', icon:'📸', text:'Instagram', drag:true},
+    {id:'schnellstart', icon:'⚡', text:'Schnellstart', drag:true},
+    {id:'projekte', icon:'📂', text:'Projekte', drag:true},
+    {id:'wetter', icon:'🌦️', text:'Wetter', drag:true}
+  ];
+}
+function enterApp(userId){
+  currentUser = userId;
+  clearInterval(layerClockTimer);
+  if(!uget('settings', null)) uset('settings', { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneClemens:0, chatToneFrancesco:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:0, chatFont:'Atkinson Hyperlegible' });
+  if(!uget('nav', null)) uset('nav', defaultNav());
+  if(!uget('ownPoints', null)) uset('ownPoints', []);
+  if(!uget('mailState', null)) uset('mailState', {});
+  if(!uget('chats', null)) uset('chats', { clemens:[], francesco:[] });
+  if(!uget('chatRead', null)) uset('chatRead', { clemens:0, francesco:0 });
+  if(!uget('projects', null)) uset('projects', defaultProjects());
+  if(!uget('notifs', null)) uset('notifs', defaultNotifs());
+  applyThemeFont();
+  renderShell();
+  const launches = LS.get('launches_'+userId, 0) + 1;
+  LS.set('launches_'+userId, launches);
+  if(!LS.get('welcomed_'+userId, false)){ showWelcome(); }
+  else { showWhatsNew(); }
+  loadWeather();
+  loadNews();
+}
+function defaultProjects(){
+  return [
+    {id:'bcv1', name:'BC V1 Mod Menü', folder:'Gaming', status:'läuft', partner:'Clemens', feature:'Skip Mission läuft einwandfrei (bestätigt 25.12.2026)', fixed:true,
+     history:[['25.12.2026','Skip Mission offiziell – von Biel im Spiel bestätigt ✅'],['25.12.2026','Peilsender-Diagnose als Test-Asi (nur Diagnose)'],['24.12.2026','Teleport-Reihenfolge im Hauptmenü geändert']]},
+    {id:'bcf', name:'BCF-Home Launcher', folder:'Apps', status:'läuft', partner:'Clemens', feature:'Version '+VERSION+' – Windows-App mit GitHub-Updates', fixed:true,
+     history:[['26.12.2026','Version 1.0.5 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
+  ];
+}
+function defaultNotifs(){
+  const n = [];
+  MAILS.filter(m=>m.folder==='posteingang').forEach(m=>n.push({id:'n_'+m.id, icon:'✉️', title:'E-Mail von '+m.from, text:m.subject, time:m.time, view:'email', mailId:m.id, read:false, prio:false}));
+  n.push({id:'n_upd', icon:'⬇️', title:'BCF-Home '+VERSION, text:'Du hast die aktuellste Version', time:'Heute', view:'settings-updates', read:false, prio:false});
+  return n;
+}
+function showWelcome(){
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-wrap'; wrap.id = 'welcomeModal';
+  wrap.innerHTML = `<div class="card">
+    <span class="badge">👋 Willkommen</span>
+    <h1 style="font-size:22px;margin:10px 0">Willkommen bei BCF-Home, ${esc(displayName(currentUser))}! 🎉</h1>
+    <div style="max-height:300px;overflow-y:auto;font-size:14px;line-height:1.65;color:#e8ded0;padding-right:6px">
+      <p>🚧 <b>Platzhalter:</b> Hier steht bald Biels persönliche Willkommens-Nachricht an euch. Der genaue Wortlaut wird noch von Biel diktiert und dann 1:1 hier eingesetzt.</p>
+      <hr class="sep">
+      <p>🏠 <b>Was dich hier erwartet</b></p>
+      <p>✉️ E-Mails und Labels an einem Ort<br>💬 Chats mit deinen Brüdern<br>📰 News und 🌦️ Wetter für Parsberg<br>📂 Eure Projekte, z. B. das BC V1 Mod Menü</p>
+      <hr class="sep">
+      <p>🔒 <b>Privat bleibt privat</b></p>
+      <p>Alles nur lokal auf diesem PC. Kein Server, kein WhatsApp, keine Zahlungsdaten.</p>
+      <hr class="sep">
+      <p>Viel Spaß! 🚀<br>Bitte bis ganz nach unten scrollen und dann bestätigen.</p>
+    </div>
+    <hr class="sep">
+    <button class="btn green" id="welcomeOk" disabled>✅ Ich habe gelesen</button>
+  </div>`;
+  document.body.appendChild(wrap);
+  const box = wrap.querySelector('div div');
+  const btn = wrap.querySelector('#welcomeOk');
+  const checkScroll = ()=>{ if(box.scrollTop + box.clientHeight >= box.scrollHeight - 8) btn.disabled = false; };
+  box.addEventListener('scroll', checkScroll);
+  setTimeout(checkScroll, 300);
+  btn.addEventListener('click', ()=>{ LS.set('welcomed_'+currentUser, true); wrap.remove(); });
+}
+function showWhatsNew(){
+  const notifs = uget('notifs', []).filter(n=>!n.read);
+  if(!notifs.length) return;
+  const wrap = document.createElement('div');
+  wrap.className='modal-wrap'; wrap.id='wnModal';
+  wrap.innerHTML = `<div class="card">
+    <span class="badge">🆕 Was ist neu?</span>
+    <h1 style="font-size:21px;margin:10px 0">Seit deinem letzten Start 👋</h1>
+    ${notifs.map(n=>`<div class="bell-entry" data-view="${n.view}" data-mail="${n.mailId||''}"><div>${n.icon} <b>${esc(n.title)}</b></div><div>${esc(n.text)}</div><div class="bt">${esc(n.time)}</div></div>`).join('')}
+    <hr class="sep">
+    <button class="btn" id="wnClose" style="width:100%">Schließen ✅</button>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#wnClose').addEventListener('click', ()=>wrap.remove());
+  wrap.querySelectorAll('.bell-entry').forEach(e=>e.addEventListener('click', ()=>{
+    wrap.remove(); go(e.dataset.view); if(e.dataset.mail) setTimeout(()=>openMail(e.dataset.mail), 60);
+  }));
+}
+/* ---------- Shell ---------- */
+function renderShell(){
+  $('#globalMini').classList.add('hidden');
+  root.innerHTML = `
+  <div id="appShell">
+    <aside id="sidebar">
+      <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}</div><div class="st">● angemeldet</div></div></div>
+      <div id="navScroll">
+        <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
+        <div id="navList"></div>
+        <div id="ownBox"><h4>➕ Eigenen Punkt hinzufügen</h4>
+          <input class="inp" id="ownName" placeholder="Name, z. B. Musik" style="margin-bottom:7px">
+          <button class="btn small" id="ownAdd" style="width:100%">Hinzufügen</button>
+        </div>
+      </div>
+      <div id="sidebarFooter">
+        <div class="foot-btns">
+          <button class="btn ghost small" id="btnSettings">⚙️ Einstellungen</button>
+          <button class="btn ghost small" id="btnLogout">🚪 Abmelden</button>
+        </div>
+        <div class="mini">BCF-Home · ${VERSION}</div>
+      </div>
+    </aside>
+    <main id="main">
+      <div id="topbar">
+        <div id="newsCarousel" class="hidden"><img id="ncImg" alt=""><div class="nt"><div class="nh" id="ncHead">News werden geladen …</div><div class="nm2" id="ncMeta"></div></div><button class="btn small ghost" id="ncRefresh" title="Aktualisieren">🔄</button></div>
+        <div style="flex:1" id="topSpacer"></div>
+        <div id="weatherChip" title="Wetter aktualisieren"><span style="font-size:20px" id="wcIcon">🌦️</span><div><div class="wt" id="wcTemp">–°</div><div class="wd" id="wcDesc">Parsberg lädt …</div></div></div>
+        <div id="clockChip"><div class="t" id="mainClock">--:--:--</div><div class="d" id="mainDate"></div></div>
+        <button class="icon-btn" id="bellBtn">🔔<span class="bdg hidden" id="bellBadge">0</span></button>
+        <img id="logoFixed" src="assets/logo.png" alt="BCF">
+      </div>
+      <div id="content"></div>
+    </main>
+  </div>
+  <div id="bellPanel" class="hidden"></div>
+  <div id="ctxMenu" class="hidden"></div>`;
+  renderNav();
+  updateBellBadge();
+  const tick = ()=>nowClock($('#mainClock'), $('#mainDate'));
+  tick(); setInterval(tick, 1000);
+  document.querySelector('[data-nav="start"]').addEventListener('click', ()=>go('start'));
+  $('#btnSettings').addEventListener('click', ()=>go('settings'));
+  $('#btnLogout').addEventListener('click', ()=>{ currentUser=null; showLogin(); });
+  $('#bellBtn').addEventListener('click', (e)=>{ e.stopPropagation(); toggleBell(); });
+  $('#weatherChip').addEventListener('click', ()=>loadWeather(true));
+  $('#ncRefresh').addEventListener('click', (e)=>{ e.stopPropagation(); nextNews(true); });
+  $('#newsCarousel').addEventListener('click', ()=>{ const it = NEWS_ITEMS[NEWS_IDX]; if(it && it.link) window.open(it.link, '_blank'); });
+  $('#ownAdd').addEventListener('click', ()=>{
+    const name = $('#ownName').value.trim(); if(!name) return;
+    const own = uget('ownPoints', []); own.push({id:'own_'+Date.now(), name});
+    uset('ownPoints', own);
+    const nav = uget('nav', []); nav.push({id:'own_'+Date.now(), icon:'⭐', text:name, drag:true, own:true});
+    uset('nav', nav); renderNav(); toast('⭐ Punkt „'+name+'" hinzugefügt');
+  });
+  document.addEventListener('click', (e)=>{
+    if(bellOpen && !e.target.closest('#bellPanel') && !e.target.closest('#bellBtn')) toggleBell(false);
+    if(!e.target.closest('#ctxMenu')) hideCtx();
+  });
+  go(currentView || 'start');
+}
+function renderNav(){
+  const nav = uget('nav', []);
+  const chats = uget('chats', {});
+  const unreadChats = Object.keys(chats).reduce((sum,k)=> sum + Math.max(0, (chats[k]||[]).filter(m=>m.from!==currentUser).length - (uget('chatRead',{})[k]||0)), 0);
+  const unreadMails = MAILS.filter(m=>{ const st = uget('mailState',{})[m.id]||{}; return m.unread && !st.read; }).length;
+  const muted = uget('muted', {});
+  $('#navList').innerHTML = nav.map(item=>{
+    let cnt = '';
+    if(item.id==='chats' && unreadChats>0) cnt = `<span class="cnt">${unreadChats}</span>`;
+    if(item.id==='email' && unreadMails>0) cnt = `<span class="cnt">${unreadMails}</span>`;
+    const muteIc = muted[item.id] && item.id!=='schnellstart' ? '<span class="mute-ic">🔕</span>' : '';
+    return `<div class="nav-item ${currentView===item.id?'active':''}" data-nav="${item.id}" draggable="${item.drag?'true':'false'}">
+      ${item.drag?'<span class="grip">⠿</span>':''}<span class="ic">${item.icon}</span><span class="tx">${esc(item.text)}</span>${muteIc}${cnt}</div>`;
+  }).join('');
+  document.querySelectorAll('#navList .nav-item').forEach(el=>{
+    el.addEventListener('click', ()=>go(el.dataset.nav));
+    el.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'nav', el.dataset.nav); });
+    el.addEventListener('dragstart', (e)=>{ e.dataTransfer.setData('text/plain', el.dataset.nav); });
+    el.addEventListener('dragover', (e)=>e.preventDefault());
+    el.addEventListener('drop', (e)=>{
+      e.preventDefault();
+      const fromId = e.dataTransfer.getData('text/plain');
+      const nav2 = uget('nav', []);
+      const fi = nav2.findIndex(n=>n.id===fromId), ti = nav2.findIndex(n=>n.id===el.dataset.nav);
+      if(fi<0||ti<0||fi===ti) return;
+      const [moved] = nav2.splice(fi,1); nav2.splice(ti,0,moved);
+      uset('nav', nav2); renderNav();
+    });
+  });
+}
+function go(view){
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.nav===view));
+  const showNews = !['start','email','labels'].includes(view);
+  $('#newsCarousel').classList.toggle('hidden', !showNews);
+  $('#topSpacer').classList.toggle('hidden', showNews);
+  const c = $('#content');
+  if(view==='start') renderStart(c);
+  else if(view==='email') renderMail(c, 'posteingang');
+  else if(view==='labels') renderLabels(c);
+  else if(view==='chats') renderChats(c);
+  else if(view==='instagram') renderInstagram(c);
+  else if(view==='schnellstart') renderSchnellstart(c);
+  else if(view==='projekte') renderProjekte(c);
+  else if(view==='wetter') renderWetter(c);
+  else if(view.startsWith('settings')) renderSettings(c, view.replace('settings-','').replace('settings','allgemein') || 'allgemein');
+  else if(view.startsWith('own_')) { c.innerHTML = `<h2 class="vt">⭐ ${esc((uget('ownPoints',[]).find(p=>'own_'+p.id===view)||{}).name || 'Eigener Punkt')}</h2><p class="vsub">Dein eigener Bereich – hier kannst du später Inhalte ablegen.</p><div class="card"><p>📝 Noch leer. Dieser Punkt gehört dir – du hast ihn selbst angelegt.</p></div>`; }
+  else renderStart(c);
+  playClick(uget('settings',{}).clickTone||0);
+}
+/* ---------- Glocke ---------- */
+function updateBellBadge(){
+  const notifs = uget('notifs', []);
+  const chats = uget('chats', {}), read = uget('chatRead', {});
+  const unreadChats = Object.keys(chats).reduce((s,k)=> s + Math.max(0,(chats[k]||[]).filter(m=>m.from!==currentUser).length - (read[k]||0)), 0);
+  const n = notifs.filter(x=>!x.read).length + unreadChats;
+  const b = $('#bellBadge'); if(!b) return;
+  b.textContent = n; b.classList.toggle('hidden', n===0);
+}
+function toggleBell(force){
+  bellOpen = force!==undefined? force : !bellOpen;
+  const p = $('#bellPanel');
+  p.classList.toggle('hidden', !bellOpen);
+  if(!bellOpen) return;
+  const notifs = uget('notifs', []);
+  p.innerHTML = `<h3>🔔 Benachrichtigungen <button class="small-link" id="bellAllRead" style="margin-left:auto">Alle als gelesen markieren</button><button class="x" id="bellX">✖</button></h3>
+  <hr class="sep">
+  ${notifs.length? notifs.map(n=>`<div class="bell-entry ${n.read?'read':''} ${n.prio?'prio':''}" data-id="${n.id}"><div>${n.prio?'❗ ':''}${n.icon} <b>${esc(n.title)}</b></div><div>${esc(n.text)}</div><div class="bt">${esc(n.time)}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13px">Keine Benachrichtigungen 🎉</p>'}`;
+  p.querySelector('#bellX').addEventListener('click', ()=>toggleBell(false));
+  p.querySelector('#bellAllRead').addEventListener('click', ()=>{
+    const ns = uget('notifs', []); ns.forEach(n=>n.read=true); uset('notifs', ns);
+    updateBellBadge(); toggleBell(true);
+  });
+  p.querySelectorAll('.bell-entry').forEach(e=>e.addEventListener('click', ()=>{
+    const ns = uget('notifs', []); const idx = ns.findIndex(n=>n.id===e.dataset.id);
+    const item = ns[idx];
+    ns.splice(idx,1); uset('notifs', ns); updateBellBadge(); toggleBell(false);
+    if(item){ go(item.view); if(item.mailId) setTimeout(()=>openMail(item.mailId), 60); }
+  }));
+}
+/* ---------- Kontextmenü ---------- */
+function hideCtx(){ const m = $('#ctxMenu'); if(m) m.classList.add('hidden'); }
+function showCtx(x, y, kind, id){
+  const m = $('#ctxMenu'); if(!m) return;
+  const muted = uget('muted', {});
+  let items = [];
+  if(kind==='nav'){
+    if(id!=='schnellstart') items.push([muted[id]?'🔔 Stummschaltung aufheben':'🔕 Stummschalten', ()=>{ const mm=uget('muted',{}); mm[id]=!mm[id]; uset('muted',mm); renderNav(); }]);
+    items.push(['❗ Als Priorität markieren', ()=>{ const ns=uget('notifs',[]); ns.unshift({id:'prio_'+Date.now(), icon:'❗', title:'Priorität: '+id, text:'Als Priorität markiert', time:'Jetzt', view:id, read:false, prio:true}); uset('notifs',ns); updateBellBadge(); toast('❗ Priorität gesetzt'); }]);
+    if(id==='email'||id==='labels'){
+      items.push(['✅ Alle als gelesen markieren', ()=>{ const st=uget('mailState',{}); MAILS.forEach(ml=>{ st[ml.id]=st[ml.id]||{}; st[ml.id].read=true; }); uset('mailState',st); renderNav(); if(currentView==='email'||currentView==='labels') go(currentView); }]);
+      items.push(['📩 Alle als ungelesen markieren', ()=>{ const st=uget('mailState',{}); MAILS.forEach(ml=>{ st[ml.id]=st[ml.id]||{}; st[ml.id].read=false; }); uset('mailState',st); renderNav(); if(currentView==='email'||currentView==='labels') go(currentView); }]);
+    }
+  }
+  if(kind==='chat'){
+    const nm = id==='clemens'?'Clemens':'Francesco';
+    items.push([muted['chat_'+id]?'🔔 Stummschaltung aufheben':'🔕 Chat stummschalten', ()=>{ const mm=uget('muted',{}); mm['chat_'+id]=!mm['chat_'+id]; uset('muted',mm); toast('🔕 Einstellung gespeichert'); }]);
+    items.push(['⏰ Erinnerung setzen, '+nm+' zu schreiben', ()=>{ const ns=uget('notifs',[]); ns.unshift({id:'rem_'+Date.now(), icon:'⏰', title:'Erinnerung', text:nm+' eine Nachricht schicken', time:'Jetzt', view:'chats', read:false, prio:false}); uset('notifs',ns); updateBellBadge(); toast('⏰ Erinnerung gesetzt'); }]);
+  }
+  if(!items.length) return;
+  m.innerHTML = items.map((it,i)=>`<button data-i="${i}">${it[0]}</button>`).join('');
+  m.style.left = Math.min(x, innerWidth-250)+'px'; m.style.top = Math.min(y, innerHeight-items.length*44-20)+'px';
+  m.classList.remove('hidden');
+  m.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{ items[+b.dataset.i][1](); hideCtx(); }));
+}
+/* ---------- Wetter (Open-Meteo, CORS-fähig) ---------- */
+let WEATHER = null;
+async function loadWeather(manual){
+  const chipD = $('#wcDesc'), chipT = $('#wcTemp'), chipI = $('#wcIcon');
+  try{
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=49.1833&longitude=11.7333&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m&timezone=Europe%2FBerlin';
+    const r = await fetch(url); const j = await r.json();
+    const c = j.current;
+    const codes = {0:['☀️','Klar'],1:['🌤️','Meist klar'],2:['⛅','Wechseld'],3:['☁️','Bedeckt'],45:['🌫️','Nebel'],48:['🌫️','Nebel'],51:['🌦️','Nieselregen'],53:['🌦️','Nieselregen'],55:['🌦️','Nieselregen'],61:['🌧️','Regen'],63:['🌧️','Regen'],65:['🌧️','Starker Regen'],71:['🌨️','Schnee'],73:['🌨️','Schnee'],75:['🌨️','Schnee'],80:['🌦️','Schauer'],81:['🌦️','Schauer'],82:['🌧️','Starke Schauer'],95:['⛈️','Gewitter']};
+    const [ic, desc] = codes[c.weather_code] || ['🌦️','Wetter'];
+    const dirs = ['N','NO','O','SO','S','SW','W','NW'];
+    WEATHER = { temp: Math.round(c.temperature_2m), desc, icon: ic, hum: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), windDir: dirs[Math.round(c.wind_direction_10m/45)%8], live:true, stand: new Date().toLocaleTimeString('de-DE') };
+  }catch(e){
+    WEATHER = { temp:8, desc:'Nieselregen / neblig', icon:'🌦️', hum:95, wind:10, windDir:'W', live:false, stand:'25.12.2026 abends' };
+  }
+  if(chipT){ chipT.textContent = WEATHER.temp+'°C'; chipD.innerHTML = 'Parsberg · '+WEATHER.desc+'<br>Stand: '+WEATHER.stand+(WEATHER.live?' (live)':''); chipI.textContent = WEATHER.icon; }
+  if(manual) toast(WEATHER.live? '🌦️ Wetter aktualisiert (live)' : '🌦️ Kein Live-Abruf möglich – Stand wird gezeigt');
+  if(currentView==='wetter') renderWetter($('#content'));
+}
+/* ---------- News (Live-Versuch über rss2json, sonst ehrlich) ---------- */
+async function loadNews(){
+  const feeds = [
+    'https://www.tagesschau.de/xml/rss2/',
+    'https://www.sportschau.de/sportschauindex100~rss2.xml',
+    'https://www.heise.de/rss/heise-atom.xml'
+  ];
+  let items = [];
+  for(const f of feeds){
+    try{
+      const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(f));
+      const j = await r.json();
+      if(j.items) items = items.concat(j.items.map(it=>({ title: it.title, link: it.link, img: (it.enclosure && it.enclosure.link) || it.thumbnail || '', src: j.feed? j.feed.title : 'News', date: it.pubDate })));
+    }catch(e){}
+  }
+  // Themen mischen: abwechselnd aus den Feeds ziehen
+  const mixed = [];
+  const byFeed = feeds.map((_,fi)=> items.filter((_,ix)=> ix%feeds.length===fi));
+  let added = true;
+  while(added && mixed.length<12){ added=false; for(const g of byFeed){ if(g.length){ mixed.push(g.shift()); added=true; } } }
+  NEWS_ITEMS = mixed.length? mixed : items.slice(0,12);
+  if(!NEWS_ITEMS.length){
+    NEWS_ITEMS = [{ title:'News konnten gerade nicht live geladen werden', link:'', img:'', src:'Hinweis', date:'' }];
+  }
+  NEWS_IDX = 0;
+  showNewsItem();
+  clearInterval(newsTimer);
+  newsTimer = setInterval(()=>{ if(!['start','email','labels'].includes(currentView)) nextNews(false); }, 6000);
+}
+function showNewsItem(){
+  const it = NEWS_ITEMS[NEWS_IDX]; if(!it) return;
+  const h = $('#ncHead'), m = $('#ncMeta'), img = $('#ncImg');
+  if(!h) return;
+  h.textContent = it.title;
+  m.textContent = (it.src||'News') + (it.date? ' · '+new Date(it.date).toLocaleString('de-DE') : '');
+  if(it.img){ img.src = it.img; img.style.display=''; } else { img.style.display='none'; }
+}
+function nextNews(manual){
+  if(NEWS_ITEMS.length<2) { if(manual) loadNews(); return; }
+  let n = NEWS_IDX;
+  do { n = (n+1)%NEWS_ITEMS.length; } while(n!==NEWS_IDX && NEWS_ITEMS[n].title===NEWS_ITEMS[NEWS_IDX].title);
+  NEWS_IDX = n; showNewsItem();
+}
+</script>
+
+<script>
+/* =====================================================================
+   ANSICHTEN
+   ===================================================================== */
+function renderStart(c){
+  const newsBlock = (list)=> list.map(n=>`<button class="news-big" data-link="${esc(n.link||'')}">
+      ${n.img?`<img src="${esc(n.img)}" alt="">`:''}<span class="nb"><span class="nt2">${esc(n.title)}</span><div class="nm3">${esc(n.src||'News')}${n.date?' · '+new Date(n.date).toLocaleString('de-DE'):''}</div></span></button>`).join('');
+  const news1 = NEWS_ITEMS.slice(0,3), news2 = NEWS_ITEMS.slice(3,6);
+  c.innerHTML = `
+  <h2 class="vt">🏠 Startseite</h2>
+  <p class="vsub">Alles auf einen Blick, ${esc(displayName(currentUser))} 👋</p>
+  <h4 style="margin:6px 0 10px">📰 Neueste News</h4>
+  <div class="grid" style="gap:10px">${news1.length? newsBlock(news1) : '<div class="card"><p>📰 News werden geladen …</p></div>'}</div>
+  <h4 style="margin:20px 0 10px">✉️ Nachrichten</h4>
+  <div class="grid c2">
+    <div class="card"><span class="badge">✉️ E-Mail</span><h3 style="margin:8px 0">Posteingang</h3>
+      ${MAILS.map(m=>`<div class="rowline"><span>${esc(m.from)}</span><span>${esc(m.subject)}</span></div>`).join('')}
+      <hr class="sep"><button class="btn small" onclick="go('email')">Zu den E-Mails ➡️</button></div>
+    <div class="card"><span class="badge">💬 Chats</span><h3 style="margin:8px 0">Deine Brüder</h3>
+      <p style="color:var(--muted);font-size:13.5px">Mit Clemens und Francesco schreiben – direkt hier im Launcher.</p>
+      <hr class="sep"><button class="btn small" onclick="go('chats')">Zu den Chats ➡️</button></div>
+  </div>
+  <h4 style="margin:20px 0 10px">🌦️ Wetter Parsberg</h4>
+  <div class="card wetter" style="max-width:420px"><span style="font-size:30px">${WEATHER? WEATHER.icon : '🌦️'}</span>
+    <div class="rowline"><span>Temperatur</span><span>${WEATHER? WEATHER.temp+' °C' : '–'}</span></div>
+    <div class="rowline"><span>Wetter</span><span>${WEATHER? esc(WEATHER.desc) : 'lädt …'}</span></div>
+    <div class="rowline"><span>Luftfeuchtigkeit</span><span>${WEATHER? WEATHER.hum+' %' : '–'}</span></div>
+    <div class="rowline"><span>Wind</span><span>${WEATHER? WEATHER.windDir+' '+WEATHER.wind+' km/h' : '–'}</span></div>
+    <div class="rowline"><span>Stand</span><span>${WEATHER? esc(WEATHER.stand)+(WEATHER.live?' (live)':'') : '–'}</span></div></div>
+  <h4 style="margin:20px 0 10px">📰 Mehr News</h4>
+  <div class="grid" style="gap:10px">${news2.length? newsBlock(news2) : '<div class="card"><p>📰 Keine weiteren News geladen.</p></div>'}</div>
+  <h4 style="margin:20px 0 10px">⚡ Schnellstart</h4>
+  <div class="grid c3">${schnellstartTiles()}</div>
+  <h4 style="margin:20px 0 10px">📂 Projekte</h4>
+  <div class="grid c2">${uget('projects',[]).map(p=>projCardHTML(p)).join('')}</div>`;
+  c.querySelectorAll('.news-big').forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.link) window.open(b.dataset.link,'_blank'); }));
+  c.querySelectorAll('[data-proj-status]').forEach(sel=>sel.addEventListener('change', ()=>{ setProjStatus(sel.dataset.projStatus, sel.value); }));
+}
+function schnellstartTiles(){
+  const tiles = [
+    ['✉️','E-Mail','Mails lesen und schreiben','email'],['🏷️','E-Mail Labels','Nach Labels sortiert','labels'],
+    ['💬','Chats','Mit Clemens & Francesco','chats'],['📸','Instagram','@biel.lisboaa','instagram'],
+    ['📂','Projekte','BC V1 und mehr','projekte'],['🌦️','Wetter','Parsberg aktuell','wetter'],
+    ['⚙️','Einstellungen','Themen, Töne, Effekte','settings'],['⬇️','Updates','Version prüfen','settings-updates']
+  ];
+  return tiles.map(t=>`<button class="kachel" onclick="go('${t[3]}')"><div style="font-size:24px">${t[0]}</div><div class="kt">${t[1]}</div><div class="kd">${t[2]}</div></button>`).join('');
+}
+function renderSchnellstart(c){
+  c.innerHTML = `<h2 class="vt">⚡ Schnellstart</h2><p class="vsub">Alles Wichtige mit einem Klick 🚀</p><div class="grid c3">${schnellstartTiles()}</div>`;
+}
+function renderWetter(c){
+  const w = WEATHER;
+  c.innerHTML = `<h2 class="vt">🌦️ Wetter Parsberg</h2><p class="vsub">${w? (w.live? 'Live geladen ✅' : 'Stand: '+esc(w.stand)+' (Live-Abruf gerade nicht möglich)') : 'Lädt …'}</p>
+  <div class="card wetter" style="max-width:460px"><span style="font-size:44px">${w? w.icon : '🌦️'}</span>
+    <div class="rowline"><span>🌡️ Temperatur</span><span>${w? w.temp+' °C':'–'}</span></div>
+    <div class="rowline"><span>☁️ Wetter</span><span>${w? esc(w.desc):'–'}</span></div>
+    <div class="rowline"><span>💧 Luftfeuchtigkeit</span><span>${w? w.hum+' %':'–'}</span></div>
+    <div class="rowline"><span>💨 Wind</span><span>${w? w.windDir+' '+w.wind+' km/h':'–'}</span></div>
+    <hr class="sep"><button class="btn small" id="wRefresh">🔄 Aktualisieren</button>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">🔗 Quelle: Open-Meteo (open-meteo.com)</p></div>`;
+  c.querySelector('#wRefresh').addEventListener('click', ()=>loadWeather(true));
+}
+function renderInstagram(c){
+  c.innerHTML = `<h2 class="vt">📸 Instagram</h2><p class="vsub">Dein Account im Überblick</p>
+  <div class="grid c2">
+    <div class="card"><span class="badge">📸 Profil</span><h3 style="margin:8px 0">@biel.lisboaa</h3>
+      <div class="rowline"><span>Name</span><span>${esc(displayName('biel'))}</span></div>
+      <div class="rowline"><span>Status</span><span>Verbunden ✅ (Stand der Web-Version)</span></div>
+      <hr class="sep"><p style="font-size:13px;color:var(--muted)">💬 Direktnachrichten schreibe ich weiter über Muse mit deiner Freigabe – hier im Launcher ist Instagram als Übersicht angelegt.</p></div>
+    <div class="card"><span class="badge">🔒 Privat</span><h3 style="margin:8px 0">Bewusst ohne WhatsApp</h3>
+      <p style="font-size:13.5px;color:#d8cbbd">WhatsApp ist im Launcher bewusst nicht dabei – zu privat. 🚫</p></div>
+  </div>`;
+}
+/* ---------- E-Mail ---------- */
+let mailFolder = 'posteingang', openMailId = null;
+const FOLDERS = [['posteingang','📥 Posteingang'],['wichtig','⭐ Wichtig'],['gesendet','📤 Gesendet'],['archiv','🗄️ Archiv'],['spam','🚫 Spam'],['papierkorb','🗑️ Papierkorb']];
+function mailState(id){ return uget('mailState',{})[id] || {}; }
+function setMailState(id, patch){ const st = uget('mailState',{}); st[id] = Object.assign({}, st[id]||{}, patch); uset('mailState', st); }
+function isRead(m){ const st = mailState(m.id); return st.read!==undefined? st.read : !m.unread; }
+function statusPill(m){
+  const st = mailState(m.id); const key = st.status||'none';
+  const f = MAIL_STATUSES.find(s=>s[0]===key); if(!f||key==='none') return '';
+  return `<span class="pill ${f[2]}">${f[1]}</span>`;
+}
+function renderMail(c, folder){
+  mailFolder = folder || mailFolder;
+  const greet = greetingFor(displayName(currentUser));
+  const list = MAILS.filter(m=>m.folder===mailFolder);
+  c.innerHTML = `
+  <h2 class="vt">${esc(greet)}</h2>
+  <p class="vsub">✉️ E-Mail · Alle Mails & alle Labels aus diesem Stand geladen (auch die älteren) · Stand: ${MAIL_STAND} · Live-Abruf aller Mails folgt über die verknüpfte Version</p>
+  <div style="display:flex;gap:9px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+    <select class="inp" id="folderSel">${FOLDERS.map(f=>`<option value="${f[0]}" ${f[0]===mailFolder?'selected':''}>${f[1]}</option>`).join('')}</select>
+    <button class="btn small" id="mailRefresh">🔄 Mails aktualisieren</button>
+    <button class="btn small ghost" id="mailCompose">✍️ Schreiben</button>
+  </div>
+  <div class="mail-layout">
+    <div class="mail-list" id="mailList">
+      ${list.length? list.map(m=>mailItemHTML(m)).join('') : '<div class="card"><p>📭 Keine Mails in diesem Ordner (Stand '+MAIL_STAND+').</p></div>'}
+    </div>
+    <div class="mail-read" id="mailRead"><div class="card"><p>👈 Wähle links eine E-Mail aus.</p></div></div>
+  </div>
+  <div id="composeWrap"></div>`;
+  c.querySelector('#folderSel').addEventListener('change', e=>renderMail(c, e.target.value));
+  c.querySelector('#mailRefresh').addEventListener('click', ()=>{
+    toast('🔄 Stand wird neu geladen …');
+    setTimeout(()=>{ renderMail(c, mailFolder); toast('✅ Mails aktualisiert (Stand '+MAIL_STAND+')'); }, 500);
+  });
+  c.querySelector('#mailCompose').addEventListener('click', ()=>openCompose());
+  bindMailItems(c);
+  if(openMailId && list.some(m=>m.id===openMailId)) openMail(openMailId);
+}
+function mailItemHTML(m){
+  return `<button class="mail-item ${isRead(m)?'':'unread'} ${openMailId===m.id?'sel':''}" data-mail="${m.id}">
+    <div class="mh"><span>${esc(m.from)}</span><span>${esc(m.time)}</span></div>
+    <div class="ms">${mailState(m.id).fav?'⭐ ':''}${esc(m.subject)}</div>
+    <div class="mp">${esc(m.preview)}</div>
+    <div style="margin-top:5px">${statusPill(m)}</div></button>`;
+}
+function bindMailItems(scope){
+  scope.querySelectorAll('[data-mail]').forEach(b=>b.addEventListener('click', ()=>openMail(b.dataset.mail)));
+}
+function openMail(id){
+  openMailId = id;
+  const m = MAILS.find(x=>x.id===id); if(!m) return;
+  setMailState(id, {read:true}); renderNav();
+  document.querySelectorAll('[data-mail]').forEach(b=>b.classList.toggle('sel', b.dataset.mail===id));
+  const box = $('#mailRead'); if(!box) return;
+  const st = mailState(id);
+  box.innerHTML = `<div class="card">
+    <span class="badge">✉️ E-Mail</span>
+    <h3 style="font-size:19px;margin:10px 0 4px">${esc(m.subject)}</h3>
+    <div class="rowline"><span>Von</span><span>${esc(m.from)}</span></div>
+    <div class="rowline"><span>Datum</span><span>${esc(m.time)}</span></div>
+    <div class="rowline"><span>Label</span><span>${esc((LABELS.find(l=>l.id===m.label)||{}).name||'–')}</span></div>
+    <div class="wichtigste"><h4>📌 Das Wichtigste</h4>
+      ${m.wichtigste.map(w=>`<div class="rowline"><span>${w[0]}</span><span>${esc(w[1])}</span></div>`).join('')}
+    </div>
+    <p style="white-space:pre-wrap;line-height:1.6;font-size:14px">${esc(m.body)}</p>
+    <hr class="sep">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:13px;color:var(--muted)">Status:</span>
+      <select class="inp" id="mailStatusSel">${MAIL_STATUSES.map(s=>`<option value="${s[0]}" ${(st.status||'none')===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select>
+      ${statusPill(m)}
+    </div>
+    <div class="mail-actions">
+      <button class="btn small" id="maReply">↩️ Antworten</button>
+      <button class="btn small ghost" id="maFav">${st.fav?'⭐ Favorit (aktiv)':'☆ Als Favorit'}</button>
+      <button class="btn small ghost" id="maUnread">📩 Als ungelesen</button>
+      <button class="btn small ghost" id="maMove">📁 Verschieben</button>
+    </div>
+    <div id="moveBox" class="hidden" style="margin-top:10px">
+      <label class="lbl">In diesen Ordner verschieben:</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${FOLDERS.map(f=>`<button class="btn small ghost" data-move="${f[0]}">${f[1]}</button>`).join('')}</div>
+    </div>
+  </div>`;
+  box.querySelector('#mailStatusSel').addEventListener('change', e=>{ setMailState(id,{status:e.target.value}); openMail(id); renderMailListOnly(); });
+  box.querySelector('#maFav').addEventListener('click', ()=>{ setMailState(id,{fav:!mailState(id).fav}); openMail(id); renderMailListOnly(); });
+  box.querySelector('#maUnread').addEventListener('click', ()=>{ setMailState(id,{read:false}); renderNav(); openMail(id); renderMailListOnly(); });
+  box.querySelector('#maReply').addEventListener('click', ()=>openCompose(m));
+  box.querySelector('#maMove').addEventListener('click', ()=>box.querySelector('#moveBox').classList.toggle('hidden'));
+  box.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click', ()=>{
+    m.folder = b.dataset.move; toast('📁 Mail verschoben'); openMailId=null; go('email');
+  }));
+}
+function renderMailListOnly(){
+  const list = document.querySelector('#mailList'); if(!list) return;
+  list.innerHTML = MAILS.filter(m=>m.folder===mailFolder).map(m=>mailItemHTML(m)).join('');
+  bindMailItems(list);
+}
+function openCompose(replyTo){
+  const w = $('#composeWrap'); if(!w) return;
+  w.innerHTML = `<div style="position:fixed;right:22px;bottom:22px;width:420px;max-width:92vw;z-index:80" class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>✍️ ${replyTo? 'Antworten an '+esc(replyTo.from) : 'Neue E-Mail'}</b><button class="x" id="compX" style="background:none;border:0;color:var(--muted);font-size:16px">✖</button></div>
+    <hr class="sep">
+    <input class="inp" id="compTo" placeholder="An" value="${replyTo? esc(replyTo.from):''}" style="margin-bottom:8px">
+    <input class="inp" id="compSubj" placeholder="Betreff" value="${replyTo? 'Re: '+esc(replyTo.subject):''}" style="margin-bottom:8px">
+    <textarea class="inp" id="compBody" rows="6" placeholder="Nachricht schreiben …"></textarea>
+    <p style="font-size:12px;color:var(--muted);margin:8px 0">💾 Wird als <b>lokaler Entwurf</b> gespeichert – kein echter Versand aus dieser App.</p>
+    <button class="btn small" id="compSave">💾 Als Entwurf speichern</button>
+  </div>`;
+  w.querySelector('#compX').addEventListener('click', ()=>{ w.innerHTML=''; });
+  w.querySelector('#compSave').addEventListener('click', ()=>{
+    const drafts = uget('drafts', []); drafts.push({to:$('#compTo').value, subj:$('#compSubj').value, body:$('#compBody').value, time:new Date().toLocaleString('de-DE')});
+    uset('drafts', drafts); w.innerHTML=''; toast('💾 Entwurf lokal gespeichert');
+  });
+  w.querySelector('#compBody').addEventListener('input', ()=>playType(uget('settings',{}).typeTone||0));
+}
+/* ---------- Labels ---------- */
+let openLabel = 'finanzen', openAcc = null;
+function renderLabels(c){
+  const greet = greetingFor(displayName(currentUser));
+  c.innerHTML = `
+  <h2 class="vt">${esc(greet)}</h2>
+  <p class="vsub">🏷️ E-Mail Labels · Alle Labels und alle Mails darin (Stand: ${MAIL_STAND})</p>
+  <div style="margin-bottom:14px"><button class="btn small" id="labelsRefresh">🔄 Alle Labels aktualisieren</button></div>
+  <div class="mail-layout">
+    <div style="width:300px;flex:none">
+      ${LABELS.map(l=>{
+        const cnt = MAILS.filter(m=>m.label===l.id).length;
+        return `<button class="label-item ${openLabel===l.id?'sel':''}" data-label="${l.id}"><span class="grip">⠿</span><span class="ic">${l.icon}</span><span class="tx">${esc(l.name)}</span><span class="cnt">${cnt}</span></button>`;
+      }).join('')}
+    </div>
+    <div style="flex:1;min-width:0" id="labelMails"></div>
+  </div>`;
+  c.querySelector('#labelsRefresh').addEventListener('click', ()=>{
+    toast('🔄 Alle Labels werden aktualisiert …');
+    setTimeout(()=>{ renderLabels(c); toast('✅ Alle Labels aktualisiert (Stand '+MAIL_STAND+')'); }, 500);
+  });
+  c.querySelectorAll('[data-label]').forEach(b=>b.addEventListener('click', ()=>{ openLabel = b.dataset.label; openAcc=null; renderLabels(c); }));
+  renderLabelMails();
+}
+function renderLabelMails(){
+  const box = $('#labelMails'); if(!box) return;
+  const list = MAILS.filter(m=>m.label===openLabel);
+  box.innerHTML = list.length? list.map(m=>`
+    <div class="mail-item ${openAcc===m.id?'sel':''}" style="margin-bottom:8px">
+      <div data-acc="${m.id}" style="cursor:pointer">
+        <div class="mh"><span>${esc(m.from)}</span><span>${esc(m.time)}</span></div>
+        <div class="ms">${mailState(m.id).fav?'⭐ ':''}${esc(m.subject)}</div>
+        <div class="mp">${esc(m.preview)}</div>
+        <div style="margin-top:5px">${statusPill(m)}</div>
+      </div>
+      ${openAcc===m.id? `<div class="acc-body">${esc(m.body)}
+        <div class="wichtigste"><h4>📌 Das Wichtigste</h4>${m.wichtigste.map(w=>`<div class="rowline"><span>${w[0]}</span><span>${esc(w[1])}</span></div>`).join('')}</div>
+        <div class="mail-actions">
+          <button class="btn small" data-act="reply">↩️ Antworten</button>
+          <button class="btn small ghost" data-act="fav">${mailState(m.id).fav?'⭐ Favorit (aktiv)':'☆ Als Favorit'}</button>
+          <button class="btn small ghost" data-act="unread">📩 Als ungelesen</button>
+          <button class="btn small ghost" data-act="move">📁 Verschieben</button>
+        </div>
+        <div class="hidden" data-movebox style="margin-top:10px"><div style="display:flex;gap:8px;flex-wrap:wrap">${LABELS.map(l=>`<button class="btn small ghost" data-movelabel="${l.id}">${l.icon} ${esc(l.name)}</button>`).join('')}</div></div>
+      </div>`:''}
+    </div>`).join('')
+  : '<div class="card"><p>📭 Keine Mails in diesem Label (Stand '+MAIL_STAND+').</p></div>';
+  box.querySelectorAll('[data-acc]').forEach(h=>h.addEventListener('click', ()=>{
+    const id = h.dataset.acc;
+    openAcc = openAcc===id? null : id;
+    if(openAcc) setMailState(id,{read:true});
+    renderLabelMails(); renderNav();
+  }));
+  box.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>{
+    const m = MAILS.find(x=>x.id===openAcc); if(!m) return;
+    const act = b.dataset.act;
+    if(act==='fav'){ setMailState(m.id,{fav:!mailState(m.id).fav}); renderLabelMails(); }
+    if(act==='unread'){ setMailState(m.id,{read:false}); renderNav(); renderLabelMails(); }
+    if(act==='reply'){ go('email'); setTimeout(()=>{ openMail(m.id); openCompose(m); },80); }
+    if(act==='move'){ const mb = b.closest('.mail-item').querySelector('[data-movebox]'); if(mb) mb.classList.toggle('hidden'); }
+  }));
+  box.querySelectorAll('[data-movelabel]').forEach(b=>b.addEventListener('click', ()=>{
+    const m = MAILS.find(x=>x.id===openAcc); if(!m) return;
+    m.label = b.dataset.movelabel; openLabel = m.label; openAcc = null;
+    toast('📁 Mail verschoben'); renderLabels($('#content'));
+  }));
+}
+/* ---------- Chats ---------- */
+let chatPartner = 'clemens';
+function renderChats(c){
+  const s = uget('settings', {});
+  const bg = BACKGROUNDS[s.chatBg||0] || BACKGROUNDS[0];
+  const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
+  const chats = uget('chats', {}), read = uget('chatRead', {});
+  c.innerHTML = `
+  <h2 class="vt">💬 Chats</h2>
+  <p class="vsub">Lokale Vorschau auf diesem PC – echte Nachrichten zwischen euren PCs laufen in der verbundenen App-Version.</p>
+  <div class="chat-layout">
+    <div class="chat-list">
+      ${partners.map(p=>{
+        const msgs = chats[p.id]||[];
+        const unread = Math.max(0, msgs.filter(m=>m.from!==currentUser).length - (read[p.id]||0));
+        const last = msgs[msgs.length-1];
+        return `<button class="chat-partner ${chatPartner===p.id?'sel':''}" data-partner="${p.id}">
+          ${avatarHTML(p.id,44)}<span style="flex:1;min-width:0"><span style="font-weight:700;display:block">${esc(displayName(p.id))}</span>
+          <span style="color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last? esc(last.text) : 'Noch keine Nachrichten'}</span></span>
+          ${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread}</span>`:''}
+        </button>`;
+      }).join('')}
+      <div class="card" style="margin-top:6px"><h4 style="font-size:14px;margin-bottom:6px">👨‍👦‍👦 Nur ihr drei</h4>
+      <p style="font-size:13px;color:var(--muted)">Die Chats sind nur für Biel, Clemens und Francesco – privat, ohne fremde Kontakte. 🔒</p>
+      <hr class="sep"><p style="font-size:13px;color:var(--muted)">🎨 Hintergrund und Schriftart stellst du in den Einstellungen unter „Chats" ein.</p></div>
+    </div>
+    <div class="chat-window">
+      <div class="chat-head">${avatarHTML(chatPartner,40)}<div><div style="font-weight:700">${esc(displayName(chatPartner))}</div><div style="font-size:12px;color:var(--green)">● angemeldet</div></div></div>
+      <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
+        ${(chats[chatPartner]||[]).length? (chats[chatPartner]||[]).map(m=>bubbleHTML(m)).join('') : '<div style="text-align:center;color:var(--muted);font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px">Noch keine Nachrichten – schreib die erste! 💬</div>'}
+      </div>
+      <div class="chat-inputbar"><div class="chat-inputrow">
+        <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
+        <button class="send-btn" id="chatSend">➤</button>
+      </div></div>
+    </div>
+  </div>`;
+  const msgs = uget('chats', {})[chatPartner]||[];
+  const rd = uget('chatRead', {}); rd[chatPartner] = msgs.filter(m=>m.from!==currentUser).length; uset('chatRead', rd); updateBellBadge(); renderNav();
+  c.querySelectorAll('[data-partner]').forEach(b=>{
+    b.addEventListener('click', ()=>{ chatPartner = b.dataset.partner; renderChats(c); });
+    b.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'chat', b.dataset.partner); });
+  });
+  const send = ()=>{
+    const inp = $('#chatInp'); const text = inp.value.trim(); if(!text) return;
+    const all = uget('chats', {}); all[chatPartner] = all[chatPartner]||[];
+    all[chatPartner].push({from: currentUser, text, time: new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), status:'read'});
+    uset('chats', all); renderChats(c);
+  };
+  c.querySelector('#chatSend').addEventListener('click', send);
+  c.querySelector('#chatInp').addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
+  c.querySelector('#chatInp').addEventListener('input', ()=>playType(uget('settings',{}).typeTone||0));
+  const cm = $('#chatMsgs'); if(cm) cm.scrollTop = cm.scrollHeight;
+}
+function bubbleHTML(m){
+  const mine = m.from===currentUser;
+  const ticks = mine? `<span class="ticks">${m.status==='read'?'✓✓':'✓'}</span>` : '';
+  return `<div class="bubble ${mine?'me':'them'}">${esc(m.text)}${ticks}<div style="font-size:10.5px;opacity:.7;margin-top:3px">${esc(m.time||'')}</div></div>`;
+}
+</script>
+
+<script>
+/* ---------- Projekte ---------- */
+const PROJ_STATUSES = ['läuft','läuft nicht','pausiert','in Arbeit','fertig','wartet'];
+const PROJ_COLORS = {'läuft':'var(--green)','läuft nicht':'var(--red)','pausiert':'#f5b301','in Arbeit':'var(--blue)','fertig':'var(--green)','wartet':'#b388ff'};
+let projFolder = 'Alle';
+function projCardHTML(p){
+  return `<div class="card proj-card"><span class="badge">📂 ${esc(p.folder)}</span>
+    <h3 style="margin:8px 0 2px">${p.id==='bcv1'?'🎮 ':p.id==='bcf'?'🏠 ':''}${esc(p.name)}</h3>
+    <div class="rowline"><span>🤝 Partner</span><span>${esc(p.partner||'–')}</span></div>
+    <div class="rowline"><span>✨ Neuestes</span><span>${esc(p.feature||'–')}</span></div>
+    <div class="status-sel"><label class="lbl" style="margin:4px 0">Status</label>
+    <select class="inp" data-proj-status="${p.id}" style="width:100%;border-left:6px solid ${PROJ_COLORS[p.status]||'var(--muted)'}">
+      ${PROJ_STATUSES.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--accent);font-weight:700">🕐 Update-Verlauf</summary>
+      ${p.history.map(h=>`<div class="rowline"><span>${esc(h[0])}</span><span style="font-weight:500">${esc(h[1])}</span></div>`).join('')}</details>
+    <button class="btn small ghost" style="margin-top:10px" data-proj-edit="${p.id}">✏️ Bearbeiten</button>
+  </div>`;
+}
+function setProjStatus(id, status){
+  const ps = uget('projects', []); const p = ps.find(x=>x.id===id); if(!p) return;
+  p.status = status; uset('projects', ps); toast('📌 Status gespeichert: '+status);
+  if(currentView==='projekte'||currentView==='start') go(currentView);
+}
+function renderProjekte(c){
+  const ps = uget('projects', []);
+  const folders = ['Alle', ...new Set(ps.map(p=>p.folder))];
+  const list = projFolder==='Alle'? ps : ps.filter(p=>p.folder===projFolder);
+  c.innerHTML = `
+  <h2 class="vt">📂 Projekte</h2><p class="vsub">Eure Projekte mit Status und Update-Verlauf 🔄</p>
+  <div class="mail-layout">
+    <div style="width:250px;flex:none">
+      ${folders.map(f=>`<button class="label-item ${projFolder===f?'sel':''}" data-pfolder="${esc(f)}"><span class="ic">📁</span><span class="tx">${esc(f)}</span><span class="cnt">${f==='Alle'? ps.length : ps.filter(p=>p.folder===f).length}</span></button>`).join('')}
+      <div class="card" style="margin-top:8px"><h4 style="font-size:14px;margin-bottom:6px">⬇️ Updates</h4>
+        <p style="font-size:13px;color:var(--muted)">BCF-Home prüft bei jedem Start auf GitHub nach Updates.</p>
+        <hr class="sep"><button class="btn small" onclick="go('settings-updates')">Zu den Updates ➡️</button></div>
+    </div>
+    <div style="flex:1;min-width:0">
+      <div class="grid c2">${list.map(p=>projCardHTML(p)).join('')}</div>
+      <div class="card" style="margin-top:16px"><h4 style="font-size:15px;margin-bottom:8px">➕ Neues Projekt</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="inp" id="npName" placeholder="Projektname" style="flex:1;min-width:160px">
+          <input class="inp" id="npFolder" placeholder="Ordner, z. B. Gaming" style="width:180px">
+          <button class="btn small" id="npAdd">Hinzufügen</button>
+        </div></div>
+    </div>
+  </div>`;
+  c.querySelectorAll('[data-pfolder]').forEach(b=>b.addEventListener('click', ()=>{ projFolder = b.dataset.pfolder; renderProjekte(c); }));
+  c.querySelectorAll('[data-proj-status]').forEach(sel=>sel.addEventListener('change', ()=>setProjStatus(sel.dataset.projStatus, sel.value)));
+  c.querySelectorAll('[data-proj-edit]').forEach(b=>b.addEventListener('click', ()=>editProject(b.dataset.projEdit)));
+  c.querySelector('#npAdd').addEventListener('click', ()=>{
+    const name = $('#npName').value.trim(); if(!name) return;
+    const ps2 = uget('projects', []);
+    ps2.push({id:'p_'+Date.now(), name, folder: $('#npFolder').value.trim()||'Sonstiges', status:'in Arbeit', partner:'', feature:'Neu angelegt', history:[[new Date().toLocaleDateString('de-DE'),'Projekt angelegt ➕']]});
+    uset('projects', ps2); renderProjekte(c);
+  });
+}
+function editProject(id){
+  const ps = uget('projects', []); const p = ps.find(x=>x.id===id); if(!p) return;
+  const wrap = document.createElement('div'); wrap.className='modal-wrap';
+  wrap.innerHTML = `<div class="card"><span class="badge">✏️ Projekt bearbeiten</span>
+    <h3 style="margin:10px 0">${esc(p.name)}</h3>
+    <label class="lbl">🤝 Partner</label><input class="inp" id="epPartner" value="${esc(p.partner||'')}">
+    <label class="lbl">✨ Neuestes Feature</label><input class="inp" id="epFeature" value="${esc(p.feature||'')}">
+    <label class="lbl">📁 Ordner</label><input class="inp" id="epFolder" value="${esc(p.folder||'')}">
+    <hr class="sep"><div style="display:flex;gap:9px"><button class="btn" id="epSave" style="flex:1">💾 Speichern</button><button class="btn ghost" id="epCancel" style="flex:1">Abbrechen</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#epCancel').addEventListener('click', ()=>wrap.remove());
+  wrap.querySelector('#epSave').addEventListener('click', ()=>{
+    p.partner = wrap.querySelector('#epPartner').value; p.feature = wrap.querySelector('#epFeature').value; p.folder = wrap.querySelector('#epFolder').value||'Sonstiges';
+    uset('projects', ps); wrap.remove(); go(currentView); toast('💾 Projekt gespeichert');
+  });
+}
+/* =====================================================================
+   EINSTELLUNGEN
+   ===================================================================== */
+const SET_TABS = [
+  ['allgemein','Allgemein'],['darstellung','Darstellung'],['chats','Chats'],['toene','Töne'],
+  ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['konto','Konto & Profil'],['info','Info']
+];
+let pendingSettings = null;
+function renderSettings(c, tab){
+  const s = uget('settings', {});
+  pendingSettings = null;
+  c.innerHTML = `
+  <h2 class="vt">⚙️ Einstellungen</h2><p class="vsub">Alles wird pro Konto gespeichert und gilt ab dem nächsten Start überall – auch auf dem Login-Bildschirm.</p>
+  <div class="settings-layout">
+    <div class="set-rail">${SET_TABS.map(t=>`<button data-stab="${t[0]}" class="${tab===t[0]?'sel':''}">${t[1]}</button>`).join('')}</div>
+    <div class="set-body" id="setBody"></div>
+  </div>`;
+  c.querySelectorAll('[data-stab]').forEach(b=>b.addEventListener('click', ()=>renderSettings(c, b.dataset.stab)));
+  const body = c.querySelector('#setBody');
+  if(tab==='allgemein') setAllgemein(body, s);
+  else if(tab==='darstellung') setDarstellung(body, s);
+  else if(tab==='chats') setChats(body, s);
+  else if(tab==='toene') setToene(body, s);
+  else if(tab==='benachrichtigungen') setNotif(body, s);
+  else if(tab==='accounts') setAccounts(body, s);
+  else if(tab==='updates') setUpdates(body, s);
+  else if(tab==='konto') setKonto(body, s);
+  else if(tab==='info') setInfo(body, s);
+}
+function applyBarHTML(text){
+  return `<div class="apply-bar"><span>⏳ ${text||'Änderung ist noch nicht aktiv'}</span><span style="flex:1"></span><button class="btn" id="applyBtn">✅ Übernehmen</button></div><div id="restartNote"></div>`;
+}
+function wireApplyBar(scope, onApply){
+  const btn = scope.querySelector('#applyBtn'); if(!btn) return;
+  btn.addEventListener('click', ()=>{
+    onApply();
+    applyThemeFont();
+    scope.querySelector('#restartNote').innerHTML = `<div class="card" style="margin-top:12px;border-top-color:var(--blue)"><b>🔄 Bitte neu starten</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">Die Änderung ist gespeichert. Bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sauber lädt.</p></div>`;
+    toast('✅ Übernommen – bitte Launcher neu starten');
+  });
+}
+function saveSettings(patch){
+  const s = Object.assign({}, uget('settings', {}), patch);
+  uset('settings', s);
+  LS.set('loginSettings', { theme: s.theme, font: s.font, accent: s.accent, effectClass: s.effectClass });
+  return s;
+}
+function setAllgemein(b, s){
+  b.innerHTML = `<h3>🛠️ Allgemein</h3>
+  <div class="switchline"><span>🔔 Benachrichtigungen am PC (Windows)</span><label class="switch"><input type="checkbox" id="agNotif" ${s.notifDesktop?'checked':''}><i></i></label></div>
+  <div class="switchline"><span>🚀 Einrichtungs-Assistenten erneut zeigen</span><button class="btn small ghost" id="agWiz">Öffnen</button></div>
+  <div class="switchline"><span>🎂 Geburtsdatum-Fenster (nur Spaß, speichert nichts)</span><button class="btn small ghost" id="agBday">Anzeigen</button></div>
+  <h4 class="sub">💡 Verbesserung vorschlagen</h4>
+  <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px">Dein Vorschlag wird gespeichert und für den Versand an Biel vorbereitet (echter E-Mail-Versand läuft über die verknüpfte Version).</p>
+  <textarea class="inp" id="suggText" rows="4" placeholder="Deine Idee oder Verbesserung …"></textarea>
+  <button class="btn" id="suggSend" style="margin-top:9px">📨 Senden</button>
+  <div id="suggOk"></div>`;
+  b.querySelector('#agNotif').addEventListener('change', e=>{ saveSettings({notifDesktop: e.target.checked}); toast('💾 Gespeichert'); });
+  b.querySelector('#agWiz').addEventListener('click', ()=>{ LS.set('setupDone', false); showWizard(); });
+  b.querySelector('#agBday').addEventListener('click', ()=>showBirthday());
+  b.querySelector('#suggSend').addEventListener('click', ()=>{
+    const t = b.querySelector('#suggText').value.trim(); if(!t) return;
+    const list = LS.get('suggestions', []); list.push({from: currentUser, text: t, time: new Date().toLocaleString('de-DE')});
+    LS.set('suggestions', list);
+    b.querySelector('#suggOk').innerHTML = `<div class="card" style="margin-top:12px"><b>✅ Vorschlag gespeichert</b><p style="font-size:13px;color:var(--muted)">Er wird an Biel weitergegeben, sobald der E-Mail-Versand verbunden ist.</p></div>`;
+    b.querySelector('#suggText').value='';
+  });
+}
+function setDarstellung(b, s){
+  const first6 = THEMES.slice(0,6), rest = THEMES.slice(6);
+  b.innerHTML = `<h3>🎨 Darstellung</h3>
+  <h4 class="sub">🎭 Themen</h4>
+  <p style="font-size:13px;color:var(--muted)">Themen und Akzentfarbe wirken <b>sofort</b> – ohne Übernehmen und ohne Neustart. Standard bei Neuinstallation: „Kohle".</p>
+  <div class="theme-grid" style="margin-top:10px">${first6.map(t=>themeTile(t, s)).join('')}</div>
+  <button class="btn ghost" id="moreThemes" style="margin-top:12px">🎭 Mehr Themen anzeigen (alle ${THEMES.length})</button>
+  <div id="themeGallery"></div>
+  <label class="lbl">🎨 Akzentfarbe</label>
+  <div style="display:flex;gap:8px;align-items:center"><input type="color" id="accentPick" value="${s.accent || (THEMES[(s.theme||5)-1]||THEMES[4]).accent}" style="width:56px;height:38px;background:none;border:1px solid var(--border);border-radius:9px"><span style="font-size:13px;color:var(--muted)">Wirkt sofort im ganzen Launcher.</span></div>
+  <h4 class="sub">🚧 Design</h4>
+  <div class="card"><b>🚧 Noch in Bearbeitung</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">Hier ändert ihr später das komplette Design der App (Aufbau, Formen, Stil). Der Bereich ist schon angelegt – gebaut wird er als Nächstes.</p></div>
+  <h4 class="sub">🔤 Schriftart</h4>
+  <p style="font-size:13px;color:var(--muted)">Auswahl wird erst mit „Übernehmen" aktiv (danach Neustart-Hinweis).</p>
+  <div style="margin-top:10px">${FONTS.map(f=>`<div class="font-row ${s.font===f[0]?'sel':''}" data-font="${esc(f[0])}"><span style="font-family:${f[1]};font-size:16px">Beispiel: BCF-Home ist unser Launcher</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
+  <h4 class="sub">✨ Effekte</h4>
+  <div style="display:flex;gap:9px;margin-bottom:10px"><button class="btn small ghost" id="fxPreviewBtn">👀 Vorschau</button></div>
+  <div class="theme-grid">${EFFECTS.map((e,i)=>`<div class="theme-tile ${(s.effect||'')===e[0]?'sel':''}" data-effect="${esc(e[0])}" data-fxclass="${e[1]}"><div class="tn">✨ ${esc(e[0])}</div><div class="td">Effekt Nr. ${i+1}</div></div>`).join('')}</div>
+  ${applyBarHTML('Schriftart / Effekt noch nicht aktiv')}
+  <div id="fxPreview"></div>`;
+  const pend = { font: s.font, effect: s.effect||'', effectClass: s.effectClass||'' };
+  b.querySelectorAll('[data-theme]').forEach(t=>t.addEventListener('click', ()=>{
+    saveSettings({theme: +t.dataset.theme, accent:''}); applyThemeFont(); renderSettings($('#content'), 'darstellung');
+  }));
+  b.querySelector('#moreThemes').addEventListener('click', ()=>{
+    b.querySelector('#themeGallery').innerHTML = `<div class="theme-grid" style="margin-top:12px">${rest.map(t=>themeTile(t, s)).join('')}</div>`;
+    b.querySelectorAll('#themeGallery [data-theme]').forEach(t=>t.addEventListener('click', ()=>{
+      saveSettings({theme: +t.dataset.theme, accent:''}); applyThemeFont(); renderSettings($('#content'), 'darstellung');
+    }));
+  });
+  b.querySelector('#accentPick').addEventListener('input', e=>{ saveSettings({accent: e.target.value}); applyThemeFont(); });
+  b.querySelectorAll('[data-font]').forEach(r=>r.addEventListener('click', ()=>{
+    pend.font = r.dataset.font;
+    b.querySelectorAll('[data-font]').forEach(x=>x.classList.toggle('sel', x.dataset.font===pend.font));
+  }));
+  b.querySelectorAll('[data-effect]').forEach(r=>r.addEventListener('click', ()=>{
+    pend.effect = r.dataset.effect; pend.effectClass = r.dataset.fxclass;
+    b.querySelectorAll('[data-effect]').forEach(x=>x.classList.toggle('sel', x.dataset.effect===pend.effect));
+  }));
+  b.querySelector('#fxPreviewBtn').addEventListener('click', ()=>{
+    b.querySelector('#fxPreview').innerHTML = `<div class="card" style="margin-top:14px"><b>👀 Effekt-Vorschau: ${esc(pend.effect||'Kein Effekt')}</b>
+      <div class="${pend.effectClass}" style="margin-top:12px;display:grid;gap:12px">
+        <div class="card"><span class="badge">🏠 Startseite</span><p style="margin-top:6px">So wirkt der Effekt auf einer Startseiten-Karte.</p></div>
+        <div class="bubble them" style="max-width:70%">💬 So sieht eine Chat-Nachricht damit aus</div>
+        <div class="bubble me" style="max-width:70%">Und so deine eigene Antwort ✓✓</div>
+      </div></div>`;
+  });
+  wireApplyBar(b, ()=>{ saveSettings({font: pend.font, effect: pend.effect, effectClass: pend.effectClass}); });
+}
+function themeTile(t, s){
+  return `<div class="theme-tile ${(s.theme||5)===t.nr?'sel':''}" data-theme="${t.nr}">
+    <div class="sw" style="background:${t.surface};border-top-color:${t.accent}"></div>
+    <div class="tn">${t.nr}. ${esc(t.name)}</div><div class="td">${esc(t.desc)}</div></div>`;
+}
+</script>
+
+<script>
+function setChats(b, s){
+  const cats = [...new Set(BACKGROUNDS.map(x=>x.cat))];
+  b.innerHTML = `<h3>💬 Chats</h3>
+  <h4 class="sub">🖼️ Chat-Hintergrund</h4>
+  <p style="font-size:13px;color:var(--muted)">Aktuell: <b>${esc((BACKGROUNDS[s.chatBg||0]||{}).name||'–')}</b> · Insgesamt ${BACKGROUNDS.length} Hintergründe in ${cats.length} Kategorien.</p>
+  <button class="btn ghost" id="bgMore" style="margin:10px 0">🖼️ Mehr anzeigen (alle ${BACKGROUNDS.length})</button>
+  <div id="bgArea">${bgGridHTML(BACKGROUNDS.slice(0,12), s)}</div>
+  <h4 class="sub">🔤 Chat-Schriftart</h4>
+  <div>${FONTS.slice(0,14).map(f=>`<div class="font-row ${s.chatFont===f[0]?'sel':''}" data-cfont="${esc(f[0])}"><span style="font-family:${f[1]};font-size:15px">Hallo, wie geht's dir?</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
+  ${applyBarHTML('Chat-Änderung noch nicht aktiv')}`;
+  const pend = { chatBg: s.chatBg||0, chatFont: s.chatFont };
+  const wireBg = ()=>{
+    b.querySelectorAll('[data-bg]').forEach(t=>t.addEventListener('click', ()=>{
+      pend.chatBg = +t.dataset.bg;
+      b.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('sel', +x.dataset.bg===pend.chatBg));
+    }));
+  };
+  wireBg();
+  b.querySelector('#bgMore').addEventListener('click', ()=>{
+    b.querySelector('#bgArea').innerHTML = cats.map(cat=>`<h4 class="sub">${esc(cat)}</h4>${bgGridHTML(BACKGROUNDS.map((x,i)=>({...x,ix:i})).filter(x=>x.cat===cat), s, true)}`).join('');
+    wireBg();
+    b.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('sel', +x.dataset.bg===pend.chatBg));
+  });
+  b.querySelectorAll('[data-cfont]').forEach(r=>r.addEventListener('click', ()=>{
+    pend.chatFont = r.dataset.cfont;
+    b.querySelectorAll('[data-cfont]').forEach(x=>x.classList.toggle('sel', x.dataset.cfont===pend.chatFont));
+  }));
+  wireApplyBar(b, ()=>{ saveSettings({chatBg: pend.chatBg, chatFont: pend.chatFont}); });
+}
+function bgGridHTML(list, s, withIx){
+  return `<div class="bg-grid">${list.map((x,i)=>{ const ix = withIx? x.ix : i; return `<div class="bg-tile ${(s.chatBg||0)===ix?'sel':''}" data-bg="${ix}" title="${esc(x.name)}" style="background:${x.css}"></div>`; }).join('')}</div>`;
+}
+function toneRows(title, names, key, current, playFn){
+  return `<h4 class="sub">${title}</h4><div class="theme-grid">${names.map((n,i)=>`<div class="theme-tile ${current===i?'sel':''}" data-tone="${key}:${i}"><div class="tn">🔊 ${esc(n)}</div><div class="td">Ton ${i+1} · antippen zum Anhören</div></div>`).join('')}</div>`;
+}
+function setToene(b, s){
+  b.innerHTML = `<h3>🔊 Töne</h3>
+  <div class="switchline"><span>🔇 Alle Bedientöne aus</span><label class="switch"><input type="checkbox" id="tOff" ${s.soundsOff?'checked':''}><i></i></label></div>
+  ${toneRows('🖱️ Klickton', CLICK_TONES, 'clickTone', s.clickTone||0)}
+  ${toneRows('⌨️ Tippton', TYPE_TONES, 'typeTone', s.typeTone||0)}
+  <h4 class="sub">💬 Chat-Töne (Benachrichtigung)</h4>
+  <p style="font-size:13px;color:var(--muted)">Eigener Ton, wenn Clemens oder Francesco schreibt – pro Chat getrennt einstellbar.</p>
+  <div class="theme-grid" style="margin-top:8px">
+    <div class="theme-tile"><div class="tn">💬 Clemens</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneClemens||0])}</div><button class="btn small ghost" data-chattone="chatToneClemens" style="margin-top:8px">Ton wechseln & hören</button></div>
+    <div class="theme-tile"><div class="tn">💬 Francesco</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneFrancesco||0])}</div><button class="btn small ghost" data-chattone="chatToneFrancesco" style="margin-top:8px">Ton wechseln & hören</button></div>
+  </div>
+  ${applyBarHTML('Ton-Auswahl noch nicht aktiv')}`;
+  const pend = { clickTone: s.clickTone||0, typeTone: s.typeTone||0, chatToneClemens: s.chatToneClemens||0, chatToneFrancesco: s.chatToneFrancesco||0 };
+  b.querySelectorAll('[data-tone]').forEach(t=>t.addEventListener('click', ()=>{
+    const [key, ix] = t.dataset.tone.split(':'); pend[key] = +ix;
+    if(key==='clickTone') playClick(+ix); else playType(+ix);
+    b.querySelectorAll(`[data-tone^="${key}:"]`).forEach(x=>x.classList.toggle('sel', x===t));
+  }));
+  b.querySelectorAll('[data-chattone]').forEach(btn=>btn.addEventListener('click', ()=>{
+    const key = btn.dataset.chattone;
+    pend[key] = (pend[key]+1) % CHAT_TONES.length;
+    playChatTone(pend[key]);
+    btn.closest('.theme-tile').querySelector('.td').textContent = 'Aktuell: '+CHAT_TONES[pend[key]];
+  }));
+  b.querySelector('#tOff').addEventListener('change', e=>{ saveSettings({soundsOff: e.target.checked}); toast('💾 Gespeichert'); });
+  wireApplyBar(b, ()=>{ saveSettings(pend); });
+}
+function setNotif(b, s){
+  b.innerHTML = `<h3>🔔 Benachrichtigungen</h3>
+  <div class="switchline"><span>🖥️ PC-Benachrichtigungen allgemein (Windows)</span><label class="switch"><input type="checkbox" data-nk="notifDesktop" ${s.notifDesktop?'checked':''}><i></i></label></div>
+  <div class="switchline"><span>✉️ Benachrichtigung bei neuer E-Mail</span><label class="switch"><input type="checkbox" data-nk="notifMail" ${s.notifMail?'checked':''}><i></i></label></div>
+  <div class="switchline"><span>💬 Benachrichtigung bei neuer Chat-Nachricht</span><label class="switch"><input type="checkbox" data-nk="notifChat" ${s.notifChat?'checked':''}><i></i></label></div>
+  <div class="switchline"><span>❗ Prioritäts-Meldungen rot mit Ausrufezeichen zeigen</span><label class="switch"><input type="checkbox" data-nk="notifPrio" ${s.notifPrio?'checked':''}><i></i></label></div>
+  <div class="switchline"><span>🔢 Zahlen-Badges an Sidebar und Glocke</span><label class="switch"><input type="checkbox" data-nk="notifBadges" ${s.notifBadges!==false?'checked':''}><i></i></label></div>
+  <h4 class="sub">💬 Ton pro Chat</h4>
+  <p style="font-size:13.5px;color:var(--muted)">Clemens: <b>${esc(CHAT_TONES[s.chatToneClemens||0])}</b> · Francesco: <b>${esc(CHAT_TONES[s.chatToneFrancesco||0])}</b><br>Ändern kannst du die Töne unter Einstellungen → Töne.</p>
+  <hr class="sep">
+  <p style="font-size:13px;color:var(--muted)">🔕 Einzelne Bereiche stummschalten: Rechtsklick auf einen Punkt in der Sidebar (außer Schnellstart).</p>`;
+  b.querySelectorAll('[data-nk]').forEach(inp=>inp.addEventListener('change', ()=>{
+    saveSettings({[inp.dataset.nk]: inp.checked}); toast('💾 Gespeichert');
+  }));
+}
+function setAccounts(b, s){
+  const connected = uget('connected', {});
+  b.innerHTML = `<h3>🔗 Verbundene Accounts</h3>
+  <p style="font-size:13.5px;color:var(--muted)">Vorschau: In der Windows-App verbindest du hier deine echten Accounts per Link. Nach dem Verbinden den Launcher bitte einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. 🔄</p>
+  <div class="grid c2" style="margin-top:12px">
+  ${SERVICES.map(sv=>`<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <b>${esc(sv)}</b>
+    ${connected[sv]? '<span class="pill gruen">Verbunden ✅</span>' : `<button class="btn small" data-connect="${esc(sv)}">Verbinden</button>`}
+  </div></div>`).join('')}
+  </div><div id="connNote"></div>`;
+  b.querySelectorAll('[data-connect]').forEach(btn=>btn.addEventListener('click', ()=>{
+    const cn = uget('connected', {}); cn[btn.dataset.connect] = true; uset('connected', cn);
+    b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px;border-top-color:var(--blue)"><b>🔄 Bitte neu starten</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(btn.dataset.connect)}" ist als verbunden markiert. Bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt.</p></div>`;
+    setTimeout(()=>renderSettings($('#content'), 'accounts'), 400);
+  }));
+}
+async function setUpdates(b, s){
+  b.innerHTML = `<h3>⬇️ Updates</h3>
+  <div class="rowline"><span>📦 Installierte Version</span><span>BCF-Home ${VERSION}</span></div>
+  <div class="rowline"><span>🔗 Update-Quelle</span><span>GitHub Releases · bielrgb/BCF-Home</span></div>
+  <hr class="sep">
+  <button class="btn" id="updCheck">🔄 Nach Updates suchen</button>
+  <p id="updMsg" style="font-size:13.5px;color:var(--muted);margin-top:10px">Die App prüft zusätzlich bei jedem Start automatisch. Wenn ein Update da ist, erscheint ein Fenster – nur „Update" oder „Später", nie automatisch.</p>
+  <h4 class="sub">🔀 Version wechseln</h4>
+  <p style="font-size:13.5px;color:var(--muted)">Alle Versionen liegen als eigenes Release auf GitHub. Einfach unten eine Version auswählen – der Installer dieser Version lädt herunter, danach startest du ihn und die Version wird ersetzt. Per-User-Installation, keine Adminrechte nötig. 🔓</p>
+  <div id="relList"><p style="font-size:13.5px;color:var(--muted)">⏳ Releases werden von GitHub geladen …</p></div>`;
+  b.querySelector('#updCheck').addEventListener('click', ()=>{
+    if(window.bcfAPI && window.bcfAPI.checkForUpdates){
+      window.bcfAPI.checkForUpdates();
+      b.querySelector('#updMsg').textContent = '🔄 Es wird auf GitHub geprüft … Wenn ein Update da ist, erscheint gleich das Update-Fenster.';
+    } else {
+      b.querySelector('#updMsg').textContent = 'ℹ️ Die echte Update-Prüfung läuft in der installierten Windows-App (hier in der Vorschau nicht aktiv).';
+    }
+  });
+  const list = b.querySelector('#relList');
+  try{
+    const r = await fetch('https://api.github.com/repos/bielrgb/BCF-Home/releases');
+    const rels = await r.json();
+    if(!Array.isArray(rels) || !rels.length) throw new Error('leer');
+    list.innerHTML = rels.map(rel=>{
+      const exe = (rel.assets||[]).find(a=>/\.exe$/i.test(a.name));
+      const ver = (rel.tag_name||'').replace(/^v/,'');
+      const isCurrent = ver === VERSION;
+      return `<div class="font-row"><span><b>Version ${esc(ver)}</b> ${isCurrent? '<span class="pill gruen">Installiert ✅</span>':''}<br><span style="color:var(--muted);font-size:12px">${new Date(rel.published_at).toLocaleDateString('de-DE')} · ${esc(rel.name||'')}</span></span>
+      ${exe? (isCurrent? '<span style="color:var(--muted);font-size:12.5px">Aktuelle Version</span>' : `<button class="btn small" data-rel="${esc(exe.browser_download_url)}">⬇️ Diese Version installieren</button>`) : '<span style="color:var(--muted);font-size:12.5px">Kein Installer angehängt</span>'}</div>`;
+    }).join('');
+    list.querySelectorAll('[data-rel]').forEach(btn=>btn.addEventListener('click', ()=>{ window.open(btn.dataset.rel, '_blank'); toast('⬇️ Installer lädt herunter – danach einfach starten'); }));
+  }catch(e){
+    list.innerHTML = `<div class="card"><b>ℹ️ Releases gerade nicht ladbar</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">Alle Versionen (1.0.0 bis ${VERSION}) liegen als Release auf GitHub. Öffne sie direkt:</p><hr class="sep"><button class="btn small" onclick="window.open('https://github.com/bielrgb/BCF-Home/releases','_blank')">🔗 GitHub Releases öffnen</button></div>`;
+  }
+}
+function setKonto(b, s){
+  const cfg = acctCfg(currentUser);
+  b.innerHTML = `<h3>👤 Konto & Profil</h3>
+  <div style="display:flex;gap:14px;align-items:center;margin:10px 0">${avatarHTML(currentUser,64)}
+    <div><label class="btn small ghost" style="display:inline-block">🖼️ Profilbild ändern<input type="file" id="avFile" accept="image/*" class="hidden"></label>
+    <p style="font-size:12px;color:var(--muted);margin-top:5px">Das neue Bild ist sofort überall aktuell: Login-Karten, Profilbereich und Chat-Köpfe.</p></div></div>
+  <label class="lbl">🏷️ Anzeigename (wird im Launcher gezeigt)</label>
+  <input class="inp" id="kDisplay" value="${esc(cfg.displayName||'')}" placeholder="${esc(ACCOUNTS.find(a=>a.id===currentUser).name)}">
+  <label class="lbl">👤 Benutzername (für die Anmeldung)</label>
+  <input class="inp" id="kUser" value="${esc(cfg.username)}">
+  <label class="lbl">🔑 Neues Passwort (leer lassen = unverändert)</label>
+  <input class="inp" id="kPw" type="password" placeholder="Neues Passwort">
+  <label class="lbl">🔑 Passwort wiederholen</label>
+  <input class="inp" id="kPw2" type="password" placeholder="Wiederholen">
+  <p id="kErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden"></p>
+  <hr class="sep"><button class="btn" id="kSave">💾 Speichern</button>`;
+  b.querySelector('#avFile').addEventListener('change', e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{ const all = accountSettings(); all[currentUser].avatar = rd.result; saveAccountSettings(all); toast('🖼️ Profilbild aktualisiert'); renderShell(); go('settings-konto'); };
+    rd.readAsDataURL(f);
+  });
+  b.querySelector('#kSave').addEventListener('click', ()=>{
+    const all = accountSettings(); const err = b.querySelector('#kErr');
+    const pw = b.querySelector('#kPw').value, pw2 = b.querySelector('#kPw2').value;
+    if(pw && pw!==pw2){ err.textContent = '❌ Die Passwörter stimmen nicht überein.'; err.classList.remove('hidden'); return; }
+    all[currentUser].displayName = b.querySelector('#kDisplay').value.trim();
+    all[currentUser].username = b.querySelector('#kUser').value.trim() || all[currentUser].username;
+    if(pw) all[currentUser].password = pw;
+    saveAccountSettings(all);
+    renderShell(); go('settings-konto'); toast('💾 Konto gespeichert');
+  });
+}
+function setInfo(b, s){
+  const row = (k,v)=>`<div class="rowline"><span>${k}</span><span>${v}</span></div>`;
+  b.innerHTML = `<h3>ℹ️ Info</h3>
+  <div style="text-align:center;margin:12px 0"><img src="assets/logo.png" style="width:84px;height:84px;border-radius:20px" alt="BCF">
+    <div style="font-weight:800;font-size:19px;margin-top:8px">BCF-Home — euer Launcher</div>
+    <div style="color:var(--muted);font-size:13px">Ein privater Launcher nur für Biel und Biels Freunde</div>
+    <div style="color:var(--muted);font-size:13px">E-Mails, Labels, Parsberg-Wetter, Schnellstart, Projekte — alles an einem Ort.</div></div>
+  <hr class="sep">
+  <h4 class="sub">👤 Ersteller</h4>
+  ${row('🧑 Ersteller','Biel, Gabriel De Martino')}
+  ${row('✍️ Made by','Biel (Gabriel)')}
+  ${row('🤝 Gebaut mit','Clemens')}
+  ${row('👥 Mitwirkende','Clemens')}
+  ${row('🔒 Für wen','Nur für Freunde · Privat')}
+  <h4 class="sub">📦 App</h4>
+  ${row('🏠 Name','BCF-Home')}
+  ${row('🔢 Aktuelle Version',VERSION)}
+  ${row('🥇 Erste Version','1.0.0')}
+  ${row('📅 Erstellt','25. Dezember 2026')}
+  ${row('🎨 Logo & Design','BCF-Logo von Biel freigegeben')}
+  <h4 class="sub">🔗 Quellen</h4>
+  <div class="rowline"><span>⬇️ Update-Quelle</span><span><a href="https://github.com/bielrgb/BCF-Home/releases" target="_blank" style="color:var(--accent)">GitHub Releases · Biels GitHub</a></span></div>
+  <div class="rowline"><span>🌦️ Wetter-Quelle</span><span><a href="https://open-meteo.com" target="_blank" style="color:var(--accent)">Open-Meteo</a></span></div>
+  <div class="rowline"><span>📰 News-Quelle</span><span><a href="https://www.tagesschau.de" target="_blank" style="color:var(--accent)">Tagesschau (RSS)</a></span></div>
+  <h4 class="sub">🚫 Bewusst ohne</h4>
+  <p style="font-size:13.5px;line-height:1.9;color:#d8cbbd">
+  🚫 Kein WhatsApp · 🚫 Keine Zahlungsdaten · 🚫 Kein Server · 🚫 Keine Cloud · 🚫 Keine Werbung · 🚫 Kein Tracking · 🚫 Keine Analyse-Tools · 🚫 Keine Cookies · 🚫 Keine Standortdaten · 🚫 Keine Online-Registrierung · 🚫 Keine Weitergabe von Daten · 🚫 Keine Adminrechte nötig · ✅ Login nur lokal auf dem Gerät</p>
+  <hr class="sep">
+  <p style="font-size:12.5px;color:var(--muted)">© 2026 Biel (Gabriel De Martino). Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.</p>`;
+}
+/* =====================================================================
+   START
+   ===================================================================== */
+(function boot(){
+  if(!LS.get('birthdateDone', false)){ showBirthday(); return; }
+  if(!LS.get('setupDone', false)){ showWizard(); return; }
+  showLogin();
+})();
+</script>
+</body>
+</html>
