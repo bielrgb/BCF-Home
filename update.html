@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>BCF-Home Update</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #171310;
+    color: #f3ece4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    padding: 16px;
+  }
+  .card {
+    background: #241c16;
+    border: 1px solid #3a2e23;
+    border-top: 4px solid #ff7a1a;
+    border-radius: 14px;
+    padding: 20px 22px;
+    width: 100%;
+    box-shadow: 0 12px 32px rgba(0,0,0,.45);
+  }
+  .badge {
+    display: inline-block;
+    background: #ff7a1a;
+    color: #1c130a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  h1 { font-size: 19px; margin: 10px 0 6px; }
+  p { font-size: 14px; line-height: 1.5; color: #d8cbbd; }
+  .sep { border: 0; border-top: 1px solid #3a2e23; margin: 12px 0; }
+  .row { display: flex; justify-content: space-between; font-size: 13px; }
+  .row span:first-child { color: #a8977f; }
+  .row span:last-child { font-weight: 600; }
+  .progress {
+    height: 8px; background: #171310; border-radius: 999px; overflow: hidden;
+    margin: 12px 0 2px; display: none;
+  }
+  .progress > div { height: 100%; width: 0%; background: #ff7a1a; transition: width .2s; }
+  .buttons { display: flex; gap: 10px; margin-top: 14px; }
+  button {
+    flex: 1; border: 0; border-radius: 10px; padding: 11px 10px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .primary { background: #ff7a1a; color: #1c130a; }
+  .primary:hover { background: #ff8c3a; }
+  .primary:disabled { opacity: .65; cursor: default; }
+  .ghost { background: transparent; color: #d8cbbd; border: 1px solid #4a3a2b; }
+  .ghost:hover { background: #2e241b; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">⬇️ Update</span>
+    <h1 id="title">🚀 Neue Version verfügbar</h1>
+    <p id="text">Es gibt eine neue Version von BCF-Home.<br>Du kannst nur updaten oder später wählen.</p>
+    <hr class="sep">
+    <div class="row"><span>📦 Neue Version</span><span id="version">–</span></div>
+    <div class="row"><span>🔗 Quelle</span><span>GitHub Releases</span></div>
+    <div class="progress" id="progressWrap"><div id="progressBar"></div></div>
+    <hr class="sep">
+    <div class="buttons">
+      <button class="primary" id="btnPrimary">⬇️ Update</button>
+      <button class="ghost" id="btnLater">⏰ Später</button>
+    </div>
+  </div>
+<script>
+  const title = document.getElementById('title');
+  const text = document.getElementById('text');
+  const versionEl = document.getElementById('version');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressBar = document.getElementById('progressBar');
+  const btnPrimary = document.getElementById('btnPrimary');
+  const btnLater = document.getElementById('btnLater');
+  let mode = 'available';
+
+  window.updateAPI.onStatus((data) => {
+    if (data.version) versionEl.textContent = 'Version ' + data.version;
+    if (data.state === 'downloading') {
+      mode = 'downloading';
+      title.textContent = '⬇️ Update wird geladen …';
+      text.textContent = 'Bitte kurz warten, der Download läuft.';
+      progressWrap.style.display = 'block';
+      progressBar.style.width = (data.percent || 0) + '%';
+      btnPrimary.disabled = true;
+      btnPrimary.textContent = (data.percent || 0) + ' %';
+      btnLater.disabled = true;
+    }
+    if (data.state === 'downloaded') {
+      mode = 'downloaded';
+      title.textContent = '✅ Update ist bereit';
+      text.textContent = 'BCF-Home startet jetzt einmal neu und installiert das Update.';
+      progressBar.style.width = '100%';
+      btnPrimary.textContent = 'Wird installiert …';
+      btnPrimary.disabled = true;
+    }
+  });
+
+  btnPrimary.addEventListener('click', () => {
+    if (mode === 'available') window.updateAPI.download();
+  });
+  btnLater.addEventListener('click', () => window.updateAPI.later());
+</script>
+</body>
+</html>
