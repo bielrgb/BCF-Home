@@ -20,7 +20,7 @@ die installierte Version.
 1. **Repo:** `https://github.com/bielrgb/BCF-Home` (existiert bereits).
 2. **Code hochladen:** Inhalt dieses Ordners ins Repo (ohne `node_modules`).
 3. **Tag setzen:** Version in der `package.json` prüfen, dann Tag erstellen:
-   `git tag v1.0.6` und `git push origin v1.0.6`.
+   `git tag v1.0.7` und `git push origin v1.0.7`.
 4. **Release erscheint:** Die GitHub Action (`.github/workflows/build-windows.yml`)
    baut auf einem Windows-Runner den NSIS-Installer und hängt ihn samt
    `latest.yml` ans Release zum Tag. Das dauert ein paar Minuten.
@@ -43,7 +43,7 @@ die installierte Version.
 
 ## Hinweise
 
-- **Oberfläche:** Die komplette BCF-Home-Oberfläche (Stand 1.0.6) liegt
+- **Oberfläche:** Die komplette BCF-Home-Oberfläche (Stand 1.0.7) liegt
   eigenständig unter `app/` (Startseite, E-Mail, Labels, Chats, Projekte,
   Einstellungen mit Themen/Schriftarten/Tönen/Effekten/Info). Zustand wird
   lokal pro Konto im Gerät gespeichert (localStorage).
