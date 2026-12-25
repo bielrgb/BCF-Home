@@ -233,26 +233,26 @@ select.inp{width:auto}
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.5</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.6</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.0.5 – Standalone-App (Windows)
+   BCF-Home 1.0.6 – Standalone-App (Windows)
    Ehrlichkeit: Diese App läuft lokal auf dem PC. Mails sind der
    gekennzeichnete Stand vom 23. Dezember 2026 (Live-Abruf aller Mails
    folgt über die verknüpfte Version). News und Wetter werden, wenn
    möglich, live geladen – sonst steht der Stand ehrlich dran.
    ===================================================================== */
-const VERSION = '1.0.5';
+const VERSION = '1.0.6';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
 };
 /* ---------- Konten ---------- */
 const ACCOUNTS = [
-  { id:'biel',      username:'biel',      name:'Biel',      initial:'B' },
-  { id:'clemens',   username:'clemens',   name:'Clemens',   initial:'C' },
-  { id:'francesco', username:'francesco', name:'Francesco', initial:'F' }
+  { id:'b',      username:'b',      name:'B',      initial:'B' },
+  { id:'c',   username:'c',   name:'C',   initial:'C' },
+  { id:'f', username:'f', name:'F', initial:'F' }
 ];
 function accountSettings(){ return LS.get('accounts', {}); }
 function saveAccountSettings(s){ LS.set('accounts', s); }
@@ -407,11 +407,11 @@ const MAILS = [
    wichtigste:[['💶 Betrag','75,01 €'],['❌ Grund','Karte wird nicht unterstützt'],['📅 Abrechnungszeitraum','startet am 28.']]},
   {id:'m2', folder:'posteingang', label:'behoerden', from:'AOK Bayern', subject:'Eingangsbestätigung Ihrer E-Mail', time:'23.12.2026, 07:13', unread:false,
    preview:'Wir haben Ihre E-Mail erhalten …',
-   body:'Sehr geehrter Herr De Martino,\n\nwir haben Ihre E-Mail erhalten und bestätigen Ihnen hiermit den Eingang. Ihre Anfrage zur Prüfung und Neuberechnung wird bearbeitet.\n\nMit freundlichen Grüßen\nIhre AOK Bayern',
+   body:'Sehr geehrter Herr B,\n\nwir haben Ihre E-Mail erhalten und bestätigen Ihnen hiermit den Eingang. Ihre Anfrage zur Prüfung und Neuberechnung wird bearbeitet.\n\nMit freundlichen Grüßen\nIhre AOK Bayern',
    wichtigste:[['📌 Status','Eingang bestätigt'],['⏳ Offen','Inhaltliche Antwort steht noch aus']]},
   {id:'m3', folder:'posteingang', label:'behoerden', from:'AOK Bayern', subject:'Ihre Ersatzbescheinigung wurde versandt', time:'23.12.2026, 13:30', unread:false,
    preview:'Wir haben die gewünschte Bescheinigung an Sie versandt …',
-   body:'Sehr geehrter Herr De Martino,\n\nwir haben die gewünschte Bescheinigung an Sie versandt. Sie erhalten diese in den nächsten Tagen per Post.\n\nMit freundlichen Grüßen\nIhre AOK Bayern',
+   body:'Sehr geehrter Herr B,\n\nwir haben die gewünschte Bescheinigung an Sie versandt. Sie erhalten diese in den nächsten Tagen per Post.\n\nMit freundlichen Grüßen\nIhre AOK Bayern',
    wichtigste:[['✉️ Versand','Per Briefpost'],['⏳ Status','Ankunft noch offen'],['🩺 Wofür','Arztbesuch']]}
 ];
 const MAIL_STATUSES = [
@@ -620,7 +620,7 @@ function renderWizard(){
 function agbText(){
   let t = '';
   const parts = [
-    ['1. Zweck','BCF-Home ist ein privater Launcher für Biel, Clemens und Francesco. Er ist nicht für den öffentlichen Vertrieb bestimmt.'],
+    ['1. Zweck','BCF-Home ist ein privater Launcher für BCF. Er ist nicht für den öffentlichen Vertrieb bestimmt.'],
     ['2. Lokale Daten','Alle Einstellungen und Inhalte werden nur lokal auf diesem Gerät gespeichert. Es gibt keinen Server und keine Cloud.'],
     ['3. Bewusst ohne','Kein WhatsApp, keine Zahlungsdaten, keine Werbung, kein Tracking, keine Analyse-Tools, keine Weitergabe von Daten.'],
     ['4. Updates','Updates kommen ausschließlich über GitHub Releases (Repo: bielrgb/BCF-Home). Vor jedem Update wird gefragt: Update oder Später.'],
@@ -634,7 +634,7 @@ function agbText(){
 let loginSel = null;
 function showLogin(){
   applyThemeFont();
-  const last = LS.get('lastUser', 'biel');
+  const last = LS.get('lastUser', 'b');
   const order = [...ACCOUNTS].sort((a,b)=> (a.id===last? -1 : b.id===last? 1 : 0));
   loginSel = last;
   const remembered = LS.get('remember_'+last, '');
@@ -706,12 +706,12 @@ function defaultNav(){
 function enterApp(userId){
   currentUser = userId;
   clearInterval(layerClockTimer);
-  if(!uget('settings', null)) uset('settings', { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneClemens:0, chatToneFrancesco:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:0, chatFont:'Atkinson Hyperlegible' });
+  if(!uget('settings', null)) uset('settings', { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:0, chatFont:'Atkinson Hyperlegible' });
   if(!uget('nav', null)) uset('nav', defaultNav());
   if(!uget('ownPoints', null)) uset('ownPoints', []);
   if(!uget('mailState', null)) uset('mailState', {});
-  if(!uget('chats', null)) uset('chats', { clemens:[], francesco:[] });
-  if(!uget('chatRead', null)) uset('chatRead', { clemens:0, francesco:0 });
+  if(!uget('chats', null)) uset('chats', { c:[], f:[] });
+  if(!uget('chatRead', null)) uset('chatRead', { c:0, f:0 });
   if(!uget('projects', null)) uset('projects', defaultProjects());
   if(!uget('notifs', null)) uset('notifs', defaultNotifs());
   applyThemeFont();
@@ -725,10 +725,10 @@ function enterApp(userId){
 }
 function defaultProjects(){
   return [
-    {id:'bcv1', name:'BC V1 Mod Menü', folder:'Gaming', status:'läuft', partner:'Clemens', feature:'Skip Mission läuft einwandfrei (bestätigt 25.12.2026)', fixed:true,
-     history:[['25.12.2026','Skip Mission offiziell – von Biel im Spiel bestätigt ✅'],['25.12.2026','Peilsender-Diagnose als Test-Asi (nur Diagnose)'],['24.12.2026','Teleport-Reihenfolge im Hauptmenü geändert']]},
-    {id:'bcf', name:'BCF-Home Launcher', folder:'Apps', status:'läuft', partner:'Clemens', feature:'Version '+VERSION+' – Windows-App mit GitHub-Updates', fixed:true,
-     history:[['26.12.2026','Version 1.0.5 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
+    {id:'bcv1', name:'BC V1 Mod Menü', folder:'Gaming', status:'läuft', partner:'C', feature:'Skip Mission läuft einwandfrei (bestätigt 25.12.2026)', fixed:true,
+     history:[['25.12.2026','Skip Mission offiziell – im Spiel bestätigt ✅'],['25.12.2026','Peilsender-Diagnose als Test-Asi (nur Diagnose)'],['24.12.2026','Teleport-Reihenfolge im Hauptmenü geändert']]},
+    {id:'bcf', name:'BCF-Home Launcher', folder:'Apps', status:'läuft', partner:'C', feature:'Version '+VERSION+' – Windows-App mit GitHub-Updates', fixed:true,
+     history:[['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
   ];
 }
 function defaultNotifs(){
@@ -744,7 +744,7 @@ function showWelcome(){
     <span class="badge">👋 Willkommen</span>
     <h1 style="font-size:22px;margin:10px 0">Willkommen bei BCF-Home, ${esc(displayName(currentUser))}! 🎉</h1>
     <div style="max-height:300px;overflow-y:auto;font-size:14px;line-height:1.65;color:#e8ded0;padding-right:6px">
-      <p>🚧 <b>Platzhalter:</b> Hier steht bald Biels persönliche Willkommens-Nachricht an euch. Der genaue Wortlaut wird noch von Biel diktiert und dann 1:1 hier eingesetzt.</p>
+      <p>🚧 <b>Platzhalter:</b> Hier steht bald Die persönliche Willkommens-Nachricht von BCF. Der genaue Wortlaut wird noch diktiert und dann 1:1 hier eingesetzt.</p>
       <hr class="sep">
       <p>🏠 <b>Was dich hier erwartet</b></p>
       <p>✉️ E-Mails und Labels an einem Ort<br>💬 Chats mit deinen Brüdern<br>📰 News und 🌦️ Wetter für Parsberg<br>📂 Eure Projekte, z. B. das BC V1 Mod Menü</p>
@@ -939,7 +939,7 @@ function showCtx(x, y, kind, id){
     }
   }
   if(kind==='chat'){
-    const nm = id==='clemens'?'Clemens':'Francesco';
+    const nm = id==='c'?'C':'F';
     items.push([muted['chat_'+id]?'🔔 Stummschaltung aufheben':'🔕 Chat stummschalten', ()=>{ const mm=uget('muted',{}); mm['chat_'+id]=!mm['chat_'+id]; uset('muted',mm); toast('🔕 Einstellung gespeichert'); }]);
     items.push(['⏰ Erinnerung setzen, '+nm+' zu schreiben', ()=>{ const ns=uget('notifs',[]); ns.unshift({id:'rem_'+Date.now(), icon:'⏰', title:'Erinnerung', text:nm+' eine Nachricht schicken', time:'Jetzt', view:'chats', read:false, prio:false}); uset('notifs',ns); updateBellBadge(); toast('⏰ Erinnerung gesetzt'); }]);
   }
@@ -1032,7 +1032,7 @@ function renderStart(c){
       ${MAILS.map(m=>`<div class="rowline"><span>${esc(m.from)}</span><span>${esc(m.subject)}</span></div>`).join('')}
       <hr class="sep"><button class="btn small" onclick="go('email')">Zu den E-Mails ➡️</button></div>
     <div class="card"><span class="badge">💬 Chats</span><h3 style="margin:8px 0">Deine Brüder</h3>
-      <p style="color:var(--muted);font-size:13.5px">Mit Clemens und Francesco schreiben – direkt hier im Launcher.</p>
+      <p style="color:var(--muted);font-size:13.5px">Mit C und F schreiben – direkt hier im Launcher.</p>
       <hr class="sep"><button class="btn small" onclick="go('chats')">Zu den Chats ➡️</button></div>
   </div>
   <h4 style="margin:20px 0 10px">🌦️ Wetter Parsberg</h4>
@@ -1054,7 +1054,7 @@ function renderStart(c){
 function schnellstartTiles(){
   const tiles = [
     ['✉️','E-Mail','Mails lesen und schreiben','email'],['🏷️','E-Mail Labels','Nach Labels sortiert','labels'],
-    ['💬','Chats','Mit Clemens & Francesco','chats'],['📸','Instagram','@biel.lisboaa','instagram'],
+    ['💬','Chats','Mit C & F','chats'],['📸','Instagram','BCF','instagram'],
     ['📂','Projekte','BC V1 und mehr','projekte'],['🌦️','Wetter','Parsberg aktuell','wetter'],
     ['⚙️','Einstellungen','Themen, Töne, Effekte','settings'],['⬇️','Updates','Version prüfen','settings-updates']
   ];
@@ -1078,8 +1078,8 @@ function renderWetter(c){
 function renderInstagram(c){
   c.innerHTML = `<h2 class="vt">📸 Instagram</h2><p class="vsub">Dein Account im Überblick</p>
   <div class="grid c2">
-    <div class="card"><span class="badge">📸 Profil</span><h3 style="margin:8px 0">@biel.lisboaa</h3>
-      <div class="rowline"><span>Name</span><span>${esc(displayName('biel'))}</span></div>
+    <div class="card"><span class="badge">📸 Profil</span><h3 style="margin:8px 0">BCF</h3>
+      <div class="rowline"><span>Name</span><span>${esc(displayName('b'))}</span></div>
       <div class="rowline"><span>Status</span><span>Verbunden ✅ (Stand der Web-Version)</span></div>
       <hr class="sep"><p style="font-size:13px;color:var(--muted)">💬 Direktnachrichten schreibe ich weiter über Muse mit deiner Freigabe – hier im Launcher ist Instagram als Übersicht angelegt.</p></div>
     <div class="card"><span class="badge">🔒 Privat</span><h3 style="margin:8px 0">Bewusst ohne WhatsApp</h3>
@@ -1269,7 +1269,7 @@ function renderLabelMails(){
   }));
 }
 /* ---------- Chats ---------- */
-let chatPartner = 'clemens';
+let chatPartner = 'c';
 function renderChats(c){
   const s = uget('settings', {});
   const bg = BACKGROUNDS[s.chatBg||0] || BACKGROUNDS[0];
@@ -1291,7 +1291,7 @@ function renderChats(c){
         </button>`;
       }).join('')}
       <div class="card" style="margin-top:6px"><h4 style="font-size:14px;margin-bottom:6px">👨‍👦‍👦 Nur ihr drei</h4>
-      <p style="font-size:13px;color:var(--muted)">Die Chats sind nur für Biel, Clemens und Francesco – privat, ohne fremde Kontakte. 🔒</p>
+      <p style="font-size:13px;color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Kontakte. 🔒</p>
       <hr class="sep"><p style="font-size:13px;color:var(--muted)">🎨 Hintergrund und Schriftart stellst du in den Einstellungen unter „Chats" ein.</p></div>
     </div>
     <div class="chat-window">
@@ -1454,7 +1454,7 @@ function setAllgemein(b, s){
   <div class="switchline"><span>🚀 Einrichtungs-Assistenten erneut zeigen</span><button class="btn small ghost" id="agWiz">Öffnen</button></div>
   <div class="switchline"><span>🎂 Geburtsdatum-Fenster (nur Spaß, speichert nichts)</span><button class="btn small ghost" id="agBday">Anzeigen</button></div>
   <h4 class="sub">💡 Verbesserung vorschlagen</h4>
-  <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px">Dein Vorschlag wird gespeichert und für den Versand an Biel vorbereitet (echter E-Mail-Versand läuft über die verknüpfte Version).</p>
+  <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px">Dein Vorschlag wird gespeichert und für den Versand an BCF vorbereitet (echter E-Mail-Versand läuft über die verknüpfte Version).</p>
   <textarea class="inp" id="suggText" rows="4" placeholder="Deine Idee oder Verbesserung …"></textarea>
   <button class="btn" id="suggSend" style="margin-top:9px">📨 Senden</button>
   <div id="suggOk"></div>`;
@@ -1465,7 +1465,7 @@ function setAllgemein(b, s){
     const t = b.querySelector('#suggText').value.trim(); if(!t) return;
     const list = LS.get('suggestions', []); list.push({from: currentUser, text: t, time: new Date().toLocaleString('de-DE')});
     LS.set('suggestions', list);
-    b.querySelector('#suggOk').innerHTML = `<div class="card" style="margin-top:12px"><b>✅ Vorschlag gespeichert</b><p style="font-size:13px;color:var(--muted)">Er wird an Biel weitergegeben, sobald der E-Mail-Versand verbunden ist.</p></div>`;
+    b.querySelector('#suggOk').innerHTML = `<div class="card" style="margin-top:12px"><b>✅ Vorschlag gespeichert</b><p style="font-size:13px;color:var(--muted)">Er wird an BCF weitergegeben, sobald der E-Mail-Versand verbunden ist.</p></div>`;
     b.querySelector('#suggText').value='';
   });
 }
@@ -1567,13 +1567,13 @@ function setToene(b, s){
   ${toneRows('🖱️ Klickton', CLICK_TONES, 'clickTone', s.clickTone||0)}
   ${toneRows('⌨️ Tippton', TYPE_TONES, 'typeTone', s.typeTone||0)}
   <h4 class="sub">💬 Chat-Töne (Benachrichtigung)</h4>
-  <p style="font-size:13px;color:var(--muted)">Eigener Ton, wenn Clemens oder Francesco schreibt – pro Chat getrennt einstellbar.</p>
+  <p style="font-size:13px;color:var(--muted)">Eigener Ton, wenn C oder F schreibt – pro Chat getrennt einstellbar.</p>
   <div class="theme-grid" style="margin-top:8px">
-    <div class="theme-tile"><div class="tn">💬 Clemens</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneClemens||0])}</div><button class="btn small ghost" data-chattone="chatToneClemens" style="margin-top:8px">Ton wechseln & hören</button></div>
-    <div class="theme-tile"><div class="tn">💬 Francesco</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneFrancesco||0])}</div><button class="btn small ghost" data-chattone="chatToneFrancesco" style="margin-top:8px">Ton wechseln & hören</button></div>
+    <div class="theme-tile"><div class="tn">💬 C</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneC||0])}</div><button class="btn small ghost" data-chattone="chatToneC" style="margin-top:8px">Ton wechseln & hören</button></div>
+    <div class="theme-tile"><div class="tn">💬 F</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneF||0])}</div><button class="btn small ghost" data-chattone="chatToneF" style="margin-top:8px">Ton wechseln & hören</button></div>
   </div>
   ${applyBarHTML('Ton-Auswahl noch nicht aktiv')}`;
-  const pend = { clickTone: s.clickTone||0, typeTone: s.typeTone||0, chatToneClemens: s.chatToneClemens||0, chatToneFrancesco: s.chatToneFrancesco||0 };
+  const pend = { clickTone: s.clickTone||0, typeTone: s.typeTone||0, chatToneC: s.chatToneC||0, chatToneF: s.chatToneF||0 };
   b.querySelectorAll('[data-tone]').forEach(t=>t.addEventListener('click', ()=>{
     const [key, ix] = t.dataset.tone.split(':'); pend[key] = +ix;
     if(key==='clickTone') playClick(+ix); else playType(+ix);
@@ -1596,7 +1596,7 @@ function setNotif(b, s){
   <div class="switchline"><span>❗ Prioritäts-Meldungen rot mit Ausrufezeichen zeigen</span><label class="switch"><input type="checkbox" data-nk="notifPrio" ${s.notifPrio?'checked':''}><i></i></label></div>
   <div class="switchline"><span>🔢 Zahlen-Badges an Sidebar und Glocke</span><label class="switch"><input type="checkbox" data-nk="notifBadges" ${s.notifBadges!==false?'checked':''}><i></i></label></div>
   <h4 class="sub">💬 Ton pro Chat</h4>
-  <p style="font-size:13.5px;color:var(--muted)">Clemens: <b>${esc(CHAT_TONES[s.chatToneClemens||0])}</b> · Francesco: <b>${esc(CHAT_TONES[s.chatToneFrancesco||0])}</b><br>Ändern kannst du die Töne unter Einstellungen → Töne.</p>
+  <p style="font-size:13.5px;color:var(--muted)">C: <b>${esc(CHAT_TONES[s.chatToneC||0])}</b> · F: <b>${esc(CHAT_TONES[s.chatToneF||0])}</b><br>Ändern kannst du die Töne unter Einstellungen → Töne.</p>
   <hr class="sep">
   <p style="font-size:13px;color:var(--muted)">🔕 Einzelne Bereiche stummschalten: Rechtsklick auf einen Punkt in der Sidebar (außer Schnellstart).</p>`;
   b.querySelectorAll('[data-nk]').forEach(inp=>inp.addEventListener('change', ()=>{
@@ -1692,30 +1692,30 @@ function setInfo(b, s){
   b.innerHTML = `<h3>ℹ️ Info</h3>
   <div style="text-align:center;margin:12px 0"><img src="assets/logo.png" style="width:84px;height:84px;border-radius:20px" alt="BCF">
     <div style="font-weight:800;font-size:19px;margin-top:8px">BCF-Home — euer Launcher</div>
-    <div style="color:var(--muted);font-size:13px">Ein privater Launcher nur für Biel und Biels Freunde</div>
+    <div style="color:var(--muted);font-size:13px">Ein privater Launcher nur für BCF</div>
     <div style="color:var(--muted);font-size:13px">E-Mails, Labels, Parsberg-Wetter, Schnellstart, Projekte — alles an einem Ort.</div></div>
   <hr class="sep">
   <h4 class="sub">👤 Ersteller</h4>
-  ${row('🧑 Ersteller','Biel, Gabriel De Martino')}
-  ${row('✍️ Made by','Biel (Gabriel)')}
-  ${row('🤝 Gebaut mit','Clemens')}
-  ${row('👥 Mitwirkende','Clemens')}
+  ${row('🧑 Ersteller','BCF')}
+  ${row('✍️ Made by','BCF')}
+  ${row('🤝 Gebaut von','BCF')}
+  ${row('👥 Mitwirkende','BCF')}
   ${row('🔒 Für wen','Nur für Freunde · Privat')}
   <h4 class="sub">📦 App</h4>
   ${row('🏠 Name','BCF-Home')}
   ${row('🔢 Aktuelle Version',VERSION)}
   ${row('🥇 Erste Version','1.0.0')}
   ${row('📅 Erstellt','25. Dezember 2026')}
-  ${row('🎨 Logo & Design','BCF-Logo von Biel freigegeben')}
+  ${row('🎨 Logo & Design','Offizielles BCF-Logo')}
   <h4 class="sub">🔗 Quellen</h4>
-  <div class="rowline"><span>⬇️ Update-Quelle</span><span><a href="https://github.com/bielrgb/BCF-Home/releases" target="_blank" style="color:var(--accent)">GitHub Releases · Biels GitHub</a></span></div>
+  <div class="rowline"><span>⬇️ Update-Quelle</span><span><a href="https://github.com/bielrgb/BCF-Home/releases" target="_blank" style="color:var(--accent)">GitHub Releases · BCF</a></span></div>
   <div class="rowline"><span>🌦️ Wetter-Quelle</span><span><a href="https://open-meteo.com" target="_blank" style="color:var(--accent)">Open-Meteo</a></span></div>
   <div class="rowline"><span>📰 News-Quelle</span><span><a href="https://www.tagesschau.de" target="_blank" style="color:var(--accent)">Tagesschau (RSS)</a></span></div>
   <h4 class="sub">🚫 Bewusst ohne</h4>
   <p style="font-size:13.5px;line-height:1.9;color:#d8cbbd">
   🚫 Kein WhatsApp · 🚫 Keine Zahlungsdaten · 🚫 Kein Server · 🚫 Keine Cloud · 🚫 Keine Werbung · 🚫 Kein Tracking · 🚫 Keine Analyse-Tools · 🚫 Keine Cookies · 🚫 Keine Standortdaten · 🚫 Keine Online-Registrierung · 🚫 Keine Weitergabe von Daten · 🚫 Keine Adminrechte nötig · ✅ Login nur lokal auf dem Gerät</p>
   <hr class="sep">
-  <p style="font-size:12.5px;color:var(--muted)">© 2026 Biel (Gabriel De Martino). Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.</p>`;
+  <p style="font-size:12.5px;color:var(--muted)">© 2026 BCF. Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.</p>`;
 }
 /* =====================================================================
    START
