@@ -228,22 +228,45 @@ select.inp{width:auto}
 .news-big .nb{padding:12px 14px 12px 0}
 .news-big .nt2{font-weight:700;font-size:15px;line-height:1.35}
 .news-big .nm3{color:var(--muted);font-size:12px;margin-top:5px}
+
+/* --- Space-Angleichung: Sidebar-Uhr, Fußzeilen, Kopfbereich, Ordner-Pills, Mail-Karten --- */
+#sideClock{padding:10px 16px 2px;border-top:1px solid var(--border)}
+#sideClock .t{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#sideClock .d{font-size:11.5px;color:var(--muted)}
+.foot-row{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:left;color:var(--text);font-size:14px;width:100%}
+.foot-row:hover{border-color:var(--accent)}
+#sidebarFooter{padding:8px 16px}
+#sidebarFooter .mini{font-size:10px;color:var(--muted)}
+#clockChip .t{font-size:19px}
+.folder-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.fpill{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;font-family:var(--font)}
+.fpill:hover{border-color:var(--accent)}
+.fpill.on{background:var(--accent);color:var(--accent-text);font-weight:700;border-color:var(--accent)}
+.fpill .fc{opacity:.75;font-size:12px}
+.fpill.add{border-style:dashed;color:var(--muted)}
+.fpill.drop{outline:2px solid var(--accent);outline-offset:1px}
+.mail-tip{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.mail-item .from{font-weight:700;color:var(--text);font-size:13.5px}
+.mail-item .mf{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12px;color:var(--muted)}
+.mail-item .star{background:none;border:0;font-size:16px;cursor:pointer;color:var(--muted);padding:0;line-height:1}
+.status-pill{border:0;cursor:pointer;appearance:none;-webkit-appearance:none;text-align:center}
+.status-pill:focus{outline:2px solid var(--accent)}
 @media (max-width:900px){#sidebar{width:210px}.mail-list{width:270px}}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.6</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.7</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.0.6 – Standalone-App (Windows)
+   BCF-Home 1.0.7 – Standalone-App (Windows)
    Ehrlichkeit: Diese App läuft lokal auf dem PC. Mails sind der
    gekennzeichnete Stand vom 23. Dezember 2026 (Live-Abruf aller Mails
    folgt über die verknüpfte Version). News und Wetter werden, wenn
    möglich, live geladen – sonst steht der Stand ehrlich dran.
    ===================================================================== */
-const VERSION = '1.0.6';
+const VERSION = '1.0.7';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -401,15 +424,15 @@ const LABELS = [
   {id:'sonstiges', name:'Sonstiges', icon:'📁'}
 ];
 const MAILS = [
-  {id:'m1', folder:'posteingang', label:'finanzen', from:'Starlink', subject:'Zahlung fehlgeschlagen', time:'22.12.2026, 00:19', unread:false,
+  {id:'m1', folder:'posteingang', label:'finanzen', from:'Starlink', addr:'no-reply@starlink.com', subject:'Zahlung fehlgeschlagen', time:'22.12.2026, 00:19', unread:false,
    preview:'Ihre Zahlung konnte nicht verarbeitet werden …',
    body:'Hallo,\n\nIhre Zahlung in Höhe von 75,01 € ist fehlgeschlagen.\nGrund laut Starlink: Die verwendete Zahlungsmethode (Karte) wird nicht unterstützt.\n\nBitte aktualisieren Sie Ihre Zahlungsmethode in Ihrem Starlink-Konto.\n\nIhr Starlink-Team',
    wichtigste:[['💶 Betrag','75,01 €'],['❌ Grund','Karte wird nicht unterstützt'],['📅 Abrechnungszeitraum','startet am 28.']]},
-  {id:'m2', folder:'posteingang', label:'behoerden', from:'AOK Bayern', subject:'Eingangsbestätigung Ihrer E-Mail', time:'23.12.2026, 07:13', unread:false,
+  {id:'m2', folder:'posteingang', label:'behoerden', from:'AOK Bayern', addr:'–', subject:'Eingangsbestätigung Ihrer E-Mail', time:'23.12.2026, 07:13', unread:false,
    preview:'Wir haben Ihre E-Mail erhalten …',
    body:'Sehr geehrter Herr B,\n\nwir haben Ihre E-Mail erhalten und bestätigen Ihnen hiermit den Eingang. Ihre Anfrage zur Prüfung und Neuberechnung wird bearbeitet.\n\nMit freundlichen Grüßen\nIhre AOK Bayern',
    wichtigste:[['📌 Status','Eingang bestätigt'],['⏳ Offen','Inhaltliche Antwort steht noch aus']]},
-  {id:'m3', folder:'posteingang', label:'behoerden', from:'AOK Bayern', subject:'Ihre Ersatzbescheinigung wurde versandt', time:'23.12.2026, 13:30', unread:false,
+  {id:'m3', folder:'posteingang', label:'behoerden', from:'AOK Bayern', addr:'–', subject:'Ihre Ersatzbescheinigung wurde versandt', time:'23.12.2026, 13:30', unread:false,
    preview:'Wir haben die gewünschte Bescheinigung an Sie versandt …',
    body:'Sehr geehrter Herr B,\n\nwir haben die gewünschte Bescheinigung an Sie versandt. Sie erhalten diese in den nächsten Tagen per Post.\n\nMit freundlichen Grüßen\nIhre AOK Bayern',
    wichtigste:[['✉️ Versand','Per Briefpost'],['⏳ Status','Ankunft noch offen'],['🩺 Wofür','Arztbesuch']]}
@@ -694,19 +717,24 @@ let currentView = 'start';
 let bellOpen = false;
 function defaultNav(){
   return [
+    {id:'chats', icon:'💬', text:'Chats', drag:true},
     {id:'email', icon:'✉️', text:'E-Mail', drag:true},
     {id:'labels', icon:'🏷️', text:'E-Mail Labels', drag:true},
-    {id:'chats', icon:'💬', text:'Chats', drag:true},
     {id:'instagram', icon:'📸', text:'Instagram', drag:true},
     {id:'schnellstart', icon:'⚡', text:'Schnellstart', drag:true},
-    {id:'projekte', icon:'📂', text:'Projekte', drag:true},
-    {id:'wetter', icon:'🌦️', text:'Wetter', drag:true}
+    {id:'wetter', icon:'🌦️', text:'Wetter', drag:true},
+    {id:'projekte', icon:'📂', text:'Projekte', drag:true}
   ];
 }
 function enterApp(userId){
   currentUser = userId;
   clearInterval(layerClockTimer);
   if(!uget('settings', null)) uset('settings', { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:0, chatFont:'Atkinson Hyperlegible' });
+  if(LS.get('navVersion', 1) < 2){
+    const nn = defaultNav();
+    uget('ownPoints', []).forEach(p=>{ if(!nn.some(n=>n.id===p.id)) nn.push({id:p.id, icon:'⭐', text:p.name, drag:true, own:true}); });
+    uset('nav', nn); LS.set('navVersion', 2);
+  }
   if(!uget('nav', null)) uset('nav', defaultNav());
   if(!uget('ownPoints', null)) uset('ownPoints', []);
   if(!uget('mailState', null)) uset('mailState', {});
@@ -728,7 +756,7 @@ function defaultProjects(){
     {id:'bcv1', name:'BC V1 Mod Menü', folder:'Gaming', status:'läuft', partner:'C', feature:'Skip Mission läuft einwandfrei (bestätigt 25.12.2026)', fixed:true,
      history:[['25.12.2026','Skip Mission offiziell – im Spiel bestätigt ✅'],['25.12.2026','Peilsender-Diagnose als Test-Asi (nur Diagnose)'],['24.12.2026','Teleport-Reihenfolge im Hauptmenü geändert']]},
     {id:'bcf', name:'BCF-Home Launcher', folder:'Apps', status:'läuft', partner:'C', feature:'Version '+VERSION+' – Windows-App mit GitHub-Updates', fixed:true,
-     history:[['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
+     history:[['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
   ];
 }
 function defaultNotifs(){
@@ -789,31 +817,31 @@ function renderShell(){
   root.innerHTML = `
   <div id="appShell">
     <aside id="sidebar">
-      <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}</div><div class="st">● angemeldet</div></div></div>
+      <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}</div><div class="st">● Angemeldet</div></div></div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
         <div id="navList"></div>
-        <div id="ownBox"><h4>➕ Eigenen Punkt hinzufügen</h4>
+        <div id="ownBox"><h4>Eigene Punkte</h4>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Eigene Bereiche anlegen – sie erscheinen oben in der Liste und lassen sich wie alles ziehen.</p>
           <input class="inp" id="ownName" placeholder="Name, z. B. Musik" style="margin-bottom:7px">
-          <button class="btn small" id="ownAdd" style="width:100%">Hinzufügen</button>
+          <button class="btn small" id="ownAdd" style="width:100%">+ Eigenen Punkt hinzufügen</button>
         </div>
       </div>
-      <div id="sidebarFooter">
-        <div class="foot-btns">
-          <button class="btn ghost small" id="btnSettings">⚙️ Einstellungen</button>
-          <button class="btn ghost small" id="btnLogout">🚪 Abmelden</button>
-        </div>
-        <div class="mini">BCF-Home · ${VERSION}</div>
+      <div id="sideClock"><div class="t" id="sideClockT">--:--:--</div><div class="d" id="sideClockD"></div></div>
+      <div style="padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px">
+        <button class="foot-row" id="btnSettings">⚙️ Einstellungen</button>
+        <button class="foot-row" id="btnLogout">🚪 Abmelden</button>
       </div>
+      <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span></div>
     </aside>
     <main id="main">
       <div id="topbar">
         <div id="newsCarousel" class="hidden"><img id="ncImg" alt=""><div class="nt"><div class="nh" id="ncHead">News werden geladen …</div><div class="nm2" id="ncMeta"></div></div><button class="btn small ghost" id="ncRefresh" title="Aktualisieren">🔄</button></div>
         <div style="flex:1" id="topSpacer"></div>
-        <div id="weatherChip" title="Wetter aktualisieren"><span style="font-size:20px" id="wcIcon">🌦️</span><div><div class="wt" id="wcTemp">–°</div><div class="wd" id="wcDesc">Parsberg lädt …</div></div></div>
-        <div id="clockChip"><div class="t" id="mainClock">--:--:--</div><div class="d" id="mainDate"></div></div>
-        <button class="icon-btn" id="bellBtn">🔔<span class="bdg hidden" id="bellBadge">0</span></button>
         <img id="logoFixed" src="assets/logo.png" alt="BCF">
+        <button class="icon-btn" id="bellBtn">🔔<span class="bdg hidden" id="bellBadge">0</span></button>
+        <div id="clockChip"><div class="t" id="mainClock">--:--:--</div><div class="d" id="mainDate"></div></div>
+        <div id="weatherChip" title="Wetter aktualisieren"><span style="font-size:20px" id="wcIcon">🌦️</span><div><div class="wt" id="wcTemp">–° · Parsberg</div><div class="wd" id="wcDesc">Parsberg lädt …</div></div><span style="color:var(--muted);font-size:14px">🔄</span></div>
       </div>
       <div id="content"></div>
     </main>
@@ -822,8 +850,8 @@ function renderShell(){
   <div id="ctxMenu" class="hidden"></div>`;
   renderNav();
   updateBellBadge();
-  const tick = ()=>nowClock($('#mainClock'), $('#mainDate'));
-  tick(); setInterval(tick, 1000);
+  const tick = ()=>{ nowClock($('#mainClock'), $('#mainDate')); nowClock($('#sideClockT'), $('#sideClockD')); };
+  tick(); clearInterval(window._bcfClock); window._bcfClock = setInterval(tick, 1000);
   document.querySelector('[data-nav="start"]').addEventListener('click', ()=>go('start'));
   $('#btnSettings').addEventListener('click', ()=>go('settings'));
   $('#btnLogout').addEventListener('click', ()=>{ currentUser=null; showLogin(); });
@@ -882,7 +910,7 @@ function go(view){
   $('#topSpacer').classList.toggle('hidden', showNews);
   const c = $('#content');
   if(view==='start') renderStart(c);
-  else if(view==='email') renderMail(c, 'posteingang');
+  else if(view==='email') renderMail(c);
   else if(view==='labels') renderLabels(c);
   else if(view==='chats') renderChats(c);
   else if(view==='instagram') renderInstagram(c);
@@ -890,7 +918,7 @@ function go(view){
   else if(view==='projekte') renderProjekte(c);
   else if(view==='wetter') renderWetter(c);
   else if(view.startsWith('settings')) renderSettings(c, view.replace('settings-','').replace('settings','allgemein') || 'allgemein');
-  else if(view.startsWith('own_')) { c.innerHTML = `<h2 class="vt">⭐ ${esc((uget('ownPoints',[]).find(p=>'own_'+p.id===view)||{}).name || 'Eigener Punkt')}</h2><p class="vsub">Dein eigener Bereich – hier kannst du später Inhalte ablegen.</p><div class="card"><p>📝 Noch leer. Dieser Punkt gehört dir – du hast ihn selbst angelegt.</p></div>`; }
+  else if(view.startsWith('own_')) { c.innerHTML = `<h2 class="vt">⭐ ${esc((uget('ownPoints',[]).find(p=>p.id===view||'own_'+p.id===view)||{}).name || 'Eigener Punkt')}</h2><p class="vsub">Dein eigener Bereich – hier kannst du später Inhalte ablegen.</p><div class="card"><p>📝 Noch leer. Dieser Punkt gehört dir – du hast ihn selbst angelegt.</p></div>`; }
   else renderStart(c);
   playClick(uget('settings',{}).clickTone||0);
 }
@@ -964,7 +992,7 @@ async function loadWeather(manual){
   }catch(e){
     WEATHER = { temp:8, desc:'Nieselregen / neblig', icon:'🌦️', hum:95, wind:10, windDir:'W', live:false, stand:'25.12.2026 abends' };
   }
-  if(chipT){ chipT.textContent = WEATHER.temp+'°C'; chipD.innerHTML = 'Parsberg · '+WEATHER.desc+'<br>Stand: '+WEATHER.stand+(WEATHER.live?' (live)':''); chipI.textContent = WEATHER.icon; }
+  if(chipT){ chipT.textContent = WEATHER.temp+'° · Parsberg'; chipD.textContent = WEATHER.desc+' · Stand: '+WEATHER.stand+(WEATHER.live?' (live)':''); chipI.textContent = WEATHER.icon; }
   if(manual) toast(WEATHER.live? '🌦️ Wetter aktualisiert (live)' : '🌦️ Kein Live-Abruf möglich – Stand wird gezeigt');
   if(currentView==='wetter') renderWetter($('#content'));
 }
@@ -1087,67 +1115,211 @@ function renderInstagram(c){
   </div>`;
 }
 /* ---------- E-Mail ---------- */
-let mailFolder = 'posteingang', openMailId = null;
+let mailFilter = 'alle', openMailId = null, mailSearch = '';
 const FOLDERS = [['posteingang','📥 Posteingang'],['wichtig','⭐ Wichtig'],['gesendet','📤 Gesendet'],['archiv','🗄️ Archiv'],['spam','🚫 Spam'],['papierkorb','🗑️ Papierkorb']];
+const PILLS = [['alle','Alle'],['ungelesen','Ungelesen'],['favoriten','Favoriten'],['papierkorb','Papierkorb'],['archiv','Archiv'],['spam','Spam'],['gesendet','Gesendet'],['wichtig','Wichtig'],['entwuerfe','Entwürfe']];
+function folderName(id){
+  const f = FOLDERS.find(x=>x[0]===id); if(f) return f[1];
+  const o = uget('ownFolders',[]).find(x=>x.id===id); return o? '📁 '+o.name : '📥 Posteingang';
+}
 function mailState(id){ return uget('mailState',{})[id] || {}; }
 function setMailState(id, patch){ const st = uget('mailState',{}); st[id] = Object.assign({}, st[id]||{}, patch); uset('mailState', st); }
 function isRead(m){ const st = mailState(m.id); return st.read!==undefined? st.read : !m.unread; }
 function statusPill(m){
   const st = mailState(m.id); const key = st.status||'none';
-  const f = MAIL_STATUSES.find(s=>s[0]===key); if(!f||key==='none') return '';
-  return `<span class="pill ${f[2]}">${f[1]}</span>`;
+  const f = MAIL_STATUSES.find(s=>s[0]===key);
+  if(f && key!=='none') return `<span class="pill ${f[2]}">${f[1]}</span>`;
+  if(!isRead(m)) return `<span class="pill orange">● Neu</span>`;
+  return '';
 }
-function renderMail(c, folder){
-  mailFolder = folder || mailFolder;
+function pillClassFor(m){
+  const st = mailState(m.id);
+  if(st.status && st.status!=='none'){ const f = MAIL_STATUSES.find(s=>s[0]===st.status); return f? f[2] : 'grau'; }
+  return isRead(m)? 'grau' : 'orange';
+}
+function statusOptionsHTML(m){
+  const st = mailState(m.id);
+  const cur = (st.status && st.status!=='none')? st.status : (!isRead(m)? 'neu' : 'none');
+  let opts = '';
+  if(cur==='neu') opts += `<option value="neu" selected>● Neu</option>`;
+  opts += MAIL_STATUSES.map(s=>`<option value="${s[0]}" ${cur===s[0]?'selected':''}>${s[1]}</option>`).join('');
+  return opts;
+}
+function pillCount(id){
+  if(id==='alle') return MAILS.length;
+  if(id==='ungelesen') return MAILS.filter(m=>!isRead(m)).length;
+  if(id==='favoriten') return MAILS.filter(m=>mailState(m.id).fav).length;
+  if(id==='entwuerfe') return uget('drafts',[]).length;
+  return MAILS.filter(m=>m.folder===id).length;
+}
+function allPills(){ return PILLS.concat(uget('ownFolders',[]).map(f=>[f.id, f.name])); }
+function pillsHTML(){
+  return allPills().map(p=>`<button class="fpill ${mailFilter===p[0]?'on':''}" data-pill="${p[0]}">${esc(p[1])} <span class="fc">${pillCount(p[0])}</span></button>`).join('')
+    + `<button class="fpill add" id="ownFolderAdd">+ Eigener Ordner</button>`;
+}
+function bindPills(scope){
+  scope.querySelectorAll('[data-pill]').forEach(b=>{
+    b.addEventListener('click', ()=>{ mailFilter = b.dataset.pill; openMailId = null; renderMail($('#content')); });
+    b.addEventListener('dragover', e=>{ e.preventDefault(); b.classList.add('drop'); });
+    b.addEventListener('dragleave', ()=>b.classList.remove('drop'));
+    b.addEventListener('drop', e=>{
+      e.preventDefault(); b.classList.remove('drop');
+      const mid = e.dataTransfer.getData('text/plain'); const m = MAILS.find(x=>x.id===mid); if(!m) return;
+      const target = b.dataset.pill;
+      if(target==='favoriten'){ setMailState(mid,{fav:true}); toast('⭐ Als Favorit markiert'); }
+      else if(target==='ungelesen'){ setMailState(mid,{read:false}); toast('📩 Als ungelesen markiert'); }
+      else if(target==='alle'||target==='entwuerfe'){ return; }
+      else { m.folder = target; toast('📁 Mail nach „'+folderName(target).replace(/^\S+ /,'')+'" verschoben'); }
+      renderMail($('#content'));
+    });
+  });
+  const add = scope.querySelector('#ownFolderAdd');
+  if(add) add.addEventListener('click', openOwnFolderModal);
+}
+function openOwnFolderModal(){
+  const wrap = document.createElement('div'); wrap.className='modal-wrap';
+  wrap.innerHTML = `<div class="card"><span class="badge">📁 Eigener Ordner</span>
+    <h3 style="margin:10px 0">Neuen Ordner anlegen</h3>
+    <label class="lbl">Name des Ordners</label>
+    <input class="inp" id="ofName" placeholder="z. B. Rechnungen">
+    <hr class="sep"><div style="display:flex;gap:9px"><button class="btn" id="ofSave" style="flex:1">💾 Anlegen</button><button class="btn ghost" id="ofCancel" style="flex:1">Abbrechen</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#ofCancel').addEventListener('click', ()=>wrap.remove());
+  wrap.querySelector('#ofSave').addEventListener('click', ()=>{
+    const name = wrap.querySelector('#ofName').value.trim(); if(!name) return;
+    const list = uget('ownFolders', []); list.push({id:'ownf_'+Date.now(), name});
+    uset('ownFolders', list); wrap.remove(); renderMail($('#content')); toast('📁 Ordner „'+name+'" angelegt');
+  });
+}
+function filteredMails(){
+  let list = MAILS.slice();
+  if(mailFilter==='ungelesen') list = list.filter(m=>!isRead(m));
+  else if(mailFilter==='favoriten') list = list.filter(m=>mailState(m.id).fav);
+  else if(mailFilter!=='alle') list = list.filter(m=>m.folder===mailFilter);
+  if(mailSearch){ const q = mailSearch.toLowerCase(); list = list.filter(m=>(m.from+' '+m.subject+' '+m.preview).toLowerCase().includes(q)); }
+  return list;
+}
+function renderMail(c){
   const greet = greetingFor(displayName(currentUser));
-  const list = MAILS.filter(m=>m.folder===mailFolder);
   c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
-  <p class="vsub">✉️ E-Mail · Alle Mails & alle Labels aus diesem Stand geladen (auch die älteren) · Stand: ${MAIL_STAND} · Live-Abruf aller Mails folgt über die verknüpfte Version</p>
-  <div style="display:flex;gap:9px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
-    <select class="inp" id="folderSel">${FOLDERS.map(f=>`<option value="${f[0]}" ${f[0]===mailFolder?'selected':''}>${f[1]}</option>`).join('')}</select>
-    <button class="btn small" id="mailRefresh">🔄 Mails aktualisieren</button>
-    <button class="btn small ghost" id="mailCompose">✍️ Schreiben</button>
-  </div>
-  <div class="mail-layout">
-    <div class="mail-list" id="mailList">
-      ${list.length? list.map(m=>mailItemHTML(m)).join('') : '<div class="card"><p>📭 Keine Mails in diesem Ordner (Stand '+MAIL_STAND+').</p></div>'}
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+    <div><h3 style="font-size:19px">✉️ E-Mail</h3>
+    <p class="vsub" style="margin-bottom:0">Alle Mails &amp; alle Labels aus diesem Stand geladen (auch die älteren) · Stand: ${MAIL_STAND} · Live-Abruf aller Mails folgt über die verknüpfte Version</p></div>
+    <div style="display:flex;gap:9px;flex:none">
+      <button class="btn small ghost" id="mailRefresh">🔄 Mails aktualisieren</button>
+      <button class="btn small" id="mailNew">✉️ Neue E-Mail</button>
     </div>
+  </div>
+  <input class="inp" id="mailSearch" placeholder="🔍 Mails durchsuchen …" value="${esc(mailSearch)}" style="margin:14px 0 12px">
+  <div class="folder-pills" id="folderPills">${pillsHTML()}</div>
+  <p class="mail-tip">Tipp: Mail-Karte mit der Maus auf einen Ordner oder auf „Favoriten" ziehen – oder in der geöffneten Mail unten zuordnen.</p>
+  <div class="mail-layout">
+    <div class="mail-list" id="mailList">${mailListHTML()}</div>
     <div class="mail-read" id="mailRead"><div class="card"><p>👈 Wähle links eine E-Mail aus.</p></div></div>
   </div>
   <div id="composeWrap"></div>`;
-  c.querySelector('#folderSel').addEventListener('change', e=>renderMail(c, e.target.value));
   c.querySelector('#mailRefresh').addEventListener('click', ()=>{
     toast('🔄 Stand wird neu geladen …');
-    setTimeout(()=>{ renderMail(c, mailFolder); toast('✅ Mails aktualisiert (Stand '+MAIL_STAND+')'); }, 500);
+    setTimeout(()=>{ renderMail(c); toast('✅ Mails aktualisiert (Stand '+MAIL_STAND+')'); }, 500);
   });
-  c.querySelector('#mailCompose').addEventListener('click', ()=>openCompose());
-  bindMailItems(c);
-  if(openMailId && list.some(m=>m.id===openMailId)) openMail(openMailId);
+  c.querySelector('#mailNew').addEventListener('click', ()=>openCompose());
+  c.querySelector('#mailSearch').addEventListener('input', e=>{ mailSearch = e.target.value; renderMailListOnly(); refreshPills(); });
+  bindPills(c);
+  bindMailList(c);
+  if(openMailId && MAILS.some(m=>m.id===openMailId)) openMail(openMailId);
+}
+function refreshPills(){
+  const wrap = $('#folderPills'); if(!wrap) return;
+  wrap.innerHTML = pillsHTML(); bindPills(wrap);
+}
+function mailListHTML(){
+  if(mailFilter==='entwuerfe'){
+    const drafts = uget('drafts',[]);
+    if(!drafts.length) return '<div class="card"><p>📭 Noch keine Entwürfe. Über „Neue E-Mail" schreibst du einen – er wird lokal als Entwurf gespeichert.</p></div>';
+    return drafts.map((d,i)=>`<div class="mail-item" data-draft="${i}">
+      <div class="mh"><span class="from">✍️ Entwurf</span><span>${esc(d.time||'')}</span></div>
+      <div class="ms">${esc(d.subj||'(kein Betreff)')}</div>
+      <div class="mp">${esc(d.body||'')}</div>
+      <div class="mf"><span>An: ${esc(d.to||'–')}</span><span></span></div></div>`).join('');
+  }
+  const list = filteredMails();
+  if(!list.length) return '<div class="card"><p>📭 Keine Mails hier (Stand '+MAIL_STAND+').</p></div>';
+  return list.map(m=>mailItemHTML(m)).join('');
 }
 function mailItemHTML(m){
-  return `<button class="mail-item ${isRead(m)?'':'unread'} ${openMailId===m.id?'sel':''}" data-mail="${m.id}">
-    <div class="mh"><span>${esc(m.from)}</span><span>${esc(m.time)}</span></div>
-    <div class="ms">${mailState(m.id).fav?'⭐ ':''}${esc(m.subject)}</div>
+  const st = mailState(m.id);
+  return `<div class="mail-item ${isRead(m)?'':'unread'} ${openMailId===m.id?'sel':''}" data-mail="${m.id}" draggable="true">
+    <div class="mh"><span class="from">${esc(m.from)}</span>
+      <select class="status-pill pill ${pillClassFor(m)}" data-status-for="${m.id}" title="Status ändern">${statusOptionsHTML(m)}</select></div>
+    <div class="ms">${esc(m.subject)}</div>
     <div class="mp">${esc(m.preview)}</div>
-    <div style="margin-top:5px">${statusPill(m)}</div></button>`;
+    <div class="mf"><span>${esc(m.time)}</span><button class="star" data-fav-for="${m.id}" title="Favorit">${st.fav?'⭐':'☆'}</button></div>
+  </div>`;
 }
-function bindMailItems(scope){
-  scope.querySelectorAll('[data-mail]').forEach(b=>b.addEventListener('click', ()=>openMail(b.dataset.mail)));
+function bindMailList(scope){
+  const list = scope.querySelector('#mailList') || scope;
+  list.querySelectorAll('[data-mail]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      if(e.target.closest('[data-status-for]') || e.target.closest('[data-fav-for]')) return;
+      openMail(el.dataset.mail);
+    });
+    el.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', el.dataset.mail); });
+  });
+  list.querySelectorAll('[data-status-for]').forEach(sel=>{
+    sel.addEventListener('click', e=>e.stopPropagation());
+    sel.addEventListener('change', ()=>{
+      const id = sel.dataset.statusFor, v = sel.value;
+      if(v==='neu'){ /* bleibt ungelesen */ }
+      else if(v==='ungelesen'){ setMailState(id,{status:'none', read:false}); }
+      else if(v==='none'){ setMailState(id,{status:'none'}); }
+      else { setMailState(id,{status:v, read:true}); }
+      renderNav(); renderMailListOnly(); refreshPills();
+      if(openMailId===id) openMail(id);
+    });
+  });
+  list.querySelectorAll('[data-fav-for]').forEach(btn=>btn.addEventListener('click', e=>{
+    e.stopPropagation();
+    setMailState(btn.dataset.favFor, {fav: !mailState(btn.dataset.favFor).fav});
+    renderMailListOnly(); refreshPills();
+    if(openMailId===btn.dataset.favFor) openMail(btn.dataset.favFor);
+  }));
+  list.querySelectorAll('[data-draft]').forEach(el=>el.addEventListener('click', ()=>openDraft(+el.dataset.draft)));
+}
+function renderMailListOnly(){
+  const list = document.querySelector('#mailList'); if(!list) return;
+  list.innerHTML = mailListHTML();
+  bindMailList(list);
+}
+function openDraft(i){
+  const d = uget('drafts',[])[i]; if(!d) return;
+  const box = $('#mailRead'); if(!box) return;
+  box.innerHTML = `<div class="card">
+    <span class="badge">✍️ Entwurf</span>
+    <h3 style="font-size:19px;margin:10px 0 4px">${esc(d.subj||'(kein Betreff)')}</h3>
+    <div class="rowline"><span>An</span><span>${esc(d.to||'–')}</span></div>
+    <div class="rowline"><span>Gespeichert</span><span>${esc(d.time||'–')}</span></div>
+    <hr class="sep">
+    <p style="white-space:pre-wrap;line-height:1.6;font-size:14px">${esc(d.body||'')}</p>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:12px">💾 Lokaler Entwurf auf diesem PC – kein echter Versand aus dieser App.</p>
+  </div>`;
 }
 function openMail(id){
   openMailId = id;
   const m = MAILS.find(x=>x.id===id); if(!m) return;
-  setMailState(id, {read:true}); renderNav();
-  document.querySelectorAll('[data-mail]').forEach(b=>b.classList.toggle('sel', b.dataset.mail===id));
+  setMailState(id, {read:true}); renderNav(); refreshPills();
+  document.querySelectorAll('#mailList [data-mail]').forEach(b=>b.classList.toggle('sel', b.dataset.mail===id));
   const box = $('#mailRead'); if(!box) return;
   const st = mailState(id);
   box.innerHTML = `<div class="card">
-    <span class="badge">✉️ E-Mail</span>
-    <h3 style="font-size:19px;margin:10px 0 4px">${esc(m.subject)}</h3>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+      <h3 style="font-size:20px;line-height:1.3">${esc(m.subject)}</h3>
+      <div style="flex:none;padding-top:3px">${statusPill(m)}</div>
+    </div>
     <div class="rowline"><span>Von</span><span>${esc(m.from)}</span></div>
+    <div class="rowline"><span>Adresse</span><span>${esc(m.addr||'–')}</span></div>
     <div class="rowline"><span>Datum</span><span>${esc(m.time)}</span></div>
-    <div class="rowline"><span>Label</span><span>${esc((LABELS.find(l=>l.id===m.label)||{}).name||'–')}</span></div>
+    <div class="rowline"><span>Ordner</span><span>${esc(folderName(m.folder))}</span></div>
     <div class="wichtigste"><h4>📌 Das Wichtigste</h4>
       ${m.wichtigste.map(w=>`<div class="rowline"><span>${w[0]}</span><span>${esc(w[1])}</span></div>`).join('')}
     </div>
@@ -1166,22 +1338,17 @@ function openMail(id){
     </div>
     <div id="moveBox" class="hidden" style="margin-top:10px">
       <label class="lbl">In diesen Ordner verschieben:</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">${FOLDERS.map(f=>`<button class="btn small ghost" data-move="${f[0]}">${f[1]}</button>`).join('')}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${FOLDERS.concat(uget('ownFolders',[]).map(f=>[f.id,'📁 '+f.name])).map(f=>`<button class="btn small ghost" data-move="${f[0]}">${f[1]}</button>`).join('')}</div>
     </div>
   </div>`;
-  box.querySelector('#mailStatusSel').addEventListener('change', e=>{ setMailState(id,{status:e.target.value}); openMail(id); renderMailListOnly(); });
-  box.querySelector('#maFav').addEventListener('click', ()=>{ setMailState(id,{fav:!mailState(id).fav}); openMail(id); renderMailListOnly(); });
-  box.querySelector('#maUnread').addEventListener('click', ()=>{ setMailState(id,{read:false}); renderNav(); openMail(id); renderMailListOnly(); });
+  box.querySelector('#mailStatusSel').addEventListener('change', e=>{ setMailState(id,{status:e.target.value}); openMail(id); renderMailListOnly(); refreshPills(); });
+  box.querySelector('#maFav').addEventListener('click', ()=>{ setMailState(id,{fav:!mailState(id).fav}); openMail(id); renderMailListOnly(); refreshPills(); });
+  box.querySelector('#maUnread').addEventListener('click', ()=>{ setMailState(id,{read:false}); renderNav(); openMail(id); renderMailListOnly(); refreshPills(); });
   box.querySelector('#maReply').addEventListener('click', ()=>openCompose(m));
   box.querySelector('#maMove').addEventListener('click', ()=>box.querySelector('#moveBox').classList.toggle('hidden'));
   box.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click', ()=>{
     m.folder = b.dataset.move; toast('📁 Mail verschoben'); openMailId=null; go('email');
   }));
-}
-function renderMailListOnly(){
-  const list = document.querySelector('#mailList'); if(!list) return;
-  list.innerHTML = MAILS.filter(m=>m.folder===mailFolder).map(m=>mailItemHTML(m)).join('');
-  bindMailItems(list);
 }
 function openCompose(replyTo){
   const w = $('#composeWrap'); if(!w) return;
@@ -1197,7 +1364,7 @@ function openCompose(replyTo){
   w.querySelector('#compX').addEventListener('click', ()=>{ w.innerHTML=''; });
   w.querySelector('#compSave').addEventListener('click', ()=>{
     const drafts = uget('drafts', []); drafts.push({to:$('#compTo').value, subj:$('#compSubj').value, body:$('#compBody').value, time:new Date().toLocaleString('de-DE')});
-    uset('drafts', drafts); w.innerHTML=''; toast('💾 Entwurf lokal gespeichert');
+    uset('drafts', drafts); w.innerHTML=''; toast('💾 Entwurf lokal gespeichert'); refreshPills();
   });
   w.querySelector('#compBody').addEventListener('input', ()=>playType(uget('settings',{}).typeTone||0));
 }
