@@ -1,0 +1,36 @@
+name: Windows-Installer bauen
+
+# Läuft, sobald ein Versions-Tag wie v1.0.0 (oder v1.0.1, v1.0.2 …)
+# gepusht wird. Der Installer wird gebaut und ans GitHub-Release gehängt.
+# Die installierte App findet das Update danach über electron-updater.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v4
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Pakete installieren
+        run: npm install
+
+      - name: Bilddateien aus Base64-Kopien erstellen (Logo und Icon)
+        run: node scripts/prepare-assets.js
+
+      - name: Installer bauen und ans Release hängen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win --publish always
