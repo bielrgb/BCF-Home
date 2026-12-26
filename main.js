@@ -1141,7 +1141,9 @@ ipcMain.handle('backend:setSuggestionState', async (_e, args) => {
      das im Log vermerkt (offener Punkt, kein Klartext auf der Platte).
    - Tokens werden NIEMALS geloggt. Ins Log kommen nur Adresse,
      Zeitraum, Trefferzahlen und Fehlergründe von Google.
-   - Die Client-ID kommt aus gmail-config.json (siehe GOOGLE-SETUP.md).
+   - Die Client-ID kommt seit 1.2.0 normalerweise aus dem
+     Einrichtungs-Assistenten (verschlüsselt im Nutzerordner,
+     loadGmailConfig) – die gmail-config.json bleibt Rückfall.
      Solange sie leer ist, meldet die App ehrlich „Gmail noch nicht
      eingerichtet" – es wird nichts vorgetäuscht.
    ===================================================================== */
