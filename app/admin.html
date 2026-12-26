@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>BCF-Home · Admin Panel</title>
+<style>
+  :root{
+    --bg:#16181a; --surface:#1f2225; --surface2:#282c30; --border:#3a3f45;
+    --text:#f0f1f2; --muted:#9aa1a8; --accent:#ff7a1a; --accent-text:#1c130a;
+    --green:#3ecf6f; --red:#ff5252; --yellow:#f5b301;
+    --font:'Atkinson Hyperlegible','Segoe UI',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);padding:26px 28px;font-size:15px}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+  .head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .head img{width:46px;height:46px;border-radius:12px}
+  .head h1{font-size:22px}
+  .sub{color:var(--muted);font-size:13.5px;margin-bottom:22px;line-height:1.55}
+  .btn{background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:9px 15px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:var(--font)}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+  .btn.ghost:hover{background:var(--surface2)}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn.small{padding:6px 11px;font-size:12.5px;border-radius:8px}
+  .card{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:20px 22px;margin-bottom:18px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .card h3{font-size:17px;margin-bottom:4px}
+  .rowline{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:5px 0}
+  .rowline span:first-child{color:var(--muted)}
+  .rowline span:last-child{font-weight:600;text-align:right}
+  .sep{border:0;border-top:1px solid var(--border);margin:12px 0}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .dev{font-size:13px;padding:7px 10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;margin-top:6px;display:flex;justify-content:space-between;gap:10px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--surface2);border:1px solid var(--border)}
+  .pill.red{background:var(--red);color:#fff;border-color:var(--red)}
+  .pill.green{background:var(--green);color:#0c2416;border-color:var(--green)}
+  .sugg{padding:11px 12px;border:1px solid var(--border);border-radius:11px;margin-top:9px;background:var(--bg)}
+  .sugg .meta{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:11px 18px;z-index:99;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+  .denied{text-align:center;padding:60px 20px;color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="head">
+    <img src="assets/logo.png" alt="BCF">
+    <h1>🛡️ Admin Panel</h1>
+    <span style="flex:1"></span>
+    <button class="btn ghost" id="refreshBtn">🔄 Aktualisieren</button>
+  </div>
+  <p class="sub">Nur für den Administrator (Konto B). Hier siehst du alle vier Konten, ihre Geräte und letzten Aktivitäten – und kannst Passwörter/Einstellungen zurücksetzen oder ein Konto aus allen Logins werfen. Alles läuft über den Server und wird dort zusätzlich geprüft. 🔒</p>
+  <div id="content"><p style="color:var(--muted)">⏳ Daten werden vom Server geladen …</p></div>
+
+<script>
+  const $ = (s)=>document.querySelector(s);
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function toast(msg){
+    const t = document.createElement('div'); t.className='toast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(()=>t.remove(), 3400);
+  }
+  const STATUS = {
+    online:   ['#3ecf6f','Online'],
+    away:     ['#f5b301','Abwesend'],
+    busy:     ['#ff5252','Beschäftigt'],
+    invisible:['#8d8172','Unsichtbar']
+  };
+  function statusOf(p){
+    if(!p) return ['#8d8172','Offline',''];
+    const seen = new Date(p.last_seen_at).getTime();
+    const fresh = Date.now() - seen < 70 * 1000;
+    if(!fresh || p.manual_status === 'invisible') return ['#8d8172','Offline', 'Zuletzt gesehen: ' + new Date(p.last_seen_at).toLocaleString('de-DE')];
+    const st = STATUS[p.manual_status] || STATUS.online;
+    return [st[0], st[1], 'Aktiv'];
+  }
+  const NAMES = { b:'B', c:'C', f:'F', edin:'E' };
+
+  async function load(){
+    const box = $('#content');
+    if(!window.bcfAPI || !window.bcfAPI.backend){ box.innerHTML = '<div class="denied">❌ Keine Verbindung zur App-Shell.</div>'; return; }
+    const r = await window.bcfAPI.backend.adminData();
+    if(!r.ok){ box.innerHTML = '<div class="denied">🔒 ' + esc(r.error || 'Kein Zugriff') + '<br><span style="font-size:13px">Dieses Fenster ist nur im Konto des Administrators verfügbar.</span></div>'; return; }
+    const presBy = {}; (r.presence||[]).forEach(p=>presBy[p.account_id]=p);
+    const devBy = {}; (r.devices||[]).forEach(d=>{ (devBy[d.account_id] = devBy[d.account_id] || []).push(d); });
+    const setBy = {}; (r.settingsMeta||[]).forEach(s=>setBy[s.account_id]=s);
+    const sugg = r.suggestions || [];
+
+    let html = (r.accounts||[]).map(a=>{
+      const p = presBy[a.id];
+      const [color, label, extra] = statusOf(p);
+      const devs = devBy[a.id] || [];
+      const sm = setBy[a.id];
+      return `<div class="card">
+        <h3>${esc(a.display_name || NAMES[a.id] || a.id)} <span style="color:var(--muted);font-size:13px">@${esc(a.username)}</span> ${a.is_admin? '<span class="pill green">Admin</span>' : ''}</h3>
+        <div class="rowline"><span>🟢 Status</span><span><span class="dot" style="background:${color}"></span>${label}${extra? ' · '+esc(extra) : ''}</span></div>
+        <div class="rowline"><span>🕐 Zuletzt aktiv</span><span>${p? new Date(p.last_seen_at).toLocaleString('de-DE') : '–'}</span></div>
+        <div class="rowline"><span>⚙️ Einstellungen</span><span>${sm? 'Version '+sm.version+' · '+new Date(sm.updated_at).toLocaleString('de-DE') : 'Noch keine gespeichert'}</span></div>
+        <div class="rowline"><span>💻 Geräte</span><span>${devs.length} angemeldet</span></div>
+        ${devs.map(d=>`<div class="dev"><span>💻 ${esc(d.device_name || 'Gerät')} ${d.revoked? '<span class="pill red">Widerrufen</span>' : ''}</span><span style="color:var(--muted)">zuletzt: ${new Date(d.last_seen_at).toLocaleString('de-DE')}</span></div>`).join('')}
+        <div class="actions">
+          <button class="btn small" data-act="pw" data-id="${a.id}">🔑 Passwort zurücksetzen</button>
+          <button class="btn small ghost" data-act="settings" data-id="${a.id}">↩️ Einstellungen zurücksetzen</button>
+          <button class="btn small ghost" data-act="pin" data-id="${a.id}">🔢 PIN zurücksetzen</button>
+          <button class="btn small danger" data-act="kick" data-id="${a.id}">🚪 Aus allen Logins werfen</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    html += `<div class="card"><h3>💡 Verbesserungsvorschläge (${sugg.length})</h3>
+      <p style="font-size:13px;color:var(--muted)">Alles, was über „Verbesserung vorschlagen" ankommt – Text und Sprachnotizen, mit Absender.</p>
+      ${sugg.length? sugg.map(s=>`<div class="sugg">
+        <div class="meta">👤 ${esc(NAMES[s.sender_account_id] || s.sender_account_id)} · ${new Date(s.created_at).toLocaleString('de-DE')} · ${s.kind==='voice'? '🎙️ Sprachnotiz' : '✏️ Text'} · Status: ${esc(s.state)}</div>
+        ${s.body? `<div>${esc(s.body)}</div>` : ''}
+        ${s.audio_url? `<audio controls src="${esc(s.audio_url)}" style="width:100%;max-width:320px;height:38px;margin-top:6px"></audio>` : ''}
+        <div class="actions">
+          ${s.state==='new'? `<button class="btn small ghost" data-sugg="${s.id}" data-state="read">👀 Als gelesen markieren</button>` : ''}
+          ${s.state!=='done'? `<button class="btn small ghost" data-sugg="${s.id}" data-state="done">✅ Als erledigt markieren</button>` : ''}
+        </div>
+      </div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Vorschläge.</p>'}
+    </div>`;
+
+    const acts = r.actions || [];
+    const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet' };
+    html += `<div class="card"><h3>📜 Admin-Protokoll (${acts.length})</h3>
+      <p style="font-size:13px;color:var(--muted)">Jede Admin-Aktion wird hier festgehalten – wer sie gemacht hat, was passiert ist und wann. So bleibt alles nachvollziehbar. 🔒</p>
+      ${acts.length? acts.map(a2=>`<div class="sugg"><div class="meta">🕐 ${new Date(a2.created_at).toLocaleString('de-DE')} · 👤 Admin: ${esc(NAMES[a2.admin_id] || a2.admin_id)}${a2.target? ' · 🎯 Konto: ' + esc(NAMES[a2.target] || a2.target) : ''}</div><div>${esc(ACT_LABELS[a2.action] || a2.action)}${a2.detail? ' – ' + esc(a2.detail) : ''}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Admin-Aktionen protokolliert.</p>'}
+    </div>`;
+
+    box.innerHTML = html;
+    box.querySelectorAll('[data-act]').forEach(btn=>btn.addEventListener('click', ()=>adminAction(btn.dataset.act, btn.dataset.id)));
+    box.querySelectorAll('[data-sugg]').forEach(btn=>btn.addEventListener('click', async ()=>{
+      const r2 = await window.bcfAPI.backend.setSuggestionState(btn.dataset.sugg, btn.dataset.state);
+      toast(r2.ok? '✅ Vorschlag aktualisiert' : '❌ ' + (r2.error || 'Fehler'));
+      if(r2.ok) load();
+    }));
+  }
+
+  async function adminAction(act, target){
+    const name = NAMES[target] || target;
+    if(act === 'pw'){
+      const pw = prompt('Neues Passwort für ' + name + ' eingeben (mind. 4 Zeichen).\nDas Konto wird danach aus allen Logins geworfen und muss sich neu anmelden:');
+      if(!pw) return;
+      const r = await window.bcfAPI.backend.adminResetPassword(target, pw);
+      toast(r.ok? '🔑 Passwort für ' + name + ' zurückgesetzt' : '❌ ' + (r.error || 'Fehler'));
+      if(r.ok) load();
+      return;
+    }
+    if(act === 'settings'){
+      if(!confirm('Einstellungen von ' + name + ' wirklich auf Standard zurücksetzen (inkl. PIN löschen)?')) return;
+      const r = await window.bcfAPI.backend.adminResetSettings(target);
+      toast(r.ok? '↩️ Einstellungen von ' + name + ' zurückgesetzt' : '❌ ' + (r.error || 'Fehler'));
+      if(r.ok) load();
+      return;
+    }
+    if(act === 'pin'){
+      if(!confirm('PIN-Schutz von ' + name + ' wirklich löschen?')) return;
+      const r = await window.bcfAPI.backend.adminResetPin(target);
+      toast(r.ok? '🔢 PIN von ' + name + ' gelöscht' : '❌ ' + (r.error || 'Fehler'));
+      return;
+    }
+    if(act === 'kick'){
+      if(!confirm(name + ' wirklich aus allen Logins werfen? Die App meldet sich auf seinen Geräten beim nächsten Heartbeat ab.')) return;
+      const r = await window.bcfAPI.backend.adminRevoke(target);
+      toast(r.ok? '🚪 ' + name + ' wurde aus allen Logins geworfen' : '❌ ' + (r.error || 'Fehler'));
+      if(r.ok) load();
+    }
+  }
+
+  $('#refreshBtn').addEventListener('click', load);
+  load();
+</script>
+</body>
+</html>

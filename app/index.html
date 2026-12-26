@@ -96,7 +96,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 #navScroll{flex:1;overflow-y:auto;padding:6px 12px 12px}
 .nav-item{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;cursor:pointer;font-size:14.5px;position:relative;margin-bottom:3px;transition:background .15s}
 .nav-item:hover{background:var(--surface2)}
-.nav-item.active{background:var(--surface2);box-shadow:inset 3px 0 0 var(--accent)}
+.nav-item.active{background:var(--surface2);outline:2px solid var(--accent);outline-offset:-2px}
 .nav-item .grip{color:var(--muted);font-size:11px;letter-spacing:-2px;cursor:grab;flex:none;padding-right:2px;opacity:.75}
 .nav-item .ic{width:24px;text-align:center;flex:none;font-size:17px}
 .nav-item .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -132,7 +132,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .grid.c2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .grid.c3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 /* Glocke */
-#bellPanel{position:fixed;top:64px;right:18px;width:360px;max-height:70vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);z-index:90;box-shadow:0 18px 44px rgba(0,0,0,.5);padding:14px 16px}
+#bellPanel{position:fixed;left:302px;bottom:96px;width:360px;max-height:76vh;overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);z-index:90;box-shadow:0 18px 44px rgba(0,0,0,.5);padding:14px 16px}
 #bellPanel h3{font-size:15px;display:flex;align-items:center;gap:8px;cursor:move;user-select:none}
 #bellPanel .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:16px}
 .bell-entry{padding:10px 8px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13.5px;border-radius:8px}
@@ -154,7 +154,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .mail-item .mh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
 .mail-item .ms{font-weight:700;font-size:14px;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mail-item .mp{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mail-item.unread{border-left:4px solid var(--accent)}
+.mail-item.unread{outline:2px solid var(--accent);outline-offset:-2px}
 .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;color:#14100c}
 .pill.rot{background:#ff6b6b}.pill.orange{background:var(--accent)}.pill.grau{background:#8d8172;color:#fff}.pill.gruen{background:var(--green)}.pill.blau{background:var(--blue);color:#fff}.pill.lila{background:#b388ff}
 .mail-read{flex:1;min-width:0}
@@ -195,7 +195,7 @@ select.inp{width:auto}
 .set-rail{width:210px;flex:none;display:flex;flex-direction:column;gap:3px}
 .set-rail button{background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:10px;font-size:14px}
 .set-rail button:hover{background:var(--surface2)}
-.set-rail button.sel{background:var(--surface2);box-shadow:inset 3px 0 0 var(--accent);font-weight:700}
+.set-rail button.sel{background:var(--surface2);outline:2px solid var(--accent);outline-offset:-2px;font-weight:700}
 .set-body{flex:1;min-width:0}
 .set-body h3{font-size:18px;margin-bottom:6px}
 .set-body h4.sub{font-size:15px;margin:20px 0 8px}
@@ -374,25 +374,152 @@ select.inp{width:auto}
   .login-wrap .bigbrand{font-size:38px}
   .acct-card{width:calc(50% - 10px);min-width:130px}
 }
+
+/* =====================================================================
+   1.1.0 – Verbundene Version: Feinschliff, Abstände, volle Rahmen
+   ===================================================================== */
+/* Volle Rahmen in der aktiven Themen-/Akzentfarbe (alle vier Seiten) */
+.card{border:2px solid var(--accent)}
+.kachel{border:2px solid var(--accent)}
+#bellPanel{border:2px solid var(--accent)}
+.apply-bar{border:2px solid var(--accent)}
+.toast{border:2px solid var(--accent)}
+#ctxMenu{border:2px solid var(--accent)}
+.news-hero{border:2px solid var(--accent)}
+.wstat,.hour-chip{border:1px solid var(--border)}
+.mail-item.unread{border:1px solid var(--accent)}
+/* Ausgewählte Elemente: komplette Umrandung statt Seitenstreifen */
+.nav-item.active{box-shadow:none;outline:2px solid var(--accent);outline-offset:-2px}
+.set-rail button.sel{box-shadow:none;outline:2px solid var(--accent);outline-offset:-2px}
+.acct-card.sel,.mail-item.sel,.label-item.sel,.theme-tile.sel,.font-row.sel{outline:2px solid var(--accent);outline-offset:-1px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Mehr Luft überall */
+#content{padding:30px 32px}
+h2.vt{font-size:24px;margin-bottom:8px}
+.vsub{margin-bottom:28px;font-size:14px;line-height:1.55}
+.grid{gap:20px}
+.card{padding:22px 24px}
+.settings-layout{gap:26px}
+.set-body h3{margin-bottom:10px}
+.set-body h4.sub{margin:28px 0 10px}
+.switchline{padding:13px 0}
+.rowline{padding:7px 0}
+.mail-layout{gap:26px}
+.folder-pills{gap:10px;margin-bottom:14px}
+.mail-tip{margin-bottom:18px}
+.label-item{margin-bottom:13px}
+.home-sec{margin:34px 0 14px}
+.ss-sec{margin:30px 0 14px}
+.sep{margin:16px 0}
+label.lbl{margin:16px 0 7px}
+/* Moderater Feinschliff */
+.btn{transition:filter .15s,transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.kachel,.news-small{transition:border-color .15s,transform .15s,box-shadow .15s}
+.kachel:hover,.news-small:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.35)}
+.inp{transition:border-color .15s,box-shadow .15s}
+/* ---------- Chats: komplett neues, modernes Design ---------- */
+.chat-layout{gap:26px}
+.chat-list{width:348px}
+.chat-partner{border-radius:18px;padding:16px 18px;box-shadow:0 6px 18px rgba(0,0,0,.25);margin-bottom:13px}
+.chat-partner.sel{outline:2px solid var(--accent);outline-offset:-1px;background:var(--surface2)}
+.pavatar{position:relative;flex:none;display:inline-flex}
+.pdot{position:absolute;right:-1px;bottom:-1px;width:15px;height:15px;border-radius:50%;border:3px solid var(--surface);z-index:2}
+.chat-window{border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.35);min-height:660px}
+.chat-head{padding:16px 22px;background:var(--surface2)}
+.chat-head .pdot{border-color:var(--surface2)}
+.chat-msgs{gap:8px;padding:26px 28px}
+.bubble{box-shadow:0 3px 10px rgba(0,0,0,.22);padding:11px 16px}
+.bubble.me{border-bottom-right-radius:8px}
+.bubble.them{border-bottom-left-radius:8px}
+.chat-inputbar{padding:16px 20px 18px}
+.chat-inputrow .inp{box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.send-btn{box-shadow:0 6px 16px rgba(0,0,0,.35);transition:transform .12s}
+.send-btn:hover{transform:scale(1.07)}
+/* ---------- Status-Auswahl oben links (kleiner Button, Menü nach unten) ---------- */
+#profileArea{position:relative}
+.status-btn{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--text);cursor:pointer;padding:2px 0;font:inherit}
+.status-btn .st{font-size:12.5px;font-weight:600}
+.sdot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.status-menu{position:absolute;top:calc(100% - 4px);left:14px;background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:6px;z-index:150;min-width:216px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.status-menu button{display:flex;width:100%;gap:9px;align-items:center;background:none;border:0;color:var(--text);padding:9px 11px;border-radius:8px;font-size:13.5px;cursor:pointer;text-align:left;font-family:var(--font)}
+.status-menu button:hover{background:var(--surface2)}
+/* ---------- Startseite: News-Kästchen mit eigener Scroll-Fläche ---------- */
+.news-scroll{max-height:450px;overflow-y:auto;display:grid;gap:12px;padding:2px 6px 2px 0;margin-top:14px}
+.news-small{display:flex;gap:13px;align-items:center}
+.news-small img{width:92px;height:66px;object-fit:cover;border-radius:10px;flex:none;background:var(--surface2)}
+.news-small .st2{flex:1;min-width:0}
+/* ---------- Adress-Umschalter (E-Mail) ---------- */
+.addr-wrap{position:relative;display:inline-block}
+.addr-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:99px;padding:5px 13px;font-size:12.5px;cursor:pointer;font-family:var(--font)}
+.addr-btn:hover{border-color:var(--accent)}
+.addr-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:6px;z-index:160;min-width:270px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.addr-menu button{display:block;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:9px 11px;border-radius:8px;font-size:13.5px;cursor:pointer;font-family:var(--font)}
+.addr-menu button:hover{background:var(--surface2)}
+/* ---------- PIN-Tor ---------- */
+.pin-inp{letter-spacing:.45em;text-align:center;font-size:23px;font-weight:800}
+/* ---------- Verbindungs-Anzeige ---------- */
+#connChip{font-size:10.5px;color:var(--muted);white-space:nowrap}
+
+/* 1.1.0 – Glocke unten links, Adress-Zeilen, Geräte, Warn-Popup */
+#bellBadge{background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
+.addr-row{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;font-size:13.5px}
+.news-small .st2{display:block;font-weight:700;font-size:14.5px;line-height:1.45}
+.news-small .sm2{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.dev-row{display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--border);border-radius:11px;margin-bottom:9px;background:var(--surface);flex-wrap:wrap}
+.warn-x{font-size:74px;font-weight:900;color:var(--red);text-align:center;line-height:1;text-shadow:0 6px 24px rgba(255,82,82,.45)}
+#bellList{overflow-y:auto;max-height:56vh;display:flex;flex-direction:column;gap:2px;padding-right:2px}
+
+/* 1.1.0 – Chats Feinschliff: Liste, Kopf, Blasen, Eingabe */
+.chat-layout{gap:24px}
+.chat-list{width:332px}
+.chat-partner{border-radius:18px;padding:16px 18px;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+.chat-partner.sel{background:var(--surface2)}
+.chat-partner .pname{font-size:16px}
+.chat-partner .pprev{font-size:13.5px;margin-top:4px}
+.chat-partner .pstat{font-size:12.5px;margin-top:4px}
+.pavatar{position:relative;display:inline-flex;flex:none}
+.pavatar img,.pavatar .avatar-fallback{border-radius:50%}
+.pdot{position:absolute;right:-1px;bottom:-1px;width:15px;height:15px;border-radius:50%;border:3px solid var(--surface);z-index:2}
+.chat-head{padding:16px 22px}
+.chat-head .hname{font-size:18px}
+.chat-head .hstat{font-size:13px;margin-top:3px}
+.chat-msgs{gap:9px;padding:26px 28px}
+.bubble{max-width:66%;padding:11px 15px 7px;border-radius:20px;box-shadow:0 3px 10px rgba(0,0,0,.20);word-break:break-word}
+.bubble.me{border-bottom-right-radius:7px}
+.bubble.them{border-bottom-left-radius:7px}
+.bubble .bmeta{display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:10.5px;opacity:.78;margin-top:4px}
+.bubble .ticks{float:none;margin:0;font-size:11px}
+.day-sep{box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.chat-inputbar{background:var(--surface);padding:16px 20px 18px}
+.chat-inputrow .inp{border:2px solid var(--border);background:var(--surface2);transition:border-color .15s,box-shadow .15s}
+.chat-inputrow .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(127,127,127,.18)}
+.send-btn{width:50px;height:50px;font-size:20px;box-shadow:0 6px 16px rgba(0,0,0,.30);transition:transform .12s}
+.send-btn:hover{transform:scale(1.06)}
+.send-btn:active{transform:scale(.94)}
+.chat-msgs::-webkit-scrollbar{width:8px}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.12</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.0</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.0.12 – Standalone-App (Windows)
+   BCF-Home 1.1.0 – Verbundene App (Windows)
    Ehrlichkeit: Diese App läuft lokal auf dem PC. Jedes der vier Profile
    hat seinen eigenen, getrennten Bereich (Einstellungen, Mails, Entwürfe).
    Der Mail-Stand vom 23. Dezember 2026 gehört nur zum Profil B; die
    anderen Profile sehen nur ihre eigenen Mails, sobald sie ihr Gmail
    verbinden (Live-Abruf aller Mails folgt über die verknüpfte Version).
-   Geräteübergreifende Synchronisation (z. B. geändertes Passwort gilt auf
-   jedem PC) ist lokal nicht möglich und folgt mit der verbundenen Version. News und Wetter werden, wenn
-   möglich, live geladen – sonst steht der Stand ehrlich dran.
+   Seit 1.1.0 läuft die App VERBUNDEN: Konten, Einstellungen, Profil-
+   bilder, Status und Chats liegen auf dem eigenen privaten Server
+   (Supabase, EU/Frankfurt, nur für die vier Konten) und sind auf allen
+   Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
+   News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.0.12';
+const VERSION = '1.1.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -574,9 +701,65 @@ const MAILS = [
    Profile bekommen hier eine leere Liste und sehen nur ihre eigenen
    Mails, sobald sie ihr eigenes Gmail verbunden haben. So schlägt kein
    fremder Inhalt in ein anderes Profil durch. */
-function myMails(){ return currentUser==='b' ? MAILS : []; }
-function myMailAddress(){ return uget('mailAddress', ''); }
-function mailAddrLine(){ const a = myMailAddress(); return '📧 ' + (a? esc(a) : 'Keine E-Mail verbunden'); }
+/* Mehrere E-Mail-Adressen pro Profil (bis 5): hinterlegen, verbinden,
+   aktive Adresse per Umschalter in der E-Mail-Ansicht wechseln – der
+   Wechsel wirkt sofort, ganz ohne Neustart. */
+function mailAddresses(){
+  let list = uget('mailAddresses', null);
+  if(!Array.isArray(list)){
+    list = [];
+    const legacy = uget('mailAddress', '');
+    const conn = uget('connected', {});
+    if(legacy) list.push({ addr: legacy, connected: !!conn['Gmail'], primary: true });
+    else if(currentUser==='b') list.push({ addr: '', connected: false, primary: true });
+    uset('mailAddresses', list);
+  }
+  return list;
+}
+function activeMailEntry(){
+  const list = mailAddresses();
+  if(!list.length) return null;
+  const act = uget('activeMail', '');
+  return list.find(e=>e.addr===act) || list[0];
+}
+function myMailAddress(){ const e = activeMailEntry(); return e ? (e.addr || '') : ''; }
+function myMails(){
+  // Der lokale Mail-Stand (23.12.2026) gehört nur zur ersten
+  // (primären) Adresse von Konto B. Jede andere Adresse und jedes andere Profil
+  // sieht nur eigene Inhalte – fremde Mails werden nie gezeigt.
+  if(currentUser!=='b') return [];
+  const e = activeMailEntry();
+  if(e && e.primary) return MAILS;
+  return [];
+}
+function mailAddrLine(){ const a = myMailAddress(); return '📧 ' + (a ? esc(a) : 'Keine E-Mail verbunden'); }
+function addrSwitcherHTML(){
+  const e = activeMailEntry();
+  const label = e ? (e.addr || 'Hauptadresse') : 'Keine Adresse';
+  return `<span class="addr-wrap"><button class="addr-btn" id="addrBtn" title="E-Mail-Adresse wechseln – wirkt sofort, ohne Neustart">📧 ${esc(label)} <span style="opacity:.7">▾</span></button><span id="addrMenu" class="addr-menu hidden"></span></span>`;
+}
+function wireAddrSwitcher(scope){
+  const btn = scope.querySelector('#addrBtn'); if(!btn) return;
+  const menu = scope.querySelector('#addrMenu');
+  btn.addEventListener('click', (ev)=>{
+    ev.stopPropagation();
+    if(!menu.classList.contains('hidden')){ menu.classList.add('hidden'); return; }
+    const list = mailAddresses();
+    const act = activeMailEntry();
+    menu.innerHTML = (list.length ? list.map(e=>`<button data-addr="${esc(e.addr)}">${e.primary ? '⭐ ' : '📧 '}${esc(e.addr || 'Hauptadresse')}${e.connected ? ' ✅' : ''}${act && e.addr===act.addr ? ' · aktiv' : ''}</button>`).join('') : '<button disabled>Keine Adresse hinterlegt</button>')
+      + '<button data-addr-manage="1">⚙️ Adressen verwalten</button>';
+    menu.classList.remove('hidden');
+    menu.querySelectorAll('[data-addr]').forEach(x=>x.addEventListener('click', ()=>{
+      uset('activeMail', x.dataset.addr);
+      scheduleSyncPush();
+      openMailId = null;
+      go(currentView);
+      toast('📧 Adresse gewechselt – Inhalte laden sofort neu, kein Neustart nötig');
+    }));
+    const mg = menu.querySelector('[data-addr-manage]');
+    if(mg) mg.addEventListener('click', ()=>go('settings-accounts'));
+  });
+}
 const MAIL_STATUSES = [
   ['none','Kein Status','grau'],['wichtig','Wichtig','rot'],['ungelesen','Ungelesen','orange'],
   ['spaeter','Brauche ich erst später','blau'],['loeschen','Löschen','lila'],['erledigt','Erledigt','gruen']
@@ -618,6 +801,10 @@ function displayName(id){ const c = acctCfg(id); return c.displayName || ACCOUNT
 function loginName(id){ return ACCOUNTS.find(a=>a.id===id).name; }
 function avatarHTML(id, size){
   const c = acctCfg(id), a = ACCOUNTS.find(x=>x.id===id);
+  // Server-Profilbild (serverseitig gespeichert, für alle sichtbar und
+  // synchron) hat Vorrang, danach das lokal gespeicherte Bild.
+  const srv = (LS.get('srvAvatars', {}) || {})[id];
+  if(srv) return `<img src="${srv}" alt="" style="width:${size}px;height:${size}px">`;
   if(c.avatar) return `<img src="${c.avatar}" alt="" style="width:${size}px;height:${size}px">`;
   return `<span class="avatar-fallback" style="width:${size}px;height:${size}px">${a.initial}</span>`;
 }
@@ -698,7 +885,7 @@ function showBirthday(){
       <div style="flex:1.4"><label class="lbl" style="margin:0 0 5px">Jahr (JJJJ)</label><input class="inp" id="bdY" type="number" min="1930" max="2026" placeholder="JJJJ"></div>
     </div>
     <button class="btn" id="bdGo" disabled style="width:100%">Weiter ➡️</button>
-    <p style="margin-top:10px;font-size:12px;color:var(--muted)">🔒 Keine Speicherung · Kein Server · Nur lokal</p>
+    <p style="margin-top:10px;font-size:12px;color:var(--muted)">🔒 Keine Speicherung · Nur Spaß</p>
   </div>`);
   startLayerClock();
   const check = ()=>{
@@ -747,7 +934,7 @@ function renderWizard(){
     <h1>Willkommen bei BCF-Home</h1>
     <p>Dein privater Launcher – nur für dich und deine Freunde.<br>E-Mails, Labels, News, Wetter, Chats und Projekte an einem Ort. 🏠</p>
     <hr class="sep">
-    <p>📦 <b>Installationsordner:</b> BCF Home Launcher<br>💻 <b>Plattform:</b> Windows · Keine Adminrechte nötig<br>🔒 <b>Login:</b> Nur lokal auf diesem Gerät, kein Server</p>
+    <p>📦 <b>Installationsordner:</b> BCF Home Launcher<br>💻 <b>Plattform:</b> Windows · Keine Adminrechte nötig<br>🔒 <b>Login:</b> Über euren privaten Server – nur für BCF</p>
     <hr class="sep">
     <button class="btn" id="wNext" style="width:100%">Los geht's ➡️</button>`;
   } else if(wizStep===1){
@@ -792,7 +979,7 @@ function agbText(){
   let t = '';
   const parts = [
     ['1. Zweck','BCF-Home ist ein privater Launcher für BCF. Er ist nicht für den öffentlichen Vertrieb bestimmt.'],
-    ['2. Lokale Daten','Alle Einstellungen und Inhalte werden nur lokal auf diesem Gerät gespeichert. Es gibt keinen Server und keine Cloud.'],
+    ['2. Eure Daten auf eurem Server','Konten, Einstellungen, Profilbilder, Status und Chats liegen auf eurem eigenen privaten Server (Supabase, EU/Frankfurt) – nur für eure vier Konten, Passwörter sicher gehasht. Ohne Internet zeigt die App den letzten lokalen Stand und sagt das ehrlich dazu.'],
     ['3. Bewusst ohne','Kein WhatsApp, keine Zahlungsdaten, keine Werbung, kein Tracking, keine Analyse-Tools, keine Weitergabe von Daten.'],
     ['4. Updates','Updates kommen ausschließlich über GitHub Releases (Repo: bielrgb/BCF-Home). Ein gefundenes Update lädt automatisch herunter. Neu gestartet wird erst, wenn du unten links auf „Jetzt neu starten" klickst – dann installiert sich das Update still und die App startet in die neue Version.'],
     ['5. Haftung','Die App wird ohne Gewähr bereitgestellt. Für verlorene lokale Einstellungen wird keine Haftung übernommen.'],
@@ -829,7 +1016,7 @@ function showLogin(){
       <label class="checkline"><input type="checkbox" id="loginRem" ${remembered?'checked':''}> <span>Anmeldung auf diesem PC merken 💾</span></label>
       <button class="btn" id="loginBtn" style="width:100%">Anmelden ➡️</button>
       <p id="loginErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden">❌ Falsches Passwort. Bitte nochmal versuchen.</p>
-      <p style="color:var(--muted);font-size:12px;margin-top:10px;text-align:center">🔒 Login nur lokal auf diesem Gerät · Kein Server</p>
+      <p style="color:var(--muted);font-size:12px;margin-top:10px;text-align:center">🔒 Anmeldung über euren privaten Server (EU) · Nur für BCF</p>
     </div>
   </div>`);
   startLayerClock();
@@ -844,12 +1031,39 @@ function showLogin(){
       playClick(uget0('clickTone'));
     });
   });
-  const doLogin = ()=>{
+  const doLogin = async ()=>{
     const pw = $('#loginPw').value;
-    if(pw !== acctCfg(loginSel).password){ $('#loginErr').classList.remove('hidden'); return; }
-    if($('#loginRem').checked) LS.set('remember_'+loginSel, pw); else LS.set('remember_'+loginSel, '');
+    const err = $('#loginErr');
+    const remember = $('#loginRem').checked;
+    // 1) Server-Login (verbundene Version). Nur bei echtem
+    //    Netzwerk-Fehler fällt die App ehrlich auf den lokalen
+    //    Stand zurück (Offline-Modus, wird auch so angezeigt).
+    if(window.bcfAPI && window.bcfAPI.backend){
+      const btn = $('#loginBtn'); btn.disabled = true;
+      const r = await window.bcfAPI.backend.login(loginSel, pw, remember);
+      btn.disabled = false;
+      if(r.ok){
+        if(remember) LS.set('remember_'+loginSel, pw); else LS.set('remember_'+loginSel, '');
+        LS.set('lastUser', loginSel);
+        startSession(loginSel, 'server');
+        return;
+      }
+      if(r.locked){ err.textContent = '🔒 Zu viele Fehlversuche. Bitte ' + (r.waitSec || 30) + ' Sekunden warten.'; err.classList.remove('hidden'); return; }
+      if(!r.offline){ err.textContent = '❌ Falsches Passwort. Bitte nochmal versuchen.'; err.classList.remove('hidden'); return; }
+      if(pw === acctCfg(loginSel).password){
+        LS.set('lastUser', loginSel);
+        toast('🔴 Server nicht erreichbar – Offline-Modus mit lokalem Stand');
+        startSession(loginSel, 'offline');
+        return;
+      }
+      err.textContent = '❌ Server nicht erreichbar – und das lokale Passwort stimmt auch nicht.';
+      err.classList.remove('hidden');
+      return;
+    }
+    if(pw !== acctCfg(loginSel).password){ err.classList.remove('hidden'); return; }
+    if(remember) LS.set('remember_'+loginSel, pw); else LS.set('remember_'+loginSel, '');
     LS.set('lastUser', loginSel);
-    enterApp(loginSel);
+    startSession(loginSel, 'local');
   };
   $('#loginBtn').addEventListener('click', doLogin);
   $('#loginPw').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
@@ -901,6 +1115,7 @@ function enterApp(userId){
   LS.set('launches_'+userId, launches);
   if(!LS.get('welcomed_'+userId, false)){ showWelcome(); }
   else { showWhatsNew(); }
+  backendOnEnter();
   loadWeather();
   loadNews();
 }
@@ -909,7 +1124,7 @@ function defaultProjects(){
     {id:'bcv1', name:'BC V1 Mod Menü', folder:'Gaming', status:'läuft', partner:'C', feature:'Skip Mission läuft einwandfrei (bestätigt 25.12.2026)', fixed:true,
      history:[['25.12.2026','Skip Mission offiziell – im Spiel bestätigt ✅'],['25.12.2026','Peilsender-Diagnose als Test-Asi (nur Diagnose)'],['24.12.2026','Teleport-Reihenfolge im Hauptmenü geändert']]},
     {id:'bcf', name:'BCF-Home Launcher', folder:'Apps', status:'läuft', partner:'C', feature:'Version '+VERSION+' – Windows-App mit GitHub-Updates', fixed:true,
-     history:[['26.12.2026','Version 1.0.12 – Update lädt automatisch, Neustart per Button unten links'],['26.12.2026','Version 1.0.11 – Eigene Profile für jeden: getrennte Einstellungen und E-Mails, Gmail pro Profil verbindbar'],['26.12.2026','Version 1.0.10 – Komplette Design-Überarbeitung'],['26.12.2026','Version 1.0.9 – Updates installieren sich von selbst (automatisch herunterladen, installieren, Neustart)'],['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
+     history:[['26.12.2026','Version 1.1.0 – Verbundene Version: Server-Konten, echte Chats, Status, Admin-Fenster, Geräte & PIN'],['26.12.2026','Version 1.0.12 – Update lädt automatisch, Neustart per Button unten links'],['26.12.2026','Version 1.0.11 – Eigene Profile für jeden: getrennte Einstellungen und E-Mails, Gmail pro Profil verbindbar'],['26.12.2026','Version 1.0.10 – Komplette Design-Überarbeitung'],['26.12.2026','Version 1.0.9 – Updates installieren sich von selbst (automatisch herunterladen, installieren, Neustart)'],['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
   ];
 }
 function defaultNotifs(){
@@ -970,7 +1185,7 @@ function renderShell(){
   root.innerHTML = `
   <div id="appShell">
     <aside id="sidebar">
-      <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}</div><div class="st">● Angemeldet</div></div></div>
+      <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button></div><div id="statusMenu" class="status-menu hidden"></div></div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
         <div class="nav-item fixed ${currentView==='chats'?'active':''}" data-nav="chats" id="navChatsFixed"><span class="ic">💬</span><span class="tx">Chats</span><span class="mute-ic" id="navChatMute" style="display:none">🔕</span><span class="cnt" id="navChatCnt" style="display:none"></span></div>
@@ -983,10 +1198,11 @@ function renderShell(){
       </div>
       <div id="sideClock"><div class="t" id="sideClockT">--:--:--</div><div class="d" id="sideClockD"></div></div>
       <div style="padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px">
+        <button class="foot-row" id="bellBtn" style="display:flex;align-items:center;gap:9px"><span>🔔</span><span style="flex:1;text-align:left">Benachrichtigungen</span><span id="bellBadge" class="hidden">0</span></button>
         <button class="foot-row" id="btnSettings">⚙️ Einstellungen</button>
         <button class="foot-row" id="btnLogout">🚪 Abmelden</button>
       </div>
-      <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span><button id="updateRestartBtn" class="hidden" title="Update installieren und neu starten">🔄 Jetzt neu starten</button></div>
+      <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span><span id="connChip"></span><button id="updateRestartBtn" class="hidden" title="Update installieren und neu starten">🔄 Jetzt neu starten</button></div>
       <div id="sidebarResizer" title="Sidebar-Breite ziehen"></div>
     </aside>
     <main id="main">
@@ -994,7 +1210,6 @@ function renderShell(){
         <div id="newsCarousel" class="hidden"><img id="ncImg" alt=""><div class="nt"><div class="nh" id="ncHead">News werden geladen …</div><div class="nm2" id="ncMeta"></div></div><button class="btn small ghost" id="ncRefresh" title="Aktualisieren">🔄</button></div>
         <div style="flex:1" id="topSpacer"></div>
         <img id="logoFixed" src="assets/logo.png" alt="BCF">
-        <button class="icon-btn" id="bellBtn">🔔<span class="bdg hidden" id="bellBadge">0</span></button>
         <div id="clockChip"><div class="t" id="mainClock">--:--:--</div><div class="d" id="mainDate"></div></div>
         <div id="weatherChip" title="Wetter aktualisieren"><span style="font-size:20px" id="wcIcon">🌦️</span><div><div class="wt" id="wcTemp">–° · Parsberg</div><div class="wd" id="wcDesc">Parsberg lädt …</div></div><span style="color:var(--muted);font-size:14px">🔄</span></div>
       </div>
@@ -1023,7 +1238,10 @@ function renderShell(){
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
   });
   $('#btnSettings').addEventListener('click', ()=>go('settings'));
-  $('#btnLogout').addEventListener('click', ()=>{ currentUser=null; showLogin(); });
+  wireStatusButton();
+  updateConnChip();
+  updateStatusUI();
+  $('#btnLogout').addEventListener('click', ()=>{ backendLogout(); });
   const updBtn = $('#updateRestartBtn');
   if(updBtn){
     if(updateReadyVersion){ updBtn.classList.remove('hidden'); updBtn.title = 'Update auf Version '+updateReadyVersion+' installieren und neu starten'; }
@@ -1098,6 +1316,7 @@ function go(view){
   else if(view.startsWith('settings')) renderSettings(c, view.replace('settings-','').replace('settings','allgemein') || 'allgemein');
   else if(view.startsWith('own_')) { c.innerHTML = `<h2 class="vt">⭐ ${esc((uget('ownPoints',[]).find(p=>p.id===view||'own_'+p.id===view)||{}).name || 'Eigener Punkt')}</h2><p class="vsub">Dein eigener Bereich – hier kannst du später Inhalte ablegen.</p><div class="card"><p>📝 Noch leer. Dieser Punkt gehört dir – du hast ihn selbst angelegt.</p></div>`; }
   else renderStart(c);
+  wireAddrSwitcher(c);
   playClick(uget('settings',{}).clickTone||0);
 }
 /* ---------- Glocke ---------- */
@@ -1114,12 +1333,32 @@ function toggleBell(force){
   const p = $('#bellPanel');
   p.classList.toggle('hidden', !bellOpen);
   if(!bellOpen) return;
-  // Bei jedem Öffnen startet das Fenster wieder an der Glocke (oben rechts).
-  p.style.left = ''; p.style.top = ''; p.style.right = '';
+  // Position: Die zuletzt gewählte Position ist pro Konto gespeichert
+  // und gilt auch nach einem Neustart. Nur beim allerersten Öffnen
+  // startet das Fenster unten links direkt rechts neben der Sidebar
+  // (bei der Glocke über „Einstellungen").
+  const savedPos = uget('bellPos', null);
+  p.style.right = 'auto'; p.style.bottom = 'auto';
+  if(savedPos && savedPos.left != null){
+    p.style.left = savedPos.left + 'px'; p.style.top = savedPos.top + 'px';
+  } else {
+    const sbEl = $('#sidebar');
+    p.style.left = ((sbEl ? sbEl.offsetWidth : 290) + 12) + 'px';
+    p.style.top = Math.max(70, innerHeight - 480) + 'px';
+  }
+  requestAnimationFrame(()=>{
+    let r = p.getBoundingClientRect();
+    if(!savedPos) p.style.top = Math.max(70, innerHeight - r.height - 100) + 'px';
+    r = p.getBoundingClientRect();
+    if(r.bottom > innerHeight - 8) p.style.top = Math.max(8, innerHeight - r.height - 8) + 'px';
+    if(r.right > innerWidth - 8) p.style.left = Math.max(8, innerWidth - r.width - 8) + 'px';
+    const bl = p.querySelector('#bellList');
+    if(bl) bl.scrollTop = bl.scrollHeight;
+  });
   const notifs = uget('notifs', []);
   p.innerHTML = `<h3 id="bellHead" title="Ziehen zum Verschieben">🔔 Benachrichtigungen <button class="small-link" id="bellAllRead" style="margin-left:auto">Alle als gelesen markieren</button><button class="small-link" id="bellAllDel" style="color:var(--red)">🗑️ Alle löschen</button><button class="x" id="bellX">✖</button></h3>
   <hr class="sep">
-  ${notifs.length? notifs.map(n=>`<div class="bell-entry ${n.read?'read':''} ${n.prio?'prio':''}" data-id="${n.id}"><div>${n.prio?'❗ ':''}${n.icon} <b>${esc(n.title)}</b></div><div>${esc(n.text)}</div><div class="bt">${esc(n.time)}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13px">Keine Benachrichtigungen 🎉</p>'}`;
+  <div id="bellList">${notifs.length? [...notifs].reverse().map(n=>`<div class="bell-entry ${n.read?'read':''} ${n.prio?'prio':''}" data-id="${n.id}"><div>${n.prio?'❗ ':''}${n.icon} <b>${esc(n.title)}</b></div><div>${esc(n.text)}</div><div class="bt">${esc(n.time)}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13px">Keine Benachrichtigungen 🎉</p>'}</div>`;
   p.querySelector('#bellX').addEventListener('click', ()=>toggleBell(false));
   p.querySelector('#bellAllRead').addEventListener('click', ()=>{
     const ns = uget('notifs', []); ns.forEach(n=>n.read=true); uset('notifs', ns);
@@ -1143,7 +1382,7 @@ function toggleBell(force){
       const ny = Math.min(Math.max(ev.clientY - dy, 0), innerHeight - 40);
       p.style.left = nx+'px'; p.style.top = ny+'px';
     };
-    const up = ()=>{ document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+    const up = ()=>{ document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); uset('bellPos', { left: parseInt(p.style.left) || 0, top: parseInt(p.style.top) || 0 }); };
     document.addEventListener('mousemove', move);
     document.addEventListener('mouseup', up);
   });
@@ -1280,26 +1519,28 @@ function nextNews(manual){
    ANSICHTEN
    ===================================================================== */
 function renderStart(c){
-  const hero = NEWS_ITEMS[0];
-  const smallNews = NEWS_ITEMS.slice(1,4), moreNews = NEWS_ITEMS.slice(4,7);
   const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
+  const hero = NEWS_ITEMS[0];
+  const restNews = NEWS_ITEMS.slice(1);
+  const newsItemHTML = (n)=>`<button class="news-small" data-link="${esc(n.link||'')}">${n.img?`<img src="${esc(n.img)}" alt="">`:''}<span style="flex:1;min-width:0"><span class="st2">${esc(n.title)}</span><span class="sm2">${esc(n.src||'News')}${n.date?' · '+new Date(n.date).toLocaleString('de-DE'):''}</span></span></button>`;
   const heroHTML = hero? `<button class="news-hero" data-link="${esc(hero.link||'')}">
       ${hero.img?`<img src="${esc(hero.img)}" alt="">`:''}<span class="hb"><span class="ht">${esc(hero.title)}</span><span class="hm">${esc(hero.src||'News')}${hero.date?' · '+new Date(hero.date).toLocaleString('de-DE'):''}</span></span></button>`
     : '<div class="card"><p>📰 News werden geladen …</p></div>';
-  const smallHTML = (list)=> list.map(n=>`<button class="news-small" data-link="${esc(n.link||'')}"><div class="st2">${esc(n.title)}</div><div class="sm2">${esc(n.src||'News')}${n.date?' · '+new Date(n.date).toLocaleString('de-DE'):''}</div></button>`).join('');
   c.innerHTML = `
   <h2 class="vt">🏠 Startseite</h2>
   <p class="vsub">Alles auf einen Blick, ${esc(displayName(currentUser))} 👋</p>
-  <h4 class="home-sec">📰 Neueste News</h4>
-  ${heroHTML}
-  ${smallNews.length? `<div class="grid c3" style="margin-top:14px">${smallHTML(smallNews)}</div>` : ''}
+  <div class="card" style="padding:20px 22px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="badge">📰 News</span><b style="font-size:16.5px">Neueste Nachrichten</b><span style="flex:1"></span><span style="color:var(--muted);font-size:12.5px">${NEWS_ITEMS.length} Meldungen · Liste scrollt innen</span><button class="btn small ghost" id="startNewsRefresh">🔄 Aktualisieren</button></div>
+    <div style="margin-top:14px">${heroHTML}</div>
+    <div class="news-scroll">${restNews.length? restNews.map(newsItemHTML).join('') : '<p style="color:var(--muted);font-size:13.5px">Weitere Meldungen laden …</p>'}</div>
+  </div>
   <h4 class="home-sec">✉️ Dein Überblick</h4>
   <div class="grid c2">
     <div class="card"><span class="badge">✉️ E-Mail</span><h3 style="margin:10px 0 6px;font-size:18px">Posteingang</h3>
       ${myMails().length? myMails().map(m=>`<div class="mail-row2"><span class="mf2">${esc(m.from)}</span><span class="ms2">${esc(m.subject)}</span></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px">📭 Noch keine E-Mails hier. Verbinde dein Gmail in den Einstellungen – dann laden deine E-Mails automatisch hier rein.</p>'}
       <hr class="sep"><button class="btn" onclick="go('email')">Zu den E-Mails ➡️</button></div>
     <div class="card"><span class="badge">💬 Chats</span><h3 style="margin:10px 0 6px;font-size:18px">Deine Chats</h3>
-      <div class="home-partners">${partners.map(p=>`<span class="home-partner">${avatarHTML(p.id,52)}<span>${esc(displayName(p.id))}</span></span>`).join('')}</div>
+      <div class="home-partners">${partners.map(p=>`<span class="home-partner"><span class="pavatar">${avatarHTML(p.id,52)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span>${esc(displayName(p.id))}</span></span>`).join('')}</div>
       <p style="color:var(--muted);font-size:13.5px;margin-top:6px">Mit ${partners.map(p=>esc(displayName(p.id))).join(', ')} schreiben – direkt hier im Launcher.</p>
       <hr class="sep"><button class="btn" onclick="go('chats')">Zu den Chats ➡️</button></div>
     <div class="card wetter"><span class="badge">🌦️ Wetter</span>
@@ -1307,19 +1548,26 @@ function renderStart(c){
       <div><div style="font-size:30px;font-weight:800">${WEATHER? WEATHER.temp+' °C' : '–'}</div><div style="color:var(--muted);font-size:13.5px">Parsberg · ${WEATHER? esc(WEATHER.desc) : 'lädt …'}</div></div></div>
       <div class="rowline" style="margin-top:8px"><span>💧 Luftfeuchtigkeit</span><span>${WEATHER? WEATHER.hum+' %' : '–'}</span></div>
       <div class="rowline"><span>💨 Wind</span><span>${WEATHER? WEATHER.windDir+' '+WEATHER.wind+' km/h' : '–'}</span></div>
+      ${WEATHER && WEATHER.hourly && WEATHER.hourly.length? `<div class="rowline"><span>🕐 Verlauf</span><span>${WEATHER.hourly.slice(0,4).map(h=>h.time+' Uhr · '+h.temp+'°').join('  ')}</span></div>` : ''}
       <div class="rowline"><span>🕐 Stand</span><span>${WEATHER? esc(WEATHER.stand)+(WEATHER.live?' (live)':'') : '–'}</span></div>
       <hr class="sep"><button class="btn" onclick="go('wetter')">Wetter ansehen ➡️</button></div>
     <div class="card"><span class="badge">📂 Projekte</span><h3 style="margin:10px 0 6px;font-size:18px">Aktueller Stand</h3>
       ${uget('projects',[]).map(p=>`<div class="mail-row2"><span class="mf2" style="width:auto">${p.id==='bcv1'?'🎮':p.id==='bcf'?'🏠':'📂'} ${esc(p.name)}</span><span class="ms2" style="text-align:right"><span style="color:${PROJ_COLORS[p.status]||'var(--muted)'}">●</span> ${esc(p.status)}</span></div>`).join('')}
       <hr class="sep"><button class="btn" onclick="go('projekte')">Zu den Projekten ➡️</button></div>
   </div>
-  ${moreNews.length? `<h4 class="home-sec">📰 Mehr News</h4><div class="grid c3">${smallHTML(moreNews)}</div>` : ''}
+  <h4 class="home-sec">🟢 Wer ist gerade da?</h4>
+  <div class="card">
+    ${partners.map(p=>`<div class="mail-row2" style="align-items:center"><span style="display:flex;align-items:center;gap:11px;min-width:0"><span class="pavatar">${avatarHTML(p.id,40)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="font-weight:700">${esc(displayName(p.id))}</span><span style="font-size:13px">${statusLineHTML(p.id)}</span></span><button class="btn small ghost" data-goto-chat="${p.id}">💬 Schreiben</button></div>`).join('')}
+    <p style="color:var(--muted);font-size:12.5px;margin-top:10px">Status und „Zuletzt gesehen" kommen live von eurem Server. Deinen eigenen Status stellst du oben links an deinem Profil ein. 🟢🟡🔴⚪</p>
+  </div>
   <h4 class="home-sec">⚡ Schnellstart</h4>
   <div class="grid c3">${schnellstartTiles()}</div>
   <h4 class="home-sec">📂 Projekte</h4>
   <div class="grid c2">${uget('projects',[]).map(p=>projCardHTML(p)).join('')}</div>`;
   c.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.link) window.open(b.dataset.link,'_blank'); }));
   c.querySelectorAll('[data-proj-status]').forEach(sel=>sel.addEventListener('change', ()=>{ setProjStatus(sel.dataset.projStatus, sel.value); }));
+  const snr = c.querySelector('#startNewsRefresh'); if(snr) snr.addEventListener('click', ()=>{ loadNews(); toast('🔄 News werden aktualisiert …'); });
+  c.querySelectorAll('[data-goto-chat]').forEach(b=>b.addEventListener('click', ()=>{ chatPartner = b.dataset.gotoChat; go('chats'); }));
 }
 function schnellstartTiles(){
   const tiles = [
@@ -1454,7 +1702,7 @@ function bindPills(scope){
       if(target==='favoriten'){ setMailState(mid,{fav:true}); toast('⭐ Als Favorit markiert'); }
       else if(target==='ungelesen'){ setMailState(mid,{read:false}); toast('📩 Als ungelesen markiert'); }
       else if(target==='alle'||target==='entwuerfe'){ return; }
-      else { m.folder = target; toast('📁 Mail nach „'+folderName(target).replace(/^\S+ /,'')+'" verschoben'); }
+      else { m.folder = target; gmailQueue('move', m.id, target); toast('📁 Mail nach „'+folderName(target).replace(/^\S+ /,'')+'" verschoben'); }
       renderMail($('#content'));
     });
   });
@@ -1493,10 +1741,10 @@ function renderMail(c){
     const addr = myMailAddress();
     c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
-  <div><h3 style="font-size:19px;display:inline">✉️ E-Mail</h3> <span style="font-size:12.5px;color:var(--muted)">${mailAddrLine()}</span></div>
+  <div><h3 style="font-size:19px;display:inline">✉️ E-Mail</h3> ${addrSwitcherHTML()}</div>
   <div class="card" style="margin-top:16px">
     ${conn['Gmail']? `<p>✅ <b>Dein Gmail ist verbunden${addr? ' ('+esc(addr)+')' : ''}.</b></p>
-    <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Deine E-Mails laden ab jetzt automatisch hier in deinen eigenen Bereich. Der echte Live-Abruf aller Mails läuft über die verknüpfte Version – nach dem Verbinden bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. 🔄</p>`
+    <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Deine E-Mails laden ab jetzt automatisch hier in deinen eigenen Bereich. Der echte Live-Abruf aller Mails läuft über deine Gmail-Verbindung (OAuth pro Adresse) – nach dem Verbinden bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. 🔄</p>`
     : `<p>📭 <b>Hier ist noch nichts – das hier ist dein eigener E-Mail-Bereich.</b></p>
     <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Verbinde dein Gmail in den Einstellungen – dann laden deine E-Mails automatisch hier rein. Fremde E-Mails siehst du hier nicht: Jeder hat seinen eigenen Bereich. 🔒</p>
     <hr class="sep"><button class="btn" onclick="go('settings-accounts')">🔗 Zu „Verbundene Accounts" ➡️</button>`}
@@ -1506,8 +1754,8 @@ function renderMail(c){
   c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
   <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
-    <div><h3 style="font-size:19px;display:inline">✉️ E-Mail</h3> <span style="font-size:12.5px;color:var(--muted)">${mailAddrLine()}</span>
-    <p class="vsub" style="margin-bottom:0">Alle Mails &amp; alle Labels aus diesem Stand geladen (auch die älteren) · Stand: ${MAIL_STAND} · Live-Abruf aller Mails folgt über die verknüpfte Version</p></div>
+    <div><h3 style="font-size:19px;display:inline">✉️ E-Mail</h3> ${addrSwitcherHTML()}
+    <p class="vsub" style="margin-bottom:0">${activeMailEntry() && activeMailEntry().primary ? 'Alle Mails &amp; alle Labels aus diesem Stand geladen (auch die älteren) · Stand: ' + MAIL_STAND + ' · Live-Abruf läuft über deine Gmail-Verbindung · Verschieben und Status werden für den Gmail-Abgleich vorgemerkt' : 'Für diese Adresse liegen hier noch keine Mails vor. Sobald sie verbunden ist, laden ihre Mails über die Gmail-Verbindung (OAuth pro Adresse) hier rein – fremde Inhalte werden nie gezeigt. 🔒'}</p></div>
     <div style="display:flex;gap:9px;flex:none">
       <button class="btn small ghost" id="mailRefresh">🔄 Mails aktualisieren</button>
       <button class="btn small" id="mailNew">✉️ Neue E-Mail</button>
@@ -1522,8 +1770,9 @@ function renderMail(c){
   </div>
   <div id="composeWrap"></div>`;
   c.querySelector('#mailRefresh').addEventListener('click', ()=>{
+    countMailAction('refresh');
     toast('🔄 Stand wird neu geladen …');
-    setTimeout(()=>{ renderMail(c); toast('✅ Mails aktualisiert (Stand '+MAIL_STAND+')'); }, 500);
+    setTimeout(()=>{ renderMail(c); mailRefreshFeedback(); }, 500);
   });
   c.querySelector('#mailNew').addEventListener('click', ()=>openCompose());
   c.querySelector('#mailSearch').addEventListener('input', e=>{ mailSearch = e.target.value; renderMailListOnly(); refreshPills(); });
@@ -1649,7 +1898,7 @@ function openMail(id){
   box.querySelector('#maReply').addEventListener('click', ()=>openCompose(m));
   box.querySelector('#maMove').addEventListener('click', ()=>box.querySelector('#moveBox').classList.toggle('hidden'));
   box.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click', ()=>{
-    m.folder = b.dataset.move; toast('📁 Mail verschoben'); openMailId=null; go('email');
+    m.folder = b.dataset.move; gmailQueue('move', m.id, b.dataset.move); toast('📁 Mail verschoben'); openMailId=null; go('email');
   }));
 }
 function openCompose(replyTo){
@@ -1687,7 +1936,7 @@ function renderLabels(c){
   }
   c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
-  <p class="vsub">🏷️ E-Mail Labels · Alle Labels und alle Mails darin (Stand: ${MAIL_STAND})</p>
+  <p class="vsub">🏷️ E-Mail Labels · Alle Labels und alle Mails darin (Stand: ${MAIL_STAND}) · ${mailAddrLine()}</p>
   <div style="margin-bottom:14px"><button class="btn small" id="labelsRefresh">🔄 Alle Labels aktualisieren</button></div>
   <div class="mail-layout" style="gap:22px">
     <div style="width:322px;flex:none">
@@ -1699,8 +1948,9 @@ function renderLabels(c){
     <div style="flex:1;min-width:0" id="labelMails"></div>
   </div>`;
   c.querySelector('#labelsRefresh').addEventListener('click', ()=>{
+    countMailAction('refresh');
     toast('🔄 Alle Labels werden aktualisiert …');
-    setTimeout(()=>{ renderLabels(c); toast('✅ Alle Labels aktualisiert (Stand '+MAIL_STAND+')'); }, 500);
+    setTimeout(()=>{ renderLabels(c); mailRefreshFeedback(); }, 500);
   });
   c.querySelectorAll('[data-label]').forEach(b=>b.addEventListener('click', ()=>{ openLabel = b.dataset.label; openAcc=null; renderLabels(c); }));
   renderLabelMails();
@@ -1744,7 +1994,7 @@ function renderLabelMails(){
   }));
   box.querySelectorAll('[data-movelabel]').forEach(b=>b.addEventListener('click', ()=>{
     const m = myMails().find(x=>x.id===openAcc); if(!m) return;
-    m.label = b.dataset.movelabel; openLabel = m.label; openAcc = null;
+    m.label = b.dataset.movelabel; gmailQueue('label', m.id, b.dataset.movelabel); openLabel = m.label; openAcc = null;
     toast('📁 Mail verschoben'); renderLabels($('#content'));
   }));
 }
@@ -1780,14 +2030,14 @@ function renderChats(c){
   if(panel){
     const items = sugg.slice().reverse();
     windowHTML = `
-      <div class="chat-head"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px">🛡️</span><div><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge · auf diesem Gerät lokal gespeichert</div></div></div>
+      <div class="chat-head"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px">🛡️</span><div><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</div></div></div>
       <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
         ${items.length? items.map(sg=>`<div class="bubble them"><div class="bname">${esc(displayName(sg.from))} · ${esc(sg.time||'')}</div>${sg.text? esc(sg.text) : ''}${sg.audio? `<audio controls src="${sg.audio}"></audio><div style="font-size:11.5px;opacity:.75;margin-top:3px">🎙️ Sprachnotiz</div>` : ''}</div>`).join('') : '<div class="chat-empty">📭 Noch keine Vorschläge<br><span style="font-size:13px">Vorschläge kommen über Einstellungen → Allgemein → 💡 Verbesserung vorschlagen – als Text oder Sprachnotiz.</span></div>'}
       </div>
-      <div class="chat-inputbar"><p style="font-size:13px;color:var(--muted);line-height:1.55">ℹ️ Auf diesem Gerät funktioniert alles lokal komplett. Der echte Versand der Vorschläge an den PC des Administrators läuft über die verbundene Version.</p></div>`;
+      <div class="chat-inputbar"><p style="font-size:13px;color:var(--muted);line-height:1.55">${BE.mode==='server' ? 'ℹ️ Verbunden: Vorschläge kommen über euren Server hier an – von allen Geräten der vier Konten.' : 'ℹ️ Offline/lokal: Vorschläge liegen auf diesem Gerät; der Versand an den PC des Administrators läuft über die verbundene Version.'}</p></div>`;
   } else {
     windowHTML = `
-      <div class="chat-head">${avatarHTML(chatPartner,52)}<div><div class="hname">${esc(displayName(chatPartner))}</div><div class="hstat">● angemeldet</div></div></div>
+      <div class="chat-head"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div><div class="hname">${esc(displayName(chatPartner))}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div></div>
       <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
         ${(chats[chatPartner]||[]).length? chatMsgsHTML(chats[chatPartner]) : '<div class="chat-empty">💬 Noch keine Nachrichten<br><span style="font-size:13.5px">Schreib unten die erste Nachricht an ' + esc(displayName(chatPartner)) + '!</span></div>'}
       </div>
@@ -1798,7 +2048,8 @@ function renderChats(c){
   }
   c.innerHTML = `
   <h2 class="vt">💬 Chats</h2>
-  <p class="vsub">Lokale Vorschau auf diesem PC – echte Nachrichten zwischen euren PCs laufen in der verbundenen App-Version.</p>
+  <p class="vsub">${chatModeLine()}</p>
+  <div style="margin:-6px 0 20px"><button class="btn small ghost" id="chatsRefresh">🔄 Chats aktualisieren</button></div>
   <div class="chat-layout">
     <div class="chat-list">
       ${adminCard}
@@ -1807,9 +2058,9 @@ function renderChats(c){
         const unread = Math.max(0, msgs.filter(m=>m.from!==currentUser).length - (read[p.id]||0));
         const last = msgs[msgs.length-1];
         return `<button class="chat-partner ${chatPartner===p.id?'sel':''}" data-partner="${p.id}">
-          ${avatarHTML(p.id,56)}<span style="flex:1;min-width:0"><span class="pname">${esc(displayName(p.id))}</span>
-          <span class="pprev">${last? esc(last.text) : 'Noch keine Nachrichten'}</span>
-          <span class="pstat">● angemeldet</span></span>
+          <span class="pavatar">${avatarHTML(p.id,56)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="flex:1;min-width:0"><span class="pname">${esc(displayName(p.id))}</span>
+          <span class="pprev">${typingActive(p.id)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : (last? esc(last.text) : 'Noch keine Nachrichten')}</span>
+          <span class="pstat">${statusLineHTML(p.id)}</span></span>
           ${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread}</span>`:''}
         </button>`;
       }).join('')}
@@ -1826,30 +2077,34 @@ function renderChats(c){
   if(!panel){
     const msgs = uget('chats', {})[chatPartner]||[];
     const rd = uget('chatRead', {}); rd[chatPartner] = msgs.filter(m=>m.from!==currentUser).length; uset('chatRead', rd); updateBellBadge(); renderNav();
+    backendMarkRead(chatPartner);
   }
   c.querySelectorAll('[data-partner]').forEach(b=>{
     b.addEventListener('click', ()=>{ chatPartner = b.dataset.partner; renderChats(c); });
     if(b.dataset.partner!=='admin') b.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'chat', b.dataset.partner); });
   });
+  const crBtn = c.querySelector('#chatsRefresh'); if(crBtn) crBtn.addEventListener('click', ()=>backendRefreshChats());
   const gdBtn = c.querySelector('#chatGoDesign'); if(gdBtn) gdBtn.addEventListener('click', ()=>go('settings-chats'));
   const gtBtn = c.querySelector('#chatGoTones'); if(gtBtn) gtBtn.addEventListener('click', ()=>go('settings-toene'));
   if(!panel){
     const send = ()=>{
       const inp = $('#chatInp'); const text = inp.value.trim(); if(!text) return;
       const all = uget('chats', {}); all[chatPartner] = all[chatPartner]||[];
-      all[chatPartner].push({from: currentUser, text, time: new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), date: new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'}), status:'read'});
+      const msgObj = {from: currentUser, text, time: new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), date: new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'}), status:'sent', cid: 'c' + Date.now() + Math.floor(Math.random()*1e6)};
+      all[chatPartner].push(msgObj);
       uset('chats', all); renderChats(c);
+      backendSendChat(chatPartner, msgObj); backendTypingClear();
     };
     c.querySelector('#chatSend').addEventListener('click', send);
     c.querySelector('#chatInp').addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
-    c.querySelector('#chatInp').addEventListener('input', ()=>playType(uget('settings',{}).typeTone||0));
+    c.querySelector('#chatInp').addEventListener('input', ()=>{ playType(uget('settings',{}).typeTone||0); backendTypingPing(chatPartner); });
   }
   const cm = $('#chatMsgs'); if(cm) cm.scrollTop = cm.scrollHeight;
 }
 function bubbleHTML(m){
   const mine = m.from===currentUser;
-  const ticks = mine? `<span class="ticks">${m.status==='read'?'✓✓':'✓'}</span>` : '';
-  return `<div class="bubble ${mine?'me':'them'}">${esc(m.text)}${ticks}<div style="font-size:10.5px;opacity:.7;margin-top:3px">${esc(m.time||'')}</div></div>`;
+  const ticks = mine? `<span class="ticks">${(typeof isMsgQueued==='function' && isMsgQueued(m.cid))? '🕐' : (m.status==='read'? '<span style="color:#53bdeb">✓✓</span>' : (m.status==='delivered'? '✓✓' : '✓'))}</span>` : '';
+  return `<div class="bubble ${mine?'me':'them'}"><div>${esc(m.text)}</div>${m.audio? `<audio controls src="${m.audio}"></audio>` : ''}<div class="bmeta"><span>${esc(m.time||'')}</span>${ticks}</div></div>`;
 }
 </script>
 
@@ -1930,7 +2185,7 @@ function editProject(id){
    ===================================================================== */
 const SET_TABS = [
   ['allgemein','Allgemein'],['darstellung','Darstellung'],['chats','Chats'],['toene','Töne'],
-  ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['konto','Konto & Profil'],['info','Info']
+  ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['konto','Konto & Profil'],['geraete','Geräte'],['info','Info']
 ];
 let pendingSettings = null;
 function renderSettings(c, tab){
@@ -1952,6 +2207,7 @@ function renderSettings(c, tab){
   else if(tab==='accounts') setAccounts(body, s);
   else if(tab==='updates') setUpdates(body, s);
   else if(tab==='konto') setKonto(body, s);
+  else if(tab==='geraete') setGeraete(body, s);
   else if(tab==='info') setInfo(body, s);
 }
 function applyBarHTML(text){
@@ -1984,6 +2240,7 @@ function wireApplyBar(scope, onApply){
 function saveSettings(patch){
   const s = Object.assign({}, uget('settings', {}), patch);
   uset('settings', s);
+  scheduleSyncPush();
   return s;
 }
 /* ---------- Zurücksetzen (Standardwerte) ---------- */
@@ -2011,10 +2268,20 @@ function doReset(keys, tab, label){
   });
 }
 function doResetAll(){
-  confirmReset('🗑️ Alle Einstellungen zurücksetzen', 'Wirklich alles zurücksetzen? Alle Anzeige- und Verhaltens-Einstellungen dieses Kontos werden auf die Standardwerte gesetzt (Thema „Kohle", Standardschrift, Töne, Benachrichtigungen, Chats). Zugangsdaten, Profil, Mails, Chats und Projekte bleiben unverändert.', ()=>{
+  confirmReset('🗑️ Alle Einstellungen zurücksetzen', 'Wirklich ALLES zurücksetzen? Design/Thema, Schrift, Akzentfarbe, Effekte, alle Töne, Benachrichtigungen, Chat-Design, Sidebar-Reihenfolge und Stummschaltungen gehen auf Standard. Auch dein Status geht zurück auf „Online" und der PIN-Schutz wird gelöscht. Zugangsdaten, Profil, Mails, Chats, Projekte und verbundene Accounts bleiben unverändert.', ()=>{
     saveSettings(Object.assign({}, DEFAULT_SETTINGS));
     uset('muted', {});
-    applyThemeFont(); renderNav(); finishReset('allgemein', 'Alle Einstellungen');
+    const nn = defaultNav();
+    uget('ownPoints', []).forEach(p=>{ if(!nn.some(n=>n.id===p.id)) nn.push({id:p.id, icon:'⭐', text:p.name, drag:true, own:true}); });
+    uset('nav', nn);
+    uset('sidebarWidth', 0); LS.set('sidebarWidth', 0);
+    backendResetStatusPin();
+    applyThemeFont();
+    renderShell();
+    go('settings');
+    const body = $('#setBody');
+    if(body){ body.insertAdjacentHTML('beforeend', stickyRestartBarHTML()); const rb = body.querySelector('.apply-bar .relaunch-btn'); if(rb) rb.addEventListener('click', relaunchApp); }
+    toast('↩️ Alle Einstellungen zurückgesetzt – bitte Launcher neu starten');
   });
 }
 function resetAreaHTML(label){
@@ -2026,11 +2293,12 @@ function wireResetArea(b, keys, tab, label){
 }
 function setAllgemein(b, s){
   b.innerHTML = `<h3>🛠️ Allgemein</h3>
+  ${currentUser==='b' ? '<div class="switchline"><span>🛡️ Admin Panel (nur für dich – öffnet ein extra Fenster)</span><button class="btn small" id="agAdmin">🛡️ Admin Panel öffnen</button></div>' : ''}
   <div class="switchline"><span>🔔 Benachrichtigungen am PC (Windows)</span><label class="switch"><input type="checkbox" id="agNotif" ${s.notifDesktop?'checked':''}><i></i></label></div>
   <div class="switchline"><span>🚀 Einrichtungs-Assistenten erneut zeigen</span><button class="btn small ghost" id="agWiz">Öffnen</button></div>
   <div class="switchline"><span>🎂 Geburtsdatum-Fenster (nur Spaß, speichert nichts)</span><button class="btn small ghost" id="agBday">Anzeigen</button></div>
   <h4 class="sub">💡 Verbesserung vorschlagen</h4>
-  <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px">Dein Vorschlag (Text oder Sprachnotiz) wird auf diesem Gerät gespeichert und landet beim Administrator im „Administrator Panel" in den Chats – dort ist er sofort zu sehen bzw. anzuhören. Der echte Versand an den PC des Administrators läuft über die verbundene Version.</p>
+  <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px">Dein Vorschlag (Text oder Sprachnotiz) geht über euren Server direkt an den Administrator und landet bei ihm im „Administrator Panel" in den Chats – dort ist er zu sehen bzw. anzuhören. Ohne Verbindung wird er auf diesem Gerät vorgemerkt.</p>
   <textarea class="inp" id="suggText" rows="4" placeholder="Deine Idee oder Verbesserung …"></textarea>
   <button class="btn" id="suggSend" style="margin-top:9px">📨 Senden</button>
   <div style="margin-top:16px;border-top:1px dashed var(--border);padding-top:14px">
@@ -2049,16 +2317,19 @@ function setAllgemein(b, s){
   <p style="font-size:13.5px;color:var(--muted)">Setzt <b>alle</b> Anzeige- und Verhaltens-Einstellungen dieses Kontos auf die Standardwerte zurück (Thema „Kohle", Standardschrift, Effekte, Töne, Benachrichtigungen, Chats). Zugangsdaten, Profil, Mails, Chats und Projekte bleiben unverändert.</p>
   <button class="btn ghost" id="agResetAll" style="margin-top:9px">🗑️ Alle Einstellungen zurücksetzen</button>`;
   b.querySelector('#agResetAll').addEventListener('click', doResetAll);
+  const agAdminBtn = b.querySelector('#agAdmin');
+  if(agAdminBtn) agAdminBtn.addEventListener('click', ()=>{ if(window.bcfAPI && window.bcfAPI.backend) window.bcfAPI.backend.openAdmin(); });
   b.querySelector('#agNotif').addEventListener('change', e=>{ saveSettings({notifDesktop: e.target.checked}); toast('💾 Gespeichert'); });
   b.querySelector('#agWiz').addEventListener('click', ()=>{ LS.set('setupDone', false); showWizard(); });
   b.querySelector('#agBday').addEventListener('click', ()=>showBirthday());
   const suggSaved = (kind)=>{
-    b.querySelector('#suggOk').innerHTML = `<div class="card" style="margin-top:12px"><b>✅ ${kind} gespeichert</b><p style="font-size:13px;color:var(--muted)">Sie liegt jetzt beim Administrator im „Administrator Panel" (Chats) – auf diesem Gerät sofort sichtbar. Der Versand an seinen PC läuft über die verbundene Version.</p></div>`;
+    b.querySelector('#suggOk').innerHTML = `<div class="card" style="margin-top:12px"><b>✅ ${kind} gespeichert</b><p style="font-size:13px;color:var(--muted)">Sie geht an den Administrator ins „Administrator Panel" (Chats) – bei Verbindung sofort über den Server, sonst auf diesem Gerät vorgemerkt.</p></div>`;
   };
   b.querySelector('#suggSend').addEventListener('click', ()=>{
     const t = b.querySelector('#suggText').value.trim(); if(!t) return;
     const list = LS.get('suggestions', []); list.push({from: currentUser, text: t, time: new Date().toLocaleString('de-DE')});
     LS.set('suggestions', list);
+    backendSendSuggestionText(t);
     suggSaved('Vorschlag');
     b.querySelector('#suggText').value='';
   });
@@ -2101,6 +2372,7 @@ function setAllgemein(b, s){
     rd.onload = ()=>{
       const list = LS.get('suggestions', []); list.push({from: currentUser, text:'', audio: rd.result, time: new Date().toLocaleString('de-DE')});
       LS.set('suggestions', list);
+      backendSendSuggestionVoice(rd.result, recSec);
       recChunks = []; recShow('recIdle'); suggSaved('Sprachnotiz');
     };
     rd.readAsDataURL(blob);
@@ -2162,6 +2434,720 @@ function themeTile(t, s){
     <div class="sw" style="background:${t.surface};border-top-color:${t.accent}"></div>
     <div class="tn">${t.nr}. ${esc(t.name)}</div><div class="td">${esc(t.desc)}</div></div>`;
 }
+</script>
+
+<script>
+/* =====================================================================
+   BACKEND (1.1.0) – Supabase-Anbindung über den Hauptprozess.
+   Der Renderer spricht nur über window.bcfAPI.backend (feste IPC-API).
+   In der App liegt NUR der öffentliche anon-Key (in main.js) – der
+   service_role-Key existiert hier nirgends. Passwörter kennt nur der
+   Server (dort gehasht). Lokal bleibt alles als Cache/Fallback erhalten:
+   Server ist die Wahrheit, ohne Verbindung läuft der lokale Stand weiter.
+   ===================================================================== */
+const BE = { mode:'local', online:false, account:null, presence:{}, chatIds:{}, suggestions:[], devices:[], security:null, myStatus:'online' };
+function BAPI(){ return (window.bcfAPI && window.bcfAPI.backend) ? window.bcfAPI.backend : null; }
+
+/* ---------- Sitzung / Login ---------- */
+function startSession(userId, mode){
+  currentUser = userId;
+  BE.mode = mode; BE.account = userId;
+  if(mode === 'server'){
+    backendPullApply().then(()=>{
+      const sec = BE.security;
+      const cache = LS.get('pinCache_' + userId, null);
+      const pinOn = sec ? !!sec.pinEnabled : !!(cache && cache.enabled);
+      if(pinOn) showPinGate(userId, ()=>enterApp());
+      else enterApp();
+      if(!BE.online) setTimeout(()=>toast('🔴 Server gerade nicht erreichbar – dein lokaler Stand ist aktiv. Sobald die Verbindung steht, gleicht sich alles automatisch ab.'), 700);
+    });
+  } else {
+    const cache = LS.get('pinCache_' + userId, null);
+    if(cache && cache.enabled && cache.hash) showPinGate(userId, ()=>enterApp());
+    else enterApp();
+  }
+}
+async function tryAutoLogin(){
+  const api = BAPI();
+  if(api){
+    try{
+      const r = await api.restore();
+      if(r && r.ok && r.account && r.account.id){ startSession(r.account.id, 'server'); return; }
+    }catch(e){}
+  }
+  showLogin();
+}
+let beTimersStarted = false;
+function backendOnEnter(){
+  updateConnChip(); updateStatusUI();
+  if(BE.mode === 'server' && !beTimersStarted){
+    beTimersStarted = true;
+    const api = BAPI(); if(api) api.heartbeat().catch(()=>{});
+    setInterval(beHeartbeatTick, 25000);
+    setInterval(bePollTick, 8000);
+    setTimeout(()=>flushChatOutbox(), 1500);
+  }
+}
+async function backendLogout(){
+  if(BE.mode === 'server'){
+    const api = BAPI();
+    if(api){ try{ await api.setPresence('offline'); }catch(e){} try{ await api.logout(); }catch(e){} }
+  }
+  BE.mode = 'local'; BE.online = false; BE.account = null; BE.presence = {}; BE.security = null;
+  currentUser = null;
+  showLogin();
+}
+async function forceKickedLogout(){
+  toast('🚪 Dieses Gerät wurde abgemeldet (Geräte-Verwaltung oder Admin).');
+  const api = BAPI(); if(api){ try{ await api.logout(); }catch(e){} }
+  BE.mode = 'local'; BE.online = false; BE.account = null; BE.presence = {};
+  currentUser = null;
+  showLogin();
+}
+
+/* ---------- Pull: Server-Stand in den lokalen Cache übernehmen ---------- */
+async function backendPullApply(){
+  const api = BAPI(); if(!api) return;
+  let r;
+  try{ r = await api.pull(); }catch(e){ BE.online = false; updateConnChip(); return; }
+  if(!r || !r.ok){ BE.online = false; updateConnChip(); return; }
+  BE.online = true;
+  applyPullData(r);
+  updateConnChip();
+}
+function applyPresenceArray(rows){
+  if(!Array.isArray(rows)) return;
+  const map = {};
+  rows.forEach(row=>{
+    map[row.account_id] = {
+      status: row.manual_status || 'online',
+      last_seen: row.last_seen_at || null,
+      typing_to: row.typing_to || null,
+      typing_at: row.typing_at || null
+    };
+  });
+  BE.presence = map;
+  const mine = map[currentUser];
+  if(mine && mine.status) BE.myStatus = mine.status;
+}
+function applyPullData(r){
+  if(r.presence) applyPresenceArray(r.presence);
+  if(r.avatars) LS.set('srvAvatars', r.avatars);
+  if(r.security !== undefined) BE.security = r.security;
+  if(r.devices) BE.devices = r.devices;
+  if(r.chats) applyChatPull(r);
+  if(r.suggestions) applySuggestionPull(r.suggestions);
+  if(r.settingsRow) applySettingsBlob(r.settingsRow);
+  updateStatusUI();
+}
+function applySettingsBlob(row){
+  const blob = row && row.settings ? row.settings : null;
+  const empty = !blob || !blob.settings;
+  if(empty){
+    /* Erstimport: lokalen Stand einmal hochladen */
+    scheduleSyncPush(true);
+    return;
+  }
+  if(blob.settings) uset('settings', blob.settings);
+  if(blob.nav) uset('nav', blob.nav);
+  if(blob.muted) uset('muted', blob.muted);
+  if(blob.ownPoints) uset('ownPoints', blob.ownPoints);
+  if(blob.connected) uset('connected', blob.connected);
+  if(blob.mailAddresses) uset('mailAddresses', blob.mailAddresses);
+  if(blob.activeMail !== undefined) uset('activeMail', blob.activeMail);
+  if(blob.displayName !== undefined){
+    const all = accountSettings();
+    if(all[currentUser]){ all[currentUser].displayName = blob.displayName; saveAccountSettings(all); }
+  }
+  applyThemeFont();
+}
+let syncTimer = null;
+function scheduleSyncPush(immediate){
+  if(BE.mode !== 'server' || !currentUser) return;
+  const push = ()=>{
+    const api = BAPI(); if(!api) return;
+    const blob = {
+      settings: uget('settings', {}),
+      nav: uget('nav', []),
+      muted: uget('muted', {}),
+      ownPoints: uget('ownPoints', []),
+      connected: uget('connected', {}),
+      mailAddresses: mailAddresses(),
+      activeMail: uget('activeMail', ''),
+      displayName: acctCfg(currentUser).displayName || ''
+    };
+    api.pushSettings(blob).catch(()=>{});
+  };
+  if(immediate){ push(); return; }
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(push, 900);
+}
+function backendSyncProfile(){ scheduleSyncPush(true); }
+
+/* ---------- Chats: Server-Abgleich, Senden, Warteschlange ---------- */
+function applyChatPull(r){
+  if(Array.isArray(r.chats)){
+    r.chats.forEach(ch=>{
+      const partner = ch.participant_low === currentUser ? ch.participant_high : ch.participant_low;
+      if(partner && partner !== currentUser) BE.chatIds[partner] = ch.id;
+    });
+  }
+  if(!r.messages) return false;
+  const store = uget('chats', {});
+  const readMap = uget('chatRead', {});
+  let changed = false;
+  ACCOUNTS.filter(a=>a.id !== currentUser).forEach(p=>{
+    const chatId = BE.chatIds[p.id];
+    const rows = (chatId && r.messages[chatId]) || [];
+    const local = store[p.id] || [];
+    const merged = rows.map(row=>{
+      const d = new Date(row.created_at);
+      return {
+        from: row.sender_account_id,
+        text: row.body || '',
+        time: d.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}),
+        date: d.toLocaleDateString('de-DE', {weekday:'long', day:'numeric', month:'long', year:'numeric'}),
+        status: row.read_at ? 'read' : (row.delivered_at ? 'delivered' : 'sent'),
+        sid: row.id, cid: row.client_message_id || undefined
+      };
+    });
+    local.forEach(m=>{
+      if(m.cid && !rows.some(row=>row.client_message_id === m.cid)) merged.push(m);
+      else if(!m.cid && !m.sid) merged.push(m);
+    });
+    const incoming = rows.filter(row=>row.sender_account_id !== currentUser).length;
+    if(chatPartner === p.id && currentView === 'chats') readMap[p.id] = incoming;
+    else readMap[p.id] = Math.min(readMap[p.id] || 0, incoming);
+    if(JSON.stringify(merged) !== JSON.stringify(local)) changed = true;
+    store[p.id] = merged;
+  });
+  uset('chats', store);
+  uset('chatRead', readMap);
+  return changed;
+}
+async function backendRefreshChats(){
+  if(BE.mode !== 'server'){ toast('💻 Lokaler Modus – Chats liegen nur auf diesem Gerät'); return; }
+  const api = BAPI(); if(!api) return;
+  const before = JSON.stringify(uget('chats', {}));
+  let r;
+  try{ r = await api.pullChats(); }catch(e){ r = null; }
+  if(!r || !r.ok){ BE.online = false; updateConnChip(); toast('🔴 Chats konnten nicht aktualisiert werden: Server nicht erreichbar. Dein lokaler Stand bleibt erhalten.'); return; }
+  BE.online = true; updateConnChip();
+  if(r.presence){ applyPresenceArray(r.presence); updateStatusUI(); }
+  if(r.avatars) LS.set('srvAvatars', r.avatars);
+  applyChatPull(r);
+  await flushChatOutbox();
+  if(currentView === 'chats') renderChats($('#content'));
+  else if(JSON.stringify(uget('chats', {})) !== before) toast('💬 Chats aktualisiert');
+  else toast('💬 Chats sind aktuell');
+}
+function backendSendChat(partner, msgObj){
+  if(BE.mode !== 'server') return;
+  const api = BAPI(); if(!api) return;
+  const chatId = BE.chatIds[partner];
+  if(!chatId){ addToOutbox(partner, msgObj); return; }
+  api.sendMessage(chatId, msgObj.text, msgObj.cid).then(res=>{
+    if(res && res.ok){
+      removeFromOutbox(msgObj.cid);
+      backendPollLight();
+    } else {
+      addToOutbox(partner, msgObj);
+      if(currentView === 'chats') renderChats($('#content'));
+    }
+  }).catch(()=>{ addToOutbox(partner, msgObj); });
+}
+function chatOutbox(){ return uget('chatOutbox', []); }
+function addToOutbox(partner, msgObj){
+  if(!msgObj.cid) return;
+  const box = chatOutbox();
+  if(!box.some(e=>e.cid === msgObj.cid)) box.push({ partner, cid: msgObj.cid, text: msgObj.text });
+  uset('chatOutbox', box);
+}
+function removeFromOutbox(cid){
+  if(!cid) return;
+  uset('chatOutbox', chatOutbox().filter(e=>e.cid !== cid));
+}
+function isMsgQueued(cid){ return !!cid && chatOutbox().some(e=>e.cid === cid); }
+async function flushChatOutbox(){
+  if(BE.mode !== 'server' || !BE.online) return;
+  const api = BAPI(); if(!api) return;
+  const box = chatOutbox();
+  if(!box.length) return;
+  for(const e of box){
+    try{
+      const chatId = BE.chatIds[e.partner];
+      if(!chatId) continue;
+      const res = await api.sendMessage(chatId, e.text, e.cid);
+      if(res && res.ok) removeFromOutbox(e.cid);
+    }catch(err){ /* bleibt in der Warteschlange */ }
+  }
+  if(chatOutbox().length !== box.length) backendPollLight();
+}
+function backendMarkRead(partner){
+  if(BE.mode !== 'server') return;
+  const api = BAPI(); if(!api) return;
+  const chatId = BE.chatIds[partner];
+  if(chatId) api.markRead(chatId).catch(()=>{});
+}
+async function backendPollLight(){
+  const api = BAPI(); if(!api || BE.mode !== 'server') return;
+  let r;
+  try{ r = await api.pullChats(); }catch(e){ return; }
+  if(!r || !r.ok) return;
+  BE.online = true;
+  const beforePresence = JSON.stringify(BE.presence);
+  if(r.presence) applyPresenceArray(r.presence);
+  const presenceChanged = JSON.stringify(BE.presence) !== beforePresence;
+  if(r.avatars) LS.set('srvAvatars', r.avatars);
+  const changed = applyChatPull(r);
+  if(changed || presenceChanged){
+    updateStatusUI(); updateConnChip();
+    if(currentView === 'chats'){
+      const inp = $('#chatText');
+      const busy = inp && (document.activeElement === inp || inp.value.trim().length > 0);
+      if(!busy) renderChats($('#content'));
+      else updateChatPresenceDom();
+    } else if(currentView === 'start'){
+      go('start');
+    }
+  }
+}
+function updateChatPresenceDom(){
+  document.querySelectorAll('.chat-partner').forEach(el=>{
+    const dot = el.querySelector('.pdot');
+    if(dot && el.dataset.partner && el.dataset.partner !== 'admin') dot.style.background = statusColor(el.dataset.partner);
+  });
+  const head = $('#chatHeadStatus');
+  if(head && typeof chatPartner !== 'undefined' && chatPartner){
+    head.innerHTML = typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner);
+  }
+}
+async function bePollTick(){
+  if(BE.mode !== 'server' || !currentUser) return;
+  const before = JSON.stringify(uget('chats', {}));
+  await backendPollLight();
+  const after = JSON.stringify(uget('chats', {}));
+  if(before !== after && currentView === 'chats'){
+    const store = uget('chats', {});
+    ACCOUNTS.filter(a=>a.id !== currentUser).forEach(p=>{
+      const c = (store[p.id] || []).filter(m=>m.from !== currentUser).length;
+      void c;
+    });
+  }
+  flushChatOutbox();
+}
+async function beHeartbeatTick(){
+  if(BE.mode !== 'server' || !currentUser) return;
+  const api = BAPI(); if(!api) return;
+  let r;
+  try{ r = await api.heartbeat(); }catch(e){ BE.online = false; updateConnChip(); return; }
+  if(r && r.kicked){ forceKickedLogout(); return; }
+  if(r && r.ok){ if(!BE.online){ BE.online = true; flushChatOutbox(); } updateConnChip(); }
+  else { BE.online = false; updateConnChip(); }
+}
+
+/* ---------- Anwesenheit & Status (Discord-Status + WhatsApp-„zuletzt online") ---------- */
+function fmtLastSeen(iso){
+  if(!iso) return '';
+  const d = new Date(iso), now = new Date();
+  const hm = d.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+  if(d.toDateString() === now.toDateString()) return 'heute um ' + hm;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if(d.toDateString() === y.toDateString()) return 'gestern um ' + hm;
+  return 'am ' + d.toLocaleDateString('de-DE') + ' um ' + hm;
+}
+function statusOf(id){
+  if(id === currentUser) return BE.myStatus || 'online';
+  const p = BE.presence[id];
+  if(!p) return 'offline';
+  const fresh = p.last_seen && (Date.now() - new Date(p.last_seen).getTime() < 70000);
+  if(!fresh || p.status === 'invisible') return 'offline';
+  return p.status || 'online';
+}
+function statusColor(id){
+  return { online:'#3ecf6f', away:'#f5b301', busy:'#ff5252', invisible:'#8d8172', offline:'#8d8172' }[statusOf(id)] || '#8d8172';
+}
+function statusLabel(id){
+  return { online:'Online', away:'Abwesend', busy:'Beschäftigt', invisible:'Unsichtbar', offline:'Offline' }[statusOf(id)] || 'Offline';
+}
+function statusLineHTML(id){
+  const st = statusOf(id);
+  if(st === 'offline'){
+    const p = BE.presence[id];
+    const ls = p && p.last_seen ? fmtLastSeen(p.last_seen) : '';
+    return '<span style="color:var(--muted)">' + (ls ? 'Zuletzt online: ' + esc(ls) : 'Offline') + '</span>';
+  }
+  return '<span style="color:' + statusColor(id) + '">' + statusLabel(id) + '</span>';
+}
+function typingActive(id){
+  const p = BE.presence[id];
+  if(!p || !p.typing_at) return false;
+  return p.typing_to === currentUser && (Date.now() - new Date(p.typing_at).getTime() < 7000);
+}
+let lastTypingPing = 0;
+function backendTypingPing(partner){
+  if(BE.mode !== 'server' || !partner) return;
+  const now = Date.now();
+  if(now - lastTypingPing < 3500) return;
+  lastTypingPing = now;
+  const api = BAPI(); if(api) api.setTyping(partner).catch(()=>{});
+}
+function backendTypingClear(){
+  if(BE.mode !== 'server') return;
+  lastTypingPing = 0;
+  const api = BAPI(); if(api) api.setTyping(null).catch(()=>{});
+}
+function setMyStatus(st){
+  BE.myStatus = st;
+  updateStatusUI();
+  if(BE.mode === 'server'){
+    const api = BAPI();
+    if(api) api.setPresence(st).then(()=>backendPollLight()).catch(()=>{});
+  }
+}
+function updateStatusUI(){
+  const dot = $('#statusDot'), txt = $('#statusText');
+  if(dot) dot.style.background = statusColor(currentUser);
+  if(txt) txt.textContent = statusLabel(currentUser);
+}
+function wireStatusButton(){
+  const btn = $('#statusBtn'), menu = $('#statusMenu');
+  if(!btn || !menu || btn.dataset.wired) return;
+  btn.dataset.wired = '1';
+  btn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    menu.classList.toggle('hidden');
+  });
+  menu.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click', ()=>{
+    setMyStatus(b.dataset.status);
+    menu.classList.add('hidden');
+    toast('🟢 Status: ' + b.textContent.trim());
+  }));
+  document.addEventListener('click', (e)=>{
+    if(!e.target.closest('#statusMenu') && !e.target.closest('#statusBtn')) menu.classList.add('hidden');
+  });
+}
+function updateConnChip(){
+  const chip = $('#connChip'); if(!chip) return;
+  if(BE.mode === 'server' && BE.online){ chip.textContent = '🟢 Server verbunden'; chip.style.color = 'var(--green)'; }
+  else if(BE.mode === 'server'){ chip.textContent = '🔴 Offline – lokaler Stand'; chip.style.color = 'var(--red)'; }
+  else if(window.bcfAPI){ chip.textContent = '🟠 Offline-Modus (lokal)'; chip.style.color = 'var(--orange, #f5b301)'; }
+  else { chip.textContent = '💻 Lokale Vorschau'; chip.style.color = 'var(--muted)'; }
+}
+function chatModeLine(){
+  const chats = uget('chats', {}), read = uget('chatRead', {});
+  const unread = Object.keys(chats).reduce((s,k)=> s + Math.max(0, (chats[k]||[]).filter(m=>m.from !== currentUser).length - (read[k]||0)), 0);
+  const cnt = unread ? ' · ' + unread + ' ungelesen' : '';
+  const queued = chatOutbox().length;
+  const q = queued ? ' · 🕐 ' + queued + ' wartet auf Verbindung' : '';
+  if(BE.mode === 'server' && BE.online) return 'Echte Chats über euren Server – Nachrichten kommen live an.' + cnt + q;
+  if(BE.mode === 'server') return '🔴 Server gerade nicht erreichbar – neue Nachrichten werden lokal gespeichert und automatisch gesendet, sobald die Verbindung wieder da ist.' + cnt + q;
+  return 'Lokaler Modus auf diesem Gerät.' + cnt + q;
+}
+
+/* ---------- Vorschläge & Sprachnotizen an den Admin ---------- */
+function applySuggestionPull(rows){
+  BE.suggestions = rows;
+  if(currentUser !== 'b') return;
+  const local = LS.get('suggestions', []);
+  const kept = local.filter(sg=>sg.pending);
+  const mapped = rows.map(sg=>({
+    id: sg.id, text: sg.body || '', kind: sg.kind,
+    time: new Date(sg.created_at).toLocaleString('de-DE'),
+    from: sg.sender_account_id, state: sg.state, audio: sg.audio_url || null, dur: sg.audio_duration_seconds || 0
+  }));
+  LS.set('suggestions', mapped.concat(kept));
+}
+function backendSendSuggestionText(t){
+  if(BE.mode !== 'server') return;
+  const api = BAPI(); if(!api) return;
+  api.sendSuggestionText(t).catch(()=>{});
+}
+function backendSendSuggestionVoice(dataUrl, durSec){
+  if(BE.mode !== 'server') return;
+  const api = BAPI(); if(!api) return;
+  const b64 = String(dataUrl).split(',')[1] || '';
+  if(!b64) return;
+  api.sendSuggestionVoice(b64, durSec || 0).catch(()=>{});
+}
+
+/* ---------- Profilbild, Passwort, PIN ---------- */
+function backendUploadAvatar(dataUrl){
+  if(BE.mode !== 'server') return;
+  const api = BAPI(); if(!api) return;
+  const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl || '');
+  if(!m) return;
+  const ext = m[1].includes('png') ? 'png' : (m[1].includes('webp') ? 'webp' : 'jpg');
+  api.uploadAvatar(m[2], ext).then(r=>{
+    if(r && r.ok){
+      backendPullApply().then(()=>{ renderShell(); toast('🖼️ Profilbild ist jetzt auf allen Geräten sichtbar'); });
+    }
+  }).catch(()=>{});
+}
+function backendChangePassword(pw){
+  if(BE.mode !== 'server') return;
+  const api = BAPI(); if(!api) return;
+  api.changePassword(pw).then(r=>{
+    if(r && r.ok) toast('🔑 Passwort auch auf dem Server geändert – es gilt jetzt auf allen Geräten');
+  }).catch(()=>{});
+}
+async function sha256hex(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2, '0')).join('');
+}
+function randomSalt(){
+  const a = new Uint8Array(16);
+  crypto.getRandomValues(a);
+  return [...a].map(x=>x.toString(16).padStart(2, '0')).join('');
+}
+async function setMyPin(pin, enabled){
+  const salt = randomSalt();
+  const hash = await sha256hex(salt + ':' + pin);
+  LS.set('pinCache_' + currentUser, { enabled: !!enabled, hash, salt });
+  if(BE.mode === 'server'){
+    const api = BAPI();
+    if(api){ try{ await api.setPin({ pinHash: hash, pinSalt: salt, enabled: !!enabled }); BE.security = { pinEnabled: !!enabled, pinHash: hash, pinSalt: salt }; }catch(e){} }
+  }
+}
+async function setMyPinEnabled(enabled){
+  const cache = LS.get('pinCache_' + currentUser, null);
+  const sec = BE.security;
+  const hash = (sec && sec.pinHash) || (cache && cache.hash) || '';
+  const salt = (sec && sec.pinSalt) || (cache && cache.salt) || '';
+  if(enabled && !hash){ toast('❌ Bitte zuerst eine PIN setzen'); return false; }
+  LS.set('pinCache_' + currentUser, { enabled: !!enabled, hash, salt });
+  if(BE.mode === 'server'){
+    const api = BAPI();
+    if(api){ try{ await api.setPin({ pinHash: hash || null, pinSalt: salt || null, enabled: !!enabled }); if(BE.security) BE.security.pinEnabled = !!enabled; }catch(e){} }
+  }
+  return true;
+}
+async function backendDeletePin(){
+  LS.set('pinCache_' + currentUser, { enabled:false, hash:'', salt:'' });
+  BE.security = { pinEnabled: false, pinHash: '', pinSalt: '' };
+  if(BE.mode === 'server'){
+    const api = BAPI();
+    if(api){ try{ await api.deleteMyPin(); }catch(e){} }
+  }
+}
+function backendResetStatusPin(){
+  BE.myStatus = 'online';
+  updateStatusUI();
+  if(currentUser) backendDeletePin();
+  if(BE.mode === 'server'){
+    const api = BAPI();
+    if(api) api.setPresence('online').catch(()=>{});
+  }
+}
+function showPinGate(userId, done){
+  const old = document.getElementById('pinGate');
+  if(old) old.remove();
+  const wrap = document.createElement('div');
+  wrap.className = 'layer'; wrap.id = 'pinGate'; wrap.style.zIndex = '300';
+  wrap.innerHTML = `<div class="card" style="max-width:400px;width:100%;text-align:center;padding:28px 26px">
+    <div style="font-size:44px">🔢</div>
+    <h3 style="font-size:21px;margin:8px 0 4px">PIN eingeben</h3>
+    <p style="color:var(--muted);font-size:13.5px">Dein PIN-Schutz ist an. Bitte gib deine PIN ein, um in dein Profil zu kommen.</p>
+    <input class="inp pin-inp" id="pinGateInp" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" style="margin-top:14px">
+    <p id="pinGateErr" style="color:var(--red);font-size:13px;min-height:18px;margin-top:6px"></p>
+    <button class="btn" id="pinGateOk" style="width:100%;margin-top:6px">🔓 Entsperren</button>
+    <button class="btn ghost" id="pinGateCancel" style="width:100%;margin-top:8px">Abbrechen – zurück zur Anmeldung</button>
+  </div>`;
+  document.body.appendChild(wrap);
+  const inp = wrap.querySelector('#pinGateInp');
+  setTimeout(()=>inp.focus(), 60);
+  const check = async ()=>{
+    const pin = inp.value.trim();
+    const sec = BE.security;
+    const cache = LS.get('pinCache_' + userId, null);
+    const hash = (sec && sec.pinHash) || (cache && cache.hash) || '';
+    const salt = (sec && sec.pinSalt) || (cache && cache.salt) || '';
+    if(!hash){ wrap.remove(); done(); return; }
+    const h = await sha256hex(salt + ':' + pin);
+    if(h === hash){ wrap.remove(); done(); }
+    else { wrap.querySelector('#pinGateErr').textContent = '❌ Falsche PIN – bitte noch einmal versuchen.'; inp.value = ''; inp.focus(); }
+  };
+  wrap.querySelector('#pinGateOk').addEventListener('click', check);
+  inp.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') check(); });
+  wrap.querySelector('#pinGateCancel').addEventListener('click', async ()=>{
+    wrap.remove();
+    if(BE.mode === 'server'){ const api = BAPI(); if(api){ try{ await api.logout(); }catch(e){} } }
+    BE.mode = 'local'; BE.account = null; currentUser = null;
+    showLogin();
+  });
+}
+
+/* ---------- Geräte-Ansicht (Einstellungen) ---------- */
+function fmtDT(iso){
+  if(!iso) return '–';
+  return new Date(iso).toLocaleString('de-DE');
+}
+function setGeraete(b, s){
+  if(BE.mode !== 'server'){
+    b.innerHTML = `<h3>💻 Geräte</h3>
+    <div class="card" style="padding:16px 18px"><b>🔴 Geräte-Verwaltung braucht die Server-Verbindung</b>
+    <p style="font-size:13.5px;color:var(--muted);margin-top:5px;line-height:1.6">Hier siehst du alle Geräte, auf denen dein Konto angemeldet ist, und kannst einzelne Geräte abmelden. Das geht nur, wenn du über den Server angemeldet bist (oben links steht dann „🟢 Server verbunden"). Im Offline-Modus ist diese Liste nicht verfügbar.</p></div>`;
+    return;
+  }
+  b.innerHTML = `<h3>💻 Geräte</h3>
+  <p style="font-size:13.5px;color:var(--muted);line-height:1.6">Alle Geräte, auf denen dein Konto angemeldet ist. Mit „Abmelden" wird das Gerät aus allen Logins geworfen – beim nächsten Öffnen muss man sich dort neu anmelden.</p>
+  <div id="devList" style="margin-top:12px"><p style="color:var(--muted)">Lädt …</p></div>
+  <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button class="btn small ghost" id="devRefresh">🔄 Geräte aktualisieren</button><button class="btn small ghost" id="devKickOthers" style="color:var(--red)">🚪 Alle anderen Geräte abmelden</button></div>`;
+  const load = async ()=>{
+    const api = BAPI(); if(!api) return;
+    let r;
+    try{ r = await api.listDevices(); }catch(e){ r = null; }
+    const box = b.querySelector('#devList');
+    if(!box) return;
+    if(!r || !r.ok){ box.innerHTML = '<p style="color:var(--red)">🔴 Geräte konnten nicht geladen werden: Server nicht erreichbar. Bitte später erneut versuchen.</p>'; return; }
+    BE.devices = r.devices || [];
+    if(!BE.devices.length){ box.innerHTML = '<p style="color:var(--muted)">Keine Geräte gefunden.</p>'; return; }
+    box.innerHTML = BE.devices.map(d=>`<div class="dev-row">
+      <span style="font-size:22px">${d.revoked ? '🚫' : '💻'}</span>
+      <span style="flex:1;min-width:160px"><b>${esc(d.device_name || 'Gerät')}</b>${d.isThisDevice ? ' <span class="pill gruen">Dieses Gerät</span>' : ''}${d.revoked ? ' <span class="pill grau">Abgemeldet</span>' : ''}<br><span style="color:var(--muted);font-size:12.5px">Zuletzt aktiv: ${fmtDT(d.last_seen_at)}</span></span>
+      ${!d.revoked && !d.isThisDevice ? `<button class="btn small ghost" data-dev-kick="${esc(d.id)}">🚪 Abmelden</button>` : ''}
+    </div>`).join('');
+    box.querySelectorAll('[data-dev-kick]').forEach(btn=>btn.addEventListener('click', async ()=>{
+      const api2 = BAPI(); if(!api2) return;
+      const res = await api2.removeDevice(btn.dataset.devKick);
+      if(res && res.ok){ toast('🚪 Gerät abgemeldet'); load(); }
+      else toast('❌ Abmelden hat nicht geklappt');
+    }));
+  };
+  load();
+  b.querySelector('#devRefresh').addEventListener('click', load);
+  b.querySelector('#devKickOthers').addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api) return;
+    let n = 0;
+    for(const d of BE.devices.filter(x=>!x.revoked && !x.isThisDevice)){
+      const res = await api.removeDevice(d.id);
+      if(res && res.ok) n++;
+    }
+    if(n) toast('🚪 ' + n + ' Gerät(e) abgemeldet');
+    load();
+  });
+}
+
+/* ---------- Gmail-Warnung (nach je 5 Aktionen) + Aktions-Warteschlange ---------- */
+function countMailAction(kind){
+  const c = uget('warnCounts', { move:0, refresh:0 });
+  c[kind] = (c[kind] || 0) + 1;
+  if(c[kind] >= 5){
+    c[kind] = 0;
+    uset('warnCounts', c);
+    showGmailWarn(kind);
+  } else {
+    uset('warnCounts', c);
+  }
+}
+function gmailQueue(type, mailId, to){
+  const box = uget('gmailOutbox', []);
+  box.push({ type, mailId, to, time: new Date().toISOString(), addr: (activeMailEntry() && activeMailEntry().addr) || myMailAddress() });
+  uset('gmailOutbox', box);
+  countMailAction('move');
+}
+function showGmailWarn(kind){
+  const old = document.getElementById('gmailWarn');
+  if(old) old.remove();
+  const wrap = document.createElement('div');
+  wrap.className = 'layer'; wrap.id = 'gmailWarn'; wrap.style.zIndex = '320';
+  const moveText = 'Du hast gerade <b>5-mal hintereinander E-Mails verschoben</b>. Jede Verschiebung geht als Anfrage an Google. Wenn in kurzer Zeit zu viele Anfragen kommen, kann Google dein Konto für ungefähr <b>20 Stunden</b> sperren.';
+  const refreshText = 'Du hast gerade <b>5-mal hintereinander „Mails aktualisieren" gedrückt</b>. Jede Aktualisierung geht als Anfrage an Google. Wenn in kurzer Zeit zu viele Anfragen kommen, kann Google dein Konto für ungefähr <b>20 Stunden</b> sperren.';
+  wrap.innerHTML = `<div class="card" style="max-width:430px;width:100%;padding:26px;text-align:center">
+    <div class="warn-x">!</div>
+    <h3 style="font-size:20px;margin:10px 0 6px">⚠️ Kurz langsam machen</h3>
+    <p style="font-size:14px;line-height:1.65;color:var(--text)">${kind === 'move' ? moveText : refreshText}</p>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.6">Bitte drücke nicht zu oft hintereinander und warte zwischendurch kurz. Dann bleibt alles in Ordnung. 👍</p>
+    <button class="btn" id="gmailWarnBtn" disabled style="width:100%;margin-top:14px">Ich habe gelesen (5)</button>
+  </div>`;
+  document.body.appendChild(wrap);
+  const btn = wrap.querySelector('#gmailWarnBtn');
+  let sec = 5;
+  const iv = setInterval(()=>{
+    sec--;
+    if(sec <= 0){
+      clearInterval(iv);
+      btn.disabled = false;
+      btn.textContent = 'Ich habe gelesen';
+    } else {
+      btn.textContent = 'Ich habe gelesen (' + sec + ')';
+    }
+  }, 1000);
+  btn.addEventListener('click', ()=>wrap.remove());
+}
+function mailRefreshFeedback(){
+  if(BE.mode === 'server'){
+    backendPullApply().then(()=>{
+      if(!BE.online) toast('⚠️ Aktualisierung fehlgeschlagen: Der Server ist nicht erreichbar. Dein lokaler Stand bleibt erhalten – nichts geht verloren.');
+      else toast('🔄 Mails aktualisiert – Stand vom Server geladen');
+    });
+  } else {
+    toast('🔄 Stand geprüft – deine E-Mails sind aktuell (Stand: ' + MAIL_STAND + ')');
+  }
+}
+
+/* ---------- E-Mail-Adressen: Liste für „Verbundene Accounts" ---------- */
+function addrListHTML(){
+  const list = mailAddresses();
+  const act = activeMailEntry();
+  if(!list.length) return '<p style="color:var(--muted);font-size:13px">Noch keine Adresse hinterlegt.</p>';
+  return list.map(e=>{
+    if(!e.addr) return '<div class="addr-row"><span style="flex:1">⭐ Hauptadresse <span style="color:var(--muted)">(noch keine Adresse hinterlegt – unten eintragen)</span></span><span class="pill grau">Primär</span></div>';
+    return `<div class="addr-row"><span style="flex:1;min-width:0">📧 <b>${esc(e.addr)}</b>${e.primary ? ' <span class="pill grau">Primär</span>' : ''} ${e.connected ? '<span class="pill gruen">Verbunden ✅</span>' : '<span class="pill grau">Nur hinterlegt</span>'}${act && act.addr === e.addr ? ' <span class="pill orange">Aktiv</span>' : ''}</span>
+    ${act && act.addr !== e.addr ? `<button class="btn small ghost" data-addr-active="${esc(e.addr)}">Aktiv setzen</button>` : ''}
+    ${!e.connected ? `<button class="btn small" data-addr-connect="${esc(e.addr)}">Verbinden</button>` : ''}
+    ${!e.primary ? `<button class="btn small ghost" data-addr-remove="${esc(e.addr)}">Entfernen</button>` : ''}
+    </div>`;
+  }).join('');
+}
+
+/* ---------- Profil-Sicherung: Export / Import (ohne Passwort) ---------- */
+function exportProfile(){
+  const data = {
+    app: 'BCF-Home', kind: 'profile-export', version: VERSION,
+    user: currentUser, exportedAt: new Date().toISOString(),
+    displayName: acctCfg(currentUser).displayName || '',
+    settings: uget('settings', {}), nav: uget('nav', []), muted: uget('muted', {}),
+    ownPoints: uget('ownPoints', []), connected: uget('connected', {}),
+    mailAddresses: mailAddresses(), activeMail: uget('activeMail', ''),
+    projects: uget('projects', [])
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'BCF-Home-Profil-' + currentUser + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  toast('📦 Profil-Sicherung heruntergeladen (ohne Passwort)');
+}
+function importProfileFile(file){
+  if(!file) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const d = JSON.parse(rd.result);
+      if(!d || d.app !== 'BCF-Home' || d.kind !== 'profile-export') throw new Error('format');
+      if(d.user !== currentUser){ toast('❌ Diese Sicherung gehört zu einem anderen Konto'); return; }
+      if(d.settings) uset('settings', d.settings);
+      if(d.nav) uset('nav', d.nav);
+      if(d.muted) uset('muted', d.muted);
+      if(d.ownPoints) uset('ownPoints', d.ownPoints);
+      if(d.connected) uset('connected', d.connected);
+      if(d.mailAddresses) uset('mailAddresses', d.mailAddresses);
+      if(d.activeMail !== undefined) uset('activeMail', d.activeMail);
+      if(d.projects) uset('projects', d.projects);
+      if(d.displayName !== undefined){ const all = accountSettings(); if(all[currentUser]){ all[currentUser].displayName = d.displayName; saveAccountSettings(all); } }
+      scheduleSyncPush(true);
+      applyThemeFont(); renderShell();
+      toast('📥 Sicherung eingespielt – bitte Launcher neu starten');
+    }catch(e){ toast('❌ Diese Datei konnte nicht gelesen werden'); }
+  };
+  rd.readAsText(file);
+}
+
+/* Verbindung weg/zurück: Anzeige + Warteschlange leeren */
+window.addEventListener('online', ()=>{ if(BE.mode === 'server'){ BE.online = true; updateConnChip(); flushChatOutbox(); } });
+window.addEventListener('offline', ()=>{ if(BE.mode === 'server'){ BE.online = false; updateConnChip(); } });
 </script>
 
 <script>
@@ -2254,29 +3240,67 @@ function setAccounts(b, s){
   const mailAddr = myMailAddress();
   b.innerHTML = `<h3>🔗 Verbundene Accounts</h3>
   <p style="font-size:13.5px;color:var(--muted)">Jedes Profil verbindet hier seine eigenen Accounts – standardmäßig ist nichts verbunden, und deine Verbindungen gelten nur für dein Profil. 🔒 Vorschau: In der Windows-App verbindest du hier deine echten Accounts per Link. Nach dem Verbinden den Launcher bitte einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. 🔄</p>
+  <div class="card" style="padding:16px 18px;margin-top:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>📧 Gmail – deine E-Mail-Adressen</b><span class="pill grau">${mailAddresses().filter(e=>e.addr).length} von 5</span></div>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">Jedes Profil kann bis zu 5 Adressen hinterlegen und verwalten. <b>Hinterlegt</b> = die Adresse ist gespeichert. <b>Verbunden</b> = der echte Abruf läuft über deine Gmail-Verbindung (OAuth pro Adresse). Solange eine Adresse nicht verbunden ist, zeigt der Launcher ehrlich keine fremden Inhalte für sie. In der E-Mail-Ansicht wechselst du oben per Umschalter sofort zwischen deinen Adressen – ganz ohne Neustart.</p>
+    <div id="addrList" style="margin-top:6px">${addrListHTML()}</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="addrNew" type="email" placeholder="Neue E-Mail-Adresse hinzufügen" style="flex:1"><button class="btn small" id="addrAdd">➕ Hinzufügen</button></div>
+  </div>
   <div class="grid c2" style="margin-top:12px">
-  ${SERVICES.map(sv=>`<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+  ${SERVICES.filter(sv=>sv!=='Gmail').map(sv=>`<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <b>${esc(sv)}</b>
     ${connected[sv]? '<span class="pill gruen">Verbunden ✅</span>' : `<button class="btn small" data-connect="${esc(sv)}">Verbinden</button>`}
   </div>
-  ${sv==='Gmail' && connected[sv] && mailAddr? `<p style="font-size:12.5px;color:var(--muted);margin-top:6px">📧 ${esc(mailAddr)} – deine E-Mails laden automatisch in deinen E-Mail-Bereich.</p>` : ''}
-  ${sv==='Gmail' && !connected[sv]? `<input class="inp" id="gmailAddr" type="email" placeholder="Deine Gmail-Adresse" style="margin-top:9px" value="${esc(mailAddr)}">
-  <p style="font-size:12.5px;color:var(--muted);margin-top:6px">Sobald du Gmail verbindest, laden alle deine E-Mails automatisch in deinen eigenen E-Mail-Bereich – nur deine, niemand sonst sieht sie.</p>` : ''}
   </div>`).join('')}
   </div><div id="connNote"></div>`;
   b.querySelectorAll('[data-connect]').forEach(btn=>btn.addEventListener('click', ()=>{
     const sv = btn.dataset.connect;
     const cn = uget('connected', {}); cn[sv] = true; uset('connected', cn);
     let extra = '';
-    if(sv==='Gmail'){
-      const inp = b.querySelector('#gmailAddr');
-      const addr = inp? inp.value.trim() : '';
-      if(addr) uset('mailAddress', addr);
-      extra = `<p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">✉️ Ab jetzt laden alle E-Mails${addr? ' von '+esc(addr) : ''} automatisch in deinen eigenen E-Mail-Bereich. Der echte Live-Abruf aller Mails läuft über die verknüpfte Version.</p>`;
-    }
     b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px;border-top-color:var(--blue)"><b>🔄 Bitte neu starten</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(sv)}" ist als verbunden markiert. Bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt.</p>${extra}</div>`;
     setTimeout(()=>renderSettings($('#content'), 'accounts'), 400);
   }));
+  /* E-Mail-Adressen verwalten (hinzufügen, verbinden, aktiv, entfernen) */
+  const addrBox = b.querySelector('#addrList');
+  if(addrBox){
+    addrBox.querySelectorAll('[data-addr-active]').forEach(btn=>btn.addEventListener('click', ()=>{
+      uset('activeMail', btn.dataset.addrActive); scheduleSyncPush();
+      toast('📧 Aktive Adresse: ' + btn.dataset.addrActive);
+      renderSettings($('#content'), 'accounts');
+    }));
+    addrBox.querySelectorAll('[data-addr-remove]').forEach(btn=>btn.addEventListener('click', ()=>{
+      const list = mailAddresses().filter(e=>e.addr!==btn.dataset.addrRemove);
+      uset('mailAddresses', list);
+      if(uget('activeMail','')===btn.dataset.addrRemove) uset('activeMail', list.length ? (list[0].addr || '') : '');
+      scheduleSyncPush();
+      renderSettings($('#content'), 'accounts');
+      toast('🗑️ Adresse entfernt');
+    }));
+    addrBox.querySelectorAll('[data-addr-connect]').forEach(btn=>btn.addEventListener('click', ()=>{
+      const list = mailAddresses();
+      const entry = list.find(x=>x.addr===btn.dataset.addrConnect);
+      if(!entry) return;
+      entry.connected = true; uset('mailAddresses', list);
+      const cn = uget('connected', {}); cn['Gmail'] = true; uset('connected', cn);
+      scheduleSyncPush();
+      b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px;border-top-color:var(--blue)"><b>🔄 Bitte neu starten</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(entry.addr)}" ist als verbunden markiert. Bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. Der echte Abruf läuft über deine Gmail-Verbindung (OAuth).</p></div>`;
+      setTimeout(()=>renderSettings($('#content'), 'accounts'), 400);
+    }));
+  }
+  const addrAddBtn = b.querySelector('#addrAdd');
+  if(addrAddBtn) addrAddBtn.addEventListener('click', ()=>{
+    const v = b.querySelector('#addrNew').value.trim();
+    if(!v || !v.includes('@') || !v.includes('.')){ toast('❌ Bitte eine gültige E-Mail-Adresse eingeben'); return; }
+    const list = mailAddresses();
+    if(list.some(e=>e.addr===v)){ toast('ℹ️ Diese Adresse ist schon hinterlegt'); return; }
+    if(list.filter(e=>e.addr).length >= 5){ toast('❌ Maximal 5 Adressen pro Profil'); return; }
+    const emptyPrimary = list.find(e=>!e.addr && e.primary);
+    if(emptyPrimary) emptyPrimary.addr = v; else list.push({ addr: v, connected: false });
+    uset('mailAddresses', list);
+    scheduleSyncPush();
+    renderSettings($('#content'), 'accounts');
+    toast('📧 Adresse hinterlegt');
+  });
 }
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
@@ -2284,9 +3308,10 @@ async function setUpdates(b, s){
   <div class="rowline"><span>🔗 Update-Quelle</span><span>GitHub Releases · bielrgb/BCF-Home</span></div>
   <hr class="sep">
   <button class="btn" id="updCheck">🔄 Nach Updates suchen</button>
+  <div style="display:flex;gap:9px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost" id="updRepo">🔗 GitHub-Repo öffnen</button><button class="btn ghost" id="updRel">⬇️ Releases-Seite öffnen</button></div>
   <p id="updMsg" style="font-size:13.5px;color:var(--muted);margin-top:10px">Die App prüft zusätzlich bei jedem Start und alle 60 Sekunden automatisch. Wenn ein Update da ist, lädt es von selbst herunter – neu gestartet wird erst per Button „🔄 Jetzt neu starten" unten links, damit du erst fertig machen kannst, was du gerade tust.</p>
   <h4 class="sub">🔀 Version wechseln</h4>
-  <p style="font-size:13.5px;color:var(--muted)">Alle Versionen liegen als eigenes Release auf GitHub. Einfach unten eine Version auswählen – der Installer dieser Version lädt herunter, danach startest du ihn und die Version wird ersetzt. Per-User-Installation, keine Adminrechte nötig. 🔓</p>
+  <p style="font-size:13.5px;color:var(--muted)">Alle Versionen liegen als eigenes Release auf GitHub. Einfach unten eine Version auswählen – der Installer dieser Version lädt herunter, danach startest du ihn und die Version wird ersetzt. Per-User-Installation, keine Adminrechte nötig. 🔓 Gezeigt werden die aktuelle Version und die letzten fünf älteren Versionen – noch ältere stehen nicht mehr in dieser Liste.</p>
   <div id="relList"><p style="font-size:13.5px;color:var(--muted)">⏳ Releases werden von GitHub geladen …</p></div>`;
   b.querySelector('#updCheck').addEventListener('click', ()=>{
     if(window.bcfAPI && window.bcfAPI.checkForUpdates){
@@ -2296,12 +3321,19 @@ async function setUpdates(b, s){
       b.querySelector('#updMsg').textContent = 'ℹ️ Die echte Update-Prüfung läuft in der installierten Windows-App (hier in der Vorschau nicht aktiv).';
     }
   });
+  const repoBtn = b.querySelector('#updRepo'); if(repoBtn) repoBtn.addEventListener('click', ()=>window.open('https://github.com/bielrgb/BCF-Home','_blank'));
+  const relBtn = b.querySelector('#updRel'); if(relBtn) relBtn.addEventListener('click', ()=>window.open('https://github.com/bielrgb/BCF-Home/releases','_blank'));
   const list = b.querySelector('#relList');
   try{
     const r = await fetch('https://api.github.com/repos/bielrgb/BCF-Home/releases');
     const rels = await r.json();
     if(!Array.isArray(rels) || !rels.length) throw new Error('leer');
-    list.innerHTML = rels.map(rel=>{
+    /* Nur die aktuelle Version + die letzten fünf älteren Versionen
+       anzeigen, damit die Liste übersichtlich bleibt (Regel 1.1.0). */
+    const sorted = rels.slice().sort((a,b)=> new Date(b.published_at) - new Date(a.published_at));
+    const curIdx = sorted.findIndex(rel=> (rel.tag_name||'').replace(/^v/,'') === VERSION);
+    const shown = curIdx >= 0 ? [sorted[curIdx]].concat(sorted.slice(curIdx + 1, curIdx + 6)) : sorted.slice(0, 6);
+    list.innerHTML = shown.map(rel=>{
       const exe = (rel.assets||[]).find(a=>/\.exe$/i.test(a.name));
       const ver = (rel.tag_name||'').replace(/^v/,'');
       const isCurrent = ver === VERSION;
@@ -2328,12 +3360,28 @@ function setKonto(b, s){
   <label class="lbl">🔑 Passwort wiederholen</label>
   <input class="inp" id="kPw2" type="password" placeholder="Wiederholen">
   <p id="kErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden"></p>
+  <h4 class="sub">📦 Sicherung</h4>
+  <div class="card" style="padding:14px 16px">
+    <b>Eigenes Profil sichern &amp; wiederherstellen</b>
+    <p style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.55">Lädt eine Datei mit deinen Einstellungen, deinem Profil, deinen Adressen und deiner Sidebar herunter – ganz ohne Passwort. Die Sicherung kannst du hier wieder einspielen, zum Beispiel nach einer Neuinstallation.</p>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn small" id="kExport">📦 Profil sichern (Export)</button><button class="btn small ghost" id="kImport">📥 Sicherung einspielen</button><input type="file" id="kImportFile" accept=".json,application/json" style="display:none"></div>
+  </div>
+  <h4 class="sub">🔢 PIN-Zweitschutz</h4>
+  <p style="font-size:13px;color:var(--muted);line-height:1.55">Zusätzliche PIN beim App-Start, direkt nach der Anmeldung. Die PIN wird nur als sicherer Hash auf dem Server gespeichert – niemals im Klartext.</p>
+  <div class="switchline"><span>🔐 PIN-Schutz aktiv</span><label class="switch"><input type="checkbox" id="kPinOn"><i></i></label></div>
+  <label class="lbl">🔢 Neue PIN (4–6 Ziffern, leer lassen = unverändert)</label>
+  <input class="inp" id="kPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN setzen oder ändern" style="max-width:230px">
+  <p id="pinState" style="font-size:12.5px;color:var(--muted);margin-top:6px"></p>
   <hr class="sep"><button class="btn" id="kSave">💾 Speichern</button>
-  <p style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6">🔒 Benutzername, Passwort, Anzeigename und Profilbild gelten nur für dein Profil und nur auf diesem Gerät. Dass ein geändertes Passwort auf jedem PC gilt (Synchronisation zwischen Geräten), folgt mit der verbundenen Version.</p>`;
+  <p style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6">🔒 Seit der verbundenen Version (1.1.0) gelten Passwort, Anzeigename und Profilbild über euren Server auf allen deinen Geräten. Der Anmeldename deiner Karte (z. B. b oder edin) bleibt fest – dein @-Name oben ist nur die Anzeige im Launcher.</p>`;
+  const expBtn = b.querySelector('#kExport');
+  if(expBtn) expBtn.addEventListener('click', exportProfile);
+  const impBtn = b.querySelector('#kImport'), impFile = b.querySelector('#kImportFile');
+  if(impBtn && impFile){ impBtn.addEventListener('click', ()=>impFile.click()); impFile.addEventListener('change', ()=>{ importProfileFile(impFile.files[0]); impFile.value=''; }); }
   b.querySelector('#avFile').addEventListener('change', e=>{
     const f = e.target.files[0]; if(!f) return;
     const rd = new FileReader();
-    rd.onload = ()=>{ const all = accountSettings(); const entry = all[currentUser] || acctCfg(currentUser); entry.avatar = rd.result; all[currentUser] = entry; saveAccountSettings(all); toast('🖼️ Profilbild aktualisiert'); renderShell(); go('settings-konto'); };
+    rd.onload = ()=>{ const all = accountSettings(); const entry = all[currentUser] || acctCfg(currentUser); entry.avatar = rd.result; all[currentUser] = entry; saveAccountSettings(all); backendUploadAvatar(rd.result); toast('🖼️ Profilbild aktualisiert'); renderShell(); go('settings-konto'); };
     rd.readAsDataURL(f);
   });
   b.querySelector('#kSave').addEventListener('click', ()=>{
@@ -2345,14 +3393,31 @@ function setKonto(b, s){
     entry.username = b.querySelector('#kUser').value.trim() || entry.username;
     if(pw){
       entry.password = pw;
+      backendChangePassword(pw);
       // Auf diesem PC gemerktes Passwort mitziehen, sonst füllt der Login
       // weiter das alte Passwort ein und die Anmeldung schlägt fehl.
       if(LS.get('remember_'+currentUser, '')) LS.set('remember_'+currentUser, pw);
     }
     all[currentUser] = entry;
     saveAccountSettings(all);
+    backendSyncProfile();
     renderShell(); go('settings-konto'); toast('💾 Konto gespeichert – ab jetzt gelten die neuen Zugangsdaten');
   });
+  const pinCache0 = LS.get('pinCache_' + currentUser, {enabled:false, hash:'', salt:''});
+  const pinOnEl = b.querySelector('#kPinOn'), pinStateEl = b.querySelector('#pinState');
+  if(pinOnEl){
+    pinOnEl.checked = !!pinCache0.enabled;
+    pinStateEl.textContent = pinCache0.hash ? (pinCache0.enabled ? '🔐 PIN ist gesetzt und aktiv.' : '🔢 PIN ist gesetzt, der Schutz ist aber aus.') : 'Noch keine PIN gesetzt.';
+    pinOnEl.addEventListener('change', async (e)=>{
+      const pinVal = b.querySelector('#kPin').value.trim();
+      const cache = LS.get('pinCache_' + currentUser, {enabled:false, hash:'', salt:''});
+      if(e.target.checked && !cache.hash && !pinVal){ toast('❌ Bitte zuerst eine PIN eingeben'); e.target.checked = false; return; }
+      if(pinVal) await setMyPin(pinVal, e.target.checked);
+      else await setMyPinEnabled(e.target.checked);
+      toast(e.target.checked ? '🔐 PIN-Schutz aktiviert' : '🔓 PIN-Schutz deaktiviert');
+      go('settings-konto');
+    });
+  }
 }
 function setInfo(b, s){
   const row = (k,v)=>`<div class="rowline"><span>${k}</span><span>${v}</span></div>`;
@@ -2380,7 +3445,7 @@ function setInfo(b, s){
   <div class="rowline"><span>📰 News-Quelle</span><span><a href="https://www.tagesschau.de" target="_blank" style="color:var(--accent)">Tagesschau (RSS)</a></span></div>
   <h4 class="sub">🚫 Bewusst ohne</h4>
   <p style="font-size:13.5px;line-height:1.9;color:#d8cbbd">
-  🚫 Kein WhatsApp · 🚫 Keine Zahlungsdaten · 🚫 Kein Server · 🚫 Keine Cloud · 🚫 Keine Werbung · 🚫 Kein Tracking · 🚫 Keine Analyse-Tools · 🚫 Keine Cookies · 🚫 Keine Standortdaten · 🚫 Keine Online-Registrierung · 🚫 Keine Weitergabe von Daten · 🚫 Keine Adminrechte nötig · ✅ Login nur lokal auf dem Gerät</p>
+  🚫 Kein WhatsApp · 🚫 Keine Zahlungsdaten · 🚫 Keine Werbung · 🚫 Kein Tracking · 🚫 Keine Analyse-Tools · 🚫 Keine Cookies · 🚫 Keine Standortdaten · 🚫 Keine Online-Registrierung · 🚫 Keine Weitergabe von Daten · 🚫 Keine Adminrechte nötig · ✅ Eigener Server in der EU (Frankfurt) nur für eure vier Konten · ✅ Passwörter nur gehasht auf dem Server</p>
   <hr class="sep">
   <p style="font-size:12.5px;color:var(--muted)">© 2026 BCF. Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.</p>`;
 }
@@ -2403,7 +3468,7 @@ if(window.bcfAPI && window.bcfAPI.onUpdateReady){
 (function boot(){
   if(!LS.get('birthdateDone', false)){ showBirthday(); return; }
   if(!LS.get('setupDone', false)){ showWizard(); return; }
-  showLogin();
+  tryAutoLogin();
 })();
 </script>
 </body>
