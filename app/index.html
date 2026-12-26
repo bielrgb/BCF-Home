@@ -551,15 +551,54 @@ label.lbl{margin:16px 0 7px}
 .chat-inputrow .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .send-btn{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 84%,#ffffff),var(--accent));box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35)}
 .chat-hint{font-size:12px;color:var(--muted);margin-top:9px}
+
+/* ---------- 1.1.5: Fußzeilen-Ausrichtung – Mini-Zeile und Verbindungs-Anzeige
+   stehen auf EINER Höhe: gleiche Schriftgröße, gleiche Zeilenhöhe (1),
+   beide als Flex-Zeile mit mittiger Ausrichtung, Ampel ohne Baseline-Hack.
+   Gilt für den Sidebar-Fuß in der App und die Server-Zeile an der
+   Anmelde-Anzeige (.conn-line). ---------- */
+#sidebarFooter .mini{font-size:11px;line-height:1;display:inline-flex;align-items:center}
+#connChip{font-size:11px;line-height:1;display:inline-flex;align-items:center;gap:6px}
+.ampel{flex:none;margin-right:0;vertical-align:middle}
+.conn-line{display:inline-flex;align-items:center;gap:6px;line-height:1;vertical-align:middle}
+.brand-topleft{line-height:1}
+/* ---------- 1.1.5: Test-Badge für das Markus-Profil (Konto m) ---------- */
+.test-badge{display:inline-block;background:var(--surface2);border:1px dashed var(--accent);color:var(--accent);font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 7px;margin-left:7px;vertical-align:2px;white-space:nowrap;line-height:1.35}
+/* ---------- 1.1.5: Chats – freie Fenster-Arbeitsfläche ----------
+   Drei eigenständige Karten-Fenster (Liste, Gespräch, Details) auf
+   einer freien Fläche statt fester Spalten. Ziehbar an der Kopfleiste,
+   Größe an der Ecke unten rechts änderbar, Positionen werden pro
+   Konto gespeichert. Volle Designsprache: Verlauf-Karten, Akzent-
+   Linie oben (wie die Website-Karten), Themen-Umrandungen, Pills. */
+.chat-stage{position:relative;height:calc(100vh - 250px);min-height:600px}
+.cpanel{position:absolute;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden;min-width:250px;min-height:300px}
+.cpanel::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),rgba(255,122,26,0));z-index:5;pointer-events:none}
+.cpanel-head{display:flex;align-items:center;gap:10px;padding:13px 16px;background:var(--surface2);border-bottom:1px solid var(--border);cursor:grab;user-select:none;-webkit-user-select:none;flex:none;touch-action:none}
+.cpanel-head:active{cursor:grabbing}
+.cpanel-title{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpanel-body{flex:1;overflow-y:auto;padding:14px;min-height:0}
+.cpanel-body .chat-partner{margin-bottom:11px}
+.cpanel-body .chat-partner:last-child{margin-bottom:0}
+.cpanel-resize{position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;z-index:6;touch-action:none}
+.cpanel-resize::after{content:'';position:absolute;right:4px;bottom:4px;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);border-bottom-right-radius:4px;opacity:.85}
+#cpTalk .chat-msgs{flex:1;min-height:0}
+#cpTalk .chat-head{cursor:grab}
+#cpTalk .chat-head:active{cursor:grabbing}
+#cpInfo .cinfo-row{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;padding:7px 0}
+#cpInfo .cinfo-ic{font-size:16px;flex:none}
+#cpInfo h4.sub{font-size:14px;margin:14px 0 6px;color:var(--text)}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.4</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.5</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.1.4 – Verbundene App (Windows)
+   BCF-Home 1.1.5 – Verbundene App (Windows)
+   1.1.5: Chat-Bereich komplett neu – drei frei ziehbare Fenster
+   (Liste, Gespräch, Details) mit gespeicherten Positionen,
+   Fußzeilen-Ausrichtung und „🧪 Test"-Badge am Markus-Profil.
    1.1.4: Fünftes Profil „Markus" (Konto m) – gleichberechtigt in
    Anmeldung, Chats, Präsenz, Einstellungen und Gmail-Anschluss.
    Sein Server-Konto wird per markus-account.sql angelegt; seine
@@ -590,7 +629,7 @@ label.lbl{margin:16px 0 7px}
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.1.4';
+const VERSION = '1.1.5';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -1203,7 +1242,7 @@ function showLogin(){
       <button class="btn" id="loginBtn" style="width:100%">Anmelden ➡️</button>
       <p id="loginErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden">❌ Falsches Passwort. Bitte nochmal versuchen.</p>
       <p style="color:var(--muted);font-size:12px;margin-top:10px;text-align:center">🔒 Anmeldung über euren privaten Server (EU) · Nur für BCF</p>
-      <p style="color:var(--muted);font-size:12px;margin-top:4px;text-align:center"><span class="ampel muted" id="loginAmpel"></span><span id="loginSrv">Server wird geprüft …</span></p>
+      <p style="color:var(--muted);font-size:12px;margin-top:4px;text-align:center"><span class="conn-line"><span class="ampel muted" id="loginAmpel"></span><span id="loginSrv">Server wird geprüft …</span></span></p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
         <button class="btn ghost small" id="bridgeSupport" type="button">🆘 Support</button>
         <button class="btn ghost small" id="bridgeRescue" type="button">🛟 Lokal weiter</button>
@@ -1523,7 +1562,7 @@ function renderShell(){
   root.innerHTML = `
   <div id="appShell">
     <aside id="sidebar">
-      <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button></div><div id="statusMenu" class="status-menu hidden"></div></div>
+      <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}${testBadgeHTML(currentUser)}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button></div><div id="statusMenu" class="status-menu hidden"></div></div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
         <div class="nav-item fixed ${currentView==='chats'?'active':''}" data-nav="chats" id="navChatsFixed"><span class="ic">💬</span><span class="tx">Chats</span><span class="mute-ic" id="navChatMute" style="display:none">🔕</span><span class="cnt" id="navChatCnt" style="display:none"></span></div>
@@ -2501,6 +2540,201 @@ function chatMsgsHTML(list){
   });
   return html;
 }
+/* =====================================================================
+   CHAT-LAYOUT (1.1.5) – freie Fenster auf einer Arbeitsfläche
+   ---------------------------------------------------------------------
+   Der Chat-Bereich wurde komplett neu aufgebaut: Statt fester Spalten
+   gibt es drei frei positionierbare Fenster (Liste, Gespräch, Details)
+   auf einer Arbeitsfläche – wie das Benachrichtigungs-Fenster an ihrer
+   Kopfleiste ziehbar, an der Ecke unten rechts in der Größe änderbar.
+   Positionen/Größen werden pro Konto gespeichert (lokal + über die
+   Einstellungen auf dem Server) und beim Laden IMMER gegen die
+   aktuelle sichtbare Fläche geprüft (Clamping) – kein Fenster kann
+   außerhalb starten oder verloren gehen. Angeklicktes Fenster kommt
+   nach vorn (Z-Index). Die reinen Rechen-Funktionen stehen zwischen
+   PURE-LAYOUT-START/ENDE und werden per Logik-Test geprüft.
+   ===================================================================== */
+/* PURE-LAYOUT-START */
+const CPANEL_MIN = { list:{w:280,h:320}, talk:{w:400,h:430}, info:{w:250,h:320} };
+const CPANEL_KEYS = ['list','talk','info'];
+function clampPanelRect(r, min, W, H){
+  r = r || {};
+  let w = Math.round(+r.w) || min.w;
+  let h = Math.round(+r.h) || min.h;
+  w = Math.max(min.w, Math.min(w, Math.max(min.w, W)));
+  h = Math.max(min.h, Math.min(h, Math.max(min.h, H)));
+  let x = Math.round(+r.x) || 0;
+  let y = Math.round(+r.y) || 0;
+  if(x < 0) x = 0;
+  if(y < 0) y = 0;
+  x = Math.min(x, Math.max(0, W - w));
+  y = Math.min(y, Math.max(0, H - h));
+  return { x:x, y:y, w:w, h:h };
+}
+function chatLayoutDefault(W, H){
+  const gap = 18;
+  let lw = Math.round(Math.min(350, Math.max(CPANEL_MIN.list.w, W * 0.26)));
+  let iw = Math.round(Math.min(300, Math.max(CPANEL_MIN.info.w, W * 0.21)));
+  let tw = W - lw - iw - gap * 2;
+  if(tw < CPANEL_MIN.talk.w){
+    iw = Math.max(CPANEL_MIN.info.w, iw - (CPANEL_MIN.talk.w - tw));
+    tw = W - lw - iw - gap * 2;
+  }
+  if(tw < CPANEL_MIN.talk.w){
+    lw = Math.max(CPANEL_MIN.list.w, lw - (CPANEL_MIN.talk.w - tw));
+    tw = W - lw - iw - gap * 2;
+  }
+  const lay = {
+    list: { x:0, y:0, w:lw, h:H, z:1 },
+    talk: { x:lw + gap, y:0, w:tw, h:H, z:2 },
+    info: { x:lw + gap + tw + gap, y:0, w:iw, h:H, z:3 }
+  };
+  CPANEL_KEYS.forEach(k=>{
+    const cl = clampPanelRect(lay[k], CPANEL_MIN[k], W, H);
+    lay[k] = { x:cl.x, y:cl.y, w:cl.w, h:cl.h, z:lay[k].z };
+  });
+  return lay;
+}
+function sanitizeChatLayout(saved, W, H){
+  const lay = chatLayoutDefault(W, H);
+  if(saved && typeof saved === 'object'){
+    CPANEL_KEYS.forEach(k=>{
+      const sv = saved[k];
+      if(sv && typeof sv === 'object'){
+        const cl = clampPanelRect(sv, CPANEL_MIN[k], W, H);
+        lay[k] = { x:cl.x, y:cl.y, w:cl.w, h:cl.h, z:(typeof sv.z === 'number' && isFinite(sv.z)) ? sv.z : lay[k].z };
+      }
+    });
+  }
+  return lay;
+}
+/* PURE-LAYOUT-ENDE */
+let chatLayoutZTop = 10;
+let chatLayoutLogDone = false;
+let chatResizeWired = false;
+function testBadgeHTML(id){ return id === 'm' ? ' <span class="test-badge">🧪 Test</span>' : ''; }
+function chatLayoutStored(){
+  let lay = uget('chatLayout', null);
+  if(!lay){ const sv = uget('settings', {}); if(sv && sv.chatLayout) lay = sv.chatLayout; }
+  return lay;
+}
+function chatLayoutPersist(lay, why){
+  uset('chatLayout', lay);
+  saveSettings({ chatLayout: lay });
+  if(why) DLOG('Chat-Layout gespeichert (' + why + '): ' + JSON.stringify(lay));
+}
+function applyPanelRect(el, r){
+  el.style.left = r.x + 'px'; el.style.top = r.y + 'px';
+  el.style.width = r.w + 'px'; el.style.height = r.h + 'px';
+  el.style.zIndex = r.z || 1;
+}
+function collectChatLayout(stage){
+  const lay = {};
+  CPANEL_KEYS.forEach(k=>{
+    const el = stage.querySelector('[data-cpanel="' + k + '"]');
+    if(el) lay[k] = { x: parseInt(el.style.left) || 0, y: parseInt(el.style.top) || 0, w: el.offsetWidth, h: el.offsetHeight, z: parseInt(el.style.zIndex) || 1 };
+  });
+  return lay;
+}
+function resetChatLayout(){
+  const stage = document.getElementById('chatStage');
+  let lay;
+  if(stage){
+    lay = chatLayoutDefault(stage.clientWidth || 1100, stage.clientHeight || 640);
+    CPANEL_KEYS.forEach(k=>{
+      const el = stage.querySelector('[data-cpanel="' + k + '"]');
+      if(el) applyPanelRect(el, lay[k]);
+    });
+    chatLayoutZTop = 10;
+  } else {
+    lay = chatLayoutDefault(1100, 640);
+  }
+  chatLayoutPersist(lay, 'zurückgesetzt');
+  toast('↩️ Chat-Layout zurückgesetzt');
+}
+function wireChatPanels(stage){
+  /* Fokus-Reihenfolge: angeklicktes Fenster kommt nach vorn. */
+  stage.querySelectorAll('.cpanel').forEach(el=>{
+    el.addEventListener('mousedown', ()=>{
+      chatLayoutZTop += 1;
+      el.style.zIndex = chatLayoutZTop;
+      clearTimeout(stage._zT);
+      stage._zT = setTimeout(()=>{ if(document.body.contains(stage)) chatLayoutPersist(collectChatLayout(stage), null); }, 600);
+    });
+  });
+  /* Ziehen NUR über die Kopfleiste – Knöpfe/Links/Felder in der
+     Kopfleiste lösen keinen Drag aus. Position wird laufend gegen die
+     Arbeitsfläche begrenzt (Clamping), gespeichert wird beim Loslassen. */
+  stage.querySelectorAll('[data-drag]').forEach(head=>{
+    head.addEventListener('mousedown', (e)=>{
+      if(e.target.closest('button, a, input, select, textarea')) return;
+      const el = head.closest('.cpanel'); if(!el) return;
+      e.preventDefault();
+      const sr = stage.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - r.left, dy = e.clientY - r.top;
+      const move = (ev)=>{
+        const W = stage.clientWidth, H = stage.clientHeight;
+        let nx = ev.clientX - sr.left - dx;
+        let ny = ev.clientY - sr.top - dy;
+        nx = Math.max(0, Math.min(nx, Math.max(0, W - el.offsetWidth)));
+        ny = Math.max(0, Math.min(ny, Math.max(0, H - el.offsetHeight)));
+        el.style.left = nx + 'px'; el.style.top = ny + 'px';
+      };
+      const up = ()=>{
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        chatLayoutPersist(collectChatLayout(stage), 'Fenster verschoben');
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+  });
+  /* Größe ändern an der Ecke unten rechts – Mindestgrößen der Fenster
+     werden erzwungen, damit Inhalt (Eingabezeile + Senden-Knopf) nie
+     abgeschnitten wird. */
+  stage.querySelectorAll('[data-resize]').forEach(handle=>{
+    handle.addEventListener('mousedown', (e)=>{
+      e.preventDefault(); e.stopPropagation();
+      const el = handle.closest('.cpanel'); if(!el) return;
+      const min = CPANEL_MIN[el.dataset.cpanel] || { w:250, h:300 };
+      const sx = e.clientX, sy = e.clientY, sw = el.offsetWidth, sh = el.offsetHeight;
+      const move = (ev)=>{
+        const W = stage.clientWidth, H = stage.clientHeight;
+        const x = parseInt(el.style.left) || 0, y = parseInt(el.style.top) || 0;
+        let nw = sw + (ev.clientX - sx), nh = sh + (ev.clientY - sy);
+        nw = Math.max(min.w, Math.min(nw, Math.max(min.w, W - x)));
+        nh = Math.max(min.h, Math.min(nh, Math.max(min.h, H - y)));
+        el.style.width = nw + 'px'; el.style.height = nh + 'px';
+      };
+      const up = ()=>{
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        chatLayoutPersist(collectChatLayout(stage), 'Fenstergröße geändert');
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+  });
+}
+function wireChatStageResize(){
+  if(chatResizeWired) return;
+  chatResizeWired = true;
+  let t = null;
+  window.addEventListener('resize', ()=>{
+    clearTimeout(t);
+    t = setTimeout(()=>{
+      const stage = document.getElementById('chatStage');
+      if(!stage || currentView !== 'chats') return;
+      const lay = sanitizeChatLayout(collectChatLayout(stage), stage.clientWidth || 1100, stage.clientHeight || 640);
+      CPANEL_KEYS.forEach(k=>{
+        const el = stage.querySelector('[data-cpanel="' + k + '"]');
+        if(el) applyPanelRect(el, lay[k]);
+      });
+      chatLayoutPersist(lay, null);
+    }, 250);
+  });
+}
 function renderChats(c){
   const s = uget('settings', {});
   const bg = BACKGROUNDS[s.chatBg||0] || BACKGROUNDS[0];
@@ -2520,57 +2754,123 @@ function renderChats(c){
       <span class="pprev">${adminPrev}</span>
       <span class="pstat" style="color:var(--muted)">💡 Vorschläge · 🆘 Support · 🐞 Fehler-Logs</span></span>
     </button>` : '';
-  let windowHTML = '';
+  const fontFam = (FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1];
+  let talkHead = '', talkBody = '', talkFoot = '', infoHTML = '';
+  const layoutInfoHTML = `
+      <h4 class="sub" style="margin-top:16px">🧩 Fenster-Layout</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.55">Alle drei Fenster kannst du an ihrer Kopfleiste frei ziehen und an der Ecke unten rechts größer oder kleiner machen. Deine Anordnung wird gespeichert und beim nächsten Öffnen wiederhergestellt.</p>
+      <button class="btn small ghost" id="chatLayoutReset" style="margin-top:10px;width:100%">↩️ Layout zurücksetzen</button>`;
   if(panel){
     const items = sugg.slice().reverse();
-    windowHTML = `
-      <div class="chat-head"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px">🛡️</span><div style="min-width:0"><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</div></div><span class="chat-pill">🛡️ Nur Admin</span></div>
-      <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
+    talkHead = `<div class="cpanel-head chat-head" data-drag title="Ziehen zum Verschieben"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px">🛡️</span><div style="min-width:0"><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</div></div><span class="chat-pill" style="margin-left:auto">🛡️ Nur Admin</span></div>`;
+    talkBody = `<div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${fontFam}">
         ${items.length? items.map(sg=>{
           const isSupp = sg.kind==='support';
           const stateTxt = sg.state==='new' ? ' · 🆕 Neu' : sg.state==='read' ? ' · 👀 Gelesen' : sg.state==='done' ? ' · ✅ Erledigt' : '';
           return `<div class="bubble them"><div class="bname">${isSupp? '🆘 Support · ' : ''}${esc(displayName(sg.from))} · ${esc(sg.time||'')}${stateTxt}</div>${sg.subject? `<div style="font-weight:700;margin-bottom:2px">${esc(sg.subject)}</div>` : ''}${sg.text? esc(sg.text) : ''}${sg.audio? `<audio controls src="${sg.audio}"></audio><div style="font-size:11.5px;opacity:.75;margin-top:3px">🎙️ Sprachnotiz</div>` : ''}${sg.att? `<div style="margin-top:5px"><a href="${sg.att}" target="_blank" style="color:var(--accent);font-weight:600">📄 Logdatei öffnen</a></div>` : (sg.hasAtt? '<div style="font-size:11.5px;opacity:.75;margin-top:3px">📄 Logdatei angehängt</div>' : '')}</div>`;
         }).join('') : '<div class="chat-empty">📭 Noch keine Einträge<br><span style="font-size:13px">Vorschläge kommen über Einstellungen → Allgemein → 💡 Verbesserung vorschlagen, Support-Anfragen über den 🆘 Support-Button – als Text oder Sprachnotiz.</span></div>'}
+      </div>`;
+    talkFoot = `<div class="chat-inputbar"><p class="chat-note">${BE.mode==='server' ? 'ℹ️ Verbunden: Vorschläge und Support-Anfragen kommen über euren Server hier an – von allen Geräten der fünf Konten. Als gelesen/erledigt markierst du sie im Admin-Fenster (Einstellungen → Allgemein → Admin Panel).' : 'ℹ️ Offline/lokal: Einträge liegen auf diesem Gerät; der Versand an den PC des Administrators läuft über die verbundene Version.'}</p></div>`;
+    infoHTML = `
+      <div style="text-align:center;padding:4px 0 10px">
+        <span class="avatar-fallback" style="width:72px;height:72px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surface2);font-size:32px">🛡️</span>
+        <div style="font-weight:800;font-size:17px;margin-top:9px">Administrator Panel</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px">Nur für den Admin sichtbar</div>
       </div>
-      <div class="chat-inputbar"><p class="chat-note">${BE.mode==='server' ? 'ℹ️ Verbunden: Vorschläge und Support-Anfragen kommen über euren Server hier an – von allen Geräten der fünf Konten. Als gelesen/erledigt markierst du sie im Admin-Fenster (Einstellungen → Allgemein → Admin Panel).' : 'ℹ️ Offline/lokal: Einträge liegen auf diesem Gerät; der Versand an den PC des Administrators läuft über die verbundene Version.'}</p></div>`;
+      <div class="cinfo-row"><span class="cinfo-ic">💡</span><span><b>${suggOnly.length} Verbesserungsvorschlag/Vorschläge</b><br><span style="color:var(--muted)">von allen Konten eingegangen</span></span></div>
+      <div class="cinfo-row"><span class="cinfo-ic">🆘</span><span><b>${suppOnly.length} Support-Anfrage(n)</b><br><span style="color:var(--muted)">inkl. 🐞 Fehler-Logs aus der App</span></span></div>
+      <button class="btn small ghost" id="infoAdminOpen" style="width:100%;margin-top:10px">🛡️ Admin-Fenster öffnen</button>
+      ${layoutInfoHTML}`;
   } else {
-    windowHTML = `
-      <div class="chat-head"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><div class="hname">${esc(displayName(chatPartner))}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div><span class="chat-pill">🔒 Nur für BCF</span></div>
-      <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
+    talkHead = `<div class="cpanel-head chat-head" data-drag title="Ziehen zum Verschieben"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><div class="hname">${esc(displayName(chatPartner))}${testBadgeHTML(chatPartner)}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div><span class="chat-pill" style="margin-left:auto">🔒 Nur für BCF</span></div>`;
+    talkBody = `<div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${fontFam}">
         ${(chats[chatPartner]||[]).length? chatMsgsHTML(chats[chatPartner]) : '<div class="chat-empty">💬 Noch keine Nachrichten<br><span style="font-size:13.5px">Schreib unten die erste Nachricht an ' + esc(displayName(chatPartner)) + '!</span></div>'}
-      </div>
-      <div class="chat-inputbar"><div class="chat-inputrow">
+      </div>`;
+    talkFoot = `<div class="chat-inputbar"><div class="chat-inputrow">
         <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
         <button class="send-btn" id="chatSend">➤</button>
       </div><div class="chat-hint">⏎ Enter zum Senden · ✓ gesendet · ✓✓ zugestellt · <span style="color:#53bdeb">✓✓</span> gelesen · 🕐 wartet auf Verbindung</div></div>`;
+    const pMsgs = chats[chatPartner]||[];
+    const pUnread = Math.max(0, pMsgs.filter(m=>m.from!==currentUser).length - (read[chatPartner]||0));
+    const mutedMap = uget('muted', {});
+    infoHTML = `
+      <div style="text-align:center;padding:4px 0 10px">
+        <span class="pavatar">${avatarHTML(chatPartner,72)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span>
+        <div style="font-weight:800;font-size:17px;margin-top:9px">${esc(displayName(chatPartner))}${testBadgeHTML(chatPartner)}</div>
+        <div style="font-size:13px;margin-top:2px">${statusLineHTML(chatPartner)}</div>
+        ${typingActive(chatPartner)? '<div style="font-size:13px;color:var(--green);margin-top:2px">✍️ schreibt gerade …</div>' : ''}
+      </div>
+      <div class="cinfo-row"><span class="cinfo-ic">💬</span><span><b>${pMsgs.length} Nachrichten</b><br><span style="color:var(--muted)">${pUnread? pUnread + ' ungelesen' : 'Alles gelesen'}</span></span></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="infoMuteBtn" style="flex:1">${mutedMap['chat_'+chatPartner]? '🔔 Stummschaltung aufheben' : '🔕 Stummschalten'}</button><button class="btn small ghost" id="infoRemindBtn" style="flex:1">⏰ Erinnerung</button></div>
+      <h4 class="sub" style="margin-top:16px">🎨 Chat-Einstellungen</h4>
+      <div class="cinfo-row"><span class="cinfo-ic">🖼️</span><span><b>Hintergrund</b><br><span style="color:var(--muted)">${esc((BACKGROUNDS[s.chatBg||0]||{}).name||'Standard')}</span></span></div>
+      <div class="cinfo-row"><span class="cinfo-ic">🔤</span><span><b>Schriftart</b><br><span style="color:var(--muted)">${esc(s.chatFont||'Standard')}</span></span></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div>
+      ${layoutInfoHTML}
+      <h4 class="sub" style="margin-top:16px">ℹ️ Rund um die Chats</h4>
+      <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Konten.</span></span></div>
+      <div class="cinfo-row"><span class="cinfo-ic">🎨</span><span><b>Chat-Design</b><br><span style="color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</span></span></div>`;
   }
   c.innerHTML = `
   <h2 class="vt">💬 Chats</h2>
   <p class="vsub">${chatModeLine()}</p>
   <div style="margin:-6px 0 20px"><button class="btn small ghost" id="chatsRefresh">🔄 Chats aktualisieren</button></div>
-  <div class="chat-layout">
-    <div class="chat-list">
-      <div class="chat-list-head"><span class="clh-title">👨‍👦‍👦 Deine Leute</span><span class="chat-pill">${partners.length + (isAdmin?1:0)} Chats</span></div>
+  <div class="chat-stage" id="chatStage">
+    <section class="cpanel" data-cpanel="list" id="cpList">
+      <div class="cpanel-head" data-drag title="Ziehen zum Verschieben"><span class="cpanel-title">👨‍👦‍👦 Deine Leute</span><span class="chat-pill" style="margin-left:auto">${partners.length + (isAdmin?1:0)} Chats</span></div>
+      <div class="cpanel-body">
       ${adminCard}
       ${partners.map(p=>{
         const msgs = chats[p.id]||[];
         const unread = Math.max(0, msgs.filter(m=>m.from!==currentUser).length - (read[p.id]||0));
         const last = msgs[msgs.length-1];
         return `<button class="chat-partner ${chatPartner===p.id?'sel':''}" data-partner="${p.id}">
-          <span class="pavatar">${avatarHTML(p.id,56)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="flex:1;min-width:0"><span class="prow1"><span class="pname">${esc(displayName(p.id))}</span>${last&&last.time? `<span class="ptime">${esc(last.time)}</span>`:''}</span>
+          <span class="pavatar">${avatarHTML(p.id,56)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="flex:1;min-width:0"><span class="prow1"><span class="pname">${esc(displayName(p.id))}${testBadgeHTML(p.id)}</span>${last&&last.time? `<span class="ptime">${esc(last.time)}</span>`:''}</span>
           <span class="pprev">${typingActive(p.id)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : (last? (last.text? (last.from===currentUser? 'Du: ':'') + esc(last.text) : '🎙️ Sprachnachricht') : 'Noch keine Nachrichten')}</span>
           <span class="prow3"><span class="pstat">${statusLineHTML(p.id)}</span>${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread} neu</span>`:''}</span></span>
         </button>`;
       }).join('')}
-      <div style="margin-top:auto">
-        <div class="card chat-info"><h4 style="font-size:14.5px;margin-bottom:8px">ℹ️ Rund um die Chats</h4>
-        <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Kontakte.</span></span></div>
-        <div class="cinfo-row"><span class="cinfo-ic">🎨</span><span><b>Chat-Design</b><br><span style="color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</span></span></div>
-        <div style="display:flex;gap:8px;margin-top:11px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div></div>
       </div>
-    </div>
-    <div class="chat-window">${windowHTML}</div>
+      <div class="cpanel-resize" data-resize title="Größe ändern"></div>
+    </section>
+    <section class="cpanel" data-cpanel="talk" id="cpTalk">
+      ${talkHead}
+      ${talkBody}
+      ${talkFoot}
+      <div class="cpanel-resize" data-resize title="Größe ändern"></div>
+    </section>
+    <section class="cpanel" data-cpanel="info" id="cpInfo">
+      <div class="cpanel-head" data-drag title="Ziehen zum Verschieben"><span class="cpanel-title">ℹ️ Details & Einstellungen</span></div>
+      <div class="cpanel-body">${infoHTML}</div>
+      <div class="cpanel-resize" data-resize title="Größe ändern"></div>
+    </section>
   </div>`;
+  /* Gespeicherte Anordnung anwenden – immer gegen die aktuell
+     sichtbare Fläche geprüft (Gegencheck-Punkt 1: geänderte
+     Auflösung darf kein Fenster außerhalb starten lassen). */
+  const stage = c.querySelector('#chatStage');
+  const stageW = stage.clientWidth || 1100, stageH = stage.clientHeight || 640;
+  const storedLayout = chatLayoutStored();
+  const lay = sanitizeChatLayout(storedLayout, stageW, stageH);
+  CPANEL_KEYS.forEach(k=>{
+    const el = stage.querySelector('[data-cpanel="' + k + '"]');
+    if(el) applyPanelRect(el, lay[k]);
+  });
+  chatLayoutZTop = Math.max(10, lay.list.z || 1, lay.talk.z || 1, lay.info.z || 1);
+  if(!chatLayoutLogDone){
+    chatLayoutLogDone = true;
+    DLOG('Chat-Layout geladen (' + (storedLayout ? 'gespeicherte Anordnung' : 'Standard-Anordnung') + '): ' + JSON.stringify(lay));
+    if(storedLayout){
+      let adjusted = false;
+      CPANEL_KEYS.forEach(k=>{
+        const sv = storedLayout[k];
+        if(sv && (lay[k].x !== (Math.round(+sv.x) || 0) || lay[k].y !== (Math.round(+sv.y) || 0) || lay[k].w !== (Math.round(+sv.w) || 0) || lay[k].h !== (Math.round(+sv.h) || 0))) adjusted = true;
+      });
+      if(adjusted) DLOG('Chat-Layout an aktuelle sichtbare Fläche angepasst (Clamping nach Auflösungs-/Fensteränderung)');
+    }
+  }
+  wireChatPanels(stage);
+  wireChatStageResize();
   if(!panel){
     const msgs = uget('chats', {})[chatPartner]||[];
     const rd = uget('chatRead', {}); rd[chatPartner] = msgs.filter(m=>m.from!==currentUser).length; uset('chatRead', rd); updateBellBadge(); renderNav();
@@ -2583,6 +2883,15 @@ function renderChats(c){
   const crBtn = c.querySelector('#chatsRefresh'); if(crBtn) crBtn.addEventListener('click', ()=>backendRefreshChats());
   const gdBtn = c.querySelector('#chatGoDesign'); if(gdBtn) gdBtn.addEventListener('click', ()=>go('settings-chats'));
   const gtBtn = c.querySelector('#chatGoTones'); if(gtBtn) gtBtn.addEventListener('click', ()=>go('settings-toene'));
+  const lrBtn = c.querySelector('#chatLayoutReset'); if(lrBtn) lrBtn.addEventListener('click', ()=>resetChatLayout());
+  const aoBtn = c.querySelector('#infoAdminOpen'); if(aoBtn) aoBtn.addEventListener('click', ()=>go('settings-allgemein'));
+  const imBtn = c.querySelector('#infoMuteBtn'); if(imBtn) imBtn.addEventListener('click', ()=>{
+    const mm = uget('muted', {}); mm['chat_'+chatPartner] = !mm['chat_'+chatPartner]; uset('muted', mm);
+    toast(mm['chat_'+chatPartner] ? '🔕 Chat stummgeschaltet' : '🔔 Stummschaltung aufgehoben'); renderChats(c);
+  });
+  const irBtn = c.querySelector('#infoRemindBtn'); if(irBtn) irBtn.addEventListener('click', ()=>{
+    const ns = uget('notifs', []); ns.unshift({id:'rem_'+Date.now(), icon:'⏰', title:'Erinnerung', text:displayName(chatPartner)+' eine Nachricht schicken', time:'Jetzt', view:'chats', read:false, prio:false}); uset('notifs', ns); updateBellBadge(); toast('⏰ Erinnerung gesetzt');
+  });
   if(!panel){
     const send = ()=>{
       const inp = $('#chatInp'); const text = inp.value.trim(); if(!text) return;
@@ -3249,7 +3558,7 @@ async function backendPollLight(){
   if(changed || presenceChanged){
     updateStatusUI(); updateConnChip();
     if(currentView === 'chats'){
-      const inp = $('#chatText');
+      const inp = $('#chatInp');
       const busy = inp && (document.activeElement === inp || inp.value.trim().length > 0);
       if(!busy) renderChats($('#content'));
       else updateChatPresenceDom();
@@ -4029,6 +4338,9 @@ function setChats(b, s){
   <div id="bgArea">${bgGridHTML(BACKGROUNDS.slice(0,12), s)}</div>
   <h4 class="sub">🔤 Chat-Schriftart</h4>
   <div>${FONTS.slice(0,14).map(f=>`<div class="font-row ${s.chatFont===f[0]?'sel':''}" data-cfont="${esc(f[0])}"><span style="font-family:${f[1]};font-size:15px">Hallo, wie geht's dir?</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
+  <h4 class="sub">🧩 Chat-Fenster-Layout</h4>
+  <p style="font-size:13px;color:var(--muted);line-height:1.55">Der Chat-Bereich besteht aus drei Fenstern (Deine Leute, Gespräch, Details). Du kannst sie im Chat-Bereich an ihrer Kopfleiste frei ziehen und an der Ecke unten rechts größer oder kleiner machen. Die Anordnung wird für dein Konto gespeichert (auf diesem Gerät und auf dem Server) und beim nächsten Öffnen wiederhergestellt.</p>
+  <button class="btn ghost" id="chatLayoutResetSet" style="margin:10px 0">↩️ Layout zurücksetzen</button>
   ${applyBarHTML('Chat-Änderung noch nicht aktiv')}
   ${resetAreaHTML('Chats')}`;
   const pend = { chatBg: s.chatBg||0, chatFont: s.chatFont };
@@ -4050,6 +4362,8 @@ function setChats(b, s){
   }));
   wireApplyBar(b, ()=>{ saveSettings({chatBg: pend.chatBg, chatFont: pend.chatFont}); });
   wireResetArea(b, ['chatBg','chatFont'], 'chats', 'Chats');
+  const lrs = b.querySelector('#chatLayoutResetSet');
+  if(lrs) lrs.addEventListener('click', ()=>{ resetChatLayout(); });
 }
 function bgGridHTML(list, s, withIx){
   return `<div class="bg-grid">${list.map((x,i)=>{ const ix = withIx? x.ix : i; return `<div class="bg-tile ${(s.chatBg||0)===ix?'sel':''}" data-bg="${ix}" title="${esc(x.name)}" style="background:${x.css}"></div>`; }).join('')}</div>`;
