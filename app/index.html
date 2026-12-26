@@ -682,6 +682,91 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 #topbarResizer{flex:none;height:8px;margin-top:-4px;cursor:ns-resize;position:relative;z-index:6}
 #topbarResizer::before{content:'';position:absolute;left:18px;right:18px;top:3px;border-top:2px solid var(--accent);opacity:0;transition:opacity .15s}
 #topbarResizer:hover::before,#topbarResizer.drag::before{opacity:1}
+/* ---------- 1.1.9: Aufmerksamkeits-Badge am Neustart-Button ----------
+   Solange ein Update bereitsteht und der Neustart aussteht, sitzt an
+   der Ecke des Buttons unten links ein rotes „!"-Badge mit sanft
+   pulsierendem Ring (wertig, nicht kitschig). Es ist Teil des Buttons
+   und erscheint/verschwindet exakt mit ihm (showUpdateRestart). */
+#updateRestartBtn{position:relative;overflow:visible}
+.upd-badge{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;background:#ff5252;color:#fff;font-size:12px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--surface);animation:updPulse 2s ease-in-out infinite;pointer-events:none}
+@keyframes updPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 2px var(--surface),0 0 0 0 rgba(255,82,82,.45)}50%{transform:scale(1.14);box-shadow:0 0 0 2px var(--surface),0 0 0 7px rgba(255,82,82,0)}}
+/* ---------- 1.1.9: Chat-Design komplett überarbeitet ----------
+   Gleicher fester Aufbau wie 1.1.7 (Liste links, Gespräch rechts,
+   Einstellungen angedockt), aber die Optik ist sichtbar neu: größere
+   Radien, tiefere Verläufe und Schatten, Akzent-Balken am gewählten
+   Chat, schwebende Pillen-Eingabe, Zitat-Blöcke, Tages-Pillen.
+   Strikt BCF-Sprache: dunkle Karten, orange Akzent-Linie, gesetztes
+   Thema + Schrift. Der Glas-Modus liegt per Spezifität darüber
+   (body.glass-on …) und wirkt auch hier unverändert. */
+.chat-stage{gap:22px}
+.cpanel{border-radius:24px;background:linear-gradient(165deg,var(--surface2),var(--surface) 62%);box-shadow:0 22px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.cpanel-head{padding:15px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--surface2) 82%,#fff 4%),var(--surface2))}
+.cpanel-title{letter-spacing:.02em}
+.cpanel-body{padding:16px}
+.chat-partner{border-radius:20px;padding:16px 18px;background:linear-gradient(165deg,var(--surface2),var(--surface) 70%);box-shadow:0 10px 24px rgba(0,0,0,.30)}
+.chat-partner::after{content:'';position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:0 4px 4px 0;background:transparent;transition:background .15s}
+.chat-partner.sel::after{background:var(--accent)}
+.chat-partner .pavatar img,.chat-partner .pavatar .avatar-fallback{box-shadow:0 0 0 2px var(--border)}
+.chat-partner.sel .pavatar img,.chat-partner.sel .pavatar .avatar-fallback{box-shadow:0 0 0 2px var(--accent)}
+.chat-partner .pname{font-size:16.5px;font-weight:800}
+.chat-partner .pprev{color:color-mix(in srgb,var(--muted) 88%,var(--text))}
+.chat-partner .pin-top{font-size:12px;opacity:.9;flex:none}
+.chat-partner .cnt{box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 45%,transparent)}
+.chat-head{padding:16px 22px;background:linear-gradient(180deg,color-mix(in srgb,var(--surface2) 82%,#fff 4%),var(--surface2))}
+.chat-head .hname{font-size:18.5px;font-weight:800}
+.chat-head .pavatar img,.chat-head .pavatar .avatar-fallback{box-shadow:0 0 0 2px var(--accent)}
+.chat-pill{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--text)}
+.chat-msgs{gap:10px}
+.chat-msgs::-webkit-scrollbar{width:8px}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.chat-msgs::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.day-sep{align-self:center;background:color-mix(in srgb,var(--bg) 82%,transparent);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:5px 16px;font-size:12px;font-weight:700;letter-spacing:.03em;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.bubble{max-width:68%;padding:12px 16px 8px;font-size:15px;line-height:1.55;border-radius:22px;box-shadow:0 10px 24px rgba(0,0,0,.30)}
+.bubble.me{border-bottom-right-radius:8px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 88%,#fff 6%),var(--accent) 58%,color-mix(in srgb,var(--accent) 78%,#000))}
+.bubble.them{border-bottom-left-radius:8px;background:linear-gradient(165deg,var(--surface2),var(--surface) 75%)}
+.bubble .bmeta{font-size:10.5px;gap:6px;opacity:.85;margin-top:5px}
+.bubble.pinned{outline:1px solid color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:1px}
+.bubble.flash{outline:2px solid var(--accent);outline-offset:2px}
+.pin-chip{font-size:10px}
+.bquote{background:rgba(0,0,0,.22);border-left:3px solid var(--accent);border-radius:10px;padding:7px 10px;margin-bottom:7px;font-size:13px;line-height:1.4}
+.bquote b{display:block;font-size:12.5px;color:var(--accent)}
+.bquote span{opacity:.88}
+.bubble.me .bquote{background:rgba(0,0,0,.18);border-left-color:rgba(255,255,255,.75)}
+.bubble.me .bquote b{color:#fff}
+.chat-inputbar{padding:14px 18px 16px}
+.chat-inputrow{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px 5px 5px 10px;box-shadow:0 10px 26px rgba(0,0,0,.30)}
+.chat-inputrow .inp{background:transparent;border:2px solid transparent;box-shadow:none}
+.chat-inputrow .inp:focus{border-color:transparent;box-shadow:none}
+.send-btn{box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 45%,transparent)}
+.quote-bar{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--accent) 12%,var(--surface2));border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.quote-bar .qb-ic{font-size:15px;flex:none}
+.quote-bar .qb-tx{flex:1;min-width:0;font-size:13px;line-height:1.4}
+.quote-bar .qb-tx span{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quote-bar .qb-x{background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;padding:0 2px;flex:none}
+.quote-bar .qb-x:hover{color:var(--text)}
+.chat-empty{border-radius:22px;padding:38px 30px}
+.chat-empty .ce-ic{font-size:42px;margin-bottom:12px}
+.chat-settings-drawer{background:linear-gradient(180deg,var(--surface2),var(--surface))}
+/* ---------- 1.2.0: Gmail-Einrichtungs-Assistent (festes Overlay) ----------
+   Eigenes Tutorial-Fenster als FESTE Overlay-Ansicht (kein schwebendes
+   Drag-Fenster): volle BCF-Designsprache (Karte, Themen-Umrandung,
+   Akzent-Linie, gesetzte Schrift; im Glas-Modus glasig wie alle
+   Karten). Vier Schritte: Console vorbereiten, Testnutzer eintragen,
+   Client-ID hierher bringen (JSON-Datei oder Einfügen), Verbinden. */
+#gmailWizard{position:fixed;inset:0;z-index:220;background:rgba(10,8,6,.74);overflow-y:auto;padding:34px 18px;display:flex;justify-content:center;align-items:flex-start}
+#gmailWizard .wz-card{width:min(780px,100%)}
+.wz-steps{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.wz-step{border:1px solid var(--border);background:var(--surface2);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer}
+.wz-step.cur{color:var(--accent-text);background:var(--accent);border-color:var(--accent)}
+.wz-step.done{color:var(--text);border-color:var(--green)}
+.wz-klicks{margin:8px 0 8px 20px;padding:0}
+.wz-klicks li{margin:8px 0;line-height:1.6;font-size:14px}
+.wz-hintbox{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-top:12px}
+.wz-drop{border:2px dashed var(--border);border-radius:14px;padding:22px;text-align:center;cursor:pointer;font-size:14px;line-height:1.6;margin-top:10px}
+.wz-drop:hover{border-color:var(--accent)}
+.wz-drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.wz-nav{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
+.wz-status{font-size:13.5px;margin-top:10px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -691,7 +776,35 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 <script>
 
 /* =====================================================================
-   BCF-Home 1.1.8 – Verbundene App (Windows)
+   BCF-Home 1.1.9 – Verbundene App (Windows)
+   1.1.9 (Voice-Call-Aufträge von Biel): (1) GLAS-HINTERGRÜNDE als
+   Einstellung – 15 Varianten + „Standard" unter Einstellungen →
+   Darstellung, rein per CSS, pro Konto gespeichert (lokal + Server-
+   Sync), Wirkung einheitlich über alle Flächen (backdrop-filter),
+   auch vor dem Login über das zuletzt genutzte Profil. (2) Sidebar-
+   Kacheln im Look des Glas-Vorschau-Mocks, OHNE die sechs Griff-
+   Pünktchen (Ziehen bleibt); „Startseite" fest oben verankert und
+   nicht ziehbar, „Chats" ist ein normaler ziehbarer Punkt.
+   (3) Update-Fenster schließt NIE von selbst – in keinem Zustand
+   (Biels finale Regel, ersetzt die früheren 45 s/90 s); es bleibt
+   offen, bis der Nutzer handelt. Hinweis-Zeile
+   „⬆️ Update bereit – bitte neu starten" am Neustart-Button unten
+   links. (4) Zwei ziehbare Balken: Trennlinie über dem unteren
+   Sidebar-Bereich + Unterkante der oberen Leiste, Höhen pro Konto
+   gespeichert. (5) Chats: Rechtsklick-Menüs für Chat (Öffnen, Als
+   gelesen/ungelesen markieren, Oben anheften, Stumm, Erinnerung,
+   Status ansehen, Einstellungen, Ausgeblendete einblenden) und für
+   Nachrichten (Antworten mit Zitat, Kopieren, Weiterleiten,
+   Anpinnen, Nur für mich ausblenden – Löschen/Bearbeiten gibt es
+   serverseitig bewusst nicht) + Chat-Optik komplett überarbeitet
+   (gleicher fester Aufbau, neue BCF-Optik, Glas wirkt darüber).
+   (6) FIX Versionsliste (von Biel live in 1.1.7 gemeldet): Die Liste
+   war an der installierten Version verankert und zeigte nur diese +
+   fünf ÄLTERE – alles Neuere (bei ihm die 1.1.8) wurde weggeschnit-
+   ten, obwohl es auf GitHub längst oben stand. Jetzt: frischer
+   Abruf ohne Cache bei jedem Öffnen, die sechs neuesten Releases
+   insgesamt, neuere mit „Neu ⬆️"-Marke + Installieren-Button, bei
+   Abruf-Fehler ehrliche Fehlerkarte mit echtem Fehler statt Liste.
    1.1.8: Markus ist jetzt ein ganz normales, vollwertiges Profil
    wie alle anderen – seine Sonder-Markierung (Chat-Karte,
    Gesprächs-Kopf, Detail-Bereich, Profilbereich) wurde überall
@@ -750,7 +863,7 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.1.8';
+const VERSION = '1.1.9';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -1865,7 +1978,7 @@ function renderShell(){
         <button class="foot-row" id="btnLogout">🚪 Abmelden</button>
       </div>
       </div>
-      <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span><span id="connChip"></span><span id="updateHint" class="hidden">⬆️ Update bereit – bitte neu starten</span><button id="updateRestartBtn" class="hidden" title="Update installieren und neu starten">🔄 Jetzt neu starten</button></div>
+      <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span><span id="connChip"></span><span id="updateHint" class="hidden">⬆️ Update bereit – bitte neu starten</span><button id="updateRestartBtn" class="hidden" title="Update installieren und neu starten">🔄 Jetzt neu starten<span class="upd-badge" aria-hidden="true">!</span></button></div>
       <div id="sidebarResizer" title="Sidebar-Breite ziehen"></div>
     </aside>
     <main id="main">
@@ -2635,7 +2748,8 @@ function gmailBarHTML(){
   if(!GMAIL_STATE.configured){
     return `<div class="card" style="margin-top:14px">
       <b>📧 Gmail ist noch nicht eingerichtet</b>
-      <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Für den echten Mail-Abruf fehlt die Google-Client-ID (einmalige Einrichtung in der Google Cloud Console, ca. 5 Minuten). Ohne sie lädt die App ehrlich KEINE Mails von Google – was du hier siehst, ist nur der lokale Stand. Anleitung: GOOGLE-SETUP.md im Projektordner, Kurzform unter Einstellungen → Verbundene Accounts.</p>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Für den echten Mail-Abruf fehlt die Google-Client-ID (einmalige Einrichtung in der Google Cloud Console, ca. 5 Minuten). Ohne sie lädt die App ehrlich KEINE Mails von Google – was du hier siehst, ist nur der lokale Stand. Der Assistent führt dich Schritt für Schritt durch alles – ganz ohne Dateien:</p>
+      <button class="btn" style="margin-top:10px" onclick="openGmailWizard()">🧭 Gmail Schritt für Schritt einrichten</button>
     </div>`;
   }
   if(!addr){
@@ -3134,13 +3248,22 @@ function renderChats(c){
   </div>`;
   if(!panel){
     const msgs = uget('chats', {})[chatPartner]||[];
-    const rd = uget('chatRead', {}); rd[chatPartner] = msgs.filter(m=>m.from!==currentUser).length; uset('chatRead', rd);
-    const fu = chatForceUnread(); if(fu[chatPartner] != null){ delete fu[chatPartner]; uset('chatForceUnread', fu); }
+    const incomingCnt = msgs.filter(m=>m.from!==currentUser).length;
+    const rd = uget('chatRead', {});
+    // Nur bei WIRKLICH neuen Eingängen als gelesen markieren – sonst
+    // würde jede Neu-Zeichnung (Poll, Menü-Aktion) eine frisch gesetzte
+    // „Als ungelesen"-Markierung sofort wieder löschen. Gezieltes
+    // Öffnen per Klick auf die Chat-Karte nimmt die Markierung zurück
+    // (s. Klick-Handler unten), neue Eingänge im offenen Chat auch.
+    if(rd[chatPartner] !== incomingCnt){
+      rd[chatPartner] = incomingCnt; uset('chatRead', rd);
+      const fu = chatForceUnread(); if(fu[chatPartner] != null){ delete fu[chatPartner]; uset('chatForceUnread', fu); }
+    }
     updateBellBadge(); renderNav();
     backendMarkRead(chatPartner);
   }
   c.querySelectorAll('[data-partner]').forEach(b=>{
-    b.addEventListener('click', ()=>{ chatPartner = b.dataset.partner; renderChats(c); });
+    b.addEventListener('click', ()=>{ chatPartner = b.dataset.partner; const fu = chatForceUnread(); if(fu[chatPartner] != null){ delete fu[chatPartner]; uset('chatForceUnread', fu); } renderChats(c); });
     if(b.dataset.partner!=='admin') b.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'chat', b.dataset.partner); });
   });
   const qcBtn = c.querySelector('#quoteCancel'); if(qcBtn) qcBtn.addEventListener('click', ()=>{ chatQuote = null; renderChats(c); });
@@ -4748,7 +4871,8 @@ function setAccounts(b, s){
     <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">Jedes Profil kann bis zu 5 Adressen hinterlegen und verwalten. <b>Hinterlegt</b> = die Adresse ist gespeichert. <b>Verbunden</b> = du hast dich per Google-Anmeldung (OAuth) angemeldet, ein verschlüsselt gespeichertes Token liegt auf diesem PC, und der echte Abruf läuft. Dein Google-Passwort sieht die App nie. In der E-Mail-Ansicht wechselst du oben per Umschalter sofort zwischen deinen Adressen – ganz ohne Neustart.</p>
     ${GAPI_MAIL() ? (GMAIL_STATE.configured
       ? '<p style="font-size:12.5px;margin-top:8px">🟢 <b>Gmail ist eingerichtet</b> (Google-Client-ID vorhanden) – Verbinden funktioniert.</p>'
-      : '<p style="font-size:12.5px;margin-top:8px;line-height:1.6">🔴 <b>Gmail ist noch nicht eingerichtet:</b> Es fehlt die Google-Client-ID. Einmalige Einrichtung (ca. 5 Minuten): In der Google Cloud Console ein Projekt anlegen, einen OAuth-Client vom Typ „Desktop" erstellen und die Client-ID in die Datei <b>gmail-config.json</b> im App-Ordner eintragen. Schritt für Schritt steht es in der <b>GOOGLE-SETUP.md</b> im Projektordner. Solange das fehlt, zeigt die App ehrlich „nicht eingerichtet" und lädt keine Mails von Google.</p>') : ''}
+      : '<p style="font-size:12.5px;margin-top:8px;line-height:1.6">🔴 <b>Gmail ist noch nicht eingerichtet:</b> Es fehlt die Google-Client-ID. Der Assistent unten führt dich Schritt für Schritt durch die einmalige Einrichtung – ganz ohne Dateien anfassen zu müssen. Solange das fehlt, zeigt die App ehrlich „nicht eingerichtet" und lädt keine Mails von Google.</p>') : ''}
+    <button class="btn" id="wzOpenBtn" style="margin-top:10px">🧭 Gmail Schritt für Schritt einrichten</button>
     <div id="addrList" style="margin-top:6px">${addrListHTML()}</div>
     <div style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="addrNew" type="email" placeholder="Neue E-Mail-Adresse hinzufügen" style="flex:1"><button class="btn small" id="addrAdd">➕ Hinzufügen</button></div>
     <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
@@ -4772,6 +4896,7 @@ function setAccounts(b, s){
     b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px;border-top-color:var(--blue)"><b>🔄 Bitte neu starten</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(sv)}" ist als verbunden markiert. Bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt.</p>${extra}</div>`;
     setTimeout(()=>renderSettings($('#content'), 'accounts'), 400);
   }));
+  const wzBtn = b.querySelector('#wzOpenBtn'); if(wzBtn) wzBtn.addEventListener('click', ()=>openGmailWizard());
   /* E-Mail-Adressen verwalten (hinzufügen, verbinden, aktiv, entfernen) */
   const addrBox = b.querySelector('#addrList');
   if(addrBox){
@@ -4822,7 +4947,7 @@ function setAccounts(b, s){
         btn.disabled = false; btn.textContent = oldLabel;
         toast('🔴 Gmail noch nicht eingerichtet – es fehlt die Google-Client-ID (einmalige Einrichtung, siehe Hinweis unten)');
         DLOG('Gmail-Verbinden abgebrochen: Client-ID fehlt (Gmail noch nicht eingerichtet) – ehrlicher Hinweis gezeigt');
-        note(`<div class="card" style="margin-top:14px"><b>🔴 Gmail noch nicht eingerichtet</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px;line-height:1.6">Es fehlt die Google-Client-ID in der Datei <b>gmail-config.json</b>. Einmalige Einrichtung in der Google Cloud Console (ca. 5 Minuten) – Schritt für Schritt in der <b>GOOGLE-SETUP.md</b> im Projektordner. Danach funktioniert „Verbinden" hier direkt.</p></div>`);
+        note(`<div class="card" style="margin-top:14px"><b>🔴 Gmail noch nicht eingerichtet</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px;line-height:1.6">Es fehlt die Google-Client-ID. Der Einrichtungs-Assistent führt dich Schritt für Schritt durch die einmalige Einrichtung – ganz ohne Dateien:</p><button class="btn" style="margin-top:10px" onclick="openGmailWizard()">🧭 Gmail Schritt für Schritt einrichten</button></div>`);
         return;
       }
       btn.textContent = '🌐 Browser öffnet sich …';
@@ -4873,7 +4998,7 @@ async function setUpdates(b, s){
   <div style="display:flex;gap:9px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost" id="updRepo">🔗 GitHub-Repo öffnen</button><button class="btn ghost" id="updRel">⬇️ Releases-Seite öffnen</button></div>
   <p id="updMsg" style="font-size:13.5px;color:var(--muted);margin-top:10px">Die App prüft zusätzlich bei jedem Start und alle 60 Sekunden automatisch. Wenn ein Update da ist, lädt es von selbst herunter – neu gestartet wird erst per Button „🔄 Jetzt neu starten" unten links, damit du erst fertig machen kannst, was du gerade tust.</p>
   <h4 class="sub">🔀 Version wechseln</h4>
-  <p style="font-size:13.5px;color:var(--muted)">Alle Versionen liegen als eigenes Release auf GitHub. Einfach unten eine Version auswählen – der Installer dieser Version lädt herunter, danach startest du ihn und die Version wird ersetzt. Per-User-Installation, keine Adminrechte nötig. 🔓 Gezeigt werden die aktuelle Version und die letzten fünf älteren Versionen – noch ältere stehen nicht mehr in dieser Liste.</p>
+  <p style="font-size:13.5px;color:var(--muted)">Alle Versionen liegen als eigenes Release auf GitHub. Einfach unten eine Version auswählen – der Installer dieser Version lädt herunter, danach startest du ihn und die Version wird ersetzt. Per-User-Installation, keine Adminrechte nötig. 🔓 Gezeigt werden die sechs neuesten Versionen – neuere Versionen stehen oben (Marke „Neu ⬆️") und können direkt installiert werden, noch ältere stehen nicht mehr in dieser Liste.</p>
   <div id="relList"><p style="font-size:13.5px;color:var(--muted)">⏳ Releases werden von GitHub geladen …</p></div>`;
   b.querySelector('#updCheck').addEventListener('click', ()=>{
     if(window.bcfAPI && window.bcfAPI.checkForUpdates){
@@ -4887,24 +5012,38 @@ async function setUpdates(b, s){
   const relBtn = b.querySelector('#updRel'); if(relBtn) relBtn.addEventListener('click', ()=>window.open('https://github.com/bielrgb/BCF-Home/releases','_blank'));
   const list = b.querySelector('#relList');
   try{
-    const r = await fetch('https://api.github.com/repos/bielrgb/BCF-Home/releases');
+    /* Frischer Abruf bei JEDEM Öffnen der Liste, ohne HTTP-Cache
+       (cache:'no-store') – es gibt bewusst keinen lokalen Zwischen-
+       speicher für diese Liste, weder im Renderer noch im Main. */
+    const r = await fetch('https://api.github.com/repos/bielrgb/BCF-Home/releases?per_page=30', { cache:'no-store' });
+    if(!r.ok) throw new Error('GitHub HTTP ' + r.status);
     const rels = await r.json();
-    if(!Array.isArray(rels) || !rels.length) throw new Error('leer');
-    /* Nur die aktuelle Version + die letzten fünf älteren Versionen
-       anzeigen, damit die Liste übersichtlich bleibt (Regel 1.1.0). */
+    if(!Array.isArray(rels) || !rels.length) throw new Error('Leere Antwort von GitHub');
+    /* Anzeige (FIX 1.1.9): Die SECHS NEUESTEN Releases insgesamt –
+       NICHT an der installierten Version verankert. Die alte Logik
+       zeigte [installierte Version + die fünf ÄLTEREN danach] und
+       schnitt damit alles NEUERE als die installierte Version weg:
+       In Biels installierter 1.1.7 fehlte die 1.1.8 komplett in der
+       Liste, obwohl sie auf GitHub längst das neueste Release war
+       (live gemeldet 26.12.). Neuere Versionen bekommen jetzt eine
+       „Neu ⬆️"-Marke und ihren Installieren-Button. */
     const sorted = rels.slice().sort((a,b)=> new Date(b.published_at) - new Date(a.published_at));
-    const curIdx = sorted.findIndex(rel=> (rel.tag_name||'').replace(/^v/,'') === VERSION);
-    const shown = curIdx >= 0 ? [sorted[curIdx]].concat(sorted.slice(curIdx + 1, curIdx + 6)) : sorted.slice(0, 6);
+    const shown = sorted.slice(0, 6);
+    const cmpVer = (a, b)=>{ const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((pa[i]||0) !== (pb[i]||0)) return (pa[i]||0) - (pb[i]||0); } return 0; };
     list.innerHTML = shown.map(rel=>{
       const exe = (rel.assets||[]).find(a=>/\.exe$/i.test(a.name));
       const ver = (rel.tag_name||'').replace(/^v/,'');
       const isCurrent = ver === VERSION;
-      return `<div class="font-row"><span><b>Version ${esc(ver)}</b> ${isCurrent? '<span class="pill gruen">Installiert ✅</span>':''}<br><span style="color:var(--muted);font-size:12px">${new Date(rel.published_at).toLocaleDateString('de-DE')} · ${esc(rel.name||'')}</span></span>
+      const isNewer = !isCurrent && cmpVer(ver, VERSION) > 0;
+      return `<div class="font-row"><span><b>Version ${esc(ver)}</b> ${isCurrent? '<span class="pill gruen">Installiert ✅</span>':(isNewer? '<span class="pill orange">Neu ⬆️</span>':'')}<br><span style="color:var(--muted);font-size:12px">${new Date(rel.published_at).toLocaleDateString('de-DE')} · ${esc(rel.name||'')}</span></span>
       ${exe? (isCurrent? '<span style="color:var(--muted);font-size:12.5px">Aktuelle Version</span>' : `<button class="btn small" data-rel="${esc(exe.browser_download_url)}">⬇️ Diese Version installieren</button>`) : '<span style="color:var(--muted);font-size:12.5px">Kein Installer angehängt</span>'}</div>`;
     }).join('');
     list.querySelectorAll('[data-rel]').forEach(btn=>btn.addEventListener('click', ()=>{ window.open(btn.dataset.rel, '_blank'); toast('⬇️ Installer lädt herunter – danach einfach starten'); }));
   }catch(e){
-    list.innerHTML = `<div class="card"><b>ℹ️ Releases gerade nicht ladbar</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">Alle Versionen (1.0.0 bis ${VERSION}) liegen als Release auf GitHub. Öffne sie direkt:</p><hr class="sep"><button class="btn small" onclick="window.open('https://github.com/bielrgb/BCF-Home/releases','_blank')">🔗 GitHub Releases öffnen</button></div>`;
+    /* Ehrlich statt stiller Altliste: Scheitert der Abruf, steht hier
+       KEINE veraltete Liste, sondern die Fehlermeldung + der echte
+       Fehler (z. B. „GitHub HTTP 403") zur Diagnose. */
+    list.innerHTML = `<div class="card"><b>ℹ️ Releases gerade nicht ladbar</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">Alle Versionen (1.0.0 bis ${VERSION}) liegen als Release auf GitHub. Öffne sie direkt:</p><p style="font-size:12px;color:var(--muted);margin-top:4px">Fehler: ${esc((e && e.message) || 'Unbekannt')}</p><hr class="sep"><button class="btn small" onclick="window.open('https://github.com/bielrgb/BCF-Home/releases','_blank')">🔗 GitHub Releases öffnen</button></div>`;
   }
 }
 function setKonto(b, s){
