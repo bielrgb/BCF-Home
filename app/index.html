@@ -564,29 +564,41 @@ label.lbl{margin:16px 0 7px}
 .brand-topleft{line-height:1}
 /* ---------- 1.1.5: Test-Badge für das Markus-Profil (Konto m) ---------- */
 .test-badge{display:inline-block;background:var(--surface2);border:1px dashed var(--accent);color:var(--accent);font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 7px;margin-left:7px;vertical-align:2px;white-space:nowrap;line-height:1.35}
-/* ---------- 1.1.5: Chats – freie Fenster-Arbeitsfläche ----------
-   Drei eigenständige Karten-Fenster (Liste, Gespräch, Details) auf
-   einer freien Fläche statt fester Spalten. Ziehbar an der Kopfleiste,
-   Größe an der Ecke unten rechts änderbar, Positionen werden pro
-   Konto gespeichert. Volle Designsprache: Verlauf-Karten, Akzent-
-   Linie oben (wie die Website-Karten), Themen-Umrandungen, Pills. */
-.chat-stage{position:relative;height:calc(100vh - 250px);min-height:600px}
-.cpanel{position:absolute;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden;min-width:250px;min-height:300px}
+/* ---------- 1.1.7: Chats – festes Zwei-Bereiche-Layout (ersetzt 1.1.5) ----------
+   Die freien, ziehbaren Fenster aus 1.1.5 wurden von Biel nach seinem
+   Test KOMPLETT verworfen (Fenster überlappten sich, Kopfzeilen waren
+   abgeschnitten, riesige Leerflächen). Neuer Aufbau nach Biels Vorgabe
+   (Vorbild: die ruhige Zwei-Bereiche-Struktur gängiger Messenger –
+   aber strikt in der BCF-Designsprache, keine fremden Farben):
+   LINKS die schmale Chat-Liste, RECHTS das offene Gespräch mit Kopf,
+   Verlauf und fester Eingabezeile unten. KEIN drittes Panel – die
+   Pro-Chat-Einstellungen sitzen als fest angedockter Bereich INNERHALB
+   der rechten Spalte (.chat-settings-drawer unter dem Gesprächs-Kopf;
+   nimmt eigenen Platz ein, überlagert nichts). Nichts ist absolut
+   positioniert, nichts schwebt, keine Fenster-Positionen werden
+   gespeichert. Volle Designsprache: dunkle Verlauf-Karten, orange
+   Akzent-Linie oben, Themen-Umrandungen, Pills/Badges, runde Ecken. */
+.chat-stage{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;height:calc(100vh - 250px);min-height:560px}
+@media (max-width:1180px){
+  .chat-stage{grid-template-columns:300px minmax(0,1fr)}
+}
+.cpanel{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden;min-width:0;min-height:0}
 .cpanel::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),rgba(255,122,26,0));z-index:5;pointer-events:none}
-.cpanel-head{display:flex;align-items:center;gap:10px;padding:13px 16px;background:var(--surface2);border-bottom:1px solid var(--border);cursor:grab;user-select:none;-webkit-user-select:none;flex:none;touch-action:none}
-.cpanel-head:active{cursor:grabbing}
+.cpanel-head{display:flex;align-items:center;gap:10px;padding:13px 16px;background:var(--surface2);border-bottom:1px solid var(--border);flex:none;min-width:0}
 .cpanel-title{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpanel-body{flex:1;overflow-y:auto;padding:14px;min-height:0}
 .cpanel-body .chat-partner{margin-bottom:11px}
 .cpanel-body .chat-partner:last-child{margin-bottom:0}
-.cpanel-resize{position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;z-index:6;touch-action:none}
-.cpanel-resize::after{content:'';position:absolute;right:4px;bottom:4px;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);border-bottom-right-radius:4px;opacity:.85}
 #cpTalk .chat-msgs{flex:1;min-height:0}
-#cpTalk .chat-head{cursor:grab}
-#cpTalk .chat-head:active{cursor:grabbing}
-#cpInfo .cinfo-row{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;padding:7px 0}
-#cpInfo .cinfo-ic{font-size:16px;flex:none}
-#cpInfo h4.sub{font-size:14px;margin:14px 0 6px;color:var(--text)}
+/* Angedockter Pro-Chat-Einstellungs-Bereich in der rechten Spalte:
+   feste Zone zwischen Kopf und Verlauf, eigener Platz, eigener
+   Scrollbereich – der Verlauf darunter schrumpft einfach mit. */
+.chat-settings-drawer{flex:none;max-height:47%;overflow-y:auto;padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--border)}
+.chat-settings-drawer[hidden]{display:none}
+.chat-settings-drawer .cinfo-row{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;padding:7px 0}
+.chat-settings-drawer .cinfo-ic{font-size:16px;flex:none}
+.chat-settings-drawer h4.sub{font-size:14px;margin:14px 0 6px;color:var(--text)}
+.chat-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 22px}
 
 /* ---------- 1.1.6: Design-Politur – NUR Feinheiten ----------
    Kein Umbau, keine neuen Farben, keine anderen Schriften/Icons:
@@ -617,11 +629,25 @@ label.lbl{margin:16px 0 7px}
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.6</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.7</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.1.6 – Verbundene App (Windows)
+   BCF-Home 1.1.7 – Verbundene App (Windows)
+   1.1.7: Drei Fixes nach Biels Tests – (1) Gmail-Verbindung: Der
+   Knopf „Mit Google verbinden" ist nie mehr tot (frische Prüfung +
+   sichtbare Rückmeldung + Log in jedem Zweig) und es gibt EINE
+   Wahrheitsquelle für den Verbindungsstatus (Main-Prozess prüft den
+   Token echt gegen Google; alle Anzeigen leiten sich daraus ab –
+   „hinterlegt" heißt nie mehr „verbunden"). (2) Update-Fenster:
+   Neustart-Button direkt im Fenster (derselbe Installations-Pfad),
+   OK-Button bei Fehlern, Auto-Schließen frühestens nach 45 s und
+   nur im Fehler-Zustand – im Bereit-Zustand nie. (3) Chat-Bereich:
+   Die freien Fenster aus 1.1.5 sind komplett entfernt – festes
+   Zwei-Bereiche-Layout (Liste links, Gespräch rechts, Pro-Chat-
+   Einstellungen angedockt im Gespräch). Dazu Sidebar-Reparatur:
+   Alle Standard-Punkte werden immer gerendert, kaputt gespeicherte
+   Listen heilen sich beim Start/Pull/Import von selbst.
    1.1.6: Update-Fenster komplett überarbeitet (immer zentriert und
    vollständig sichtbar, ruhige Schrift ohne Flackern/Springen durch
    feste Boxen + transform-Fortschrittsbalken + Drossel, ehrliche
@@ -660,7 +686,7 @@ label.lbl{margin:16px 0 7px}
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.1.6';
+const VERSION = '1.1.7';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -876,7 +902,7 @@ function myMails(){
   // aus dem Gmail-Zwischenspeicher dieser Adresse – für JEDES Profil.
   const e = activeMailEntry();
   const addr = e && e.addr;
-  if(addr && GMAIL_STATE.connected[addr.toLowerCase()]){
+  if(addr && gmailIsConnected(addr)){
     const cache = gmailCache(addr);
     return (cache && cache.mails) || [];
   }
@@ -895,7 +921,51 @@ function myMails(){
    Profil lokal: { [adresse]: { mails, nextPageToken, period,
    fetchedAt, totalEstimate } }. Dubletten-Schutz über die feste
    Gmail-ID jeder Mail ('g:' + Google-ID). */
-let GMAIL_STATE = { configured:false, connected:{} };
+/* ---------- EINE Wahrheitsquelle für den Gmail-Status (ab 1.1.7) ----
+   Bis 1.1.6 gab es mehrere Wahrheiten nebeneinander: der Main-Prozess
+   meldete „verbunden" für jeden gespeicherten Token-Eintrag (ohne die
+   Gültigkeit je zu prüfen), und die Oberfläche führte zusätzlich
+   lokale „connected"-Häkchen in der Adressliste – die auch noch per
+   Server-Sync und Profil-Import wandern konnten. Ergebnis (von Biel
+   an Markus gemeldet): „verbunden" an einer Stelle, Fehlermeldung
+   „Gmail noch nicht eingerichtet" an der anderen, und ein
+   Verbinden-Knopf, dessen Rückmeldung am Seitenende unterging.
+   Jetzt gilt: Der Main-Prozess prüft jeden Token echt gegen Google
+   und liefert pro Adresse EINEN Zustand (states). JEDE Anzeige –
+   Adress-Zeile, „Verbundene Accounts", E-Mail-Bereich – leitet sich
+   nur noch über gmailAddrState()/gmailIsConnected() daraus ab. Das
+   lokale connected-Feld der Adressliste ist nur noch ein Spiegel
+   (syncMailFlags), aus dem NICHTS mehr gelesen wird. */
+let GMAIL_STATE = { configured:false, connected:{}, states:{} };
+/* Zustand einer Adresse aus der einen Quelle:
+   'notconfigured' (keine Client-ID) · 'noaddr' · 'none' (kein Token) ·
+   'connected' (Token geprüft gültig) · 'unreachable' (Token vorhanden,
+   Google gerade nicht erreichbar) · 'expired' (Token von Google
+   abgelehnt) · 'mismatch' (Token gehört zu anderer Adresse). */
+function gmailAddrState(addr){
+  if(!addr) return 'noaddr';
+  if(!GMAIL_STATE.configured) return 'notconfigured';
+  const st = (GMAIL_STATE.states || {})[String(addr).toLowerCase()];
+  if(!st) return 'none';
+  return st.state || 'none';
+}
+function gmailIsConnected(addr){
+  const st = gmailAddrState(addr);
+  return st === 'connected' || st === 'unreachable';
+}
+/* Das lokale connected-Feld der Adressliste an die eine Quelle
+   angleichen (nur Spiegel für Alt-Code/Sync – gelesen wird daraus
+   für Anzeigen nichts mehr). */
+function syncMailFlags(){
+  const list = mailAddresses(); let changed = false;
+  list.forEach(en=>{
+    if(!en.addr) return;
+    const c = gmailIsConnected(en.addr);
+    if(en.connected !== c){ en.connected = c; changed = true; }
+  });
+  if(changed) uset('mailAddresses', list);
+  return changed;
+}
 let gmailFetchRunning = false;
 function GAPI_MAIL(){ return (window.bcfAPI && window.bcfAPI.gmail) ? window.bcfAPI.gmail : null; }
 function gmailCacheAll(){ return uget('gmailCache', {}); }
@@ -908,23 +978,20 @@ function setGmailCache(addr, cache){
 function gmailPeriod(){ const s = uget('settings', {}); return ['d10','d30','y1','all'].includes(s.gmailPeriod) ? s.gmailPeriod : 'd30'; }
 const GMAIL_PERIOD_LABELS = { d10:'Letzte 10 Tage', d30:'Letzte 30 Tage', y1:'Letztes Jahr', all:'Alle Mails' };
 async function refreshGmailStatus(){
-  const api = GAPI_MAIL(); if(!api) return;
+  const api = GAPI_MAIL(); if(!api) return false;
   try{
     const st = await api.status(currentUser);
     if(st && st.ok){
-      GMAIL_STATE = { configured: !!st.configured, connected: st.connected || {} };
-      // Echte Verbindungs-Flags in die Adressliste spiegeln – das alte
-      // lokale „Verbunden"-Häkchen ohne OAuth gibt es nicht mehr.
-      const list = mailAddresses(); let changed = false;
-      list.forEach(en=>{
-        if(!en.addr) return;
-        const c = !!GMAIL_STATE.connected[en.addr.toLowerCase()];
-        if(en.connected !== c){ en.connected = c; changed = true; }
-      });
-      if(changed) uset('mailAddresses', list);
-      DLOG('Gmail-Status: eingerichtet=' + GMAIL_STATE.configured + ', verbundene Adressen=' + Object.keys(GMAIL_STATE.connected).length);
+      const before = JSON.stringify(GMAIL_STATE);
+      GMAIL_STATE = { configured: !!st.configured, connected: st.connected || {}, states: st.states || {} };
+      // Lokale Flags nur noch als Spiegel angleichen – Anzeigen lesen
+      // ausschließlich gmailAddrState()/gmailIsConnected().
+      syncMailFlags();
+      DLOG('Gmail-Status: eingerichtet=' + GMAIL_STATE.configured + ', verbundene Adressen=' + Object.keys(GMAIL_STATE.connected).length + ', Zustände=' + JSON.stringify(Object.keys(GMAIL_STATE.states).map(a=>a.split('@')[0] + ':' + GMAIL_STATE.states[a].state)));
+      return JSON.stringify(GMAIL_STATE) !== before;
     }
   }catch(e){ /* Status ist Komfort – Fehler zeigt die Mail-Ansicht ehrlich */ }
+  return false;
 }
 /* Echter Abruf einer Seite (50 Mails) für die aktive Adresse. */
 async function gmailFetch(loadMore){
@@ -932,7 +999,7 @@ async function gmailFetch(loadMore){
   const entry = activeMailEntry();
   const addr = entry && entry.addr;
   if(!api || !addr || gmailFetchRunning) return;
-  if(!GMAIL_STATE.connected[addr.toLowerCase()]){ toast('ℹ️ Diese Adresse ist nicht mit Gmail verbunden'); return; }
+  if(!gmailIsConnected(addr)){ toast('ℹ️ Diese Adresse ist nicht mit Gmail verbunden'); return; }
   const period = gmailPeriod();
   const cache = gmailCache(addr) || { mails: [] };
   const pageToken = loadMore ? cache.nextPageToken : null;
@@ -1001,7 +1068,7 @@ function wireAddrSwitcher(scope){
     if(!menu.classList.contains('hidden')){ menu.classList.add('hidden'); return; }
     const list = mailAddresses();
     const act = activeMailEntry();
-    menu.innerHTML = (list.length ? list.map(e=>`<button data-addr="${esc(e.addr)}">${e.primary ? '⭐ ' : '📧 '}${esc(e.addr || 'Hauptadresse')}${e.connected ? ' ✅' : ''}${act && e.addr===act.addr ? ' · aktiv' : ''}</button>`).join('') : '<button disabled>Keine Adresse hinterlegt</button>')
+    menu.innerHTML = (list.length ? list.map(e=>`<button data-addr="${esc(e.addr)}">${e.primary ? '⭐ ' : '📧 '}${esc(e.addr || 'Hauptadresse')}${gmailIsConnected(e.addr) ? ' ✅' : ''}${act && e.addr===act.addr ? ' · aktiv' : ''}</button>`).join('') : '<button disabled>Keine Adresse hinterlegt</button>')
       + '<button data-addr-manage="1">⚙️ Adressen verwalten</button>';
     menu.classList.remove('hidden');
     menu.querySelectorAll('[data-addr]').forEach(x=>x.addEventListener('click', ()=>{
@@ -1492,6 +1559,62 @@ function defaultNav(){
     {id:'projekte', icon:'📂', text:'Projekte', drag:true}
   ];
 }
+/* =====================================================================
+   SIDEBAR-REPARATUR (1.1.7) – alle Standard-Punkte IMMER da
+   ---------------------------------------------------------------------
+   BUG (von Biel an 1.1.5 gemeldet): Die Sidebar zeigte nur noch
+   „Startseite" und „Chats" (die zwei fest verdrahteten Punkte) – die
+   ganze ziehbare Liste (E-Mail, Labels, Projekte …) war weg, darunter
+   nur die „Eigene Punkte"-Box. URSACHE: Die gespeicherte Nav-Liste
+   wurde überall als vollständige Wahrheit gelesen (renderNav,
+   Server-Pull, Profil-Import). War sie einmal leer oder unvollständig
+   gespeichert (z. B. ein Sync-Push mit [] aus einem frühen Zeitpunkt
+   oder ein alter Stand), blieb sie es für immer – die Standard-Auffüllung
+   in enterApp griff nur bei null, nie bei einer kaputten Liste, und
+   jeder Pull schrieb den kaputten Stand erneut zurück.
+   FIX AN DER WURZEL: mergeNavWithDefaults ist die einzige Wahrheit
+   für die Listen-Zusammensetzung – gespeicherte Einträge liefern NUR
+   die Reihenfolge bekannter Punkte; fehlende Standard-Punkte werden
+   aus der Standard-Liste ergänzt, unbekannte IDs verworfen, eigene
+   Punkte bleiben erhalten. repairNav() gleicht den gespeicherten
+   Stand damit ab und heilt bereits kaputte Zustände beim Start, nach
+   jedem Server-Pull und nach jedem Profil-Import von selbst.
+   ===================================================================== */
+/* PURE-NAV-START */
+function mergeNavWithDefaults(stored, defaults){
+  const defs = Array.isArray(defaults) ? defaults : [];
+  const defById = {};
+  defs.forEach(d=>{ if(d && d.id) defById[d.id] = d; });
+  const out = [];
+  const seen = new Set();
+  const list = Array.isArray(stored) ? stored : [];
+  list.forEach(n=>{
+    if(!n || typeof n.id !== 'string' || !n.id) return;
+    if(n.id === 'chats') return; // „Chats" ist ein fester Punkt oben – nie Teil der ziehbaren Liste
+    if(seen.has(n.id)) return;
+    const d = defById[n.id];
+    if(d){
+      out.push({ id: n.id, icon: n.icon || d.icon, text: n.text || d.text, drag: true });
+      seen.add(n.id);
+    } else if(n.own || n.id.indexOf('own_') === 0){
+      out.push({ id: n.id, icon: n.icon || '⭐', text: n.text || 'Eigener Punkt', drag: true, own: true });
+      seen.add(n.id);
+    }
+    // Unbekannte fremde IDs werden verworfen.
+  });
+  defs.forEach(d=>{ if(d && d.id && !seen.has(d.id)) out.push({ id: d.id, icon: d.icon, text: d.text, drag: true }); });
+  return out;
+}
+/* PURE-NAV-ENDE */
+function repairNav(){
+  const before = uget('nav', null);
+  const merged = mergeNavWithDefaults(before, defaultNav());
+  if(JSON.stringify(before) !== JSON.stringify(merged)){
+    uset('nav', merged);
+    DLOG('Sidebar repariert: gespeicherte Punkt-Liste war unvollständig/fehlerhaft – alle Standard-Punkte sind wieder da');
+  }
+  return merged;
+}
 function enterApp(userId){
   // Absicherung (1.1.1): Niemals currentUser mit „undefined" überschreiben –
   // Aufrufe ohne Konto-ID behalten das in startSession gesetzte Konto.
@@ -1511,6 +1634,10 @@ function enterApp(userId){
     uset('nav', uget('nav', []).filter(n=>n.id!=='chats'));
     LS.set('navVersion', 3);
   }
+  // Selbst-Reparatur (1.1.7): Egal, was aus alten Versionen, Sync oder
+  // Import gespeichert ist – die Sidebar-Liste wird gegen die
+  // Standard-Liste abgeglichen und vervollständigt.
+  repairNav();
   if(!uget('ownPoints', null)) uset('ownPoints', []);
   if(!uget('mailState', null)) uset('mailState', {});
   if(!uget('chats', null)) uset('chats', { c:[], f:[] });
@@ -1668,7 +1795,7 @@ function renderShell(){
     const name = $('#ownName').value.trim(); if(!name) return;
     const own = uget('ownPoints', []); own.push({id:'own_'+Date.now(), name});
     uset('ownPoints', own);
-    const nav = uget('nav', []); nav.push({id:'own_'+Date.now(), icon:'⭐', text:name, drag:true, own:true});
+    const nav = repairNav(); nav.push({id:'own_'+Date.now(), icon:'⭐', text:name, drag:true, own:true});
     uset('nav', nav); renderNav(); toast('⭐ Punkt „'+name+'" hinzugefügt');
   });
   document.addEventListener('click', (e)=>{
@@ -1678,7 +1805,10 @@ function renderShell(){
   go(currentView || 'start');
 }
 function renderNav(){
-  const nav = uget('nav', []);
+  // Anzeige-Wahrheit (1.1.7): IMMER die gegen die Standard-Liste
+  // abgeglichene Liste rendern – selbst ein kaputt gespeicherter Stand
+  // kann so keine Punkte mehr verschwinden lassen.
+  const nav = mergeNavWithDefaults(uget('nav', []), defaultNav());
   const chats = uget('chats', {});
   const unreadChats = Object.keys(chats).reduce((sum,k)=> sum + Math.max(0, (chats[k]||[]).filter(m=>m.from!==currentUser).length - (uget('chatRead',{})[k]||0)), 0);
   const unreadMails = myMails().filter(m=>{ const st = uget('mailState',{})[m.id]||{}; return m.unread && !st.read; }).length;
@@ -1700,7 +1830,7 @@ function renderNav(){
     el.addEventListener('drop', (e)=>{
       e.preventDefault();
       const fromId = e.dataTransfer.getData('text/plain');
-      const nav2 = uget('nav', []);
+      const nav2 = mergeNavWithDefaults(uget('nav', []), defaultNav());
       const fi = nav2.findIndex(n=>n.id===fromId), ti = nav2.findIndex(n=>n.id===el.dataset.nav);
       if(fi<0||ti<0||fi===ti) return;
       const [moved] = nav2.splice(fi,1); nav2.splice(ti,0,moved);
@@ -2145,7 +2275,7 @@ function filteredMails(){
 function renderMail(c){
   const greet = greetingFor(displayName(currentUser));
   const mailEntry = activeMailEntry();
-  const gmailActive = !!(mailEntry && mailEntry.addr && GMAIL_STATE.connected[mailEntry.addr.toLowerCase()]);
+  const gmailActive = !!(mailEntry && mailEntry.addr && gmailIsConnected(mailEntry.addr));
   if(currentUser!=='b' && !gmailActive){
     // Fremde Profile sehen hier NIE die Mails von B – nur ihren eigenen,
     // noch leeren Bereich bzw. ihren verbundenen Stand. Sobald ihr
@@ -2207,9 +2337,19 @@ function refreshPills(){
 /* Verbinden/Trennen aus der Oberfläche anstoßen (OAuth läuft im
    Main-Prozess; hier kommt nur das ehrliche Ergebnis an). */
 async function gmailConnectFlow(addr){
-  const api = GAPI_MAIL(); if(!api || !addr) return;
+  const api = GAPI_MAIL();
+  // Nie still ins Leere laufen (1.1.7): Jeder Abbruch sagt ehrlich,
+  // was fehlt – als Toast UND im Log.
+  if(!api){ toast('ℹ️ Gmail-Verbindung läuft nur in der installierten Windows-App'); DLOG('Gmail-Verbinden abgebrochen: keine App-Brücke'); return; }
+  if(!addr){ toast('ℹ️ Keine E-Mail-Adresse hinterlegt – trage sie unter Einstellungen → Verbundene Accounts ein'); DLOG('Gmail-Verbinden abgebrochen: keine Adresse hinterlegt'); return; }
+  DLOG('Gmail-Verbinden aus der Oberfläche gestartet: ' + addr + ' – prüfe frischen Stand …');
+  await refreshGmailStatus();
+  if(!GMAIL_STATE.configured){
+    toast('🔴 Gmail noch nicht eingerichtet – es fehlt die Google-Client-ID (einmalige Einrichtung in der Google Cloud Console, Anleitung: GOOGLE-SETUP.md)');
+    DLOG('Gmail-Verbinden abgebrochen: Client-ID fehlt (Gmail noch nicht eingerichtet) – ehrlicher Hinweis gezeigt');
+    return;
+  }
   toast('🌐 Google-Anmeldung öffnet sich im Browser …');
-  DLOG('Gmail-Verbinden aus der Oberfläche gestartet: ' + addr);
   try{
     const r = await api.connect(currentUser, addr);
     if(r && r.ok){
@@ -2220,8 +2360,9 @@ async function gmailConnectFlow(addr){
       renderNav();
     } else {
       toast('❌ Verbinden fehlgeschlagen: ' + ((r && r.error) || 'unbekannt'));
+      DLOG('Gmail-Verbinden fehlgeschlagen: ' + addr + ' – ' + ((r && r.error) || 'unbekannt'));
     }
-  }catch(e){ toast('❌ Verbinden fehlgeschlagen: ' + (e && e.message ? e.message : e)); }
+  }catch(e){ toast('❌ Verbinden fehlgeschlagen: ' + (e && e.message ? e.message : e)); DLOG('Gmail-Verbinden Ausnahme: ' + addr); }
 }
 async function gmailDisconnectFlow(addr){
   const api = GAPI_MAIL(); if(!api || !addr) return;
@@ -2250,7 +2391,22 @@ function gmailBarHTML(){
   if(!addr){
     return `<div class="card" style="margin-top:14px"><b>📧 Keine E-Mail-Adresse hinterlegt</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Trage in den Einstellungen → Verbundene Accounts deine Adresse ein und verbinde sie dort mit Google.</p></div>`;
   }
-  if(!GMAIL_STATE.connected[addr.toLowerCase()]){
+  const aState = gmailAddrState(addr);
+  if(aState==='expired' || aState==='mismatch'){
+    // Ehrliche Zustände aus der einen Quelle (1.1.7): Der Token ist
+    // da, aber von Google abgelehnt bzw. gehört zu einer anderen
+    // Adresse – das heißt überall „nicht verbunden", mit dem echten
+    // Grund und dem Weg zurück (erneut verbinden).
+    const realMail = (GMAIL_STATE.states[addr.toLowerCase()] || {}).email || '';
+    return `<div class="card" style="margin-top:14px">
+      <b>⚠️ Die Gmail-Verbindung für diese Adresse ist nicht mehr gültig</b>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">${aState==='mismatch'
+        ? 'Der gespeicherte Zugang gehört zu ' + esc(realMail || 'einer anderen Google-Adresse') + ' – nicht zu ' + esc(addr) + '. Verbinde die Adresse erneut und melde dich mit dem passenden Google-Konto an.'
+        : 'Google hat den gespeicherten Zugang für ' + esc(addr) + ' abgelehnt (z. B. abgelaufen oder im Google-Konto entzogen). Verbinde die Adresse einfach erneut – dann läuft der Abruf wieder.'}</p>
+      <hr class="sep"><button class="btn" id="gmailConnectBtn">🔗 Erneut mit Google verbinden</button>
+    </div>`;
+  }
+  if(!gmailIsConnected(addr)){
     return `<div class="card" style="margin-top:14px">
       <b>📧 Diese Adresse ist noch nicht mit Google verbunden</b>
       <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Verbinde ${esc(addr)} per Google-Anmeldung (OAuth) – danach lädt der Aktualisieren-Knopf deine echten Mails. Dein Google-Passwort sieht die App nie.</p>
@@ -2313,7 +2469,7 @@ function mailListHTML(){
   const list = filteredMails();
   if(!list.length){
     const e2 = activeMailEntry();
-    if(e2 && e2.addr && GMAIL_STATE.connected[e2.addr.toLowerCase()]){
+    if(e2 && e2.addr && gmailIsConnected(e2.addr)){
       const cache = gmailCache(e2.addr);
       return '<div class="card"><p>📭 ' + (cache && cache.fetchedAt ? 'Keine Mails in dieser Auswahl. Oben „Von Gmail abrufen" lädt den gewählten Zeitraum neu.' : 'Noch keine Mails abgerufen – oben „Von Gmail abrufen" drücken, dann laden deine echten Mails hier rein.') + '</p></div>';
     }
@@ -2470,7 +2626,7 @@ let openLabel = 'finanzen', openAcc = null;
 function renderLabels(c){
   const greet = greetingFor(displayName(currentUser));
   const lEntry = activeMailEntry();
-  const lGmail = !!(lEntry && lEntry.addr && GMAIL_STATE.connected[lEntry.addr.toLowerCase()]);
+  const lGmail = !!(lEntry && lEntry.addr && gmailIsConnected(lEntry.addr));
   if(currentUser!=='b' && !lGmail){
     c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
@@ -2561,6 +2717,7 @@ function renderLabelMails(){
 }
 /* ---------- Chats ---------- */
 let chatPartner = 'c';
+let chatSettingsOpen = false; // angedockte Pro-Chat-Einstellungen im Gespräch offen?
 function chatMsgsHTML(list){
   if(!list.length) return '';
   let html = '', lastDay = null;
@@ -2572,201 +2729,30 @@ function chatMsgsHTML(list){
   return html;
 }
 /* =====================================================================
-   CHAT-LAYOUT (1.1.5) – freie Fenster auf einer Arbeitsfläche
+   CHAT-AUFBAU (1.1.7) – FESTE Spaltenstruktur, KEINE Fenster mehr
    ---------------------------------------------------------------------
-   Der Chat-Bereich wurde komplett neu aufgebaut: Statt fester Spalten
-   gibt es drei frei positionierbare Fenster (Liste, Gespräch, Details)
-   auf einer Arbeitsfläche – wie das Benachrichtigungs-Fenster an ihrer
-   Kopfleiste ziehbar, an der Ecke unten rechts in der Größe änderbar.
-   Positionen/Größen werden pro Konto gespeichert (lokal + über die
-   Einstellungen auf dem Server) und beim Laden IMMER gegen die
-   aktuelle sichtbare Fläche geprüft (Clamping) – kein Fenster kann
-   außerhalb starten oder verloren gehen. Angeklicktes Fenster kommt
-   nach vorn (Z-Index). Die reinen Rechen-Funktionen stehen zwischen
-   PURE-LAYOUT-START/ENDE und werden per Logik-Test geprüft.
+   Die freie Arbeitsfläche mit ziehbaren Fenstern aus 1.1.5 wurde von
+   Biel nach seinem Test komplett verworfen („ich will das so nie
+   wieder sehen": Überlappungen, abgeschnittene Kopfzeilen, riesige
+   Leerflächen). Darum ist hier die GESAMTE 1.1.5-Layout-Maschinerie
+   entfernt: keine Drag-Handler, keine Größen-Ecken, keine gespeicherte
+   Fenster-Anordnung (chatLayout), kein Layout-Reset-Knopf. Der
+   Chat-Bereich ist ein festes Raster (siehe CSS .chat-stage): Liste
+   links, Gespräch Mitte, Details rechts (per Knopf ein-/ausblendbar,
+   immer an ihrem Platz). Alte gespeicherte chatLayout-Werte (lokal
+   und in den Einstellungen/Server-Sync) räumt cleanupLegacyChatLayout
+   weg, damit der verworfene Aufbau nie wieder auftauchen kann.
    ===================================================================== */
-/* PURE-LAYOUT-START */
-const CPANEL_MIN = { list:{w:280,h:320}, talk:{w:400,h:430}, info:{w:250,h:320} };
-const CPANEL_KEYS = ['list','talk','info'];
-function clampPanelRect(r, min, W, H){
-  r = r || {};
-  let w = Math.round(+r.w) || min.w;
-  let h = Math.round(+r.h) || min.h;
-  w = Math.max(min.w, Math.min(w, Math.max(min.w, W)));
-  h = Math.max(min.h, Math.min(h, Math.max(min.h, H)));
-  let x = Math.round(+r.x) || 0;
-  let y = Math.round(+r.y) || 0;
-  if(x < 0) x = 0;
-  if(y < 0) y = 0;
-  x = Math.min(x, Math.max(0, W - w));
-  y = Math.min(y, Math.max(0, H - h));
-  return { x:x, y:y, w:w, h:h };
-}
-function chatLayoutDefault(W, H){
-  const gap = 18;
-  let lw = Math.round(Math.min(350, Math.max(CPANEL_MIN.list.w, W * 0.26)));
-  let iw = Math.round(Math.min(300, Math.max(CPANEL_MIN.info.w, W * 0.21)));
-  let tw = W - lw - iw - gap * 2;
-  if(tw < CPANEL_MIN.talk.w){
-    iw = Math.max(CPANEL_MIN.info.w, iw - (CPANEL_MIN.talk.w - tw));
-    tw = W - lw - iw - gap * 2;
-  }
-  if(tw < CPANEL_MIN.talk.w){
-    lw = Math.max(CPANEL_MIN.list.w, lw - (CPANEL_MIN.talk.w - tw));
-    tw = W - lw - iw - gap * 2;
-  }
-  const lay = {
-    list: { x:0, y:0, w:lw, h:H, z:1 },
-    talk: { x:lw + gap, y:0, w:tw, h:H, z:2 },
-    info: { x:lw + gap + tw + gap, y:0, w:iw, h:H, z:3 }
-  };
-  CPANEL_KEYS.forEach(k=>{
-    const cl = clampPanelRect(lay[k], CPANEL_MIN[k], W, H);
-    lay[k] = { x:cl.x, y:cl.y, w:cl.w, h:cl.h, z:lay[k].z };
-  });
-  return lay;
-}
-function sanitizeChatLayout(saved, W, H){
-  const lay = chatLayoutDefault(W, H);
-  if(saved && typeof saved === 'object'){
-    CPANEL_KEYS.forEach(k=>{
-      const sv = saved[k];
-      if(sv && typeof sv === 'object'){
-        const cl = clampPanelRect(sv, CPANEL_MIN[k], W, H);
-        lay[k] = { x:cl.x, y:cl.y, w:cl.w, h:cl.h, z:(typeof sv.z === 'number' && isFinite(sv.z)) ? sv.z : lay[k].z };
-      }
-    });
-  }
-  return lay;
-}
-/* PURE-LAYOUT-ENDE */
-let chatLayoutZTop = 10;
-let chatLayoutLogDone = false;
-let chatResizeWired = false;
 function testBadgeHTML(id){ return id === 'm' ? ' <span class="test-badge">🧪 Test</span>' : ''; }
-function chatLayoutStored(){
-  let lay = uget('chatLayout', null);
-  if(!lay){ const sv = uget('settings', {}); if(sv && sv.chatLayout) lay = sv.chatLayout; }
-  return lay;
-}
-function chatLayoutPersist(lay, why){
-  uset('chatLayout', lay);
-  saveSettings({ chatLayout: lay });
-  if(why) DLOG('Chat-Layout gespeichert (' + why + '): ' + JSON.stringify(lay));
-}
-function applyPanelRect(el, r){
-  el.style.left = r.x + 'px'; el.style.top = r.y + 'px';
-  el.style.width = r.w + 'px'; el.style.height = r.h + 'px';
-  el.style.zIndex = r.z || 1;
-}
-function collectChatLayout(stage){
-  const lay = {};
-  CPANEL_KEYS.forEach(k=>{
-    const el = stage.querySelector('[data-cpanel="' + k + '"]');
-    if(el) lay[k] = { x: parseInt(el.style.left) || 0, y: parseInt(el.style.top) || 0, w: el.offsetWidth, h: el.offsetHeight, z: parseInt(el.style.zIndex) || 1 };
-  });
-  return lay;
-}
-function resetChatLayout(){
-  const stage = document.getElementById('chatStage');
-  let lay;
-  if(stage){
-    lay = chatLayoutDefault(stage.clientWidth || 1100, stage.clientHeight || 640);
-    CPANEL_KEYS.forEach(k=>{
-      const el = stage.querySelector('[data-cpanel="' + k + '"]');
-      if(el) applyPanelRect(el, lay[k]);
-    });
-    chatLayoutZTop = 10;
-  } else {
-    lay = chatLayoutDefault(1100, 640);
-  }
-  chatLayoutPersist(lay, 'zurückgesetzt');
-  toast('↩️ Chat-Layout zurückgesetzt');
-}
-function wireChatPanels(stage){
-  /* Fokus-Reihenfolge: angeklicktes Fenster kommt nach vorn. */
-  stage.querySelectorAll('.cpanel').forEach(el=>{
-    el.addEventListener('mousedown', ()=>{
-      chatLayoutZTop += 1;
-      el.style.zIndex = chatLayoutZTop;
-      clearTimeout(stage._zT);
-      stage._zT = setTimeout(()=>{ if(document.body.contains(stage)) chatLayoutPersist(collectChatLayout(stage), null); }, 600);
-    });
-  });
-  /* Ziehen NUR über die Kopfleiste – Knöpfe/Links/Felder in der
-     Kopfleiste lösen keinen Drag aus. Position wird laufend gegen die
-     Arbeitsfläche begrenzt (Clamping), gespeichert wird beim Loslassen. */
-  stage.querySelectorAll('[data-drag]').forEach(head=>{
-    head.addEventListener('mousedown', (e)=>{
-      if(e.target.closest('button, a, input, select, textarea')) return;
-      const el = head.closest('.cpanel'); if(!el) return;
-      e.preventDefault();
-      const sr = stage.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      const dx = e.clientX - r.left, dy = e.clientY - r.top;
-      const move = (ev)=>{
-        const W = stage.clientWidth, H = stage.clientHeight;
-        let nx = ev.clientX - sr.left - dx;
-        let ny = ev.clientY - sr.top - dy;
-        nx = Math.max(0, Math.min(nx, Math.max(0, W - el.offsetWidth)));
-        ny = Math.max(0, Math.min(ny, Math.max(0, H - el.offsetHeight)));
-        el.style.left = nx + 'px'; el.style.top = ny + 'px';
-      };
-      const up = ()=>{
-        document.removeEventListener('mousemove', move);
-        document.removeEventListener('mouseup', up);
-        chatLayoutPersist(collectChatLayout(stage), 'Fenster verschoben');
-      };
-      document.addEventListener('mousemove', move);
-      document.addEventListener('mouseup', up);
-    });
-  });
-  /* Größe ändern an der Ecke unten rechts – Mindestgrößen der Fenster
-     werden erzwungen, damit Inhalt (Eingabezeile + Senden-Knopf) nie
-     abgeschnitten wird. */
-  stage.querySelectorAll('[data-resize]').forEach(handle=>{
-    handle.addEventListener('mousedown', (e)=>{
-      e.preventDefault(); e.stopPropagation();
-      const el = handle.closest('.cpanel'); if(!el) return;
-      const min = CPANEL_MIN[el.dataset.cpanel] || { w:250, h:300 };
-      const sx = e.clientX, sy = e.clientY, sw = el.offsetWidth, sh = el.offsetHeight;
-      const move = (ev)=>{
-        const W = stage.clientWidth, H = stage.clientHeight;
-        const x = parseInt(el.style.left) || 0, y = parseInt(el.style.top) || 0;
-        let nw = sw + (ev.clientX - sx), nh = sh + (ev.clientY - sy);
-        nw = Math.max(min.w, Math.min(nw, Math.max(min.w, W - x)));
-        nh = Math.max(min.h, Math.min(nh, Math.max(min.h, H - y)));
-        el.style.width = nw + 'px'; el.style.height = nh + 'px';
-      };
-      const up = ()=>{
-        document.removeEventListener('mousemove', move);
-        document.removeEventListener('mouseup', up);
-        chatLayoutPersist(collectChatLayout(stage), 'Fenstergröße geändert');
-      };
-      document.addEventListener('mousemove', move);
-      document.addEventListener('mouseup', up);
-    });
-  });
-}
-function wireChatStageResize(){
-  if(chatResizeWired) return;
-  chatResizeWired = true;
-  let t = null;
-  window.addEventListener('resize', ()=>{
-    clearTimeout(t);
-    t = setTimeout(()=>{
-      const stage = document.getElementById('chatStage');
-      if(!stage || currentView !== 'chats') return;
-      const lay = sanitizeChatLayout(collectChatLayout(stage), stage.clientWidth || 1100, stage.clientHeight || 640);
-      CPANEL_KEYS.forEach(k=>{
-        const el = stage.querySelector('[data-cpanel="' + k + '"]');
-        if(el) applyPanelRect(el, lay[k]);
-      });
-      chatLayoutPersist(lay, null);
-    }, 250);
-  });
+function cleanupLegacyChatLayout(){
+  let cleaned = false;
+  if(uget('chatLayout', null)){ uset('chatLayout', null); cleaned = true; }
+  const sv = uget('settings', {});
+  if(sv && sv.chatLayout){ delete sv.chatLayout; uset('settings', sv); cleaned = true; }
+  if(cleaned) DLOG('Alte Chat-Fenster-Anordnung aus 1.1.5 entfernt – feste Struktur ab 1.1.7');
 }
 function renderChats(c){
+  cleanupLegacyChatLayout();
   const s = uget('settings', {});
   const bg = BACKGROUNDS[s.chatBg||0] || BACKGROUNDS[0];
   const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
@@ -2786,14 +2772,11 @@ function renderChats(c){
       <span class="pstat" style="color:var(--muted)">💡 Vorschläge · 🆘 Support · 🐞 Fehler-Logs</span></span>
     </button>` : '';
   const fontFam = (FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1];
-  let talkHead = '', talkBody = '', talkFoot = '', infoHTML = '';
-  const layoutInfoHTML = `
-      <h4 class="sub" style="margin-top:16px">🧩 Fenster-Layout</h4>
-      <p style="font-size:13px;color:var(--muted);line-height:1.55">Alle drei Fenster kannst du an ihrer Kopfleiste frei ziehen und an der Ecke unten rechts größer oder kleiner machen. Deine Anordnung wird gespeichert und beim nächsten Öffnen wiederhergestellt.</p>
-      <button class="btn small ghost" id="chatLayoutReset" style="margin-top:10px;width:100%">↩️ Layout zurücksetzen</button>`;
+  let talkHead = '', talkBody = '', talkFoot = '', drawerHTML = '';
+  const settingsToggleBtn = `<button class="btn small ghost" id="chatSettingsToggle" style="margin-left:10px;flex:none">${chatSettingsOpen? '⚙️ Einstellungen schließen' : '⚙️ Einstellungen'}</button>`;
   if(panel){
     const items = sugg.slice().reverse();
-    talkHead = `<div class="cpanel-head chat-head" data-drag title="Ziehen zum Verschieben"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px">🛡️</span><div style="min-width:0"><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</div></div><span class="chat-pill" style="margin-left:auto">🛡️ Nur Admin</span></div>`;
+    talkHead = `<div class="cpanel-head chat-head"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px">🛡️</span><div style="min-width:0"><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</div></div><span class="chat-pill" style="margin-left:auto">🛡️ Nur Admin</span>${settingsToggleBtn}</div>`;
     talkBody = `<div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${fontFam}">
         ${items.length? items.map(sg=>{
           const isSupp = sg.kind==='support';
@@ -2802,18 +2785,14 @@ function renderChats(c){
         }).join('') : '<div class="chat-empty">📭 Noch keine Einträge<br><span style="font-size:13px">Vorschläge kommen über Einstellungen → Allgemein → 💡 Verbesserung vorschlagen, Support-Anfragen über den 🆘 Support-Button – als Text oder Sprachnotiz.</span></div>'}
       </div>`;
     talkFoot = `<div class="chat-inputbar"><p class="chat-note">${BE.mode==='server' ? 'ℹ️ Verbunden: Vorschläge und Support-Anfragen kommen über euren Server hier an – von allen Geräten der fünf Konten. Als gelesen/erledigt markierst du sie im Admin-Fenster (Einstellungen → Allgemein → Admin Panel).' : 'ℹ️ Offline/lokal: Einträge liegen auf diesem Gerät; der Versand an den PC des Administrators läuft über die verbundene Version.'}</p></div>`;
-    infoHTML = `
-      <div style="text-align:center;padding:4px 0 10px">
-        <span class="avatar-fallback" style="width:72px;height:72px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--surface2);font-size:32px">🛡️</span>
-        <div style="font-weight:800;font-size:17px;margin-top:9px">Administrator Panel</div>
-        <div style="font-size:13px;color:var(--muted);margin-top:2px">Nur für den Admin sichtbar</div>
+    drawerHTML = `
+      <div class="chat-settings-grid">
+        <div class="cinfo-row"><span class="cinfo-ic">💡</span><span><b>${suggOnly.length} Verbesserungsvorschlag/Vorschläge</b><br><span style="color:var(--muted)">von allen Konten eingegangen</span></span></div>
+        <div class="cinfo-row"><span class="cinfo-ic">🆘</span><span><b>${suppOnly.length} Support-Anfrage(n)</b><br><span style="color:var(--muted)">inkl. 🐞 Fehler-Logs aus der App</span></span></div>
       </div>
-      <div class="cinfo-row"><span class="cinfo-ic">💡</span><span><b>${suggOnly.length} Verbesserungsvorschlag/Vorschläge</b><br><span style="color:var(--muted)">von allen Konten eingegangen</span></span></div>
-      <div class="cinfo-row"><span class="cinfo-ic">🆘</span><span><b>${suppOnly.length} Support-Anfrage(n)</b><br><span style="color:var(--muted)">inkl. 🐞 Fehler-Logs aus der App</span></span></div>
-      <button class="btn small ghost" id="infoAdminOpen" style="width:100%;margin-top:10px">🛡️ Admin-Fenster öffnen</button>
-      ${layoutInfoHTML}`;
+      <button class="btn small ghost" id="infoAdminOpen" style="width:100%;margin-top:10px">🛡️ Admin-Fenster öffnen</button>`;
   } else {
-    talkHead = `<div class="cpanel-head chat-head" data-drag title="Ziehen zum Verschieben"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><div class="hname">${esc(displayName(chatPartner))}${testBadgeHTML(chatPartner)}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div><span class="chat-pill" style="margin-left:auto">🔒 Nur für BCF</span></div>`;
+    talkHead = `<div class="cpanel-head chat-head"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><div class="hname">${esc(displayName(chatPartner))}${testBadgeHTML(chatPartner)}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div><span class="chat-pill" style="margin-left:auto">🔒 Nur für BCF</span>${settingsToggleBtn}</div>`;
     talkBody = `<div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${fontFam}">
         ${(chats[chatPartner]||[]).length? chatMsgsHTML(chats[chatPartner]) : '<div class="chat-empty">💬 Noch keine Nachrichten<br><span style="font-size:13.5px">Schreib unten die erste Nachricht an ' + esc(displayName(chatPartner)) + '!</span></div>'}
       </div>`;
@@ -2824,23 +2803,23 @@ function renderChats(c){
     const pMsgs = chats[chatPartner]||[];
     const pUnread = Math.max(0, pMsgs.filter(m=>m.from!==currentUser).length - (read[chatPartner]||0));
     const mutedMap = uget('muted', {});
-    infoHTML = `
-      <div style="text-align:center;padding:4px 0 10px">
-        <span class="pavatar">${avatarHTML(chatPartner,72)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span>
-        <div style="font-weight:800;font-size:17px;margin-top:9px">${esc(displayName(chatPartner))}${testBadgeHTML(chatPartner)}</div>
-        <div style="font-size:13px;margin-top:2px">${statusLineHTML(chatPartner)}</div>
-        ${typingActive(chatPartner)? '<div style="font-size:13px;color:var(--green);margin-top:2px">✍️ schreibt gerade …</div>' : ''}
+    drawerHTML = `
+      <div class="chat-settings-grid">
+        <div class="cinfo-row"><span class="cinfo-ic">🟢</span><span><b>${esc(displayName(chatPartner))}${testBadgeHTML(chatPartner)}</b><br><span style="color:var(--muted)">${statusLineHTML(chatPartner)}</span>${typingActive(chatPartner)? '<br><span style="color:var(--green)">✍️ schreibt gerade …</span>' : ''}</span></div>
+        <div class="cinfo-row"><span class="cinfo-ic">💬</span><span><b>${pMsgs.length} Nachrichten</b><br><span style="color:var(--muted)">${pUnread? pUnread + ' ungelesen' : 'Alles gelesen'}</span></span></div>
       </div>
-      <div class="cinfo-row"><span class="cinfo-ic">💬</span><span><b>${pMsgs.length} Nachrichten</b><br><span style="color:var(--muted)">${pUnread? pUnread + ' ungelesen' : 'Alles gelesen'}</span></span></div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="infoMuteBtn" style="flex:1">${mutedMap['chat_'+chatPartner]? '🔔 Stummschaltung aufheben' : '🔕 Stummschalten'}</button><button class="btn small ghost" id="infoRemindBtn" style="flex:1">⏰ Erinnerung</button></div>
       <h4 class="sub" style="margin-top:16px">🎨 Chat-Einstellungen</h4>
-      <div class="cinfo-row"><span class="cinfo-ic">🖼️</span><span><b>Hintergrund</b><br><span style="color:var(--muted)">${esc((BACKGROUNDS[s.chatBg||0]||{}).name||'Standard')}</span></span></div>
-      <div class="cinfo-row"><span class="cinfo-ic">🔤</span><span><b>Schriftart</b><br><span style="color:var(--muted)">${esc(s.chatFont||'Standard')}</span></span></div>
-      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div>
-      ${layoutInfoHTML}
+      <div class="chat-settings-grid">
+        <div class="cinfo-row"><span class="cinfo-ic">🖼️</span><span><b>Hintergrund</b><br><span style="color:var(--muted)">${esc((BACKGROUNDS[s.chatBg||0]||{}).name||'Standard')}</span></span></div>
+        <div class="cinfo-row"><span class="cinfo-ic">🔤</span><span><b>Schriftart</b><br><span style="color:var(--muted)">${esc(s.chatFont||'Standard')}</span></span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift ändern</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div>
       <h4 class="sub" style="margin-top:16px">ℹ️ Rund um die Chats</h4>
-      <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Konten.</span></span></div>
-      <div class="cinfo-row"><span class="cinfo-ic">🎨</span><span><b>Chat-Design</b><br><span style="color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</span></span></div>`;
+      <div class="chat-settings-grid">
+        <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Konten.</span></span></div>
+        <div class="cinfo-row"><span class="cinfo-ic">🎨</span><span><b>Chat-Design</b><br><span style="color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</span></span></div>
+      </div>`;
   }
   c.innerHTML = `
   <h2 class="vt">💬 Chats</h2>
@@ -2848,7 +2827,7 @@ function renderChats(c){
   <div style="margin:-6px 0 20px"><button class="btn small ghost" id="chatsRefresh">🔄 Chats aktualisieren</button></div>
   <div class="chat-stage" id="chatStage">
     <section class="cpanel" data-cpanel="list" id="cpList">
-      <div class="cpanel-head" data-drag title="Ziehen zum Verschieben"><span class="cpanel-title">👨‍👦‍👦 Deine Leute</span><span class="chat-pill" style="margin-left:auto">${partners.length + (isAdmin?1:0)} Chats</span></div>
+      <div class="cpanel-head"><span class="cpanel-title">👨‍👦‍👦 Deine Leute</span><span class="chat-pill" style="margin-left:auto">${partners.length + (isAdmin?1:0)} Chats</span></div>
       <div class="cpanel-body">
       ${adminCard}
       ${partners.map(p=>{
@@ -2862,46 +2841,14 @@ function renderChats(c){
         </button>`;
       }).join('')}
       </div>
-      <div class="cpanel-resize" data-resize title="Größe ändern"></div>
     </section>
     <section class="cpanel" data-cpanel="talk" id="cpTalk">
       ${talkHead}
+      <div class="chat-settings-drawer" id="chatSettingsDrawer"${chatSettingsOpen? '' : ' hidden'}>${drawerHTML}</div>
       ${talkBody}
       ${talkFoot}
-      <div class="cpanel-resize" data-resize title="Größe ändern"></div>
-    </section>
-    <section class="cpanel" data-cpanel="info" id="cpInfo">
-      <div class="cpanel-head" data-drag title="Ziehen zum Verschieben"><span class="cpanel-title">ℹ️ Details & Einstellungen</span></div>
-      <div class="cpanel-body">${infoHTML}</div>
-      <div class="cpanel-resize" data-resize title="Größe ändern"></div>
     </section>
   </div>`;
-  /* Gespeicherte Anordnung anwenden – immer gegen die aktuell
-     sichtbare Fläche geprüft (Gegencheck-Punkt 1: geänderte
-     Auflösung darf kein Fenster außerhalb starten lassen). */
-  const stage = c.querySelector('#chatStage');
-  const stageW = stage.clientWidth || 1100, stageH = stage.clientHeight || 640;
-  const storedLayout = chatLayoutStored();
-  const lay = sanitizeChatLayout(storedLayout, stageW, stageH);
-  CPANEL_KEYS.forEach(k=>{
-    const el = stage.querySelector('[data-cpanel="' + k + '"]');
-    if(el) applyPanelRect(el, lay[k]);
-  });
-  chatLayoutZTop = Math.max(10, lay.list.z || 1, lay.talk.z || 1, lay.info.z || 1);
-  if(!chatLayoutLogDone){
-    chatLayoutLogDone = true;
-    DLOG('Chat-Layout geladen (' + (storedLayout ? 'gespeicherte Anordnung' : 'Standard-Anordnung') + '): ' + JSON.stringify(lay));
-    if(storedLayout){
-      let adjusted = false;
-      CPANEL_KEYS.forEach(k=>{
-        const sv = storedLayout[k];
-        if(sv && (lay[k].x !== (Math.round(+sv.x) || 0) || lay[k].y !== (Math.round(+sv.y) || 0) || lay[k].w !== (Math.round(+sv.w) || 0) || lay[k].h !== (Math.round(+sv.h) || 0))) adjusted = true;
-      });
-      if(adjusted) DLOG('Chat-Layout an aktuelle sichtbare Fläche angepasst (Clamping nach Auflösungs-/Fensteränderung)');
-    }
-  }
-  wireChatPanels(stage);
-  wireChatStageResize();
   if(!panel){
     const msgs = uget('chats', {})[chatPartner]||[];
     const rd = uget('chatRead', {}); rd[chatPartner] = msgs.filter(m=>m.from!==currentUser).length; uset('chatRead', rd); updateBellBadge(); renderNav();
@@ -2912,9 +2859,14 @@ function renderChats(c){
     if(b.dataset.partner!=='admin') b.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'chat', b.dataset.partner); });
   });
   const crBtn = c.querySelector('#chatsRefresh'); if(crBtn) crBtn.addEventListener('click', ()=>backendRefreshChats());
+  const stBtn = c.querySelector('#chatSettingsToggle'); if(stBtn) stBtn.addEventListener('click', ()=>{
+    chatSettingsOpen = !chatSettingsOpen;
+    const dr = c.querySelector('#chatSettingsDrawer'); if(dr) dr.hidden = !chatSettingsOpen;
+    stBtn.textContent = chatSettingsOpen ? '⚙️ Einstellungen schließen' : '⚙️ Einstellungen';
+    if(!chatSettingsOpen){ const cm3 = $('#chatMsgs'); if(cm3) cm3.scrollTop = cm3.scrollHeight; }
+  });
   const gdBtn = c.querySelector('#chatGoDesign'); if(gdBtn) gdBtn.addEventListener('click', ()=>go('settings-chats'));
   const gtBtn = c.querySelector('#chatGoTones'); if(gtBtn) gtBtn.addEventListener('click', ()=>go('settings-toene'));
-  const lrBtn = c.querySelector('#chatLayoutReset'); if(lrBtn) lrBtn.addEventListener('click', ()=>resetChatLayout());
   const aoBtn = c.querySelector('#infoAdminOpen'); if(aoBtn) aoBtn.addEventListener('click', ()=>go('settings-allgemein'));
   const imBtn = c.querySelector('#infoMuteBtn'); if(imBtn) imBtn.addEventListener('click', ()=>{
     const mm = uget('muted', {}); mm['chat_'+chatPartner] = !mm['chat_'+chatPartner]; uset('muted', mm);
@@ -3041,7 +2993,17 @@ function renderSettings(c, tab){
   else if(tab==='chats') setChats(body, s);
   else if(tab==='toene') setToene(body, s);
   else if(tab==='benachrichtigungen') setNotif(body, s);
-  else if(tab==='accounts') setAccounts(body, s);
+  else if(tab==='accounts'){
+    setAccounts(body, s);
+    // Frische Gmail-Wahrheit beim Öffnen (1.1.7): Der angezeigte Stand
+    // (eingerichtet? verbunden? abgelaufen?) wird beim Betreten des
+    // Bereichs neu gegen den Main-Prozess geprüft – ändert er sich,
+    // wird die Ansicht einmal neu gezeichnet, damit überall derselbe
+    // Stand steht.
+    refreshGmailStatus().then(changed=>{
+      if(changed && currentView==='settings-accounts') renderSettings(c, 'accounts');
+    });
+  }
   else if(tab==='updates') setUpdates(body, s);
   else if(tab==='konto') setKonto(body, s);
   else if(tab==='geraete') setGeraete(body, s);
@@ -3435,11 +3397,11 @@ function applySettingsBlob(row){
     return;
   }
   if(blob.settings) uset('settings', blob.settings);
-  if(blob.nav) uset('nav', blob.nav);
+  if(blob.nav){ uset('nav', blob.nav); repairNav(); } // 1.1.7: Server-Stand darf keine Punkte kosten
   if(blob.muted) uset('muted', blob.muted);
   if(blob.ownPoints) uset('ownPoints', blob.ownPoints);
   if(blob.connected) uset('connected', blob.connected);
-  if(blob.mailAddresses) uset('mailAddresses', blob.mailAddresses);
+  if(blob.mailAddresses){ uset('mailAddresses', blob.mailAddresses); syncMailFlags(); } // 1.1.7: Flags sofort an die eine Gmail-Quelle angleichen
   if(blob.activeMail !== undefined) uset('activeMail', blob.activeMail);
   if(blob.displayName !== undefined){
     const all = accountSettings();
@@ -4284,7 +4246,7 @@ function mailRefreshFeedback(){
      Google geladen wurde. */
   const e = activeMailEntry();
   const addr = e && e.addr;
-  if(addr && GMAIL_STATE.connected[addr.toLowerCase()]) return; // echter Abruf meldet selbst
+  if(addr && gmailIsConnected(addr)) return; // echter Abruf meldet selbst
   if(BE.mode === 'server'){
     backendPullApply().then(()=>{
       if(!BE.online) toast('⚠️ Server nicht erreichbar – dein lokaler Stand bleibt erhalten.');
@@ -4302,9 +4264,19 @@ function addrListHTML(){
   if(!list.length) return '<p style="color:var(--muted);font-size:13px">Noch keine Adresse hinterlegt.</p>';
   return list.map(e=>{
     if(!e.addr) return '<div class="addr-row"><span style="flex:1">⭐ Hauptadresse <span style="color:var(--muted)">(noch keine Adresse hinterlegt – unten eintragen)</span></span><span class="pill grau">Primär</span></div>';
-    return `<div class="addr-row"><span style="flex:1;min-width:0">📧 <b>${esc(e.addr)}</b>${e.primary ? ' <span class="pill grau">Primär</span>' : ''} ${e.connected ? '<span class="pill gruen">Mit Gmail verbunden ✅</span>' : '<span class="pill grau">Nur hinterlegt</span>'}${act && act.addr === e.addr ? ' <span class="pill orange">Aktiv</span>' : ''}</span>
+    // Anzeige NUR aus der einen Gmail-Wahrheit (1.1.7): Das lokale
+    // connected-Feld wird hier nicht mehr gelesen – eine nur
+    // hinterlegte Adresse heißt „Nur hinterlegt", NIE „verbunden".
+    const st = gmailAddrState(e.addr);
+    const conn = st === 'connected' || st === 'unreachable';
+    const pill = st === 'connected' ? '<span class="pill gruen">Mit Gmail verbunden ✅</span>'
+      : st === 'unreachable' ? '<span class="pill gruen">Mit Gmail verbunden ✅</span>'
+      : st === 'expired' ? '<span class="pill orange">Verbindung abgelaufen ⚠️</span>'
+      : st === 'mismatch' ? '<span class="pill orange">Gehört zu anderer Adresse ⚠️</span>'
+      : '<span class="pill grau">Nur hinterlegt</span>';
+    return `<div class="addr-row"><span style="flex:1;min-width:0">📧 <b>${esc(e.addr)}</b>${e.primary ? ' <span class="pill grau">Primär</span>' : ''} ${pill}${act && act.addr === e.addr ? ' <span class="pill orange">Aktiv</span>' : ''}</span>
     ${act && act.addr !== e.addr ? `<button class="btn small ghost" data-addr-active="${esc(e.addr)}">Aktiv setzen</button>` : ''}
-    ${!e.connected ? `<button class="btn small" data-addr-connect="${esc(e.addr)}">🔗 Mit Google verbinden</button>` : `<button class="btn small ghost" data-addr-disconnect="${esc(e.addr)}" style="color:var(--red)">Trennen</button>`}
+    ${!conn ? `<button class="btn small" data-addr-connect="${esc(e.addr)}">🔗 ${st==='expired' || st==='mismatch' ? 'Erneut mit Google verbinden' : 'Mit Google verbinden'}</button>` : `<button class="btn small ghost" data-addr-disconnect="${esc(e.addr)}" style="color:var(--red)">Trennen</button>`}
     ${!e.primary ? `<button class="btn small ghost" data-addr-remove="${esc(e.addr)}">Entfernen</button>` : ''}
     </div>`;
   }).join('');
@@ -4338,11 +4310,11 @@ function importProfileFile(file){
       if(!d || d.app !== 'BCF-Home' || d.kind !== 'profile-export') throw new Error('format');
       if(d.user !== currentUser){ toast('❌ Diese Sicherung gehört zu einem anderen Konto'); return; }
       if(d.settings) uset('settings', d.settings);
-      if(d.nav) uset('nav', d.nav);
+      if(d.nav){ uset('nav', d.nav); repairNav(); } // 1.1.7: Import darf keine Punkte kosten
       if(d.muted) uset('muted', d.muted);
       if(d.ownPoints) uset('ownPoints', d.ownPoints);
       if(d.connected) uset('connected', d.connected);
-      if(d.mailAddresses) uset('mailAddresses', d.mailAddresses);
+      if(d.mailAddresses){ uset('mailAddresses', d.mailAddresses); syncMailFlags(); } // 1.1.7: keine fremden „verbunden"-Flags übernehmen
       if(d.activeMail !== undefined) uset('activeMail', d.activeMail);
       if(d.projects) uset('projects', d.projects);
       if(d.displayName !== undefined){ const all = accountSettings(); if(all[currentUser]){ all[currentUser].displayName = d.displayName; saveAccountSettings(all); } }
@@ -4369,9 +4341,8 @@ function setChats(b, s){
   <div id="bgArea">${bgGridHTML(BACKGROUNDS.slice(0,12), s)}</div>
   <h4 class="sub">🔤 Chat-Schriftart</h4>
   <div>${FONTS.slice(0,14).map(f=>`<div class="font-row ${s.chatFont===f[0]?'sel':''}" data-cfont="${esc(f[0])}"><span style="font-family:${f[1]};font-size:15px">Hallo, wie geht's dir?</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
-  <h4 class="sub">🧩 Chat-Fenster-Layout</h4>
-  <p style="font-size:13px;color:var(--muted);line-height:1.55">Der Chat-Bereich besteht aus drei Fenstern (Deine Leute, Gespräch, Details). Du kannst sie im Chat-Bereich an ihrer Kopfleiste frei ziehen und an der Ecke unten rechts größer oder kleiner machen. Die Anordnung wird für dein Konto gespeichert (auf diesem Gerät und auf dem Server) und beim nächsten Öffnen wiederhergestellt.</p>
-  <button class="btn ghost" id="chatLayoutResetSet" style="margin:10px 0">↩️ Layout zurücksetzen</button>
+  <h4 class="sub">🧩 Chat-Aufbau</h4>
+  <p style="font-size:13px;color:var(--muted);line-height:1.55">Der Chat-Bereich hat eine feste, aufgeräumte Struktur: links die Liste deiner Chats, rechts das offene Gespräch. Die Einstellungen zum jeweiligen Chat (Status, Stummschalten, Erinnerung, Hintergrund, Schrift) findest du direkt im geöffneten Chat über den Knopf „⚙️ Einstellungen" im Gesprächs-Kopf – der Bereich klappt dort an seinem festen Platz auf.</p>
   ${applyBarHTML('Chat-Änderung noch nicht aktiv')}
   ${resetAreaHTML('Chats')}`;
   const pend = { chatBg: s.chatBg||0, chatFont: s.chatFont };
@@ -4393,8 +4364,6 @@ function setChats(b, s){
   }));
   wireApplyBar(b, ()=>{ saveSettings({chatBg: pend.chatBg, chatFont: pend.chatFont}); });
   wireResetArea(b, ['chatBg','chatFont'], 'chats', 'Chats');
-  const lrs = b.querySelector('#chatLayoutResetSet');
-  if(lrs) lrs.addEventListener('click', ()=>{ resetChatLayout(); });
 }
 function bgGridHTML(list, s, withIx){
   return `<div class="bg-grid">${list.map((x,i)=>{ const ix = withIx? x.ix : i; return `<div class="bg-tile ${(s.chatBg||0)===ix?'sel':''}" data-bg="${ix}" title="${esc(x.name)}" style="background:${x.css}"></div>`; }).join('')}</div>`;
@@ -4504,25 +4473,51 @@ function setAccounts(b, s){
        Anmeldung fand nie statt, darum konnte auch nie eine echte Mail
        laden. Jetzt startet der echte OAuth-Ablauf im Main-Prozess;
        erst wenn Google ein Token geliefert hat und die Adresse
-       übereinstimmt, gilt die Adresse als verbunden. */
+       übereinstimmt, gilt die Adresse als verbunden.
+       NIE WIEDER TOTER KLICK (Fix 1.1.7): Bis 1.1.6 schrieb der
+       „nicht eingerichtet"-Zweig seine Rückmeldung nur in die
+       #connNote-Karte GANZ UNTEN auf der langen Einstellungs-Seite
+       (unter ~18 Dienst-Karten) – vom Knopf aus unsichtbar, kein
+       Toast, kein Log. Der Klick wirkte tot. Jetzt gilt: Der Klick
+       prüft ZUERST frisch den echten Stand (refreshGmailStatus) und
+       zeigt in JEDEM Zweig eine sofort sichtbare Rückmeldung (Toast
+       direkt am Bildschirm + Karte, die in den Blick gerollt wird)
+       und schreibt einen Log-Eintrag. */
     addrBox.querySelectorAll('[data-addr-connect]').forEach(btn=>btn.addEventListener('click', async ()=>{
       const addr = btn.dataset.addrConnect;
       const api = GAPI_MAIL();
-      if(!api){ toast('ℹ️ Gmail-Verbindung läuft nur in der installierten Windows-App'); return; }
-      if(!GMAIL_STATE.configured){
-        b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px"><b>🔴 Gmail noch nicht eingerichtet</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px;line-height:1.6">Es fehlt die Google-Client-ID in der Datei <b>gmail-config.json</b>. Einmalige Einrichtung in der Google Cloud Console (ca. 5 Minuten) – Schritt für Schritt in der <b>GOOGLE-SETUP.md</b> im Projektordner. Danach funktioniert „Verbinden" hier direkt.</p></div>`;
+      const note = (html)=>{
+        const n = b.querySelector('#connNote');
+        if(n){ n.innerHTML = html; n.scrollIntoView({ block:'nearest', behavior:'smooth' }); }
+      };
+      DLOG('Gmail-Verbinden geklickt (Einstellungen): ' + addr + ' – prüfe frischen Stand …');
+      if(!api){
+        toast('ℹ️ Gmail-Verbindung läuft nur in der installierten Windows-App');
+        DLOG('Gmail-Verbinden abgebrochen: keine App-Brücke (Vorschau/Web-Version)');
         return;
       }
-      btn.disabled = true; btn.textContent = '🌐 Browser öffnet sich …';
+      btn.disabled = true; const oldLabel = btn.textContent; btn.textContent = '⏳ Wird geprüft …';
+      await refreshGmailStatus();
+      if(!GMAIL_STATE.configured){
+        btn.disabled = false; btn.textContent = oldLabel;
+        toast('🔴 Gmail noch nicht eingerichtet – es fehlt die Google-Client-ID (einmalige Einrichtung, siehe Hinweis unten)');
+        DLOG('Gmail-Verbinden abgebrochen: Client-ID fehlt (Gmail noch nicht eingerichtet) – ehrlicher Hinweis gezeigt');
+        note(`<div class="card" style="margin-top:14px"><b>🔴 Gmail noch nicht eingerichtet</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px;line-height:1.6">Es fehlt die Google-Client-ID in der Datei <b>gmail-config.json</b>. Einmalige Einrichtung in der Google Cloud Console (ca. 5 Minuten) – Schritt für Schritt in der <b>GOOGLE-SETUP.md</b> im Projektordner. Danach funktioniert „Verbinden" hier direkt.</p></div>`);
+        return;
+      }
+      btn.textContent = '🌐 Browser öffnet sich …';
+      DLOG('Gmail-Verbinden: Client-ID vorhanden – echter OAuth-Ablauf startet für ' + addr);
       const r = await api.connect(currentUser, addr).catch(e=>({ ok:false, error: e && e.message ? e.message : String(e) }));
       await refreshGmailStatus();
       if(r && r.ok){
         const cn = uget('connected', {}); cn['Gmail'] = true; uset('connected', cn);
         scheduleSyncPush();
-        b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px"><b>✅ Verbunden</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(addr)}" ist jetzt wirklich mit Gmail verbunden. In der E-Mail-Ansicht lädt „Von Gmail abrufen" deine echten Mails – kein Neustart nötig.</p></div>`;
+        note(`<div class="card" style="margin-top:14px"><b>✅ Verbunden</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(addr)}" ist jetzt wirklich mit Gmail verbunden. In der E-Mail-Ansicht lädt „Von Gmail abrufen" deine echten Mails – kein Neustart nötig.</p></div>`);
         toast('✅ Gmail verbunden: ' + addr);
       } else {
-        b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px"><b>❌ Verbinden fehlgeschlagen</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">${esc((r && r.error) || 'Unbekannter Fehler')}</p></div>`;
+        note(`<div class="card" style="margin-top:14px"><b>❌ Verbinden fehlgeschlagen</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">${esc((r && r.error) || 'Unbekannter Fehler')}</p></div>`);
+        toast('❌ Verbinden fehlgeschlagen: ' + ((r && r.error) || 'Unbekannter Fehler'));
+        DLOG('Gmail-Verbinden fehlgeschlagen: ' + addr + ' – ' + ((r && r.error) || 'unbekannt'));
       }
       setTimeout(()=>renderSettings($('#content'), 'accounts'), 600);
     }));
