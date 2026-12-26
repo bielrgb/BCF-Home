@@ -35,6 +35,9 @@
   .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--surface2);border:1px solid var(--border)}
   .pill.red{background:var(--red);color:#fff;border-color:var(--red)}
   .pill.green{background:var(--green);color:#0c2416;border-color:var(--green)}
+  .inp{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:8px 11px;font-size:13.5px;font-family:var(--font);margin:3px 0 8px}
+  .inp:focus{border-color:var(--accent);outline:none}
+  .lbl{display:block;font-size:12px;color:var(--muted);margin-top:6px}
   .sugg{padding:11px 12px;border:1px solid var(--border);border-radius:11px;margin-top:9px;background:var(--bg)}
   .sugg .meta{font-size:12px;color:var(--muted);margin-bottom:4px}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:11px 18px;z-index:99;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
@@ -143,8 +146,56 @@
       </div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Vorschläge.</p>'}
     </div>`;
 
+    // ---------- Hauptprojekte (ab 1.4.0, klar getrennt von eigenen Projekten) ----------
+    const PROJ_STATUSES = ['läuft','läuft nicht','pausiert','in Arbeit','fertig','wartet'];
+    if(Array.isArray(r.mainProjects)){
+      html += `<div class="card"><h3>👑 Hauptprojekte (${r.mainProjects.length})</h3>
+        <p style="font-size:13px;color:var(--muted)">Diese Projekte stehen bei JEDEM Nutzer in der Liste. Nur du kannst sie anlegen, ändern und löschen – der Server erzwingt das (RLS). Änderungen sehen alle automatisch.</p>
+        ${r.mainProjects.map(p=>`<div class="sugg">
+          <label class="lbl">🏷️ Name</label><input class="inp" data-mp-name="${esc(p.id)}" value="${esc(p.name)}">
+          <label class="lbl">📁 Ordner</label><input class="inp" data-mp-folder="${esc(p.id)}" value="${esc(p.folder || '')}">
+          <label class="lbl">🤝 Partner</label><input class="inp" data-mp-partner="${esc(p.id)}" value="${esc(p.partner || '')}">
+          <label class="lbl">✨ Neuestes Feature</label><input class="inp" data-mp-feature="${esc(p.id)}" value="${esc(p.feature || '')}">
+          <label class="lbl">📌 Status</label><select class="inp" data-mp-status="${esc(p.id)}">${PROJ_STATUSES.map(s=>`<option ${s===p.status?'selected':''}>${esc(s)}</option>`).join('')}</select>
+          <div class="actions"><button class="btn small" data-mp-save="${esc(p.id)}">💾 Speichern</button><button class="btn small danger" data-mp-del="${esc(p.id)}">🗑️ Löschen</button></div>
+        </div>`).join('')}
+        <div class="sugg"><div style="font-weight:700;margin-bottom:4px">➕ Neues Hauptprojekt</div>
+          <label class="lbl">🏷️ Name</label><input class="inp" id="mpNewName" placeholder="Projektname">
+          <label class="lbl">📁 Ordner</label><input class="inp" id="mpNewFolder" placeholder="z. B. Gaming">
+          <div class="actions"><button class="btn small" id="mpCreate">👑 Hauptprojekt anlegen</button></div>
+        </div>
+      </div>`;
+    } else {
+      html += `<div class="card"><h3>👑 Hauptprojekte</h3><p style="font-size:13.5px;color:var(--muted)">⚠️ Die Server-Tabelle <b>main_projects</b> fehlt noch. Führe die Datei <b>main-projects-schema.sql</b> im Supabase-Dashboard aus (SQL Editor → einfügen → Run) – danach kannst du Hauptprojekte hier verwalten.</p></div>`;
+    }
+
+    // ---------- App-Infos (ab 1.4.0) ----------
+    const AI_DEFAULTS = { title:'BCF-Home — euer Launcher', tagline:'Ein privater Launcher nur für BCF', subtitle:'E-Mails, Labels, Parsberg-Wetter, Schnellstart, Projekte — alles an einem Ort.', creator:'BCF', audience:'Nur für Freunde · Privat', app_name:'BCF-Home', version_label:'', first_version:'1.0.0', created_label:'25. Dezember 2026', design_label:'Offizielles BCF-Logo', without_text:'', footer_text:'© 2026 BCF. Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.' };
+    if(r.appInfo && typeof r.appInfo === 'object'){
+      const ai = Object.assign({}, AI_DEFAULTS, r.appInfo);
+      const fld = (id, label, val, max)=>`<label class="lbl">${label}</label><input class="inp" id="${id}" maxlength="${max}" value="${esc(val)}">`;
+      html += `<div class="card"><h3>ℹ️ App-Infos (Info-Bereich für alle)</h3>
+        <p style="font-size:13px;color:var(--muted)">Diese Texte stehen bei jedem Nutzer unter Einstellungen → Info. Nur du kannst sie ändern (Server-RLS). 🔢 Die Versions-Anzeige ist reiner Text – Updates laufen weiter über die echte App-Version.</p>
+        ${fld('aiTitle','🏷️ Titel', ai.title, 120)}
+        ${fld('aiTagline','💬 Zeile 1', ai.tagline, 160)}
+        ${fld('aiSubtitle','💬 Zeile 2', ai.subtitle, 240)}
+        ${fld('aiCreator','🧑 Ersteller', ai.creator, 60)}
+        ${fld('aiAudience','🔒 Für wen', ai.audience, 80)}
+        ${fld('aiAppName','🏠 App-Name', ai.app_name, 60)}
+        ${fld('aiVersionLabel','🔢 Anzeige „Aktuelle Version" (nur Text)', ai.version_label, 24)}
+        ${fld('aiFirstVersion','🥇 Erste Version', ai.first_version, 24)}
+        ${fld('aiCreated','📅 Erstellt', ai.created_label, 60)}
+        ${fld('aiDesign','🎨 Logo & Design', ai.design_label, 80)}
+        <label class="lbl">🚫 „Bewusst ohne"-Text</label><textarea class="inp" id="aiWithout" rows="3" maxlength="1200">${esc(ai.without_text)}</textarea>
+        ${fld('aiFooter','© Fußzeile', ai.footer_text, 240)}
+        <div class="actions"><button class="btn small" id="aiSave">💾 Für alle speichern</button></div>
+      </div>`;
+    } else {
+      html += `<div class="card"><h3>ℹ️ App-Infos</h3><p style="font-size:13.5px;color:var(--muted)">⚠️ Die Server-Tabelle <b>app_info</b> fehlt noch (gleiche SQL-Datei: <b>main-projects-schema.sql</b>). Bis dahin gelten die festen Standard-Texte in der App.</p></div>`;
+    }
+
     const acts = r.actions || [];
-    const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Eintrag bearbeitet' };
+    const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Eintrag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet' };
     html += `<div class="card"><h3>📜 Admin-Protokoll (${acts.length})</h3>
       <p style="font-size:13px;color:var(--muted)">Jede Admin-Aktion wird hier festgehalten – wer sie gemacht hat, was passiert ist und wann. So bleibt alles nachvollziehbar. 🔒</p>
       ${acts.length? acts.map(a2=>`<div class="sugg"><div class="meta">🕐 ${new Date(a2.created_at).toLocaleString('de-DE')} · 👤 Admin: ${esc(NAMES[a2.admin_id] || a2.admin_id)}${a2.target? ' · 🎯 Konto: ' + esc(NAMES[a2.target] || a2.target) : ''}</div><div>${esc(ACT_LABELS[a2.action] || a2.action)}${a2.detail? ' – ' + esc(a2.detail) : ''}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Admin-Aktionen protokolliert.</p>'}
@@ -157,6 +208,37 @@
       toast(r2.ok? '✅ Eintrag aktualisiert' : '❌ ' + (r2.error || 'Fehler'));
       if(r2.ok) load();
     }));
+    // Hauptprojekte verdrahten
+    const mpById = {}; (r.mainProjects || []).forEach(p=>mpById[p.id]=p);
+    box.querySelectorAll('[data-mp-save]').forEach(btn=>btn.addEventListener('click', async ()=>{
+      const id = btn.dataset.mpSave; const old = mpById[id] || {};
+      const row = { id, name: box.querySelector(`[data-mp-name="${CSS.escape(id)}"]`).value, folder: box.querySelector(`[data-mp-folder="${CSS.escape(id)}"]`).value || 'Sonstiges', partner: box.querySelector(`[data-mp-partner="${CSS.escape(id)}"]`).value, feature: box.querySelector(`[data-mp-feature="${CSS.escape(id)}"]`).value, status: box.querySelector(`[data-mp-status="${CSS.escape(id)}"]`).value, history: Array.isArray(old.history)? old.history : [], sort: old.sort || 0 };
+      const r2 = await window.bcfAPI.backend.adminUpsertMainProject(row);
+      toast(r2.ok? '👑 Hauptprojekt gespeichert – gilt für alle' : '❌ ' + (r2.error || 'Fehler'));
+      if(r2.ok) load();
+    }));
+    box.querySelectorAll('[data-mp-del]').forEach(btn=>btn.addEventListener('click', async ()=>{
+      const id = btn.dataset.mpDel;
+      if(!confirm('Hauptprojekt „' + (mpById[id]?.name || id) + '" wirklich für ALLE löschen?')) return;
+      const r2 = await window.bcfAPI.backend.adminDeleteMainProject(id);
+      toast(r2.ok? '🗑️ Hauptprojekt gelöscht' : '❌ ' + (r2.error || 'Fehler'));
+      if(r2.ok) load();
+    }));
+    const mpCreate = box.querySelector('#mpCreate');
+    if(mpCreate) mpCreate.addEventListener('click', async ()=>{
+      const name = box.querySelector('#mpNewName').value.trim(); if(!name){ toast('Bitte einen Namen eingeben'); return; }
+      const row = { id: 'mp_' + Date.now().toString(36), name, folder: box.querySelector('#mpNewFolder').value.trim() || 'Sonstiges', status: 'in Arbeit', partner: '', feature: 'Neu angelegt', history: [[new Date().toLocaleDateString('de-DE'), 'Hauptprojekt angelegt 👑']], sort: 90 };
+      const r2 = await window.bcfAPI.backend.adminUpsertMainProject(row);
+      toast(r2.ok? '👑 Hauptprojekt angelegt' : '❌ ' + (r2.error || 'Fehler'));
+      if(r2.ok) load();
+    });
+    const aiSave = box.querySelector('#aiSave');
+    if(aiSave) aiSave.addEventListener('click', async ()=>{
+      const data = { title: box.querySelector('#aiTitle').value, tagline: box.querySelector('#aiTagline').value, subtitle: box.querySelector('#aiSubtitle').value, creator: box.querySelector('#aiCreator').value, audience: box.querySelector('#aiAudience').value, app_name: box.querySelector('#aiAppName').value, version_label: box.querySelector('#aiVersionLabel').value, first_version: box.querySelector('#aiFirstVersion').value, created_label: box.querySelector('#aiCreated').value, design_label: box.querySelector('#aiDesign').value, without_text: box.querySelector('#aiWithout').value, footer_text: box.querySelector('#aiFooter').value };
+      const r2 = await window.bcfAPI.backend.adminSaveAppInfo(data);
+      toast(r2.ok? 'ℹ️ App-Infos gespeichert – gelten für alle' : '❌ ' + (r2.error || 'Fehler'));
+      if(r2.ok) load();
+    });
   }
 
   async function adminAction(act, target){

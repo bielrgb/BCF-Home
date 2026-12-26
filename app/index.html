@@ -811,11 +811,24 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 <body>
 <div id="root"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.3.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.4.0</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.3.0 – Verbundene App (Windows)
+   BCF-Home 1.4.0 – Verbundene App (Windows)
+   1.4.0: HAUPTPROJEKTE + ADMIN-AUSBAU + APP-INFOS. Hauptprojekte
+   stehen bei JEDEM Nutzer in der Liste (gemeinsame Server-Tabelle
+   main_projects, Migration main-projects-schema.sql): Alle lesen,
+   schreiben darf NUR der Admin – die Sperre erzwingt der Server
+   per RLS (is_admin()), nicht die App. Die zwei Standard-Projekte
+   (BC V1 + BCF-Home) sind jetzt Hauptprojekte; lokale Kopien werden
+   duplikatfrei zusammengeführt. Admin verwaltet sie im Launcher,
+   im Admin-Fenster und im externen Panel. Dazu: Der Info-Bereich
+   (Einstellungen → Info) ist durch den Admin bearbeitbar (Tabelle
+   app_info, gleiche Datei/RLS, gilt für alle) – die dortige
+   Versions-Anzeige ist REINER TEXT; die echte Update-Prüfung läuft
+   unverändert über die wirkliche App-Version. Solange die SQL
+   nicht ausgeführt ist, läuft die App ehrlich im bisherigen Stand.
    1.3.0: PROFIL-KARTE WIE BEI DISCORD (eigene BCF-Umsetzung, keine
    fremden Grafiken): Die Profil-Leiste sitzt jetzt UNTEN LINKS über
    dem Uhrzeit-Bereich als EINE eingerahmte Einheit (Bild +
@@ -940,7 +953,7 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2600,7 +2613,7 @@ function renderStart(c){
       <div class="rowline"><span>🕐 Stand</span><span>${WEATHER? esc(WEATHER.stand)+(WEATHER.live?' (live)':'') : '–'}</span></div>
       <hr class="sep"><button class="btn" onclick="go('wetter')">Wetter ansehen ➡️</button></div>
     <div class="card"><span class="badge">📂 Projekte</span><h3 style="margin:10px 0 6px;font-size:18px">Aktueller Stand</h3>
-      ${uget('projects',[]).map(p=>`<div class="mail-row2"><span class="mf2" style="width:auto">${p.id==='bcv1'?'🎮':p.id==='bcf'?'🏠':'📂'} ${esc(p.name)}</span><span class="ms2" style="text-align:right"><span style="color:${PROJ_COLORS[p.status]||'var(--muted)'}">●</span> ${esc(p.status)}</span></div>`).join('')}
+      ${effectiveProjects().map(p=>`<div class="mail-row2"><span class="mf2" style="width:auto">${p.id==='bcv1'?'🎮':p.id==='bcf'?'🏠':'📂'} ${esc(p.name)}</span><span class="ms2" style="text-align:right"><span style="color:${PROJ_COLORS[p.status]||'var(--muted)'}">●</span> ${esc(p.status)}</span></div>`).join('')}
       <hr class="sep"><button class="btn" onclick="go('projekte')">Zu den Projekten ➡️</button></div>
   </div>
   <h4 class="home-sec">🟢 Wer ist gerade da?</h4>
@@ -2611,9 +2624,11 @@ function renderStart(c){
   <h4 class="home-sec">⚡ Schnellstart</h4>
   <div class="grid c3">${schnellstartTiles()}</div>
   <h4 class="home-sec">📂 Projekte</h4>
-  <div class="grid c2">${uget('projects',[]).map(p=>projCardHTML(p)).join('')}</div>`;
+  <div class="grid c2">${effectiveProjects().map(p=>projCardHTML(p)).join('')}</div>`;
   c.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.link) window.open(b.dataset.link,'_blank'); }));
   c.querySelectorAll('[data-proj-status]').forEach(sel=>sel.addEventListener('change', ()=>{ setProjStatus(sel.dataset.projStatus, sel.value); }));
+  c.querySelectorAll('[data-proj-edit]').forEach(b=>b.addEventListener('click', ()=>editProject(b.dataset.projEdit)));
+  c.querySelectorAll('[data-proj-del]').forEach(b=>b.addEventListener('click', ()=>deleteProject(b.dataset.projDel, b)));
   const snr = c.querySelector('#startNewsRefresh'); if(snr) snr.addEventListener('click', ()=>{ loadNews(); toast('🔄 News werden aktualisiert …'); });
   c.querySelectorAll('[data-goto-chat]').forEach(b=>b.addEventListener('click', ()=>{ chatPartner = b.dataset.gotoChat; go('chats'); }));
 }
@@ -3964,30 +3979,200 @@ function bubbleHTML(m, pid, pins, quotes){
 const PROJ_STATUSES = ['läuft','läuft nicht','pausiert','in Arbeit','fertig','wartet'];
 const PROJ_COLORS = {'läuft':'var(--green)','läuft nicht':'var(--red)','pausiert':'#f5b301','in Arbeit':'var(--blue)','fertig':'var(--green)','wartet':'#b388ff'};
 let projFolder = 'Alle';
+/* =====================================================================
+   HAUPTPROJEKTE (ab 1.4.0) – gemeinsame Projekte fuer ALLE Nutzer.
+   Eine gemeinsame Wahrheit auf dem Server (Tabelle main_projects,
+   Migration main-projects-schema.sql): Alle lesen, schreiben darf
+   NUR der Admin – die Sperre erzwingt der Server per RLS
+   (public.is_admin()), nicht die App. Die App fragt die Liste im
+   bestehenden Pull-Takt mit ab; Aenderungen des Admins erscheinen
+   bei allen automatisch (spaetestens mit dem naechsten Pull bzw.
+   sofort beim Oeffnen der Projektliste).
+   Zusammenfuehren: Lokale Kopien der Hauptprojekte (bisherige
+   Standard-Projekte bcv1/bcf in der eigenen Liste) werden entfernt,
+   sobald die Server-Liste da ist – keine Duplikate.
+   Solange die Server-Tabelle fehlt (SQL noch nicht ausgefuehrt),
+   laeuft die App ehrlich im bisherigen Stand: Die zwei
+   Standard-Projekte gelten lokal als Hauptprojekte (fuer
+   Nicht-Admins schreibgeschuetzt angezeigt; der Admin sieht einen
+   Hinweis auf die fehlende SQL-Datei).
+   ===================================================================== */
+let mainProjectsState = { available: false, missing: false, list: [] };
+try{ const cachedMp = LS.get('srvMainProjects', null); if(Array.isArray(cachedMp) && cachedMp.length){ mainProjectsState = { available: true, missing: false, list: cachedMp }; } }catch(e){}
+function normalizeMainProject(r){
+  return { id: String(r.id), name: r.name || '', folder: r.folder || 'Sonstiges', status: r.status || 'in Arbeit', partner: r.partner || '', feature: r.feature || '', history: Array.isArray(r.history) ? r.history : [], sort: r.sort || 0, main: true };
+}
+/* Reine Zusammenfuehrung (Logik-Test): Hauptprojekte zuerst (Server-
+   Wahrheit), danach die eigenen – eigene Eintraege mit einer
+   Hauptprojekt-ID fliegen raus (keine Duplikate). */
+function mergeProjects(ownList, mainList){
+  const mains = (mainList || []).map(p => Object.assign({}, p, { main: true }));
+  const mainIds = new Set(mains.map(p => p.id));
+  const own = (ownList || []).filter(p => !mainIds.has(p.id)).map(p => Object.assign({}, p, { main: false }));
+  return mains.concat(own);
+}
+/* Fallback ohne Server-Tabelle: die zwei Standard-Projekte als
+   Hauptprojekte – eine lokale Kopie des Nutzers (falls vorhanden)
+   bleibt dabei der Anzeigestand wie bisher. */
+function mainProjectFallback(){
+  const own = uget('projects', []);
+  return defaultProjects().map(df => {
+    const local = own.find(p => p.id === df.id);
+    return Object.assign({}, local || df, { main: true, fallback: true });
+  });
+}
+function effectiveProjects(){
+  const own = uget('projects', []);
+  if(mainProjectsState.available) return mergeProjects(own, mainProjectsState.list);
+  const fb = mainProjectFallback();
+  const fbIds = new Set(fb.map(p => p.id));
+  return fb.concat(own.filter(p => !fbIds.has(p.id)).map(p => Object.assign({}, p, { main: false })));
+}
+/* Server-Liste uebernehmen + lokale Kopien bereinigen. Gibt true
+   zurueck, wenn sich die Liste geaendert hat. */
+function applyMainProjects(rows){
+  if(!Array.isArray(rows)) return false;
+  const norm = rows.map(normalizeMainProject);
+  const changed = JSON.stringify(norm) !== JSON.stringify(mainProjectsState.list);
+  mainProjectsState = { available: true, missing: false, list: norm };
+  LS.set('srvMainProjects', norm);
+  const ids = new Set(norm.map(p => p.id));
+  const own = uget('projects', []);
+  const cleaned = own.filter(p => !ids.has(p.id));
+  if(cleaned.length !== own.length) uset('projects', cleaned);
+  return changed;
+}
+function isAdminUser(){ return currentUser === 'b'; }
+/* =====================================================================
+   APP-INFOS (ab 1.4.0) – die Anzeige-Texte des Info-Bereichs,
+   zentral auf dem Server (Tabelle app_info, gleiche Migration wie
+   die Hauptprojekte): Alle Konten uebernehmen sie automatisch
+   (Pull/Start). Bearbeiten darf nur der Admin – der Server erzwingt
+   das per RLS. Bis die SQL-Datei ausgefuehrt ist, gelten die
+   bisherigen festen Texte (APP_INFO_DEFAULTS = bisherige Anzeige).
+   WICHTIG: version_label ist REINER ANZEIGETEXT. Die echte
+   Update-Pruefung laeuft unveraendert ueber die wirkliche
+   App-Version (VERSION-Konstante/Updater) und liest dieses Feld
+   NIRGENDS aus.
+   ===================================================================== */
+const APP_INFO_DEFAULTS = {
+  title: 'BCF-Home — euer Launcher',
+  tagline: 'Ein privater Launcher nur für BCF',
+  subtitle: 'E-Mails, Labels, Parsberg-Wetter, Schnellstart, Projekte — alles an einem Ort.',
+  creator: 'BCF',
+  audience: 'Nur für Freunde · Privat',
+  app_name: 'BCF-Home',
+  version_label: VERSION,
+  first_version: '1.0.0',
+  created_label: '25. Dezember 2026',
+  design_label: 'Offizielles BCF-Logo',
+  without_text: '🚫 Kein WhatsApp · 🚫 Keine Zahlungsdaten · 🚫 Keine Werbung · 🚫 Kein Tracking · 🚫 Keine Analyse-Tools · 🚫 Keine Cookies · 🚫 Keine Standortdaten · 🚫 Keine Online-Registrierung · 🚫 Keine Weitergabe von Daten · 🚫 Keine Adminrechte nötig · ✅ Eigener Server in der EU (Frankfurt) nur für eure fünf Konten · ✅ Passwörter nur gehasht auf dem Server',
+  footer_text: '© 2026 BCF. Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.'
+};
+let appInfoState = { available: false, missing: false, data: {} };
+try{ const cachedAi = LS.get('srvAppInfo', null); if(cachedAi && typeof cachedAi === 'object' && Object.keys(cachedAi).length){ appInfoState = { available: true, missing: false, data: cachedAi }; } }catch(e){}
+function effectiveAppInfo(){ return Object.assign({}, APP_INFO_DEFAULTS, appInfoState.data || {}); }
+function applyAppInfo(data){
+  if(!data || typeof data !== 'object') return false;
+  const changed = JSON.stringify(data) !== JSON.stringify(appInfoState.data);
+  appInfoState = { available: true, missing: false, data };
+  LS.set('srvAppInfo', data);
+  return changed;
+}
 function projCardHTML(p){
-  return `<div class="card proj-card"><span class="badge">📂 ${esc(p.folder)}</span>
+  const isMain = !!p.main;
+  const canEdit = !isMain || isAdminUser();
+  const statusHTML = canEdit
+    ? `<div class="status-sel"><label class="lbl" style="margin:4px 0">Status</label>
+    <select class="inp" data-proj-status="${p.id}" style="width:100%;border-left:6px solid ${PROJ_COLORS[p.status]||'var(--muted)'}">
+      ${PROJ_STATUSES.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></div>`
+    : `<div class="rowline" style="margin-top:6px"><span>📌 Status</span><span><span style="color:${PROJ_COLORS[p.status]||'var(--muted)'}">●</span> ${esc(p.status)}</span></div>
+       <p style="font-size:12px;color:var(--muted);margin-top:4px">🔒 Schreibgeschützt – nur der Admin kann Hauptprojekte ändern.</p>`;
+  return `<div class="card proj-card"><span class="badge">📂 ${esc(p.folder)}</span>${isMain ? ' <span class="pill orange">👑 Von Admin erstellt</span>' : ''}
     <h3 style="margin:8px 0 2px">${p.id==='bcv1'?'🎮 ':p.id==='bcf'?'🏠 ':''}${esc(p.name)}</h3>
     <div class="rowline"><span>🤝 Partner</span><span>${esc(p.partner||'–')}</span></div>
     <div class="rowline"><span>✨ Neuestes</span><span>${esc(p.feature||'–')}</span></div>
-    <div class="status-sel"><label class="lbl" style="margin:4px 0">Status</label>
-    <select class="inp" data-proj-status="${p.id}" style="width:100%;border-left:6px solid ${PROJ_COLORS[p.status]||'var(--muted)'}">
-      ${PROJ_STATUSES.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></div>
+    ${statusHTML}
     <details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--accent);font-weight:700">🕐 Update-Verlauf</summary>
-      ${p.history.map(h=>`<div class="rowline"><span>${esc(h[0])}</span><span style="font-weight:500">${esc(h[1])}</span></div>`).join('')}</details>
-    <button class="btn small ghost" style="margin-top:10px" data-proj-edit="${p.id}">✏️ Bearbeiten</button>
+      ${(p.history||[]).map(h=>`<div class="rowline"><span>${esc(h[0])}</span><span style="font-weight:500">${esc(h[1])}</span></div>`).join('')}</details>
+    ${canEdit ? `<div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" data-proj-edit="${p.id}">✏️ Bearbeiten</button><button class="btn small ghost" data-proj-del="${p.id}">🗑️ Löschen</button></div>` : ''}
   </div>`;
 }
 function setProjStatus(id, status){
-  const ps = uget('projects', []); const p = ps.find(x=>x.id===id); if(!p) return;
-  p.status = status; uset('projects', ps); toast('📌 Status gespeichert: '+status);
+  const p = effectiveProjects().find(x=>x.id===id); if(!p) return;
+  if(p.main){ setMainProjStatus(p, status); return; }
+  const ps = uget('projects', []); const lp = ps.find(x=>x.id===id); if(!lp) return;
+  lp.status = status; uset('projects', ps); toast('📌 Status gespeichert: '+status);
+  if(currentView==='projekte'||currentView==='start') go(currentView);
+}
+/* Hauptprojekt speichern: Server-Weg (Admin) oder – solange die
+   Server-Tabelle fehlt – ehrlich lokal in die eigene Liste. */
+async function saveMainProject(p){
+  if(p.fallback || !mainProjectsState.available){
+    const ps = uget('projects', []);
+    const i = ps.findIndex(x=>x.id===p.id);
+    const entry = { id: p.id, name: p.name, folder: p.folder, status: p.status, partner: p.partner || '', feature: p.feature || '', history: p.history || [], fixed: true };
+    if(i >= 0) ps[i] = entry; else ps.push(entry);
+    uset('projects', ps);
+    return { ok: true, local: true };
+  }
+  const api = BAPI();
+  if(!api || !api.adminUpsertMainProject) return { ok: false, error: 'Keine Server-Verbindung' };
+  const row = { id: p.id, name: p.name, folder: p.folder, status: p.status, partner: p.partner || '', feature: p.feature || '', history: p.history || [], sort: p.sort || 0 };
+  const r = await api.adminUpsertMainProject(row);
+  if(r && r.ok){
+    // Lokalen Stand sofort angleichen; der naechste Pull bestaetigt.
+    const list = mainProjectsState.list.map(x => x.id === p.id ? normalizeMainProject(row) : x);
+    if(!list.some(x => x.id === p.id)) list.push(normalizeMainProject(row));
+    mainProjectsState.list = list;
+    LS.set('srvMainProjects', list);
+    return { ok: true };
+  }
+  return { ok: false, error: (r && r.error) || 'Server-Fehler' };
+}
+async function setMainProjStatus(p, status){
+  if(!isAdminUser()){ toast('🔒 Nur der Admin kann Hauptprojekte ändern'); return; }
+  const r = await saveMainProject(Object.assign({}, p, { status }));
+  if(r.ok) toast(r.local ? '📌 Status lokal gespeichert (Server-Tabelle fehlt noch)' : '📌 Hauptprojekt-Status für alle gespeichert: ' + status);
+  else toast('❌ Speichern fehlgeschlagen: ' + r.error);
+  if(currentView==='projekte'||currentView==='start') go(currentView);
+}
+async function deleteProject(id, btn){
+  const p = effectiveProjects().find(x=>x.id===id); if(!p) return;
+  if(p.main && !isAdminUser()){ toast('🔒 Nur der Admin kann Hauptprojekte löschen'); return; }
+  if(!btn.dataset.armed){ btn.dataset.armed = '1'; btn.textContent = '⚠️ Wirklich löschen?'; setTimeout(()=>{ if(btn.isConnected){ delete btn.dataset.armed; btn.textContent = '🗑️ Löschen'; } }, 3500); return; }
+  if(p.main && mainProjectsState.available && !p.fallback){
+    const api = BAPI();
+    if(!api || !api.adminDeleteMainProject){ toast('❌ Keine Server-Verbindung'); return; }
+    const r = await api.adminDeleteMainProject(id);
+    if(!(r && r.ok)){ toast('❌ Löschen fehlgeschlagen: ' + ((r && r.error) || 'Server-Fehler')); return; }
+    mainProjectsState.list = mainProjectsState.list.filter(x => x.id !== id);
+    LS.set('srvMainProjects', mainProjectsState.list);
+    toast('🗑️ Hauptprojekt für alle gelöscht');
+  } else {
+    const ps = uget('projects', []).filter(x=>x.id!==id);
+    uset('projects', ps);
+    toast('🗑️ Projekt gelöscht');
+  }
   if(currentView==='projekte'||currentView==='start') go(currentView);
 }
 function renderProjekte(c){
-  const ps = uget('projects', []);
+  const ps = effectiveProjects();
   const folders = ['Alle', ...new Set(ps.map(p=>p.folder))];
   const list = projFolder==='Alle'? ps : ps.filter(p=>p.folder===projFolder);
+  const admin = isAdminUser();
+  const mainAdminCard = !admin ? '' : (mainProjectsState.available
+    ? `<div class="card" style="margin-top:16px"><h4 style="font-size:15px;margin-bottom:8px">👑 Neues Hauptprojekt (für alle)</h4>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Hauptprojekte stehen bei jedem Nutzer in der Liste – ändern und löschen kannst nur du als Admin (der Server erzwingt das).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="inp" id="mpName" placeholder="Projektname" style="flex:1;min-width:160px">
+          <input class="inp" id="mpFolder" placeholder="Ordner, z. B. Gaming" style="width:180px">
+          <button class="btn small" id="mpAdd">👑 Hauptprojekt anlegen</button>
+        </div></div>`
+    : `<div class="card" style="margin-top:16px"><h4 style="font-size:15px;margin-bottom:8px">👑 Hauptprojekte – Server-Schritt fehlt noch</h4>
+        <p style="font-size:13px;color:var(--muted);line-height:1.55">Die gemeinsame Server-Tabelle ist noch nicht angelegt. Führe die Datei <b>main-projects-schema.sql</b> im Supabase-Dashboard aus (SQL Editor → einfügen → Run). Bis dahin gelten die zwei Standard-Projekte nur lokal als Hauptprojekte; danach greift die echte Server-Sperre (alle lesen, nur du schreibst) und Änderungen wirken bei allen.</p></div>`);
   c.innerHTML = `
-  <h2 class="vt">📂 Projekte</h2><p class="vsub">Eure Projekte mit Status und Update-Verlauf 🔄</p>
+  <h2 class="vt">📂 Projekte</h2><p class="vsub">Eure Projekte mit Status und Update-Verlauf 🔄 · 👑 = Hauptprojekt vom Admin (für alle gleich)</p>
   <div class="mail-layout" style="gap:22px">
     <div style="width:272px;flex:none">
       ${folders.map(f=>`<button class="label-item ${projFolder===f?'sel':''}" data-pfolder="${esc(f)}"><span class="ic">📁</span><span class="tx">${esc(f)}</span><span class="cnt">${f==='Alle'? ps.length : ps.filter(p=>p.folder===f).length}</span></button>`).join('')}
@@ -3997,7 +4182,8 @@ function renderProjekte(c){
     </div>
     <div style="flex:1;min-width:0">
       <div class="grid c2">${list.map(p=>projCardHTML(p)).join('')}</div>
-      <div class="card" style="margin-top:16px"><h4 style="font-size:15px;margin-bottom:8px">➕ Neues Projekt</h4>
+      ${mainAdminCard}
+      <div class="card" style="margin-top:16px"><h4 style="font-size:15px;margin-bottom:8px">➕ Neues eigenes Projekt</h4>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <input class="inp" id="npName" placeholder="Projektname" style="flex:1;min-width:160px">
           <input class="inp" id="npFolder" placeholder="Ordner, z. B. Gaming" style="width:180px">
@@ -4008,6 +4194,16 @@ function renderProjekte(c){
   c.querySelectorAll('[data-pfolder]').forEach(b=>b.addEventListener('click', ()=>{ projFolder = b.dataset.pfolder; renderProjekte(c); }));
   c.querySelectorAll('[data-proj-status]').forEach(sel=>sel.addEventListener('change', ()=>setProjStatus(sel.dataset.projStatus, sel.value)));
   c.querySelectorAll('[data-proj-edit]').forEach(b=>b.addEventListener('click', ()=>editProject(b.dataset.projEdit)));
+  c.querySelectorAll('[data-proj-del]').forEach(b=>b.addEventListener('click', ()=>deleteProject(b.dataset.projDel, b)));
+  const mpAdd = c.querySelector('#mpAdd');
+  if(mpAdd) mpAdd.addEventListener('click', async ()=>{
+    const name = c.querySelector('#mpName').value.trim(); if(!name) return;
+    const np = { id: 'mp_' + Date.now().toString(36), name, folder: c.querySelector('#mpFolder').value.trim() || 'Sonstiges', status: 'in Arbeit', partner: '', feature: 'Neu angelegt', history: [[new Date().toLocaleDateString('de-DE'), 'Hauptprojekt angelegt 👑']], sort: 90, main: true };
+    const r = await saveMainProject(np);
+    if(r.ok) toast('👑 Hauptprojekt angelegt – es erscheint bei allen Nutzern');
+    else toast('❌ Anlegen fehlgeschlagen: ' + r.error);
+    renderProjekte(c);
+  });
   c.querySelector('#npAdd').addEventListener('click', ()=>{
     const name = $('#npName').value.trim(); if(!name) return;
     const ps2 = uget('projects', []);
@@ -4016,19 +4212,37 @@ function renderProjekte(c){
   });
 }
 function editProject(id){
-  const ps = uget('projects', []); const p = ps.find(x=>x.id===id); if(!p) return;
+  const p = effectiveProjects().find(x=>x.id===id); if(!p) return;
+  if(p.main && !isAdminUser()){ toast('🔒 Nur der Admin kann Hauptprojekte ändern'); return; }
   const wrap = document.createElement('div'); wrap.className='modal-wrap';
-  wrap.innerHTML = `<div class="card"><span class="badge">✏️ Projekt bearbeiten</span>
+  wrap.innerHTML = `<div class="card"><span class="badge">${p.main ? '👑 Hauptprojekt bearbeiten' : '✏️ Projekt bearbeiten'}</span>
     <h3 style="margin:10px 0">${esc(p.name)}</h3>
+    ${p.main ? `<label class="lbl">🏷️ Name</label><input class="inp" id="epName" value="${esc(p.name)}">` : ''}
     <label class="lbl">🤝 Partner</label><input class="inp" id="epPartner" value="${esc(p.partner||'')}">
     <label class="lbl">✨ Neuestes Feature</label><input class="inp" id="epFeature" value="${esc(p.feature||'')}">
     <label class="lbl">📁 Ordner</label><input class="inp" id="epFolder" value="${esc(p.folder||'')}">
+    ${p.main ? '<p style="font-size:12.5px;color:var(--muted);margin-top:8px">👑 Änderungen an einem Hauptprojekt gelten sofort für alle Nutzer.</p>' : ''}
     <hr class="sep"><div style="display:flex;gap:9px"><button class="btn" id="epSave" style="flex:1">💾 Speichern</button><button class="btn ghost" id="epCancel" style="flex:1">Abbrechen</button></div></div>`;
   document.body.appendChild(wrap);
   wrap.querySelector('#epCancel').addEventListener('click', ()=>wrap.remove());
-  wrap.querySelector('#epSave').addEventListener('click', ()=>{
-    p.partner = wrap.querySelector('#epPartner').value; p.feature = wrap.querySelector('#epFeature').value; p.folder = wrap.querySelector('#epFolder').value||'Sonstiges';
-    uset('projects', ps); wrap.remove(); go(currentView); toast('💾 Projekt gespeichert');
+  wrap.querySelector('#epSave').addEventListener('click', async ()=>{
+    const upd = Object.assign({}, p, {
+      partner: wrap.querySelector('#epPartner').value,
+      feature: wrap.querySelector('#epFeature').value,
+      folder: wrap.querySelector('#epFolder').value || 'Sonstiges'
+    });
+    if(p.main){ const nm = wrap.querySelector('#epName'); if(nm && nm.value.trim()) upd.name = nm.value.trim(); }
+    if(p.main){
+      const r = await saveMainProject(upd);
+      wrap.remove();
+      if(r.ok) toast(r.local ? '💾 Hauptprojekt lokal gespeichert (Server-Tabelle fehlt noch)' : '👑 Hauptprojekt gespeichert – gilt für alle');
+      else toast('❌ Speichern fehlgeschlagen: ' + r.error);
+    } else {
+      const ps = uget('projects', []); const lp = ps.find(x=>x.id===id);
+      if(lp){ lp.partner = upd.partner; lp.feature = upd.feature; lp.folder = upd.folder; uset('projects', ps); }
+      wrap.remove(); toast('💾 Projekt gespeichert');
+    }
+    go(currentView);
   });
 }
 /* =====================================================================
@@ -4502,6 +4716,13 @@ function backendSyncProfile(){ scheduleSyncPush(true); }
 
 /* ---------- Chats: Server-Abgleich, Senden, Warteschlange ---------- */
 function applyChatPull(r){
+  // Hauptprojekte + App-Infos (ab 1.4.0): kommen mit jedem Pull mit.
+  if(Array.isArray(r.mainProjects)){
+    if(applyMainProjects(r.mainProjects) && (currentView === 'projekte' || currentView === 'start')) go(currentView);
+  } else if(r.mainProjectsMissing){ mainProjectsState.missing = true; }
+  if(r.appInfo && typeof r.appInfo === 'object'){
+    if(applyAppInfo(r.appInfo) && currentView && currentView.startsWith('settings')) go(currentView);
+  } else if(r.appInfoMissing){ appInfoState.missing = true; }
   if(Array.isArray(r.chats)){
     r.chats.forEach(ch=>{
       const partner = ch.participant_low === currentUser ? ch.participant_high : ch.participant_low;
@@ -5763,34 +5984,72 @@ function setKonto(b, s){
   }
 }
 function setInfo(b, s){
-  const row = (k,v)=>`<div class="rowline"><span>${k}</span><span>${v}</span></div>`;
+  const row = (k,v)=>`<div class="rowline"><span>${k}</span><span>${esc(v)}</span></div>`;
+  const ai = effectiveAppInfo();
+  const fld = (id, label, val, max)=>`<label class="lbl">${label}</label><input class="inp" id="${id}" maxlength="${max}" value="${esc(val)}">`;
+  const adminForm = isAdminUser() ? `
+  <hr class="sep">
+  <div class="card" style="margin-top:6px"><h4 style="font-size:15px;margin-bottom:6px">👑 Info-Texte bearbeiten (nur Admin – gilt für alle)</h4>
+    ${appInfoState.available ? '' : '<p style="font-size:12.5px;color:#ffd23e;margin-bottom:8px">⚠️ Die Server-Tabelle <b>app_info</b> fehlt noch – führe die Datei <b>main-projects-schema.sql</b> im Supabase-Dashboard aus. Bis dahin wird nichts zentral gespeichert.</p>'}
+    ${fld('aiTitle','🏷️ Titel', ai.title, 120)}
+    ${fld('aiTagline','💬 Zeile 1', ai.tagline, 160)}
+    ${fld('aiSubtitle','💬 Zeile 2', ai.subtitle, 240)}
+    ${fld('aiCreator','🧑 Ersteller / Made by / Gebaut von / Mitwirkende', ai.creator, 60)}
+    ${fld('aiAudience','🔒 Für wen', ai.audience, 80)}
+    ${fld('aiAppName','🏠 App-Name', ai.app_name, 60)}
+    ${fld('aiVersionLabel','🔢 Anzeige „Aktuelle Version" (nur Text!)', ai.version_label, 24)}
+    <p style="font-size:12px;color:var(--muted);margin:2px 0 6px">ℹ️ Diese Versions-Anzeige ist <b>reiner Text</b>. Die echte Update-Prüfung läuft unverändert über die wirkliche App-Version (hier installiert: ${VERSION}) – ein geänderter Text blockiert oder täuscht kein Update.</p>
+    ${fld('aiFirstVersion','🥇 Erste Version', ai.first_version, 24)}
+    ${fld('aiCreated','📅 Erstellt', ai.created_label, 60)}
+    ${fld('aiDesign','🎨 Logo & Design', ai.design_label, 80)}
+    <label class="lbl">🚫 „Bewusst ohne"-Text</label><textarea class="inp" id="aiWithout" rows="3" maxlength="1200">${esc(ai.without_text)}</textarea>
+    ${fld('aiFooter','© Fußzeile', ai.footer_text, 240)}
+    <div style="margin-top:12px"><button class="btn" id="aiSave">💾 Für alle speichern</button></div>
+  </div>` : '';
   b.innerHTML = `<h3>ℹ️ Info</h3>
   <div style="text-align:center;margin:12px 0"><img src="assets/logo.png" style="width:84px;height:84px;border-radius:20px" alt="BCF">
-    <div style="font-weight:800;font-size:19px;margin-top:8px">BCF-Home — euer Launcher</div>
-    <div style="color:var(--muted);font-size:13px">Ein privater Launcher nur für BCF</div>
-    <div style="color:var(--muted);font-size:13px">E-Mails, Labels, Parsberg-Wetter, Schnellstart, Projekte — alles an einem Ort.</div></div>
+    <div style="font-weight:800;font-size:19px;margin-top:8px">${esc(ai.title)}</div>
+    <div style="color:var(--muted);font-size:13px">${esc(ai.tagline)}</div>
+    <div style="color:var(--muted);font-size:13px">${esc(ai.subtitle)}</div></div>
   <hr class="sep">
   <h4 class="sub">👤 Ersteller</h4>
-  ${row('🧑 Ersteller','BCF')}
-  ${row('✍️ Made by','BCF')}
-  ${row('🤝 Gebaut von','BCF')}
-  ${row('👥 Mitwirkende','BCF')}
-  ${row('🔒 Für wen','Nur für Freunde · Privat')}
+  ${row('🧑 Ersteller', ai.creator)}
+  ${row('✍️ Made by', ai.creator)}
+  ${row('🤝 Gebaut von', ai.creator)}
+  ${row('👥 Mitwirkende', ai.creator)}
+  ${row('🔒 Für wen', ai.audience)}
   <h4 class="sub">📦 App</h4>
-  ${row('🏠 Name','BCF-Home')}
-  ${row('🔢 Aktuelle Version',VERSION)}
-  ${row('🥇 Erste Version','1.0.0')}
-  ${row('📅 Erstellt','25. Dezember 2026')}
-  ${row('🎨 Logo & Design','Offizielles BCF-Logo')}
+  ${row('🏠 Name', ai.app_name)}
+  ${row('🔢 Aktuelle Version', ai.version_label)}
+  ${row('🥇 Erste Version', ai.first_version)}
+  ${row('📅 Erstellt', ai.created_label)}
+  ${row('🎨 Logo & Design', ai.design_label)}
   <h4 class="sub">🔗 Quellen</h4>
   <div class="rowline"><span>⬇️ Update-Quelle</span><span><a href="https://github.com/bielrgb/BCF-Home/releases" target="_blank" style="color:var(--accent)">GitHub Releases · BCF</a></span></div>
   <div class="rowline"><span>🌦️ Wetter-Quelle</span><span><a href="https://open-meteo.com" target="_blank" style="color:var(--accent)">Open-Meteo</a></span></div>
   <div class="rowline"><span>📰 News-Quelle</span><span><a href="https://www.tagesschau.de" target="_blank" style="color:var(--accent)">Tagesschau (RSS)</a></span></div>
   <h4 class="sub">🚫 Bewusst ohne</h4>
-  <p style="font-size:13.5px;line-height:1.9;color:#d8cbbd">
-  🚫 Kein WhatsApp · 🚫 Keine Zahlungsdaten · 🚫 Keine Werbung · 🚫 Kein Tracking · 🚫 Keine Analyse-Tools · 🚫 Keine Cookies · 🚫 Keine Standortdaten · 🚫 Keine Online-Registrierung · 🚫 Keine Weitergabe von Daten · 🚫 Keine Adminrechte nötig · ✅ Eigener Server in der EU (Frankfurt) nur für eure fünf Konten · ✅ Passwörter nur gehasht auf dem Server</p>
+  <p style="font-size:13.5px;line-height:1.9;color:#d8cbbd">${esc(ai.without_text)}</p>
   <hr class="sep">
-  <p style="font-size:12.5px;color:var(--muted)">© 2026 BCF. Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.</p>`;
+  <p style="font-size:12.5px;color:var(--muted)">${esc(ai.footer_text)}</p>
+  ${adminForm}`;
+  const saveBtn = b.querySelector('#aiSave');
+  if(saveBtn) saveBtn.addEventListener('click', async ()=>{
+    const api = BAPI();
+    if(!api || !api.adminSaveAppInfo){ toast('❌ Keine Server-Verbindung'); return; }
+    if(!appInfoState.available && appInfoState.missing){ toast('❌ Server-Tabelle app_info fehlt – zuerst die SQL-Datei ausführen'); return; }
+    const data = {
+      title: b.querySelector('#aiTitle').value, tagline: b.querySelector('#aiTagline').value,
+      subtitle: b.querySelector('#aiSubtitle').value, creator: b.querySelector('#aiCreator').value,
+      audience: b.querySelector('#aiAudience').value, app_name: b.querySelector('#aiAppName').value,
+      version_label: b.querySelector('#aiVersionLabel').value, first_version: b.querySelector('#aiFirstVersion').value,
+      created_label: b.querySelector('#aiCreated').value, design_label: b.querySelector('#aiDesign').value,
+      without_text: b.querySelector('#aiWithout').value, footer_text: b.querySelector('#aiFooter').value
+    };
+    const r = await api.adminSaveAppInfo(data);
+    if(r && r.ok){ applyAppInfo(data); toast('👑 App-Infos gespeichert – sie gelten für alle Konten'); go(currentView); }
+    else toast('❌ Speichern fehlgeschlagen: ' + ((r && r.error) || 'Server-Fehler'));
+  });
 }
 /* =====================================================================
    START
