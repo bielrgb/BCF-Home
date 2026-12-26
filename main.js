@@ -112,35 +112,54 @@ autoUpdater.autoInstallOnAppQuit = true;
 let mainWindow = null;
 let updateWindow = null;
 let updateWindowAllowedToClose = false;
-/* Update-Fenster-Zustand + Auto-Schließen (ab 1.1.7, Biels Wunsch):
-   Das Fenster bleibt länger offen. Automatisch schließen darf es sich
-   FRÜHESTENS nach 45 s und NUR im Fehler-/Info-Zustand – nie während
-   des Downloads und nie, wenn ein Neustart bereitsteht (dann bleibt
-   der orange Neustart-Button im Fenster bedienbar, bis der Nutzer
-   klickt oder selbst schließt). updateAutoCloseDelay ist eine reine
-   Funktion und wird vom Logik-Test direkt geprüft. */
+/* Update-Fenster-Zustand (ab 1.1.7; REGEL FINAL ab 1.1.9, Biel
+   26.12.: ersetzt die früheren 45 s/90 s): Das Update-Fenster schließt
+   NIE von selbst – in KEINEM Zustand (nicht bei Bereit, nicht bei
+   Info, nicht bei Fehler). Es bleibt offen, bis der Nutzer selbst
+   handelt: „Jetzt neu starten" drücken, das Fenster schließen oder
+   „Später"/„Weiter" wählen. Die frühere Auto-Schließ-Logik ist
+   komplett entfernt; updateAutoCloseDelay bleibt als reine Funktion
+   bestehen und liefert für JEDEN Zustand 0 (= nie), damit der
+   Logik-Test die Regel direkt prüfen kann. */
 let updateWinState = 'idle'; // 'downloading' | 'downloaded' | 'error'
 let updateAutoCloseTimer = null;
-const UPDATE_AUTOCLOSE_MS = 45 * 1000;
+/* „Später"-Verhalten (Biel, 26.12.): Schließt der Nutzer das Update-
+   Fenster per „Später"/OK oder über das Fenster-X, öffnet es sich für
+   DIESELBE Version nie mehr von selbst – die laufende 60-s-Prüfung
+   darf es nicht erneut aufpoppen lassen. Sichtbar bleibt nur der
+   „Jetzt neu starten"-Button unten links in der App. Erst eine NEUE,
+   andere Version darf das Fenster wieder von selbst bringen. Die
+   weggeklickte Version wird im Nutzerordner gemerkt (überlebt auch
+   einen App-Neustart). shouldOpenUpdateWindow ist eine reine
+   Funktion und wird vom Logik-Test direkt geprüft. */
+let updateWindowVersion = ''; // Version, die das Fenster zeigt/zeigte
+let updateDismissedVersion = '';
+try {
+  const d = JSON.parse(fs.readFileSync(userFile('bcf-update-dismissed.json'), 'utf8'));
+  if (d && d.version) updateDismissedVersion = String(d.version);
+} catch (e) { /* noch nichts weggeklickt */ }
+function shouldOpenUpdateWindow(version, dismissedVersion) {
+  return !(version && dismissedVersion && String(version) === String(dismissedVersion));
+}
+function dismissUpdateWindowFor(version) {
+  if (!version) return;
+  updateDismissedVersion = String(version);
+  try { fs.writeFileSync(userFile('bcf-update-dismissed.json'), JSON.stringify({ version: updateDismissedVersion })); } catch (e) {}
+  diagLog('UPDATE', 'Update-Fenster für Version ' + updateDismissedVersion + ' geschlossen („Später") – öffnet sich für diese Version nicht mehr von selbst');
+}
 function updateAutoCloseDelay(state) {
-  return state === 'error' ? UPDATE_AUTOCLOSE_MS : 0;
+  void state;
+  return 0; // NIE automatisch schließen (Biels finale Regel).
 }
 function clearUpdateAutoClose() {
   if (updateAutoCloseTimer) { clearTimeout(updateAutoCloseTimer); updateAutoCloseTimer = null; }
 }
 function scheduleUpdateAutoClose(reason) {
+  // Bewusst ein No-Op (nur noch Alt-Aufrufe abfangen): Es wird NIE ein
+  // Auto-Schließen geplant – das Fenster bleibt offen, bis der Nutzer
+  // selbst handelt.
+  void reason;
   clearUpdateAutoClose();
-  const delay = updateAutoCloseDelay(updateWinState);
-  if (!delay) return; // In diesem Zustand schließt das Fenster NIE von selbst.
-  diagLog('UPDATE', 'Auto-Schließen des Update-Fensters in ' + Math.round(delay / 1000) + ' s geplant (Grund: ' + reason + ')');
-  updateAutoCloseTimer = setTimeout(() => {
-    updateAutoCloseTimer = null;
-    if (updateWindow && !updateWindow.isDestroyed()) {
-      diagLog('UPDATE', 'Update-Fenster automatisch geschlossen (Grund: ' + reason + ')');
-      updateWindowAllowedToClose = true;
-      updateWindow.close();
-    }
-  }, delay);
 }
 // Aktuell aktives Design der Hauptoberfläche (Farben + Schrift), wird von
 // der UI per IPC gemeldet und ans Update-Fenster übergeben, damit es im
@@ -206,6 +225,11 @@ function computeUpdateWindowBounds() {
 }
 
 function openUpdateWindow(version) {
+  if (!shouldOpenUpdateWindow(version, updateDismissedVersion)) {
+    diagLog('UPDATE', 'Update-Fenster für Version ' + version + ' bleibt geschlossen (per „Später" weggeklickt) – nur der Button unten links bleibt sichtbar');
+    return;
+  }
+  if (version) updateWindowVersion = String(version);
   if (updateWindow) {
     updateWindow.focus();
     return;
@@ -260,9 +284,16 @@ function openUpdateWindow(version) {
     if (!updateWindowAllowedToClose) event.preventDefault();
   });
   updateWindow.on('closed', () => {
+    const closedState = updateWinState;
     updateWindow = null;
     updateWinState = 'idle';
     clearUpdateAutoClose();
+    // Vom Nutzer geschlossen (Button „Später"/OK oder Fenster-X) im
+    // Bereit-/Fehler-Zustand = „Später": Für diese Version poppt das
+    // Fenster nicht mehr von selbst auf (s. shouldOpenUpdateWindow).
+    if ((closedState === 'downloaded' || closedState === 'error') && updateWindowVersion) {
+      dismissUpdateWindowFor(updateWindowVersion);
+    }
   });
 }
 
@@ -304,6 +335,7 @@ autoUpdater.on('download-progress', (progress) => {
 });
 
 autoUpdater.on('update-downloaded', (info) => {
+  if (info && info.version) updateWindowVersion = String(info.version);
   diagLog('UPDATE', 'Update ' + (info && info.version) + ' fertig heruntergeladen – wartet auf „Jetzt neu starten"');
 
   // Download ist fertig – aber KEIN automatischer Neustart mehr (seit
@@ -373,11 +405,10 @@ autoUpdater.on('error', (err) => {
     updateWindowAllowedToClose = true;
     updateWindow.setClosable(true);
     // Fehler-Zustand (ab 1.1.7): Im Fenster steht ein OK-Button zum
-    // Schließen. Zusätzlich darf sich das Fenster hier – als einzigem
-    // Zustand – nach 45 s von selbst schließen (kein Klick nötig).
+    // Schließen. Das Fenster bleibt auch hier offen, bis der Nutzer
+    // handelt – es schließt NIE von selbst (Biels finale Regel).
     updateWinState = 'error';
     diagLog('UPDATE', 'OK-Button im Update-Fenster angezeigt (Fehler-Zustand)');
-    scheduleUpdateAutoClose('Fehler-Anzeige – keine Aktion des Nutzers nötig');
   }
 });
 
@@ -1117,10 +1148,45 @@ ipcMain.handle('backend:setSuggestionState', async (_e, args) => {
 const gmailMod = require('./gmail.js');
 
 let gmailCfg = { clientId: '', clientSecret: '' };
-try {
-  const rawG = JSON.parse(fs.readFileSync(path.join(__dirname, 'gmail-config.json'), 'utf8'));
-  gmailCfg = { clientId: String(rawG.clientId || '').trim(), clientSecret: String(rawG.clientSecret || '').trim() };
-} catch (e) { /* ohne Config ehrlich „nicht eingerichtet" */ }
+let gmailCfgSource = ''; // 'assistent' | 'datei' | ''
+function gmailUserCfgFile() { return userFile('bcf-gmail-config.bin'); }
+/* Konfiguration laden (ab 1.2.0 zweistufig):
+   1) Der Stand aus dem Einrichtungs-Assistenten – safeStorage-
+      VERSCHLÜSSELT im Nutzerordner (bcf-gmail-config.bin), genau wie
+      die Tokens. Das Client-Secret liegt damit nie im Klartext auf
+      der Platte, nie im Repo, nie im Log.
+   2) Die gebündelte gmail-config.json (manueller Weg, GOOGLE-SETUP.md)
+      als Rückfall, falls (noch) nichts über den Assistenten kam. */
+function loadGmailConfig() {
+  try {
+    const f = gmailUserCfgFile();
+    if (fs.existsSync(f) && safeStorage.isEncryptionAvailable()) {
+      const parsed = JSON.parse(safeStorage.decryptString(fs.readFileSync(f)));
+      if (parsed && String(parsed.clientId || '').trim()) {
+        gmailCfg = { clientId: String(parsed.clientId).trim(), clientSecret: String(parsed.clientSecret || '').trim() };
+        gmailCfgSource = 'assistent';
+        return;
+      }
+    }
+  } catch (e) { /* ehrlich auf die Datei zurückfallen */ }
+  try {
+    const rawG = JSON.parse(fs.readFileSync(path.join(__dirname, 'gmail-config.json'), 'utf8'));
+    gmailCfg = { clientId: String(rawG.clientId || '').trim(), clientSecret: String(rawG.clientSecret || '').trim() };
+    if (gmailCfg.clientId) gmailCfgSource = 'datei';
+  } catch (e) { /* ohne Config ehrlich „nicht eingerichtet" */ }
+}
+loadGmailConfig();
+/* Konfiguration aus dem Assistenten speichern: AUSSCHLIESSLICH
+   verschlüsselt. Ohne System-Verschlüsselung wird ehrlich NICHTS auf
+   Platte geschrieben (kein Klartext) – der Stand gilt dann nur bis
+   zum App-Neustart, was die Oberfläche auch so anzeigt. */
+function saveGmailConfigUser(cfg) {
+  if (!safeStorage.isEncryptionAvailable()) return false;
+  try {
+    fs.writeFileSync(gmailUserCfgFile(), safeStorage.encryptString(JSON.stringify(cfg)));
+    return true;
+  } catch (e) { return false; }
+}
 
 const gmailClient = new gmailMod.GmailClient({});
 /* Token-Ablage: { [owner]: { [addrLower]: { refreshToken, email } } } */
@@ -1250,6 +1316,33 @@ async function gmailVerify(owner, addr) {
   gmailVerifyCache.set(key, stamped);
   return stamped;
 }
+
+/* Einrichtungs-Assistent (ab 1.2.0): Konfiguration lesen/schreiben.
+   getConfig gibt die Client-ID zurück (kein Geheimnis – sie steht so
+   auch in jeder Console), vom Secret aber nur, OB eines hinterlegt
+   ist. setConfig prüft das Format echt (gmailMod.validateClientId)
+   und speichert ausschließlich verschlüsselt (saveGmailConfigUser).
+   Werte werden NIEMALS geloggt. */
+ipcMain.handle('gmail:getConfig', async () => {
+  return { ok: true, configured: !!gmailCfg.clientId, clientId: gmailCfg.clientId || '', hasSecret: !!gmailCfg.clientSecret, source: gmailCfgSource };
+});
+ipcMain.handle('gmail:setConfig', async (_e, args) => {
+  const clientId = String((args && args.clientId) || '').trim();
+  const clientSecret = String((args && args.clientSecret) || '').trim();
+  if (!gmailMod.validateClientId(clientId)) {
+    diagLog('GMAIL', 'Assistent: Client-ID wegen falschen Formats abgelehnt');
+    return { ok: false, error: 'Die Client-ID hat kein gültiges Format – sie muss auf .apps.googleusercontent.com enden' };
+  }
+  if (!gmailMod.validateClientSecret(clientSecret)) {
+    diagLog('GMAIL', 'Assistent: Client-Secret wegen falschen Formats abgelehnt');
+    return { ok: false, error: 'Das Client-Secret hat kein gültiges Format' };
+  }
+  gmailCfg = { clientId, clientSecret };
+  gmailCfgSource = 'assistent';
+  const persisted = saveGmailConfigUser(gmailCfg);
+  diagLog('GMAIL', 'Assistent: Client-ID gespeichert (Format ok, dauerhaft verschlüsselt abgelegt: ' + persisted + ')');
+  return { ok: true, configured: true, persisted };
+});
 
 ipcMain.handle('gmail:status', async (_e, args) => {
   const owner = gmailOwner(args);

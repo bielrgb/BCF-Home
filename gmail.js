@@ -256,6 +256,38 @@ function classifyTokenCheck(o) {
   return 'connected';
 }
 
+/* ------------- Einrichtungs-Assistent (ab 1.2.0): Prüfung + JSON -------------
+   Der Assistent im Launcher nimmt die von der Google Cloud Console
+   heruntergeladene JSON-Datei (oder eine eingefügte Client-ID) und
+   speichert die Werte über den Main-Prozess – der Nutzer fasst nie
+   eine Datei an. Diese Helfer sind reine Funktionen (testbar):
+   - validateClientId: echtes Format einer Desktop-Client-ID.
+   - validateClientSecret: optional; wenn gesetzt, grobe Formprüfung.
+   - parseClientJson: liest client_id/client_secret aus der Console-
+     JSON (Schlüssel „installed" oder „web").
+   SICHERHEIT: Das Client-Secret wird hier nur durchgereicht – es
+   gehört NIEMALS in Logs, Chats oder ins Repo. Der Main-Prozess legt
+   die Konfiguration ausschließlich safeStorage-verschlüsselt ab. */
+function validateClientId(id) {
+  const s = String(id || '').trim();
+  return /^\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(s);
+}
+function validateClientSecret(sec) {
+  const s = String(sec || '').trim();
+  if (!s) return true; // optional (Desktop-Apps)
+  return s.length >= 10 && !/\s/.test(s);
+}
+function parseClientJson(text) {
+  let j;
+  try { j = JSON.parse(String(text || '')); } catch (e) { return { ok: false, error: 'Die Datei ist kein gültiges JSON' }; }
+  const root = (j && (j.installed || j.web)) || j || {};
+  const clientId = String(root.client_id || '').trim();
+  const clientSecret = String(root.client_secret || '').trim();
+  if (!clientId) return { ok: false, error: 'In der Datei steht keine Client-ID (client_id fehlt) – bitte die JSON aus der Console verwenden (wird beim Erstellen der Client-ID angeboten)' };
+  if (!validateClientId(clientId)) return { ok: false, error: 'Die Client-ID in der Datei hat ein unerwartetes Format (sie muss auf .apps.googleusercontent.com enden)' };
+  return { ok: true, clientId, clientSecret };
+}
+
 /* ---------------- Nachrichten in die App-Form bringen ---------------- */
 
 function headerValue(headers, name) {
@@ -368,6 +400,7 @@ function mapBody(full) {
 module.exports = {
   PERIODS, periodDays, periodLabel, buildQuery, buildAuthUrl,
   GmailClient, GmailError, exchangeCode, refreshAccessToken, revokeToken, classifyTokenCheck,
+  validateClientId, validateClientSecret, parseClientJson,
   headerValue, parseSender, decodeBase64Url, extractBody, htmlToText,
   mapMessage, mapBody, SCOPES
 };

@@ -236,8 +236,9 @@
   // HIER im Fenster – er löst denselben Installations-Pfad aus wie der
   // Button unten links in der Haupt-App (beide schicken 'install-update'
   // an den Main-Prozess). Für Fehler/Info gibt es einen OK-Button zum
-  // Schließen. Das Fenster schließt sich im Bereit-Zustand NIE von
-  // selbst; nur im Fehler-Zustand darf main.js es nach 45 s schließen.
+  // Schließen. Das Fenster schließt sich in KEINEM Zustand von
+  // selbst (Biels finale Regel ab 1.1.9) – es bleibt offen, bis der
+  // Nutzer selbst handelt.
   const btnRestart = document.getElementById('btnRestart');
   const btnClose = document.getElementById('btnClose');
   let winState = 'downloading';
@@ -287,10 +288,11 @@
       foot.innerHTML = '🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Dieses Fenster bleibt offen, bis du klickst. „Später" schließt es nur – installiert wird erst per Neustart-Button, hier oder unten links in der App. Nichts geht verloren.</span>';
     }
     if (data.state === 'error') {
-      // Ehrliche Fehleranzeige (1.1.6): kein stilles Hängen. Neu ab
-      // 1.1.7: OK-Button zum Schließen; ohne Klick schließt main.js das
-      // Fenster nach 45 s von selbst. Die App läuft normal weiter, es
-      // gibt KEINEN Auto-Neustart.
+      // Ehrliche Fehleranzeige (1.1.6): kein stilles Hängen. OK-Button
+      // zum Schließen; das Fenster schließt NIE von selbst (Biels
+      // finale Regel ab 1.1.9) – es bleibt offen, bis der Nutzer
+      // handelt. Die App läuft normal weiter, es gibt KEINEN
+      // Auto-Neustart.
       winState = 'error';
       title.textContent = '⚠️ Update konnte nicht laden';
       const msg = String(data.message || 'Unbekannter Fehler');
@@ -300,8 +302,8 @@
       stateBadge.textContent = '⚠️ Fehler';
       stateBadge.className = 'badge badge-error';
       showButtons(false, true, 'OK');
-      ulog('Update-Fenster: OK-Button angezeigt (Zustand: Fehler) – Auto-Schließen nach 45 s, falls nicht geklickt wird');
-      foot.innerHTML = '🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Drücke auf OK, um das Fenster zu schließen – sonst schließt es sich nach kurzer Zeit von selbst. Die App läuft normal weiter, beim nächsten Start wird das Update erneut versucht.</span>';
+      ulog('Update-Fenster: OK-Button angezeigt (Zustand: Fehler) – Fenster bleibt offen, kein Auto-Schließen');
+      foot.innerHTML = '🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Dieses Fenster bleibt offen, bis du es schließt (OK oder Fenster schließen). Die App läuft normal weiter, beim nächsten Start wird das Update erneut versucht.</span>';
     }
   });
 </script>

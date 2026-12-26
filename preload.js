@@ -43,6 +43,8 @@ contextBridge.exposeInMainWorld('bcfAPI', {
   // Main-Prozess. Hier gibt es nur diese festen Aufrufe + Fortschritt.
   gmail: {
     status: (owner) => ipcRenderer.invoke('gmail:status', { owner }),
+    getConfig: () => ipcRenderer.invoke('gmail:getConfig'),
+    setConfig: (cfg) => ipcRenderer.invoke('gmail:setConfig', cfg || {}),
     connect: (owner, addr) => ipcRenderer.invoke('gmail:connect', { owner, addr }),
     disconnect: (owner, addr) => ipcRenderer.invoke('gmail:disconnect', { owner, addr }),
     fetchPage: (args) => ipcRenderer.invoke('gmail:fetchPage', args || {}),
