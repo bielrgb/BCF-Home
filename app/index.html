@@ -813,11 +813,21 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 <body>
 <div id="root"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.5.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.6.0</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.5.0 – Verbundene App (Windows)
+   BCF-Home 1.6.0 – Verbundene App (Windows)
+   1.6.0: ADMIN-RUNDNACHRICHTEN (Ergaenzung zum 1.4.0-Admin-Block).
+   Der Admin schickt aus dem Admin-Fenster oder dem externen Panel
+   eine Nachricht an ALLE Konten (auch an sich selbst; Server-
+   Tabelle broadcasts, gleiche SQL-Datei, RLS: alle lesen, nur
+   Admin sendet). Empfaenger sehen sie als festes Pop-up im
+   BCF-Design (Schliessen nur ueber „Verstanden") bei den ersten
+   drei App-Starts nach dem Senden – live bei laufender App plus
+   echte Windows-Benachrichtigung (Electron Notification ueber den
+   Main-Prozess). Zaehler lokal pro Konto (broadcastSeen). Verlauf
+   in beiden Admin-Panels.
    1.5.0: STARTSEITE UEBERARBEITET. (1) News-Kasten deutlich
    kompakter: keine Riesen-Schlagzeile mehr, alle Meldungen als
    kompakte Zeilen in EINER inneren Scroll-Fläche (~3 sichtbar, der
@@ -964,7 +974,7 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -4147,6 +4157,85 @@ function applyAppInfo(data){
   LS.set('srvAppInfo', data);
   return changed;
 }
+/* =====================================================================
+   ADMIN-RUNDNACHRICHTEN (ab 1.6.0) – Nachricht des Admins an ALLE
+   Konten (auch an ihn selbst). Zentral auf dem Server (Tabelle
+   broadcasts, gleiche Migration): Alle lesen, senden darf nur der
+   Admin (RLS). Anzeige als festes Pop-up im BCF-Design (kein
+   Drag-Fenster, kein Wegklicken – Schliessen NUR ueber den Button
+   „Verstanden").
+   Regeln (Biel): Das Pop-up erscheint bei den ersten DREI
+   App-Starts nach dem Senden, danach nie wieder; pro Start hoech-
+   stens einmal je Nachricht. Wer online ist, bekommt sie live
+   (zaehlt als eine Anzeige) + eine echte Windows-Benachrichtigung.
+   Der Zaehler liegt lokal pro Konto (broadcastSeen im Konto-
+   Speicher): { shows, notified }. Nachrichten aelter als 14 Tage
+   poppen nicht mehr auf (Verlauf bleibt im Admin-Panel).
+   ===================================================================== */
+const BROADCAST_MAX_SHOWS = 3;
+const BROADCAST_MAX_AGE_MS = 14 * 24 * 3600 * 1000;
+let broadcastList = [];
+let broadcastPrimed = false;
+let broadcastShowing = false;
+let broadcastShownThisSession = new Set();
+function broadcastSeenMap(){ return uget('broadcastSeen', {}); }
+function broadcastEligible(bc){
+  if(!bc || !bc.id) return false;
+  const age = Date.now() - new Date(bc.created_at).getTime();
+  if(!(age >= 0) || age > BROADCAST_MAX_AGE_MS) return false;
+  const seen = broadcastSeenMap()[bc.id];
+  return !seen || (seen.shows || 0) < BROADCAST_MAX_SHOWS;
+}
+function applyBroadcasts(list){
+  if(!Array.isArray(list)) return;
+  const wasPrimed = broadcastPrimed;
+  const known = new Set(broadcastList.map(b => b.id));
+  broadcastList = list.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  if(wasPrimed){
+    // Live neu angekommen (nicht der erste Abgleich nach dem Start):
+    // einmalig eine echte Windows-Benachrichtigung ausloesen.
+    list.forEach(bc => {
+      if(!known.has(bc.id) && broadcastEligible(bc)){
+        const seen = broadcastSeenMap();
+        if(!((seen[bc.id] || {}).notified)){
+          seen[bc.id] = Object.assign({}, seen[bc.id], { notified: true });
+          uset('broadcastSeen', seen);
+          if(window.bcfAPI && window.bcfAPI.notify) window.bcfAPI.notify('📣 Nachricht vom Admin', String(bc.body || '').slice(0, 180));
+        }
+      }
+    });
+  }
+  broadcastPrimed = true;
+  showNextBroadcast();
+}
+function showNextBroadcast(){
+  if(broadcastShowing || !currentUser) return;
+  const bc = broadcastList.find(b => broadcastEligible(b) && !broadcastShownThisSession.has(b.id));
+  if(!bc) return;
+  broadcastShowing = true;
+  broadcastShownThisSession.add(bc.id);
+  const seen = broadcastSeenMap();
+  seen[bc.id] = Object.assign({}, seen[bc.id], { shows: ((seen[bc.id] || {}).shows || 0) + 1 });
+  uset('broadcastSeen', seen);
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-wrap';
+  wrap.id = 'broadcastModal';
+  wrap.innerHTML = `<div class="card" style="max-width:480px;width:calc(100vw - 40px)">
+    <span class="badge">📣 Rundnachricht</span>
+    <h3 style="margin:10px 0 4px">Nachricht vom Admin</h3>
+    <p style="font-size:12.5px;color:var(--muted)">${new Date(bc.created_at).toLocaleString('de-DE')}</p>
+    <p style="font-size:15px;line-height:1.6;margin-top:10px;white-space:pre-wrap">${esc(bc.body)}</p>
+    <hr class="sep">
+    <button class="btn" id="bcAck" style="width:100%">✅ Verstanden</button>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">Anzeige ${seen[bc.id].shows} von ${BROADCAST_MAX_SHOWS} – diese Nachricht erscheint bei den ersten drei App-Starts nach dem Senden.</p>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#bcAck').addEventListener('click', ()=>{
+    wrap.remove();
+    broadcastShowing = false;
+    showNextBroadcast();
+  });
+}
 function projCardHTML(p){
   const isMain = !!p.main;
   const canEdit = !isMain || isAdminUser();
@@ -4791,6 +4880,7 @@ function applyChatPull(r){
   if(r.appInfo && typeof r.appInfo === 'object'){
     if(applyAppInfo(r.appInfo) && currentView && currentView.startsWith('settings')) go(currentView);
   } else if(r.appInfoMissing){ appInfoState.missing = true; }
+  if(Array.isArray(r.broadcasts)) applyBroadcasts(r.broadcasts);
   if(Array.isArray(r.chats)){
     r.chats.forEach(ch=>{
       const partner = ch.participant_low === currentUser ? ch.participant_high : ch.participant_low;
