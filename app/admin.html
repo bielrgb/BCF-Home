@@ -39,6 +39,15 @@
   .sugg .meta{font-size:12px;color:var(--muted);margin-bottom:4px}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:11px 18px;z-index:99;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
   .denied{text-align:center;padding:60px 20px;color:var(--muted)}
+  /* 1.1.6: Design-Politur – nur Feinheiten (Verlauf-Karten, ruhige Übergänge, Fokus-Ring, Scrollbalken im Thema) */
+  .card{background:linear-gradient(180deg,var(--surface2),var(--surface) 150px)}
+  .btn{transition:filter .15s ease,transform .1s ease,background .15s ease}
+  .btn:active{transform:scale(.98)}
+  .sugg,.dev{transition:border-color .15s ease}
+  .sugg:hover,.dev:hover{border-color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
 </style>
 </head>
 <body>

@@ -587,15 +587,46 @@ label.lbl{margin:16px 0 7px}
 #cpInfo .cinfo-row{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;padding:7px 0}
 #cpInfo .cinfo-ic{font-size:16px;flex:none}
 #cpInfo h4.sub{font-size:14px;margin:14px 0 6px;color:var(--text)}
+
+/* ---------- 1.1.6: Design-Politur – NUR Feinheiten ----------
+   Kein Umbau, keine neuen Farben, keine anderen Schriften/Icons:
+   nur weichere Schatten, sanfte Karten-Verläufe wie auf der Website,
+   ruhige Übergänge/Hover, einheitliche Fokus-Ringe im Thema und
+   schmale Scrollbalken im Thema. Alles ausschließlich über die
+   bestehenden Themen-Variablen – jedes Thema behält seine Farben.
+   Wirkt über die gemeinsamen Klassen auf allen Flächen zugleich:
+   Login, Startseite, E-Mail, Labels, Chats, Projekte, Einstellungen. */
+.card{background:linear-gradient(180deg,color-mix(in srgb,var(--surface2) 45%,var(--surface)),var(--surface) 150px);box-shadow:0 12px 30px rgba(0,0,0,.32)}
+.btn{transition:filter .15s ease,transform .1s ease,background .15s ease}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.98)}
+.inp{transition:border-color .15s ease,box-shadow .15s ease}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);outline:none}
+.mail-item,.label-item{transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+.mail-item:hover,.label-item:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.26)}
+.theme-tile,.font-row{transition:border-color .15s ease,background .15s ease,transform .12s ease}
+.theme-tile:hover,.font-row:hover{transform:translateY(-1px)}
+.bubble{box-shadow:0 4px 14px rgba(0,0,0,.20)}
+.cpanel{box-shadow:0 16px 38px rgba(0,0,0,.38);transition:box-shadow .2s ease}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.5</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.6</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.1.5 – Verbundene App (Windows)
+   BCF-Home 1.1.6 – Verbundene App (Windows)
+   1.1.6: Update-Fenster komplett überarbeitet (immer zentriert und
+   vollständig sichtbar, ruhige Schrift ohne Flackern/Springen durch
+   feste Boxen + transform-Fortschrittsbalken + Drossel, ehrliche
+   Fehleranzeige) plus Design-Politur nur als Feinheiten über alle
+   Flächen (weichere Schatten, Verlauf-Karten, Hover/Fokus/Scrollbalken).
    1.1.5: Chat-Bereich komplett neu – drei frei ziehbare Fenster
    (Liste, Gespräch, Details) mit gespeicherten Positionen,
    Fußzeilen-Ausrichtung und „🧪 Test"-Badge am Markus-Profil.
@@ -629,7 +660,7 @@ label.lbl{margin:16px 0 7px}
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.1.5';
+const VERSION = '1.1.6';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
