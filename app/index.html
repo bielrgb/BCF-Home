@@ -258,17 +258,17 @@ select.inp{width:auto}
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.8</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.9</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.0.8 – Standalone-App (Windows)
+   BCF-Home 1.0.9 – Standalone-App (Windows)
    Ehrlichkeit: Diese App läuft lokal auf dem PC. Mails sind der
    gekennzeichnete Stand vom 23. Dezember 2026 (Live-Abruf aller Mails
    folgt über die verknüpfte Version). News und Wetter werden, wenn
    möglich, live geladen – sonst steht der Stand ehrlich dran.
    ===================================================================== */
-const VERSION = '1.0.8';
+const VERSION = '1.0.9';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -659,7 +659,7 @@ function agbText(){
     ['1. Zweck','BCF-Home ist ein privater Launcher für BCF. Er ist nicht für den öffentlichen Vertrieb bestimmt.'],
     ['2. Lokale Daten','Alle Einstellungen und Inhalte werden nur lokal auf diesem Gerät gespeichert. Es gibt keinen Server und keine Cloud.'],
     ['3. Bewusst ohne','Kein WhatsApp, keine Zahlungsdaten, keine Werbung, kein Tracking, keine Analyse-Tools, keine Weitergabe von Daten.'],
-    ['4. Updates','Updates kommen ausschließlich über GitHub Releases (Repo: bielrgb/BCF-Home). Vor jedem Update wird gefragt: Update oder Später.'],
+    ['4. Updates','Updates kommen ausschließlich über GitHub Releases (Repo: bielrgb/BCF-Home). Ein gefundenes Update lädt automatisch herunter, installiert sich still und die App startet von selbst in die neue Version neu.'],
     ['5. Haftung','Die App wird ohne Gewähr bereitgestellt. Für verlorene lokale Einstellungen wird keine Haftung übernommen.'],
     ['6. Änderungen','Diese Bedingungen können mit neuen Versionen angepasst werden. Es gilt die jeweils installierte Version.']
   ];
@@ -774,7 +774,7 @@ function defaultProjects(){
     {id:'bcv1', name:'BC V1 Mod Menü', folder:'Gaming', status:'läuft', partner:'C', feature:'Skip Mission läuft einwandfrei (bestätigt 25.12.2026)', fixed:true,
      history:[['25.12.2026','Skip Mission offiziell – im Spiel bestätigt ✅'],['25.12.2026','Peilsender-Diagnose als Test-Asi (nur Diagnose)'],['24.12.2026','Teleport-Reihenfolge im Hauptmenü geändert']]},
     {id:'bcf', name:'BCF-Home Launcher', folder:'Apps', status:'läuft', partner:'C', feature:'Version '+VERSION+' – Windows-App mit GitHub-Updates', fixed:true,
-     history:[['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
+     history:[['26.12.2026','Version 1.0.9 – Updates installieren sich von selbst (automatisch herunterladen, installieren, Neustart)'],['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
   ];
 }
 function defaultNotifs(){
@@ -1901,7 +1901,7 @@ async function setUpdates(b, s){
   <div class="rowline"><span>🔗 Update-Quelle</span><span>GitHub Releases · bielrgb/BCF-Home</span></div>
   <hr class="sep">
   <button class="btn" id="updCheck">🔄 Nach Updates suchen</button>
-  <p id="updMsg" style="font-size:13.5px;color:var(--muted);margin-top:10px">Die App prüft zusätzlich bei jedem Start automatisch. Wenn ein Update da ist, erscheint ein Fenster – nur „Update" oder „Später", nie automatisch.</p>
+  <p id="updMsg" style="font-size:13.5px;color:var(--muted);margin-top:10px">Die App prüft zusätzlich bei jedem Start und alle 60 Sekunden automatisch. Wenn ein Update da ist, lädt es von selbst herunter, installiert sich still und die App startet von selbst in die neue Version neu – ganz ohne Knopfdruck.</p>
   <h4 class="sub">🔀 Version wechseln</h4>
   <p style="font-size:13.5px;color:var(--muted)">Alle Versionen liegen als eigenes Release auf GitHub. Einfach unten eine Version auswählen – der Installer dieser Version lädt herunter, danach startest du ihn und die Version wird ersetzt. Per-User-Installation, keine Adminrechte nötig. 🔓</p>
   <div id="relList"><p style="font-size:13.5px;color:var(--muted)">⏳ Releases werden von GitHub geladen …</p></div>`;
