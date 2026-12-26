@@ -861,16 +861,161 @@ body.glass-on .chat-talk,body.glass-on .extra-card{
 body.glass-on .talk-head{
   background:linear-gradient(155deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 52%,transparent);
   -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+
+/* ---------- 1.8.0: SCHATTEN-SYSTEM (Biels Wunsch: „überall, wo es
+   passt, einen Schatten hin") ----------
+   Einheitliche, dezente Schatten über vier Variablen – sie wirken
+   auf Karten, Kacheln, Panels, Buttons, Sidebar-Elemente, Chat-
+   und Einstellungs-Flächen zugleich. Jedes Thema behält seine
+   Farben (die Schatten sind neutrales Schwarz mit Transparenz);
+   der Glas-Modus behält per Spezifität seine eigenen Schatten
+   (body.glass-on … steht weiter oben und gewinnt), bekommt für
+   die neuen Chat-Elemente unten eigene Glas-Regeln. Dünne Linien
+   und Rahmen bleiben unverändert. */
+:root{
+  --sh-soft:0 4px 14px rgba(0,0,0,.20);
+  --sh-card:0 12px 28px rgba(0,0,0,.30);
+  --sh-pop:0 18px 42px rgba(0,0,0,.45);
+  --sh-accent:0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent);
+}
+.card{box-shadow:var(--sh-card)}
+.kachel{box-shadow:var(--sh-card)}
+.acct-card{box-shadow:var(--sh-soft)}
+.mail-item,.label-item{box-shadow:var(--sh-soft)}
+.btn{box-shadow:var(--sh-accent)}
+.btn.ghost{box-shadow:var(--sh-soft)}
+.foot-row{box-shadow:var(--sh-soft)}
+#profileArea{box-shadow:var(--sh-card)}
+#bellPanel,#ctxMenu,.status-menu{box-shadow:var(--sh-pop)}
+.modal-wrap .card{box-shadow:var(--sh-pop)}
+#profileCard{box-shadow:var(--sh-pop)}
+.toast{box-shadow:var(--sh-pop)}
+.theme-tile,.font-row{box-shadow:var(--sh-soft)}
+.bubble{box-shadow:var(--sh-soft)}
+.extra-card{box-shadow:var(--sh-card)}
+.news-big,.news-small{box-shadow:var(--sh-card)}
+.wichtigste{box-shadow:var(--sh-soft)}
+.apply-bar{box-shadow:var(--sh-soft)}
+.chat-partner{box-shadow:var(--sh-soft)}
+.send-btn{box-shadow:var(--sh-accent)}
+#weatherChip{box-shadow:var(--sh-soft)}
+#newsCarousel{box-shadow:var(--sh-soft)}
+.inp{box-shadow:inset 0 1px 3px rgba(0,0,0,.16)}
+#sidebar{box-shadow:10px 0 30px rgba(0,0,0,.20)}
+#topbar{box-shadow:0 10px 26px rgba(0,0,0,.16)}
+.nav-item.active{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),var(--sh-soft)}
+
+/* ---------- 1.8.0: Kopfzeile + Versions-Anzeige + unsichtbarer
+   Zieh-Griff (Punkte 3 + 4) ----------
+   #sideBrand: „BCF-Home" mit Logo oben links in der Sidebar über
+   der Startseite-Kachel (wie in den Vorschaubildern). #appVersionTag:
+   klein unten rechts im Fenster, „Version" + echte App-Version.
+   #profileGrip: UNSICHTBARE Zieh-Fläche direkt über dem Profil-
+   kästchen – kein Balken, keine Linie; Maus drüber → Cursor wird
+   zum Zieh-Cursor und die Höhe des unteren Sidebar-Bereichs lässt
+   sich begrenzt (150–300 px) ziehen, pro Konto gespeichert. Die
+   früher sichtbare Linie zwischen Profil und Uhr entfällt damit. */
+#sideBrand{flex:none;display:flex;align-items:center;gap:9px;font-weight:800;font-size:16.5px;margin:12px 12px 0;padding:2px 4px 11px;border-bottom:1px solid var(--border)}
+#sideBrand img{width:30px;height:30px;border-radius:8px;box-shadow:var(--sh-soft)}
+#appVersionTag{position:fixed;right:14px;bottom:10px;z-index:60;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--surface) 55%,transparent);padding:2px 7px;border-radius:6px;pointer-events:none}
+#profileGrip{flex:none;height:9px;cursor:ns-resize;background:transparent;border:0;position:relative;z-index:5}
+
+/* ---------- 1.8.0: CHATBEREICH = VARIANTE 6 „Vollbild & Blasen"
+   (von Biel aus 8 Vorschaubildern gewählt, 1:1 übernommen –
+   ersetzt das Kontakt-Deck aus 1.7.0 restlos) ----------
+   Das Gespräch füllt den ganzen Chatbereich (.chat-v6). Oben
+   links schwebt der Partner-Chip (Bild/Name/Status, Klick →
+   Profilinfo), oben rechts die runde Blasen-Leiste der Kontakte
+   (aktiver Kontakt mit Akzent-Ring, Ungelesen-Zahl als Badge).
+   Die Eingabe schwebt unten mittig, Angepinntes + private Notizen
+   sitzen als Karten unten links. Die Einstellungs-Schublade ist
+   ein schwebendes Panel unter dem Chip. Alle Flächen halb-
+   transparent mit Blur, damit sie auf jedem Chat-Hintergrund
+   (BACKGROUNDS) lesbar bleiben. */
+.chat-v6{position:relative;display:flex;flex-direction:column;height:calc(100vh - 250px);min-height:600px;border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--sh-card)}
+.v6-msgs{flex:1;min-height:0;padding:96px 110px 190px;background:transparent}
+.v6-pchip{position:absolute;top:16px;left:16px;z-index:30;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:999px;padding:7px 9px 7px 8px;box-shadow:var(--sh-pop);max-width:calc(100% - 340px)}
+.v6-pchip .th-profile{padding:0;margin:0;border-radius:999px}
+.v6-pchip .th-profile:hover{background:transparent}
+.v6-pchip .hname{font-weight:700;font-size:15.5px;display:flex;gap:8px;align-items:center;min-width:0}
+.v6-pchip .hstat{font-size:12px;color:var(--green);margin-top:1px}
+.v6-pchip img,.v6-pchip .avatar-fallback{width:40px;height:40px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:16px}
+.v6-pchip .pdot{border-color:var(--surface)}
+.v6-setbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.v6-setbtn:hover{border-color:var(--accent)}
+.v6-setbtn.on{border-color:var(--accent);color:var(--accent)}
+.v6-bubbles{position:absolute;top:16px;right:16px;z-index:30;display:flex;gap:9px;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:999px;padding:8px 12px;box-shadow:var(--sh-pop)}
+.v6-bubble{position:relative;border-radius:50%;border:1px solid transparent;padding:2px;background:none;cursor:pointer;display:inline-flex;flex:none}
+.v6-bubble:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.v6-bubble.act{border-color:var(--accent)}
+.v6-bubble img,.v6-bubble .avatar-fallback{width:42px;height:42px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:17px}
+.v6-bubble .pdot{border-color:var(--surface)}
+.v6-admin-ic{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:20px;border:1px solid var(--border)}
+.v6-unread{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:99px;background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:3}
+.v6-floatin{position:absolute;left:50%;transform:translateX(-50%);bottom:20px;width:880px;max-width:72%;z-index:28}
+.v6-floatin .chat-inputbar{background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:18px;box-shadow:var(--sh-pop);padding:12px 14px 10px}
+.v6-floatin .chat-hint{text-align:center}
+.v6-extras{position:absolute;left:16px;bottom:20px;width:336px;max-width:calc(100% - 32px);display:flex;flex-direction:column;gap:12px;z-index:26;max-height:calc(100% - 200px);overflow-y:auto;padding:2px;scrollbar-width:thin}
+.v6-extras .extra-card{background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sh-pop)}
+.v6-drawer{position:absolute;top:88px;left:16px;width:min(620px,calc(100% - 32px));max-height:calc(100% - 210px);overflow-y:auto;z-index:34;background:color-mix(in srgb,var(--surface) 96%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:18px;padding:16px 18px;box-shadow:var(--sh-pop);flex:none}
+.v6-drawer[hidden]{display:none}
+@media (max-width:1180px){
+  .v6-msgs{padding:96px 40px 190px}
+  .v6-floatin{max-width:88%}
+  .v6-pchip{max-width:calc(100% - 300px)}
+}
+body.glass-on .chat-v6{
+  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.09)}
+body.glass-on .v6-pchip,body.glass-on .v6-bubbles,body.glass-on .v6-extras .extra-card,body.glass-on .v6-floatin .chat-inputbar,body.glass-on .v6-drawer{
+  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.09)}
+
+/* ---------- 1.8.0: Einstellungen → Serverstatus (Punkt 5) ----------
+   Liste im Stil der Ersteller-/Made-by-Zeilen (.rowline): links
+   der Dienst, rechts der echte Zustand mit Ampel-Punkt. */
+.ss-state{display:inline-flex;align-items:center;gap:2px;font-weight:600;text-align:right}
+.ss-state .ampel{margin-right:6px}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.7.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.8.0</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.7.0 – Verbundene App (Windows)
+   BCF-Home 1.8.0 – Verbundene App (Windows)
+   1.8.0: (1) CHATBEREICH = VARIANTE 6 „Vollbild & Blasen" (von Biel
+   aus 8 Vorschaubildern gewaehlt, 1:1 uebernommen – ersetzt das
+   Kontakt-Deck aus 1.7.0 restlos): Das Gespraech fuellt den ganzen
+   Chatbereich, Partner-Chip schwebt oben links (Klick → Profilinfo
+   → Partner-Karte), Kontakte als runde Blasen-Leiste oben rechts
+   (Admin-Blase fuer Konto b), Eingabe schwebend unten mittig,
+   Angepinntes + private Notizen als Karten unten links. Alle
+   Funktionen aus 1.7.0 laufen weiter (Server-Chats, Lesebestaeti-
+   gung, Tippen, Rechtsklick-Menues, Einstellungs-Schublade als
+   schwebendes Panel unter dem Chip, Offline-Warteschlange,
+   Notizen-Sync, Rang-Abzeichen, Glas-Modus). (2) SCHATTEN im
+   ganzen Launcher: einheitliche Schatten-Variablen (--sh-soft/
+   --sh-card/--sh-pop/--sh-accent) auf Karten, Kacheln, Panels,
+   Buttons, Sidebar, Chat- und Einstellungs-Elementen. (3) KOPF-
+   ZEILE: „BCF-Home" mit Logo oben links in der Sidebar ueber der
+   Startseite; unten rechts im Fenster klein „Version" + echte
+   App-Version (#appVersionTag, aus VERSION gespeist). (4) UN-
+   SICHTBARER ZIEH-GRIFF direkt ueber dem Profilkaestchen unten
+   links: nichts zu sehen, Maus drueber → hoch/runter ziehen
+   (begrenzt 150–300 px, steuert wie bisher die Hoehe des unteren
+   Sidebar-Bereichs, pro Konto gespeichert). Die sichtbare Linie
+   zwischen Profil und Uhr ist weg; Sidebar-Breite + oberer Balken
+   behalten ihre duenne 1-px-Linie. (5) EINSTELLUNGEN → eigener
+   Punkt „Serverstatus": Liste wie bei Ersteller/Made by mit
+   ECHTEN Pruefungen – Server-Ping (Supabase), Gmail-Zustand je
+   Adresse (echte Token-Pruefung), Update-Stand (GitHub-Releases),
+   Wetter (Open-Meteo live), News (RSS live) + Aktualisieren-Knopf.
+   Keine neue SQL, main-projects-schema.sql unveraendert.
    1.7.0: (1) OBERER BALKEN: Uhrzeit/Datum oben entfernt (die Uhr
    unten links in der Sidebar bleibt); das BCF-Logo steht jetzt
    rechts direkt neben dem Wetter. (2) GMAIL-ASSISTENT: Alle
@@ -1050,7 +1195,7 @@ body.glass-on .talk-head{
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2207,6 +2352,7 @@ function renderShell(){
   root.innerHTML = `
   <div id="appShell">
     <aside id="sidebar">
+      <div id="sideBrand"><img src="assets/logo.png" alt="BCF"><span>BCF-Home</span></div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
         <div id="navList"></div>
@@ -2216,8 +2362,8 @@ function renderShell(){
           <button class="btn small" id="ownAdd" style="width:100%">+ Eigenen Punkt hinzufügen</button>
         </div>
       </div>
+      <div id="profileGrip"></div>
       <div id="profileArea"><span id="profileAvatarBtn" title="Profil öffnen">${avatarHTML(currentUser,40)}</span><div class="pinfo"><div class="nm" id="profileNameBtn" title="Profil öffnen">${fxNameHTML(currentUser)}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button>${profileFx().statusText ? `<div class="pstat-text">${esc(profileFx().statusText)}</div>` : ''}</div><button id="profileCardBtn" title="Profil öffnen">🎨</button><div id="statusMenu" class="status-menu hidden"></div></div>
-      <div id="sideBottomResizer" title="Höhe des unteren Bereichs ziehen"></div>
       <div id="sideBottom">
       <div id="sideClock"><div class="t" id="sideClockT">--:--:--</div><div class="d" id="sideClockD"></div></div>
       <div style="padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px">
@@ -2242,7 +2388,8 @@ function renderShell(){
     </main>
   </div>
   <div id="bellPanel" class="hidden"></div>
-  <div id="ctxMenu" class="hidden"></div>`;
+  <div id="ctxMenu" class="hidden"></div>
+  <div id="appVersionTag">Version ${VERSION}</div>`;
   renderNav();
   updateBellBadge();
   // 1.7.0: Die Uhr oben im Balken ist entfernt – getickt wird nur
@@ -2261,22 +2408,26 @@ function renderShell(){
     const up = ()=>{ sbRz.classList.remove('drag'); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); uset('sidebarWidth', sbEl.offsetWidth); };
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
   });
-  // Unterer Sidebar-Bereich: Höhe per Trennlinie ziehbar (1.1.9),
-  // pro Konto gespeichert, mit Mindest-/Maximalhöhe – die Nav-Liste
-  // darüber gewinnt/verliert entsprechend Höhe.
-  const sbBottom = $('#sideBottom'), sbBotRz = $('#sideBottomResizer');
-  if(sbBottom && sbBotRz){
+  // Unterer Sidebar-Bereich: Höhe über den UNSICHTBAREN Griff direkt
+  // über dem Profilkästchen ziehbar (1.8.0, Biels Wunsch – ersetzt die
+  // sichtbare Trennlinie aus 1.1.9): Man sieht nichts, die Maus wird
+  // über der Fläche zum Zieh-Cursor. Bereich bewusst klein gehalten
+  // („nicht zu weit": 150–300 px statt früher 130–460), pro Konto
+  // gespeichert (sidebarBottomH wie bisher) – die Nav-Liste darüber
+  // gewinnt/verliert entsprechend Höhe.
+  const sbBottom = $('#sideBottom'), sbGrip = $('#profileGrip');
+  if(sbBottom && sbGrip){
     const clampBottomH = (h)=>{
       const maxBySpace = $('#sidebar').offsetHeight - $('#sidebarFooter').offsetHeight - 250;
-      return Math.min(460, Math.max(130, Math.min(h, Math.max(170, maxBySpace))));
+      return Math.min(300, Math.max(150, Math.min(h, Math.max(170, maxBySpace))));
     };
     const savedBH = uget('sidebarBottomH', 0);
     if(savedBH) sbBottom.style.height = clampBottomH(savedBH) + 'px';
-    sbBotRz.addEventListener('mousedown', (e)=>{
-      e.preventDefault(); sbBotRz.classList.add('drag');
+    sbGrip.addEventListener('mousedown', (e)=>{
+      e.preventDefault(); sbGrip.classList.add('drag');
       const startY = e.clientY, startH = sbBottom.offsetHeight;
       const mv = (ev)=>{ sbBottom.style.height = clampBottomH(startH + (startY - ev.clientY)) + 'px'; };
-      const up = ()=>{ sbBotRz.classList.remove('drag'); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); uset('sidebarBottomH', sbBottom.offsetHeight); };
+      const up = ()=>{ sbGrip.classList.remove('drag'); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); uset('sidebarBottomH', sbBottom.offsetHeight); };
       document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
     });
   }
@@ -4047,7 +4198,7 @@ function chatTalkHTML(pid){
   const all = (uget('chats', {})[pid]) || [];
   const vis = visibleChatMsgs(pid, all);
   if(!all.length) return '<div class="chat-empty"><div class="ce-ic">💬</div>Noch keine Nachrichten<br><span style="font-size:13.5px">Schreib unten die erste Nachricht an ' + esc(displayName(pid)) + '!</span></div>';
-  if(!vis.length) return '<div class="chat-empty"><div class="ce-ic">🙈</div>Alle Nachrichten sind für dich ausgeblendet<br><span style="font-size:13.5px">Per Rechtsklick auf die Chat-Karte oben im Deck kannst du sie wieder einblenden.</span></div>';
+  if(!vis.length) return '<div class="chat-empty"><div class="ce-ic">🙈</div>Alle Nachrichten sind für dich ausgeblendet<br><span style="font-size:13.5px">Per Rechtsklick auf die Blase oben rechts kannst du sie wieder einblenden.</span></div>';
   return chatMsgsHTML(all, pid);
 }
 /* =====================================================================
@@ -4073,22 +4224,27 @@ function cleanupLegacyChatLayout(){
   if(cleaned) DLOG('Alte Chat-Fenster-Anordnung aus 1.1.5 entfernt – feste Struktur ab 1.1.7');
 }
 /* =====================================================================
-   CHAT-AUFBAU (ab 1.7.0) – KOMPLETT NEU, ersetzt das Zwei-Bereiche-
-   Layout aus 1.1.7 (Liste links, Gespraech rechts) vollstaendig:
-   Biel hat es ausdruecklich verworfen (u. a. die orange Auslauf-
-   Leiste oben an den Kaesten). Neuer Aufbau, eigene Erfindung:
-   - KONTAKT-DECK oben: alle Gespraeche als Karten in EINER Reihe
-     (horizontal scrollbar), gewaehlte Karte mit klarem Akzent-
-     Rahmen – kein Verlauf-Balken, keine ::before-Leiste.
-   - GESPRAECHS-BUEHNE darunter: eine breite Flaeche mit Kopf
-     (Bild/Name klickbar → „Profilinfo" → Partner-Karte, Punkt 3),
-     Rang-Abzeichen neben den Namen (Punkt 5), Einstellungs-
-     Schublade, Nachrichten und Eingabe wie gehabt.
-   - DARUNTER (Seite scrollt): private Notizen pro Chat, ange-
-     pinnte Nachrichten, Partner-Status-Karte (Punkt 6).
+   CHAT-AUFBAU (ab 1.8.0) – VARIANTE 6 „Vollbild & Blasen", von Biel
+   aus 8 Vorschaubildern gewaehlt und 1:1 uebernommen. Ersetzt das
+   Kontakt-Deck aus 1.7.0 restlos (keine Deck-Elemente mehr):
+   - Das GESPRAECH fuellt den ganzen Chatbereich (.chat-v6).
+   - PARTNER-CHIP schwebt oben links: Bild/Name klickbar →
+     „Profilinfo" → Partner-Karte (1.7.0), Rang-Abzeichen und
+     Status/„schreibt gerade …" wie gehabt; das Zahnrad daneben
+     oeffnet die Einstellungs-Schublade als schwebendes Panel
+     unter dem Chip.
+   - KONTAKTE als runde BLASEN-LEISTE oben rechts: Avatare mit
+     Anwesenheits-Punkt, aktiver Kontakt mit Akzent-Ring,
+     Ungelesen-Zahl als Badge; Admin-Blase (🛡️) fuer Konto b.
+     Rechtsklick auf eine Blase = das Chat-Menue wie bisher.
+   - EINGABE schwebt unten mittig (.v6-floatin).
+   - ANGEPINNTES + private NOTIZEN als Karten unten links im
+     Gespraech (.v6-extras); Partner-Status steht im Chip und in
+     der Schublade.
    Alle Funktionen unveraendert: Server-Chats, Senden/Empfangen,
    Lesebestaetigung, Tippen, Rechtsklick-Menues (Chats + Nach-
-   richten), Einstellungen im Gespraech, Offline-Warteschlange.
+   richten), Einstellungen im Gespraech, Offline-Warteschlange,
+   Notizen im Settings-Sync, Rang-Abzeichen, Glas-Modus.
    ===================================================================== */
 function renderChats(c){
   cleanupLegacyChatLayout();
@@ -4102,35 +4258,22 @@ function renderChats(c){
   const panel = chatPartner==='admin';
   const chats = uget('chats', {}), read = uget('chatRead', {});
   const suggOnly = sugg.filter(x=>x.kind!=='support'), suppOnly = sugg.filter(x=>x.kind==='support');
-  const adminPrev = sugg.length
-    ? [suggOnly.length? suggOnly.length+' Verbesserungsvorschlag/Vorschläge' : '', suppOnly.length? suppOnly.length+' Support-Anfrage(n)' : ''].filter(Boolean).join(' · ') + ' eingegangen'
-    : 'Noch keine Vorschläge';
-  const adminCard = isAdmin? `<button class="chat-partner ${panel?'sel':''}" data-partner="admin">
-      <span class="dc-top"><span class="dc-ava">🛡️</span>${sugg.length? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${sugg.length}</span>`:''}</span>
-      <span class="dc-name"><span class="pname">Administrator Panel</span></span>
-      <span class="pprev">${adminPrev}</span>
-      <span class="pstat" style="color:var(--muted)">💡 Vorschläge · 🆘 Support · 🐞 Fehler-Logs</span>
-    </button>` : '';
-  const deckCards = partners.slice().sort((a,b)=>{ const pt = chatPinnedList(); const pa = pt.indexOf(a.id), pb = pt.indexOf(b.id); if(pa>=0 && pb>=0) return pa-pb; if(pa>=0) return -1; if(pb>=0) return 1; return 0; }).map(p=>{
+  // Blasen-Leiste (1.8.0, Variante 6): Admin-Blase fuer Konto b +
+  // ein runder Avatar pro Partner (oben angeheftete Chats zuerst,
+  // wie bisher im Deck). Ungelesen-Zahl als Badge an der Blase.
+  const adminBubble = isAdmin? `<button class="v6-bubble ${panel?'act':''}" data-partner="admin" title="Administrator Panel – 💡 Vorschläge · 🆘 Support · 🐞 Fehler-Logs"><span class="v6-admin-ic">🛡️</span>${sugg.length? `<span class="v6-unread">${sugg.length}</span>`:''}</button>` : '';
+  const bubbles = partners.slice().sort((a,b)=>{ const pt = chatPinnedList(); const pa = pt.indexOf(a.id), pb = pt.indexOf(b.id); if(pa>=0 && pb>=0) return pa-pb; if(pa>=0) return -1; if(pb>=0) return 1; return 0; }).map(p=>{
     const msgs = chats[p.id]||[];
     const unread = chatUnreadFor(p.id, msgs);
-    const visMsgs = visibleChatMsgs(p.id, msgs);
-    const last = visMsgs[visMsgs.length-1];
-    const isPinnedTop = chatPinnedList().includes(p.id);
-    return `<button class="chat-partner ${chatPartner===p.id?'sel':''}" data-partner="${p.id}">
-      <span class="dc-top"><span class="pavatar">${avatarHTML(p.id,56)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span>${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread} neu</span>`:''}</span>
-      <span class="dc-name"><span class="pname">${esc(displayName(p.id))}</span>${rankBadgeHTML(p.id)}${isPinnedTop? '<span class="pin-top" title="Oben angeheftet">📌</span>' : ''}</span>
-      <span class="pprev">${typingActive(p.id)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : (last? (last.text? (last.from===currentUser? 'Du: ':'') + esc(last.text) : '🎙️ Sprachnachricht') : 'Noch keine Nachrichten')}</span>
-      <span class="dc-row3"><span class="pstat">${statusLineHTML(p.id)}</span>${last&&last.time? `<span class="ptime">${esc(last.time)}</span>`:''}</span>
-    </button>`;
+    return `<button class="v6-bubble ${chatPartner===p.id?'act':''}" data-partner="${p.id}" title="${esc(displayName(p.id))} – ${esc(statusLabel(p.id))}${chatPinnedList().includes(p.id)? ' · 📌 angeheftet' : ''}"><span class="pavatar">${avatarHTML(p.id,42)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span>${unread? `<span class="v6-unread">${unread}</span>`:''}</button>`;
   }).join('');
   const fontFam = (FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1];
   let talkHead = '', talkBody = '', talkFoot = '', drawerHTML = '', extrasHTML = '';
-  const settingsToggleBtn = `<button class="btn small ghost" id="chatSettingsToggle" style="margin-left:10px;flex:none">${chatSettingsOpen? '⚙️ Einstellungen schließen' : '⚙️ Einstellungen'}</button>`;
+  const settingsToggleBtn = `<button class="v6-setbtn${chatSettingsOpen? ' on' : ''}" id="chatSettingsToggle" title="${chatSettingsOpen? 'Einstellungen schließen' : 'Chat-Einstellungen'}">⚙️</button>`;
   if(panel){
     const items = sugg.slice().reverse();
-    talkHead = `<div class="talk-head"><span class="pavatar"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface);font-size:24px">🛡️</span></span><div style="min-width:0"><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</div></div><span class="chat-pill" style="margin-left:auto">🛡️ Nur Admin</span>${settingsToggleBtn}</div>`;
-    talkBody = `<div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${fontFam}">
+    talkHead = `<div class="v6-pchip"><span class="pavatar"><span class="avatar-fallback" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:19px">🛡️</span></span><span class="th-names"><span class="hname">Administrator Panel</span><span class="hstat" style="color:var(--muted)">💡 Vorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</span></span>${settingsToggleBtn}</div>`;
+    talkBody = `<div class="chat-msgs v6-msgs" id="chatMsgs" style="font-family:${fontFam}">
         ${items.length? items.map(sg=>{
           const isSupp = sg.kind==='support';
           const stateTxt = sg.state==='new' ? ' · 🆕 Neu' : sg.state==='read' ? ' · 👀 Gelesen' : sg.state==='done' ? ' · ✅ Erledigt' : '';
@@ -4145,8 +4288,8 @@ function renderChats(c){
       </div>
       <button class="btn small ghost" id="infoAdminOpen" style="width:100%;margin-top:10px">🛡️ Admin-Fenster öffnen</button>`;
   } else {
-    talkHead = `<div class="talk-head"><span class="th-profile" id="chatHeadProfile" title="Profilinfo von ${esc(displayName(chatPartner))} ansehen"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><span class="th-names"><span class="hname">${esc(displayName(chatPartner))} ${rankBadgeHTML(chatPartner)}</span><span class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</span></span></span><span class="chat-pill" style="margin-left:auto">🔒 Nur für BCF</span>${settingsToggleBtn}</div>`;
-    talkBody = `<div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${fontFam}">
+    talkHead = `<div class="v6-pchip"><span class="th-profile" id="chatHeadProfile" title="Profilinfo von ${esc(displayName(chatPartner))} ansehen"><span class="pavatar">${avatarHTML(chatPartner,40)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><span class="th-names"><span class="hname">${esc(displayName(chatPartner))} ${rankBadgeHTML(chatPartner)}</span><span class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</span></span></span>${settingsToggleBtn}</div>`;
+    talkBody = `<div class="chat-msgs v6-msgs" id="chatMsgs" style="font-family:${fontFam}">
         ${chatTalkHTML(chatPartner)}
       </div>`;
     talkFoot = `<div class="chat-inputbar">${(chatQuote && chatQuote.partner===chatPartner)? `<div class="quote-bar"><span class="qb-ic">↩️</span><span class="qb-tx"><b>${esc(chatQuote.name)}</b><br><span>${esc(chatQuote.text)}</span></span><button class="qb-x" id="quoteCancel" title="Zitat entfernen">✕</button></div>` : ''}<div class="chat-inputrow">
@@ -4173,26 +4316,23 @@ function renderChats(c){
         <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Konten.</span></span></div>
         <div class="cinfo-row"><span class="cinfo-ic">🎨</span><span><b>Chat-Design</b><br><span style="color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</span></span></div>
       </div>`;
-    // Unter dem Gespraech (1.7.0, Punkt 6): private Notizen,
-    // Angepinntes und Partner-Status – alles mit vorhandenen Daten.
+    // Unten links im Gespraech (1.8.0, Variante 6): Angepinntes und
+    // private Notizen als schwebende Karten – alles mit vorhandenen
+    // Daten. Der Partner-Status steht im Chip oben links und in der
+    // Einstellungs-Schublade.
     const myNotes = (uget('chatNotes', {}))[chatPartner] || '';
     const pinKeys = chatPinsFor(chatPartner);
     const pinMsgs = pMsgs.filter(mm=>pinKeys.includes(msgKey(mm)));
-    extrasHTML = `<div class="chat-extras">
+    extrasHTML = `<div class="v6-extras">
       <div class="extra-card">
-        <h4>📝 Private Notizen</h4>
+        <h4>📌 Angepinnt</h4>
+        ${pinMsgs.length? pinMsgs.map(mm=>`<button class="extra-pin" data-pinkey="${esc(msgKey(mm))}"><span class="ep-meta">${esc(mm.time||'')} · ${esc(displayName(mm.from))}</span><br>${esc(String(mm.text || '🎙️ Sprachnachricht').replace(/\s+/g, ' ').slice(0, 140))}</button>`).join('') : '<p class="extra-sub" style="margin-bottom:0">Noch nichts angepinnt. Per Rechtsklick auf eine Nachricht kannst du sie anpinnen – sie taucht dann hier auf.</p>'}
+      </div>
+      <div class="extra-card">
+        <h4>📝 Notizen zu diesem Chat</h4>
         <p class="extra-sub">Nur für dich – ${esc(displayName(chatPartner))} sieht diese Notizen nicht. Sie werden in deinen Einstellungen gespeichert und auf deine Geräte synchronisiert.</p>
-        <textarea class="inp notes-area" id="chatNotes" rows="5" placeholder="Notizen zu diesem Chat …">${esc(myNotes)}</textarea>
+        <textarea class="inp notes-area" id="chatNotes" rows="4" placeholder="Notizen zu diesem Chat …">${esc(myNotes)}</textarea>
         <div class="extra-state" id="chatNotesState"></div>
-      </div>
-      <div class="extra-card">
-        <h4>📌 Angepinnte Nachrichten</h4>
-        ${pinMsgs.length? pinMsgs.map(mm=>`<button class="extra-pin" data-pinkey="${esc(msgKey(mm))}"><span class="ep-meta">${esc(mm.time||'')} · ${esc(displayName(mm.from))}</span><br>${esc(String(mm.text || '🎙️ Sprachnachricht').replace(/\s+/g, ' ').slice(0, 140))}</button>`).join('') : '<p class="extra-sub">Noch nichts angepinnt. Per Rechtsklick auf eine Nachricht kannst du sie anpinnen – sie taucht dann hier auf.</p>'}
-      </div>
-      <div class="extra-card">
-        <h4>🟢 Partner-Status</h4>
-        <div style="display:flex;gap:12px;align-items:center"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><b>${esc(displayName(chatPartner))}</b> ${rankBadgeHTML(chatPartner)}<br><span style="font-size:13px">${statusLineHTML(chatPartner)}</span></div></div>
-        <p class="extra-sub" style="margin-top:10px;margin-bottom:0">💬 ${pMsgs.length} Nachrichten in diesem Chat · ${pUnread? pUnread + ' ungelesen' : 'alles gelesen'}${typingActive(chatPartner)? '<br><span style="color:var(--green)">✍️ schreibt gerade …</span>' : ''}</p>
       </div>
     </div>`;
   }
@@ -4200,16 +4340,14 @@ function renderChats(c){
   <h2 class="vt">💬 Chats</h2>
   <p class="vsub">${chatModeLine()}</p>
   <div style="margin:-6px 0 20px"><button class="btn small ghost" id="chatsRefresh">🔄 Chats aktualisieren</button></div>
-  <div class="chat-shell" id="chatStage">
-    <div class="chat-deck" id="chatDeck">${adminCard}${deckCards}</div>
-    <section class="chat-talk" id="cpTalk">
-      ${talkHead}
-      <div class="chat-settings-drawer" id="chatSettingsDrawer"${chatSettingsOpen? '' : ' hidden'}>${drawerHTML}</div>
-      ${talkBody}
-      ${talkFoot}
-    </section>
-  </div>
-  ${extrasHTML}`;
+  <div class="chat-v6" id="chatStage" style="background:${bg.css}">
+    ${talkHead}
+    <div class="v6-bubbles">${adminBubble}${bubbles}</div>
+    <div class="chat-settings-drawer v6-drawer" id="chatSettingsDrawer"${chatSettingsOpen? '' : ' hidden'}>${drawerHTML}</div>
+    ${talkBody}
+    ${extrasHTML}
+    <div class="v6-floatin">${talkFoot}</div>
+  </div>`;
   if(!panel){
     const msgs = uget('chats', {})[chatPartner]||[];
     const incomingCnt = msgs.filter(m=>m.from!==currentUser).length;
@@ -4239,10 +4377,12 @@ function renderChats(c){
     bEl.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'msg', chatPartner, bEl.dataset.mkey); });
   });
   const crBtn = c.querySelector('#chatsRefresh'); if(crBtn) crBtn.addEventListener('click', ()=>backendRefreshChats());
-  const stBtn = c.querySelector('#chatSettingsToggle'); if(stBtn) stBtn.addEventListener('click', ()=>{
+  const stBtn = c.querySelector('#chatSettingsToggle'); if(stBtn) stBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
     chatSettingsOpen = !chatSettingsOpen;
     const dr = c.querySelector('#chatSettingsDrawer'); if(dr) dr.hidden = !chatSettingsOpen;
-    stBtn.textContent = chatSettingsOpen ? '⚙️ Einstellungen schließen' : '⚙️ Einstellungen';
+    stBtn.classList.toggle('on', chatSettingsOpen);
+    stBtn.title = chatSettingsOpen ? 'Einstellungen schließen' : 'Chat-Einstellungen';
     if(!chatSettingsOpen){ const cm3 = $('#chatMsgs'); if(cm3) cm3.scrollTop = cm3.scrollHeight; }
   });
   const gdBtn = c.querySelector('#chatGoDesign'); if(gdBtn) gdBtn.addEventListener('click', ()=>go('settings-chats'));
@@ -4672,7 +4812,7 @@ function editProject(id){
    ===================================================================== */
 const SET_TABS = [
   ['allgemein','Allgemein'],['darstellung','Darstellung'],['chats','Chats'],['toene','Töne'],
-  ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['konto','Konto & Profil'],['geraete','Geräte'],['info','Info']
+  ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['serverstatus','Serverstatus'],['konto','Konto & Profil'],['geraete','Geräte'],['info','Info']
 ];
 let pendingSettings = null;
 function renderSettings(c, tab){
@@ -4703,6 +4843,7 @@ function renderSettings(c, tab){
     });
   }
   else if(tab==='updates') setUpdates(body, s);
+  else if(tab==='serverstatus') setServerstatus(body, s);
   else if(tab==='konto') setKonto(body, s);
   else if(tab==='geraete') setGeraete(body, s);
   else if(tab==='info') setInfo(body, s);
@@ -6367,6 +6508,109 @@ async function setUpdates(b, s){
        Fehler (z. B. „GitHub HTTP 403") zur Diagnose. */
     list.innerHTML = `<div class="card"><b>ℹ️ Releases gerade nicht ladbar</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">Alle Versionen (1.0.0 bis ${VERSION}) liegen als Release auf GitHub. Öffne sie direkt:</p><p style="font-size:12px;color:var(--muted);margin-top:4px">Fehler: ${esc((e && e.message) || 'Unbekannt')}</p><hr class="sep"><button class="btn small" onclick="window.open('https://github.com/bielrgb/BCF-Home/releases','_blank')">🔗 GitHub Releases öffnen</button></div>`;
   }
+}
+/* ---------- Einstellungen → Serverstatus (ab 1.8.0) ----------
+   Eigener Menüpunkt (Biels Wunsch): eine Liste wie bei
+   „Ersteller / Made by", die alles auflistet, was mit dem
+   Launcher verbunden ist und eine Verbindung braucht – jeweils
+   mit ECHTEM aktuellem Zustand. Jede Zeile kommt aus einer
+   vorhandenen echten Prüfung, nichts ist erfunden:
+   - Server: backend.ping() gegen Supabase (Auth-Settings, anon).
+   - Gmail je Adresse: refreshGmailStatus() → gmailAddrState()
+     (der Main-Prozess prüft jeden Token echt gegen Google).
+   - Updates: fetchReleases() gegen die GitHub-API – neueste
+     Version gegen die installierte verglichen.
+   - Wetter: loadWeather() → WEATHER.live (Open-Meteo, live).
+   - News: loadNews() → NEWS_ITEMS (RSS-Feeds, live).
+   Was nicht prüfbar ist (z. B. lokale Vorschau ohne Main-
+   Prozess), wird ehrlich so benannt – keine Fake-Status. */
+function setServerstatus(b, s){
+  const addrList = mailAddresses().filter(e=>e && e.addr);
+  const gmailRows = addrList.length
+    ? addrList.map((e,i)=>`<div class="rowline"><span>📧 Gmail · ${esc(e.addr)}</span><span class="ss-state" id="ssGmail${i}">⏳ prüft …</span></div>`).join('')
+    : '<div class="rowline"><span>📧 Gmail</span><span class="ss-state"><span class="ampel"></span>Keine E-Mail-Adresse hinterlegt</span></div>';
+  b.innerHTML = `<h3>🖥️ Serverstatus</h3>
+  <p style="font-size:13.5px;color:var(--muted);line-height:1.6">Alles, was mit dem Launcher verbunden ist und eine Verbindung braucht – mit dem echten Zustand von gerade eben. Geprüft wird wirklich: Server-Ping, Gmail-Token bei Google, neueste Version auf GitHub, Live-Wetter und Live-News.</p>
+  <div class="rowline"><span>🖥️ Server (Supabase)</span><span class="ss-state" id="ssServer">⏳ prüft …</span></div>
+  ${gmailRows}
+  <div class="rowline"><span>⬇️ Updates (GitHub)</span><span class="ss-state" id="ssUpdate">⏳ prüft …</span></div>
+  <div class="rowline"><span>🌦️ Wetter (Open-Meteo)</span><span class="ss-state" id="ssWeather">⏳ prüft …</span></div>
+  <div class="rowline"><span>📰 News (RSS-Feeds)</span><span class="ss-state" id="ssNews">⏳ prüft …</span></div>
+  <div style="display:flex;gap:9px;align-items:center;margin-top:14px;flex-wrap:wrap"><button class="btn" id="ssRefresh">🔄 Aktualisieren</button><span id="ssWhen" style="font-size:12.5px;color:var(--muted)"></span></div>`;
+  const rb = b.querySelector('#ssRefresh');
+  if(rb) rb.addEventListener('click', ()=>runServerChecks(b));
+  runServerChecks(b);
+}
+function ssSet(b, id, cls, text){
+  const el = b.querySelector('#' + id); if(!el) return;
+  el.innerHTML = '<span class="ampel ' + cls + '"></span>' + esc(text);
+}
+async function runServerChecks(b){
+  // 1) Server (Supabase) – echter Ping über den Main-Prozess.
+  const api = BAPI();
+  if(!api || !api.ping){
+    ssSet(b, 'ssServer', 'muted', 'Keine Prüfung möglich (lokale Vorschau)');
+  } else {
+    try{
+      const r = await api.ping();
+      if(r && r.ok) ssSet(b, 'ssServer', 'ok', 'Verbunden · antwortet in ' + (r.ms || 0) + ' ms');
+      else ssSet(b, 'ssServer', 'err', 'Nicht erreichbar' + (r && r.error ? ' – ' + r.error : ''));
+    }catch(e){ ssSet(b, 'ssServer', 'err', 'Nicht erreichbar – ' + ((e && e.message) || 'Fehler')); }
+  }
+  // 2) Gmail je hinterlegter Adresse – echte Token-Prüfung.
+  const addrList = mailAddresses().filter(e=>e && e.addr);
+  if(addrList.length){
+    if(!GAPI_MAIL()){
+      addrList.forEach((e,i)=>ssSet(b, 'ssGmail' + i, 'muted', 'Keine Prüfung möglich (lokale Vorschau)'));
+    } else {
+      await refreshGmailStatus();
+      const labels = {
+        connected: ['ok', 'Verbunden ✅'],
+        unreachable: ['err', 'Token vorhanden, Google gerade nicht erreichbar'],
+        expired: ['err', 'Token abgelaufen – bitte neu verbinden'],
+        mismatch: ['err', 'Token gehört zu einer anderen Adresse'],
+        none: ['muted', 'Nicht verbunden'],
+        notconfigured: ['muted', 'Gmail nicht eingerichtet (keine Client-ID)'],
+        noaddr: ['muted', 'Keine Adresse']
+      };
+      addrList.forEach((e,i)=>{
+        const st = gmailAddrState(e.addr);
+        const L = labels[st] || ['muted', String(st)];
+        ssSet(b, 'ssGmail' + i, L[0], L[1]);
+      });
+    }
+  }
+  // 3) Update-Stand – neueste Version echt von GitHub.
+  try{
+    const rels = await fetchReleases();
+    if(updateReadyVersion){
+      ssSet(b, 'ssUpdate', 'ok', 'Update ' + updateReadyVersion + ' heruntergeladen – Neustart steht aus');
+    } else if(rels && rels.length){
+      const latest = rels[0].version;
+      const pa = String(latest).split('.').map(Number), pb = String(VERSION).split('.').map(Number);
+      let cmp = 0; for(let i = 0; i < 3; i++){ if((pa[i]||0) !== (pb[i]||0)){ cmp = (pa[i]||0) - (pb[i]||0); break; } }
+      if(cmp > 0) ssSet(b, 'ssUpdate', 'ok', 'Update verfügbar: ' + latest + ' (installiert: ' + VERSION + ')');
+      else if(cmp === 0) ssSet(b, 'ssUpdate', 'ok', 'Aktuellste Version installiert (' + VERSION + ')');
+      else ssSet(b, 'ssUpdate', 'ok', 'Installiert: ' + VERSION + ' · neueste auf GitHub: ' + latest);
+    } else {
+      ssSet(b, 'ssUpdate', 'muted', 'Keine Releases auf GitHub gefunden');
+    }
+  }catch(e){ ssSet(b, 'ssUpdate', 'err', 'Prüfung fehlgeschlagen – ' + ((e && e.message) || 'GitHub nicht erreichbar')); }
+  // 4) Wetter-Dienst – echter Live-Abruf (Open-Meteo).
+  try{
+    await loadWeather(false);
+    if(WEATHER && WEATHER.live) ssSet(b, 'ssWeather', 'ok', 'Live verbunden · ' + WEATHER.temp + '° in Parsberg · Stand ' + WEATHER.stand);
+    else ssSet(b, 'ssWeather', 'err', 'Kein Live-Abruf möglich – es werden Ersatzwerte gezeigt');
+  }catch(e){ ssSet(b, 'ssWeather', 'err', 'Prüfung fehlgeschlagen'); }
+  // 5) News-Feed – echter Live-Abruf (RSS über rss2json).
+  try{
+    await loadNews();
+    const real = (NEWS_ITEMS || []).filter(it=>it && it.link);
+    if(real.length) ssSet(b, 'ssNews', 'ok', 'Live verbunden · ' + real.length + ' Meldungen geladen');
+    else ssSet(b, 'ssNews', 'err', 'Konnten gerade nicht live geladen werden');
+  }catch(e){ ssSet(b, 'ssNews', 'err', 'Prüfung fehlgeschlagen'); }
+  const w = b.querySelector('#ssWhen');
+  if(w) w.textContent = 'Zuletzt geprüft: ' + new Date().toLocaleTimeString('de-DE');
 }
 function setKonto(b, s){
   const cfg = acctCfg(currentUser);
