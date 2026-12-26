@@ -1,10 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-// Sichere Brücke für das Update-Fenster (update.html)
+// Sichere Brücke für das Update-Fenster (update.html): nur Status
+// empfangen. Das Fenster ist ein reines Info-Fenster – Updates laufen
+// vollautomatisch, es gibt keine Knöpfe mehr.
 contextBridge.exposeInMainWorld('updateAPI', {
-  onStatus: (callback) => ipcRenderer.on('update-status', (_event, data) => callback(data)),
-  download: () => ipcRenderer.send('update-download'),
-  later: () => ipcRenderer.send('update-later')
+  onStatus: (callback) => ipcRenderer.on('update-status', (_event, data) => callback(data))
 });
 
 // Sichere Brücke für die Hauptoberfläche (app/index.html):

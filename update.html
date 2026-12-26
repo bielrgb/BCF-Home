@@ -50,42 +50,31 @@
   }
   h1 { font-size: 19px; margin: 10px 0 6px; }
   p { font-size: 14px; line-height: 1.5; color: var(--text); }
+  .muted { color: var(--muted); font-size: 13px; }
   .sep { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
-  .row { display: flex; justify-content: space-between; font-size: 13px; }
+  .row { display: flex; justify-content: space-between; font-size: 13px; margin: 3px 0; }
   .row span:first-child { color: var(--muted); }
   .row span:last-child { font-weight: 600; }
   .progress {
-    height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden;
-    margin: 12px 0 2px; display: none;
+    height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden;
+    margin: 12px 0 6px;
   }
   .progress > div { height: 100%; width: 0%; background: var(--accent); transition: width .2s; }
-  .buttons { display: flex; gap: 10px; margin-top: 14px; }
-  button {
-    flex: 1; border: 0; border-radius: 10px; padding: 11px 10px;
-    font-size: 14px; font-weight: 600; cursor: pointer;
-    font-family: var(--font);
-  }
-  .primary { background: var(--accent); color: var(--accent-text); }
-  .primary:hover { filter: brightness(1.1); }
-  .primary:disabled { opacity: .65; cursor: default; }
-  .ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
-  .ghost:hover { background: var(--surface2); }
+  .percent { font-size: 13px; font-weight: 600; text-align: right; }
 </style>
 </head>
 <body>
   <div class="card">
-    <span class="badge">⬇️ Update</span>
-    <h1 id="title">🚀 Neue Version verfügbar</h1>
-    <p id="text">Es gibt eine neue Version von BCF-Home.<br>Du kannst nur updaten oder später wählen.</p>
+    <span class="badge">⬆️ Update</span>
+    <h1 id="title">⬆️ Neues Update wird installiert</h1>
+    <p id="text">Das Update lädt von selbst herunter und installiert sich.<br>Du musst nichts drücken.</p>
     <hr class="sep">
     <div class="row"><span>📦 Neue Version</span><span id="version">–</span></div>
     <div class="row"><span>🔗 Quelle</span><span>GitHub Releases</span></div>
-    <div class="progress" id="progressWrap"><div id="progressBar"></div></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="percent" id="percent">0 %</div>
     <hr class="sep">
-    <div class="buttons">
-      <button class="primary" id="btnPrimary" disabled>⬇️ Update (5)</button>
-      <button class="ghost" id="btnLater">⏰ Später</button>
-    </div>
+    <p id="foot">🔄 Die App startet gleich von selbst neu.<br><span class="muted">Danach ist direkt die neue Version drin.</span></p>
   </div>
 <script>
   // Aktives Thema der Haupt-App übernehmen (Farben + Schrift kommen als
@@ -102,57 +91,28 @@
   const title = document.getElementById('title');
   const text = document.getElementById('text');
   const versionEl = document.getElementById('version');
-  const progressWrap = document.getElementById('progressWrap');
   const progressBar = document.getElementById('progressBar');
-  const btnPrimary = document.getElementById('btnPrimary');
-  const btnLater = document.getElementById('btnLater');
-  let mode = 'available';
+  const percentEl = document.getElementById('percent');
+  const foot = document.getElementById('foot');
 
-  // 5-Sekunden-Timer: Der „Update"-Button ist beim Erscheinen deaktiviert
-  // und zählt sichtbar von (5) bis (1) herunter. Erst danach ist er aktiv.
-  // „Später" ist sofort drückbar.
-  let remain = 5;
-  btnPrimary.disabled = true;
-  btnPrimary.textContent = '⬇️ Update (' + remain + ')';
-  const cdTimer = setInterval(() => {
-    if (mode !== 'available') { clearInterval(cdTimer); return; }
-    remain--;
-    if (remain <= 0) {
-      clearInterval(cdTimer);
-      btnPrimary.disabled = false;
-      btnPrimary.textContent = '⬇️ Update';
-    } else {
-      btnPrimary.textContent = '⬇️ Update (' + remain + ')';
-    }
-  }, 1000);
-
+  // Reines Info-Fenster: keine Knöpfe, kein Timer. main.js meldet nur den
+  // Stand (Download-Fortschritt per IPC), Installation und Neustart
+  // passieren vollautomatisch.
   window.updateAPI.onStatus((data) => {
     if (data.version) versionEl.textContent = 'Version ' + data.version;
     if (data.state === 'downloading') {
-      mode = 'downloading';
-      clearInterval(cdTimer);
-      title.textContent = '⬇️ Update wird geladen …';
-      text.textContent = 'Bitte kurz warten, der Download läuft.';
-      progressWrap.style.display = 'block';
-      progressBar.style.width = (data.percent || 0) + '%';
-      btnPrimary.disabled = true;
-      btnPrimary.textContent = (data.percent || 0) + ' %';
-      btnLater.disabled = true;
+      const p = data.percent || 0;
+      progressBar.style.width = p + '%';
+      percentEl.textContent = p + ' %';
     }
     if (data.state === 'downloaded') {
-      mode = 'downloaded';
-      title.textContent = '✅ Update ist bereit';
-      text.textContent = 'BCF-Home startet jetzt einmal neu und installiert das Update.';
+      title.textContent = '✅ Update ist geladen';
+      text.textContent = 'Die Installation läuft still im Hintergrund.';
       progressBar.style.width = '100%';
-      btnPrimary.textContent = 'Wird installiert …';
-      btnPrimary.disabled = true;
+      percentEl.textContent = '100 %';
+      foot.innerHTML = '🔄 Die App startet jetzt von selbst neu.<br><span class="muted">Gleich geht es mit der neuen Version weiter.</span>';
     }
   });
-
-  btnPrimary.addEventListener('click', () => {
-    if (mode === 'available') window.updateAPI.download();
-  });
-  btnLater.addEventListener('click', () => window.updateAPI.later());
 </script>
 </body>
 </html>
