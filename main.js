@@ -177,7 +177,7 @@ function createMainWindow() {
     height: 800,
     minWidth: 960,
     minHeight: 600,
-    backgroundColor: '#171310',
+    backgroundColor: '#04060c',
     autoHideMenuBar: true,
     icon: appIcon(),
     title: 'BCF-Home',
@@ -260,7 +260,7 @@ function openUpdateWindow(version, ready) {
     minimizable: false,
     closable: false, // während des Downloads kein X – danach wird es freigegeben (siehe update-downloaded)
     alwaysOnTop: true,
-    backgroundColor: '#171310',
+    backgroundColor: '#04060c',
     autoHideMenuBar: true,
     parent: mainWindow,
     modal: true, // blockiert das Hauptfenster, egal was der Nutzer gerade tut
