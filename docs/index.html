@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BCF-Home – Download</title>
+<link rel="icon" type="image/png" href="logo.png">
 <meta name="description" content="BCF-Home: News, Wetter, E-Mails, Chats und Projekte – alles an einem Ort. Hier lädst du immer die neueste Version herunter.">
 <style>
   :root{
@@ -30,14 +31,9 @@
 
   header{display:flex;align-items:center;gap:16px;padding:10px 0 8px}
   .logo{
-    width:64px;height:64px;border-radius:18px;flex:0 0 auto;
-    background:linear-gradient(160deg,#2c2c33,#1b1b20);
-    border:1px solid var(--border);
-    display:flex;align-items:center;justify-content:center;
-    font-weight:800;font-size:24px;letter-spacing:1px;color:#fff;
-    box-shadow:0 8px 24px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,122,26,.85), inset 0 -2px 0 rgba(255,122,26,.85);
+    width:64px;height:64px;border-radius:18px;flex:0 0 auto;display:block;object-fit:cover;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);
   }
-  .logo .dot{color:var(--accent)}
   header .brand{font-size:15px;color:var(--muted)}
   header .brand strong{display:block;font-size:22px;color:var(--text);letter-spacing:.3px}
 
@@ -109,13 +105,13 @@
 <div class="wrap">
 
   <header>
-    <div class="logo">BCF<span class="dot">.</span></div>
-    <div class="brand"><strong>BCF-Home</strong>Dein Launcher für Windows</div>
+    <img class="logo" src="logo.png" alt="BCF-Home Logo">
+    <div class="brand"><strong>BCF-Home</strong>Deine App für Windows</div>
   </header>
 
   <section class="hero">
     <h1>🏠 Alles an einem Ort.<br><span class="accent">BCF-Home</span> herunterladen</h1>
-    <p class="lead">News, Wetter, E-Mails, Chats und Projekte – übersichtlich in einem Launcher. Ein Klick, und du hast immer die aktuellste Version auf deinem PC.</p>
+    <p class="lead">News, Wetter, E-Mails, Chats und Projekte – übersichtlich in einer App. Ein Klick, und du hast immer die aktuellste Version auf deinem PC.</p>
 
     <div class="dl">
       <a class="btn" id="downloadBtn" href="https://github.com/bielrgb/BCF-Home/releases/latest" rel="noopener">
@@ -131,11 +127,11 @@
   <h2 class="section">✨ Das kann BCF-Home</h2>
   <div class="grid">
     <div class="card"><div class="ico">📰</div><h3>News auf einen Blick</h3><p>Die neuesten Nachrichten laufen oben durch – antippen und direkt den Artikel lesen.</p></div>
-    <div class="card"><div class="ico">🌦️</div><h3>Wetter immer dabei</h3><p>Aktuelles Wetter mit Stundenverlauf und 7-Tage-Vorschau, direkt im Launcher.</p></div>
+    <div class="card"><div class="ico">🌦️</div><h3>Wetter immer dabei</h3><p>Aktuelles Wetter mit Stundenverlauf und 7-Tage-Vorschau, direkt in BCF-Home.</p></div>
     <div class="card"><div class="ico">✉️</div><h3>E-Mails lesen & sortieren</h3><p>Posteingang, Labels und Ordner übersichtlich an einem Ort – mit „Das Wichtigste" zu jeder Mail.</p></div>
     <div class="card"><div class="ico">💬</div><h3>Chats mit Status</h3><p>Schreiben, Online-Anzeige und zuletzt online – wie man es von WhatsApp kennt.</p></div>
     <div class="card"><div class="ico">📁</div><h3>Projekte im Blick</h3><p>Eigene Projekte mit Status und Verlauf, alles sauber sortiert.</p></div>
-    <div class="card"><div class="ico">🎨</div><h3>Dein Design</h3><p>Viele Themen, Schriften und Effekte – jeder stellt sich den Launcher so ein, wie er ihm gefällt.</p></div>
+    <div class="card"><div class="ico">🎨</div><h3>Dein Design</h3><p>Viele Themen, Schriften und Effekte – jeder stellt sich BCF-Home so ein, wie es ihm gefällt.</p></div>
   </div>
 
   <h2 class="section">🚀 So einfach geht's</h2>
