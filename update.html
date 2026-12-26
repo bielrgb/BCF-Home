@@ -112,6 +112,32 @@
     flex: none; width: 62px; text-align: right;
     font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
   }
+  /* Button-Zone (ab 1.1.7) – EIGENE feste Zone über der Fußbox. Die
+     Höhe ist IMMER reserviert (auch wenn gerade kein Button sichtbar
+     ist), damit beim Zustandswechsel nichts springt. Buttons werden
+     per [hidden] ein-/ausgeblendet, die Zone selbst ändert nie ihre
+     Größe. */
+  .actions {
+    flex: none; height: 42px; margin-top: 14px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .actions [hidden] { display: none !important; }
+  .btn-restart, .btn-close {
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    height: 42px; padding: 0 20px; border-radius: 11px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-restart {
+    background: var(--accent); color: var(--accent-text);
+    border: 2px solid var(--accent); flex: 1 1 auto;
+  }
+  .btn-close {
+    background: var(--surface2); color: var(--text);
+    border: 1px solid var(--border); flex: none;
+  }
+  .btn-restart:focus-visible, .btn-close:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
   /* Fußbox – hängt unten, feste Mindesthöhe */
   .foot {
     margin-top: auto; flex: none;
@@ -151,7 +177,12 @@
       </div>
     </div>
 
-    <div class="foot" id="foot">🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Wenn der Download fertig ist, erscheint unten links in der App der orange Button „🔄 Jetzt neu starten". Erst damit wird installiert – damit du z. B. eine E-Mail in Ruhe fertig schreiben kannst.</span></div>
+    <div class="actions">
+      <button class="btn-restart" id="btnRestart" hidden>🔄 Jetzt neu starten</button>
+      <button class="btn-close" id="btnClose" hidden>OK</button>
+    </div>
+
+    <div class="foot" id="foot">🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Wenn der Download fertig ist, erscheint hier der orange Button „🔄 Jetzt neu starten" (und unten links in der App). Erst damit wird installiert – damit du z. B. eine E-Mail in Ruhe fertig schreiben kannst.</span></div>
   </div>
 <script>
   // Aktives Thema der Haupt-App vollständig übernehmen: main.js gibt alle
@@ -199,36 +230,68 @@
     if (statusLine.textContent !== s) statusLine.textContent = s;
   }
 
-  // Reines Info-Fenster – Ablauf exakt wie seit 1.0.12: Der Download läuft
-  // automatisch, es gibt hier KEINE Knöpfe und KEINEN Auto-Neustart.
-  // Installiert wird erst, wenn der Nutzer in der Haupt-App unten links
-  // auf „🔄 Jetzt neu starten" klickt. Nach dem Download darf dieses
-  // Fenster geschlossen werden (main.js gibt es dann frei).
+  // Ablauf wie seit 1.0.12: Der Download läuft automatisch, es gibt
+  // KEINEN Auto-Neustart. Neu ab 1.1.7 (Biels Wunsch): Sobald das Update
+  // bereit ist, steht der orange Button „🔄 Jetzt neu starten" DIREKT
+  // HIER im Fenster – er löst denselben Installations-Pfad aus wie der
+  // Button unten links in der Haupt-App (beide schicken 'install-update'
+  // an den Main-Prozess). Für Fehler/Info gibt es einen OK-Button zum
+  // Schließen. Das Fenster schließt sich im Bereit-Zustand NIE von
+  // selbst; nur im Fehler-Zustand darf main.js es nach 45 s schließen.
+  const btnRestart = document.getElementById('btnRestart');
+  const btnClose = document.getElementById('btnClose');
+  let winState = 'downloading';
+  function ulog(msg) { try { if (window.updateAPI && window.updateAPI.log) window.updateAPI.log(msg); } catch (e) {} }
+  function showButtons(restart, close, closeLabel) {
+    btnRestart.hidden = !restart;
+    btnClose.hidden = !close;
+    if (closeLabel) btnClose.textContent = closeLabel;
+  }
+  btnRestart.addEventListener('click', () => {
+    ulog('Update-Fenster: Button „Jetzt neu starten" IM FENSTER geklickt – Installation startet');
+    btnRestart.disabled = true;
+    btnRestart.textContent = '🔄 Wird installiert …';
+    if (window.updateAPI && window.updateAPI.install) window.updateAPI.install();
+  });
+  btnClose.addEventListener('click', () => {
+    ulog('Update-Fenster: Schließen-Button geklickt (Zustand: ' + winState + ')');
+    if (window.updateAPI && window.updateAPI.closeWindow) window.updateAPI.closeWindow();
+  });
+
   window.updateAPI.onStatus((data) => {
     if (data.version) {
       versionEl.textContent = 'Version ' + data.version;
       verHead.textContent = 'Version ' + data.version;
     }
     if (data.state === 'available') {
+      winState = 'downloading';
+      showButtons(false, false);
       setStatus('⬇️ Download startet …');
     }
     if (data.state === 'downloading') {
+      winState = 'downloading';
+      showButtons(false, false);
       queueProgress(data.percent || 0);
       setStatus('⬇️ Download läuft …');
     }
     if (data.state === 'downloaded') {
+      winState = 'downloaded';
       title.textContent = '✅ Update ist geladen';
-      text.innerHTML = 'Alles heruntergeladen. Starte den Launcher neu, wann es dir passt –<br>unten links in der App wartet der Button „🔄 Jetzt neu starten".';
+      text.innerHTML = 'Alles heruntergeladen. Starte den Launcher neu, wann es dir passt –<br>der orange Button hier im Fenster (oder unten links in der App) installiert das Update.';
       queueProgress(100);
       setStatus('✅ Fertig heruntergeladen');
       stateBadge.textContent = '✅ Bereit';
       stateBadge.className = 'badge badge-done';
-      foot.innerHTML = '🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Du kannst dieses Fenster jetzt schließen. Installiert wird erst per Button in der App – nichts geht verloren.</span>';
+      showButtons(true, true, 'Später');
+      ulog('Update-Fenster: Neustart-Button angezeigt (Zustand: bereit) – Fenster bleibt offen, kein Auto-Schließen');
+      foot.innerHTML = '🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Dieses Fenster bleibt offen, bis du klickst. „Später" schließt es nur – installiert wird erst per Neustart-Button, hier oder unten links in der App. Nichts geht verloren.</span>';
     }
     if (data.state === 'error') {
-      // Ehrliche Fehleranzeige (1.1.6): kein stilles Hängen. Das Fenster
-      // darf danach geschlossen werden (main.js gibt es frei), die App
-      // selbst läuft normal weiter, es gibt KEINEN Auto-Neustart.
+      // Ehrliche Fehleranzeige (1.1.6): kein stilles Hängen. Neu ab
+      // 1.1.7: OK-Button zum Schließen; ohne Klick schließt main.js das
+      // Fenster nach 45 s von selbst. Die App läuft normal weiter, es
+      // gibt KEINEN Auto-Neustart.
+      winState = 'error';
       title.textContent = '⚠️ Update konnte nicht laden';
       const msg = String(data.message || 'Unbekannter Fehler');
       text.innerHTML = 'Beim Herunterladen ist etwas schiefgegangen.<br><span class="muted">' +
@@ -236,7 +299,9 @@
       setStatus('⚠️ Download fehlgeschlagen');
       stateBadge.textContent = '⚠️ Fehler';
       stateBadge.className = 'badge badge-error';
-      foot.innerHTML = '🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Du kannst dieses Fenster jetzt schließen. Die App läuft normal weiter – beim nächsten Start wird das Update erneut versucht.</span>';
+      showButtons(false, true, 'OK');
+      ulog('Update-Fenster: OK-Button angezeigt (Zustand: Fehler) – Auto-Schließen nach 45 s, falls nicht geklickt wird');
+      foot.innerHTML = '🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Drücke auf OK, um das Fenster zu schließen – sonst schließt es sich nach kurzer Zeit von selbst. Die App läuft normal weiter, beim nächsten Start wird das Update erneut versucht.</span>';
     }
   });
 </script>

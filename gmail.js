@@ -230,6 +230,32 @@ async function revokeToken(client, token) {
   } catch (e) { return false; }
 }
 
+/* ------------- Token-Zustand klassifizieren (ab 1.1.7) -------------
+   EINE Wahrheitsquelle für den Verbindungsstatus einer Adresse: Der
+   Main-Prozess prüft den gespeicherten Refresh-Token echt gegen Google
+   (Erneuerung + Profil-Abgleich) und ordnet das Ergebnis hiermit in
+   genau einen Zustand ein:
+   - 'none'        kein Token gespeichert
+   - 'connected'   Token erneuert, Profil-Adresse stimmt überein
+   - 'expired'     Google hat die Erneuerung ABGELEHNT (Token ungültig/
+                   widerrufen) – gilt überall als NICHT verbunden
+   - 'unreachable' Google war nicht erreichbar (kein Netz) – die
+                   Gültigkeit ist unbekannt; der vorhandene Token gilt
+                   weiter als verbunden (Offline-Schutz), ein Abruf
+                   meldet seinen Fehler dann ehrlich selbst
+   - 'mismatch'    Token gehört zu einer ANDEREN Google-Adresse
+   Reine Funktion ohne I/O – wird vom Logik-Test direkt geprüft. */
+function classifyTokenCheck(o) {
+  o = o || {};
+  if (!o.hasToken) return 'none';
+  if (o.networkFail) return 'unreachable';
+  if (o.refreshError) return 'expired';
+  const prof = String(o.profileEmail || '').toLowerCase();
+  const addr = String(o.addr || '').toLowerCase();
+  if (prof && addr && prof !== addr) return 'mismatch';
+  return 'connected';
+}
+
 /* ---------------- Nachrichten in die App-Form bringen ---------------- */
 
 function headerValue(headers, name) {
@@ -341,7 +367,7 @@ function mapBody(full) {
 
 module.exports = {
   PERIODS, periodDays, periodLabel, buildQuery, buildAuthUrl,
-  GmailClient, GmailError, exchangeCode, refreshAccessToken, revokeToken,
+  GmailClient, GmailError, exchangeCode, refreshAccessToken, revokeToken, classifyTokenCheck,
   headerValue, parseSender, decodeBase64Url, extractBody, htmlToText,
   mapMessage, mapBody, SCOPES
 };

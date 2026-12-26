@@ -1,10 +1,17 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-// Sichere Brücke für das Update-Fenster (update.html): nur Status
-// empfangen. Das Fenster ist ein reines Info-Fenster – der Download läuft
-// automatisch, installiert wird erst per Button in der Hauptoberfläche.
+// Sichere Brücke für das Update-Fenster (update.html): Status
+// empfangen plus (ab 1.1.7) zwei Buttons direkt im Fenster:
+// - install() schickt EXAKT denselben Kanal ('install-update') wie der
+//   Button „🔄 Jetzt neu starten" unten links in der Hauptoberfläche –
+//   ein einziger Installations-Pfad im Main-Prozess, kein zweiter Weg.
+// - closeWindow() schickt 'update-window-close' (OK-/Später-Button).
+// - log() schreibt ins Diagnose-Log (Button-Anzeige/Klicks).
 contextBridge.exposeInMainWorld('updateAPI', {
-  onStatus: (callback) => ipcRenderer.on('update-status', (_event, data) => callback(data))
+  onStatus: (callback) => ipcRenderer.on('update-status', (_event, data) => callback(data)),
+  install: () => ipcRenderer.send('install-update'),
+  closeWindow: () => ipcRenderer.send('update-window-close'),
+  log: (msg) => ipcRenderer.send('diag:log', String(msg == null ? '' : msg).slice(0, 300))
 });
 
 // Sichere Brücke für die Hauptoberfläche (app/index.html) und das

@@ -112,6 +112,36 @@ autoUpdater.autoInstallOnAppQuit = true;
 let mainWindow = null;
 let updateWindow = null;
 let updateWindowAllowedToClose = false;
+/* Update-Fenster-Zustand + Auto-Schließen (ab 1.1.7, Biels Wunsch):
+   Das Fenster bleibt länger offen. Automatisch schließen darf es sich
+   FRÜHESTENS nach 45 s und NUR im Fehler-/Info-Zustand – nie während
+   des Downloads und nie, wenn ein Neustart bereitsteht (dann bleibt
+   der orange Neustart-Button im Fenster bedienbar, bis der Nutzer
+   klickt oder selbst schließt). updateAutoCloseDelay ist eine reine
+   Funktion und wird vom Logik-Test direkt geprüft. */
+let updateWinState = 'idle'; // 'downloading' | 'downloaded' | 'error'
+let updateAutoCloseTimer = null;
+const UPDATE_AUTOCLOSE_MS = 45 * 1000;
+function updateAutoCloseDelay(state) {
+  return state === 'error' ? UPDATE_AUTOCLOSE_MS : 0;
+}
+function clearUpdateAutoClose() {
+  if (updateAutoCloseTimer) { clearTimeout(updateAutoCloseTimer); updateAutoCloseTimer = null; }
+}
+function scheduleUpdateAutoClose(reason) {
+  clearUpdateAutoClose();
+  const delay = updateAutoCloseDelay(updateWinState);
+  if (!delay) return; // In diesem Zustand schließt das Fenster NIE von selbst.
+  diagLog('UPDATE', 'Auto-Schließen des Update-Fensters in ' + Math.round(delay / 1000) + ' s geplant (Grund: ' + reason + ')');
+  updateAutoCloseTimer = setTimeout(() => {
+    updateAutoCloseTimer = null;
+    if (updateWindow && !updateWindow.isDestroyed()) {
+      diagLog('UPDATE', 'Update-Fenster automatisch geschlossen (Grund: ' + reason + ')');
+      updateWindowAllowedToClose = true;
+      updateWindow.close();
+    }
+  }, delay);
+}
 // Aktuell aktives Design der Hauptoberfläche (Farben + Schrift), wird von
 // der UI per IPC gemeldet und ans Update-Fenster übergeben, damit es im
 // gleichen Thema erscheint. Ohne Meldung gilt in update.html „Kohle".
@@ -144,11 +174,12 @@ function createMainWindow() {
 
 // --- Update-Fenster: Position (Fix 1.1.6) --------------------------------
 // Zielgröße des Info-Fensters. Die Höhe passt zum kompletten Inhalt von
-// update.html (Kopf, Titel, Text, Info-Zeilen, Fortschritt, Fußbox) –
-// das alte Fenster war mit 480×360 deutlich zu klein, der Inhalt wurde
-// oben/unten abgeschnitten („Fenster schaut oben weg").
+// update.html (Kopf, Titel, Text, Info-Zeilen, Fortschritt, Button-Zone,
+// Fußbox) – das alte Fenster war mit 480×360 deutlich zu klein, der
+// Inhalt wurde oben/unten abgeschnitten („Fenster schaut oben weg").
+// 1.1.7: + Button-Zone (Neustart-/OK-Button direkt im Fenster).
 const UPDATE_WIN_W = 500;
-const UPDATE_WIN_H = 620;
+const UPDATE_WIN_H = 700;
 
 // Berechnet Position + Größe so, dass das Fenster IMMER vollständig im
 // sichtbaren Arbeitsbereich liegt und sauber zentriert ist:
@@ -180,6 +211,8 @@ function openUpdateWindow(version) {
     return;
   }
   updateWindowAllowedToClose = false;
+  updateWinState = 'downloading';
+  clearUpdateAutoClose();
   const bounds = computeUpdateWindowBounds();
   updateWindow = new BrowserWindow({
     x: bounds.x,
@@ -228,6 +261,8 @@ function openUpdateWindow(version) {
   });
   updateWindow.on('closed', () => {
     updateWindow = null;
+    updateWinState = 'idle';
+    clearUpdateAutoClose();
   });
 }
 
@@ -279,19 +314,17 @@ autoUpdater.on('update-downloaded', (info) => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('update-ready', { version: info.version });
   }
-  // Info-Fenster: Ab jetzt darf der Nutzer es schließen, und es schließt
-  // sich nach kurzer Zeit (8 Sekunden) von selbst. Der Neustart-Button in
-  // der App bleibt als Aufforderung stehen.
+  // Info-Fenster (Regel ab 1.1.7, Biels Wunsch): Es schließt sich NICHT
+  // mehr von selbst. Im Fenster erscheint der orange Button „🔄 Jetzt
+  // neu starten" (gleicher Installations-Pfad wie der Button unten
+  // links in der App) plus ein Schließen-Button. Das Fenster bleibt
+  // offen und bedienbar, bis der Nutzer klickt oder es selbst schließt.
+  updateWinState = 'downloaded';
+  clearUpdateAutoClose();
   if (updateWindow && !updateWindow.isDestroyed()) {
     updateWindowAllowedToClose = true;
     updateWindow.setClosable(true);
-    const win = updateWindow;
-    setTimeout(() => {
-      if (win && !win.isDestroyed()) {
-        updateWindowAllowedToClose = true;
-        win.close();
-      }
-    }, 8000);
+    diagLog('UPDATE', 'Neustart-Button im Update-Fenster angezeigt – Fenster bleibt offen, bis der Nutzer klickt oder selbst schließt (kein Auto-Schließen)');
   }
 });
 
@@ -304,7 +337,26 @@ autoUpdater.on('update-downloaded', (info) => {
 ipcMain.on('install-update', () => {
   diagLog('UPDATE', '„Jetzt neu starten" geklickt – Update wird installiert');
   updateWindowAllowedToClose = true;
+  clearUpdateAutoClose();
   autoUpdater.quitAndInstall(true, true);
+});
+
+/* Schließen-Button im Update-Fenster selbst (ab 1.1.7): Der OK-/
+   „Später"-Button in update.html schickt diesen Kanal. Das Schließen
+   ist nur in Zuständen erlaubt, in denen das Fenster ohnehin
+   freigegeben ist (bereit/Fehler) – während des Downloads bleibt es
+   gesperrt, damit niemand den laufenden Download wegklickt. */
+ipcMain.on('update-window-close', () => {
+  diagLog('UPDATE', 'Update-Fenster per Button im Fenster geschlossen (Zustand: ' + updateWinState + ')');
+  if (updateWindow && !updateWindow.isDestroyed()) {
+    if (updateWinState === 'downloading') {
+      diagLog('UPDATE', 'Schließen während des Downloads ignoriert – Fenster bleibt offen');
+      return;
+    }
+    updateWindowAllowedToClose = true;
+    clearUpdateAutoClose();
+    updateWindow.close();
+  }
 });
 
 autoUpdater.on('error', (err) => {
@@ -320,6 +372,12 @@ autoUpdater.on('error', (err) => {
     sendUpdateStatus({ state: 'error', message: String(msg || 'Unbekannter Fehler') });
     updateWindowAllowedToClose = true;
     updateWindow.setClosable(true);
+    // Fehler-Zustand (ab 1.1.7): Im Fenster steht ein OK-Button zum
+    // Schließen. Zusätzlich darf sich das Fenster hier – als einzigem
+    // Zustand – nach 45 s von selbst schließen (kein Klick nötig).
+    updateWinState = 'error';
+    diagLog('UPDATE', 'OK-Button im Update-Fenster angezeigt (Fehler-Zustand)');
+    scheduleUpdateAutoClose('Fehler-Anzeige – keine Aktion des Nutzers nötig');
   }
 });
 
@@ -1116,6 +1174,9 @@ function gmailSetEntry(owner, addr, entry) {
   if (entry) gmailTokens[owner][String(addr || '').toLowerCase()] = entry;
   else delete gmailTokens[owner][String(addr || '').toLowerCase()];
   saveGmailTokens();
+  // Prüf-Zwischenspeicher für diese Adresse verwerfen – der nächste
+  // Status wird frisch gegen Google geprüft.
+  gmailVerifyCache.delete(owner + '|' + String(addr || '').toLowerCase());
 }
 /* Access-Tokens nur im Arbeitsspeicher (kurzlebig, werden erneuert). */
 const gmailAccessCache = new Map(); // addrLower -> { token, expiresAt }
@@ -1138,13 +1199,77 @@ function gmailProgress(data) {
 }
 let gmailFetchCancel = false;
 
+/* ---------- EINE Wahrheitsquelle für den Gmail-Status (ab 1.1.7) ----
+   Bis 1.1.6 meldete gmail:status jede Adresse als „verbunden", für die
+   nur IRGENDEIN Token-Eintrag lag – ob der Token noch gültig war, wurde
+   nie geprüft, und die Oberfläche führte daneben eigene lokale
+   „connected"-Häkchen (Adressliste, Server-Sync, Profil-Import), die
+   davon abweichen konnten. Ergebnis: „verbunden" an einer Stelle,
+   Fehlermeldung an der anderen.
+   Jetzt prüft der Main-Prozess jeden gespeicherten Token ECHT gegen
+   Google (Erneuerung + Profil-Abgleich, Einordnung über
+   gmailMod.classifyTokenCheck) und liefert pro Adresse genau einen
+   Zustand. Die Oberfläche leitet ALLE Anzeigen (Adress-Zeile,
+   „Verbundene Accounts", E-Mail-Bereich) nur noch aus dieser Antwort
+   ab. Ergebnisse werden 120 s zwischengespeichert, damit nicht jede
+   Status-Abfrage bei Google anfragt; Verbinden/Trennen verwirft den
+   Eintrag sofort (siehe gmailSetEntry). Tokens werden nie geloggt. */
+const GMAIL_VERIFY_TTL_MS = 120 * 1000;
+const gmailVerifyCache = new Map(); // owner|addrLower -> { state, email, at }
+async function gmailVerify(owner, addr) {
+  const key = owner + '|' + String(addr || '').toLowerCase();
+  const hit = gmailVerifyCache.get(key);
+  if (hit && Date.now() - hit.at < GMAIL_VERIFY_TTL_MS) return hit;
+  const entry = gmailEntry(owner, addr);
+  let result;
+  if (!entry || !entry.refreshToken) {
+    result = { state: 'none', email: '' };
+  } else {
+    try {
+      const token = await gmailAccessToken(owner, addr);
+      if (!token) {
+        result = { state: 'expired', email: entry.email || addr };
+        diagLog('GMAIL', 'Token-Prüfung ' + addr + ': expired (keine Erneuerung möglich)');
+      } else {
+        const profile = await gmailClient.getProfile(token);
+        const realAddr = String((profile && profile.emailAddress) || '').toLowerCase();
+        const state = gmailMod.classifyTokenCheck({ hasToken: true, profileEmail: realAddr, addr });
+        result = { state, email: realAddr || entry.email || addr };
+        diagLog('GMAIL', 'Token-Prüfung ' + addr + ': ' + state);
+      }
+    } catch (e) {
+      const networkFail = !e || !e.status || e.reason === 'network';
+      const state = gmailMod.classifyTokenCheck({
+        hasToken: true, networkFail, refreshError: !networkFail
+      });
+      result = { state, email: entry.email || addr };
+      diagLog('GMAIL', 'Token-Prüfung ' + addr + ': ' + state + ' (' + (e && e.message ? e.message : e) + ')');
+    }
+  }
+  const stamped = { state: result.state, email: result.email, at: Date.now() };
+  gmailVerifyCache.set(key, stamped);
+  return stamped;
+}
+
 ipcMain.handle('gmail:status', async (_e, args) => {
   const owner = gmailOwner(args);
   loadGmailTokens();
   const byOwner = gmailTokens[owner] || {};
+  const states = {};
+  await Promise.all(Object.keys(byOwner).map(async (addr) => {
+    const v = await gmailVerify(owner, addr);
+    states[addr] = { state: v.state, email: v.email || byOwner[addr].email || addr };
+  }));
+  // „connected" enthält NUR echt geprüfte Adressen (gültiger Token,
+  // Adresse stimmt) plus 'unreachable' (Token vorhanden, Google gerade
+  // nicht erreichbar – Offline-Schutz). 'expired'/'mismatch' gelten
+  // überall als NICHT verbunden.
   const connected = {};
-  Object.keys(byOwner).forEach((addr) => { connected[addr] = { email: byOwner[addr].email || addr }; });
-  return { ok: true, configured: !!gmailCfg.clientId, connected, persistEncrypted: gmailPersistEncrypted };
+  Object.keys(states).forEach((addr) => {
+    const st = states[addr].state;
+    if (st === 'connected' || st === 'unreachable') connected[addr] = { email: states[addr].email };
+  });
+  return { ok: true, configured: !!gmailCfg.clientId, connected, states, persistEncrypted: gmailPersistEncrypted };
 });
 
 /* Verbindung herstellen: Browser-Zustimmung per Loopback-Ablauf. */
