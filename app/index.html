@@ -86,22 +86,24 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .login-form{max-width:340px;margin:0 auto;text-align:left}
 /* ---------- Hauptlayout ---------- */
 #appShell{display:flex;height:100vh}
-#sidebar{width:264px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh}
-#profileArea{padding:16px 16px 10px;display:flex;gap:12px;align-items:center}
-#profileArea img,#profileArea .avatar-fallback{width:48px;height:48px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:20px;font-weight:800;color:var(--accent);flex:none}
-#profileArea .nm{font-weight:700;font-size:15px}
-#profileArea .st{color:var(--green);font-size:12px}
-#navScroll{flex:1;overflow-y:auto;padding:4px 10px 10px}
-.nav-item{display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:14px;position:relative;margin-bottom:2px}
+#sidebar{width:290px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:relative}
+#sidebarResizer{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:ew-resize;z-index:40}
+#sidebarResizer:hover,#sidebarResizer.drag{background:var(--accent);opacity:.45}
+#profileArea{padding:20px 18px 14px;display:flex;gap:13px;align-items:center}
+#profileArea img,#profileArea .avatar-fallback{width:52px;height:52px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:22px;font-weight:800;color:var(--accent);flex:none}
+#profileArea .nm{font-weight:700;font-size:16px}
+#profileArea .st{color:var(--green);font-size:12.5px}
+#navScroll{flex:1;overflow-y:auto;padding:6px 12px 12px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;cursor:pointer;font-size:14.5px;position:relative;margin-bottom:3px;transition:background .15s}
 .nav-item:hover{background:var(--surface2)}
 .nav-item.active{background:var(--surface2);box-shadow:inset 3px 0 0 var(--accent)}
 .nav-item .grip{color:var(--muted);font-size:11px;letter-spacing:-2px;cursor:grab;flex:none;padding-right:2px;opacity:.75}
-.nav-item .ic{width:22px;text-align:center;flex:none;font-size:16px}
+.nav-item .ic{width:24px;text-align:center;flex:none;font-size:17px}
 .nav-item .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav-item .cnt{background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
 .nav-item .mute-ic{font-size:12px;color:var(--muted)}
 .nav-item.fixed{cursor:pointer}
-#ownBox{margin:8px 10px 12px;background:var(--bg);border:1px dashed var(--border);border-radius:10px;padding:10px}
+#ownBox{margin:10px 12px 14px;background:var(--bg);border:1px dashed var(--border);border-radius:12px;padding:12px}
 #ownBox h4{font-size:12px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
 #sidebarFooter{border-top:1px solid var(--border);padding:10px 16px;background:var(--surface)}
 #sidebarFooter .mini{font-size:10px;color:var(--muted);margin-top:6px}
@@ -170,24 +172,24 @@ select.inp{width:auto}
 .label-item .cnt{color:var(--muted);font-size:12px}
 .acc-body{border-top:1px solid var(--border);margin-top:10px;padding-top:10px;font-size:13.5px;line-height:1.55;color:#e8ded0;white-space:pre-wrap}
 /* Chat */
-.chat-layout{display:flex;gap:16px;align-items:stretch}
-.chat-list{width:280px;flex:none}
-.chat-partner{display:flex;gap:11px;align-items:center;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;color:var(--text);text-align:left;margin-bottom:9px}
+.chat-layout{display:flex;gap:22px;align-items:stretch}
+.chat-list{width:308px;flex:none;display:flex;flex-direction:column}
+.chat-partner{display:flex;gap:13px;align-items:center;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:15px 16px;cursor:pointer;color:var(--text);text-align:left;margin-bottom:11px}
 .chat-partner.sel{outline:2px solid var(--accent)}
-.chat-partner img,.chat-partner .avatar-fallback{width:44px;height:44px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:18px;flex:none}
-.chat-window{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;min-height:480px}
-.chat-head{display:flex;gap:11px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
-.chat-head img,.chat-head .avatar-fallback{width:40px;height:40px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent)}
-.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
-.bubble{max-width:68%;padding:9px 13px;border-radius:18px;font-size:14px;line-height:1.45;position:relative}
+.chat-partner img,.chat-partner .avatar-fallback{width:48px;height:48px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:19px;flex:none}
+.chat-window{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;min-height:560px}
+.chat-head{display:flex;gap:13px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
+.chat-head img,.chat-head .avatar-fallback{width:46px;height:46px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:19px}
+.chat-msgs{flex:1;overflow-y:auto;padding:22px 24px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:62%;padding:11px 15px;border-radius:18px;font-size:14.5px;line-height:1.5;position:relative}
 .bubble.me{align-self:flex-end;background:var(--accent);color:var(--accent-text);border-bottom-right-radius:6px}
 .bubble.them{align-self:flex-start;background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:6px}
 .bubble .ticks{font-size:11px;opacity:.75;margin-left:8px;float:right;margin-top:4px}
-.chat-inputbar{padding:12px 14px 16px;background:var(--surface2);border-top:1px solid var(--border)}
-.chat-inputrow{display:flex;gap:9px;align-items:center}
-.chat-inputrow .inp{border-radius:999px;padding:13px 18px;font-size:15px;border:2px solid var(--accent);background:var(--bg)}
+.chat-inputbar{padding:16px 18px 20px;background:var(--surface2);border-top:1px solid var(--border)}
+.chat-inputrow{display:flex;gap:11px;align-items:center}
+.chat-inputrow .inp{border-radius:999px;padding:14px 20px;font-size:15px;border:2px solid var(--accent);background:var(--bg)}
 .chat-inputrow .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,122,26,.25)}
-.send-btn{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-text);border:0;font-size:18px;flex:none}
+.send-btn{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-text);border:0;font-size:19px;flex:none;cursor:pointer}
 /* Einstellungen */
 .settings-layout{display:flex;gap:18px;align-items:flex-start}
 .set-rail{width:210px;flex:none;display:flex;flex-direction:column;gap:3px}
@@ -256,17 +258,17 @@ select.inp{width:auto}
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.7</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.8</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.0.7 – Standalone-App (Windows)
+   BCF-Home 1.0.8 – Standalone-App (Windows)
    Ehrlichkeit: Diese App läuft lokal auf dem PC. Mails sind der
    gekennzeichnete Stand vom 23. Dezember 2026 (Live-Abruf aller Mails
    folgt über die verknüpfte Version). News und Wetter werden, wenn
    möglich, live geladen – sonst steht der Stand ehrlich dran.
    ===================================================================== */
-const VERSION = '1.0.7';
+const VERSION = '1.0.8';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -275,13 +277,19 @@ const LS = {
 const ACCOUNTS = [
   { id:'b',      username:'b',      name:'B',      initial:'B' },
   { id:'c',   username:'c',   name:'C',   initial:'C' },
-  { id:'f', username:'f', name:'F', initial:'F' }
+  { id:'f', username:'f', name:'F', initial:'F' },
+  { id:'edin', username:'edin', name:'E', initial:'E' }
 ];
 function accountSettings(){ return LS.get('accounts', {}); }
 function saveAccountSettings(s){ LS.set('accounts', s); }
 function acctCfg(id){
   const all = accountSettings();
-  if(!all[id]) all[id] = { password:'12345', displayName:'', avatar:'', username: ACCOUNTS.find(a=>a.id===id).username };
+  if(!all[id]){
+    all[id] = { password:'12345', displayName:'', avatar:'', username: ACCOUNTS.find(a=>a.id===id).username };
+    // Wichtig: Standard-Eintrag sofort speichern, sonst laufen spätere
+    // Änderungen (Passwort/Benutzername in „Konto & Profil") ins Leere.
+    saveAccountSettings(all);
+  }
   return all[id];
 }
 /* ---------- Pro-Konto-Zustand ---------- */
@@ -490,6 +498,11 @@ function applyThemeFont(){
   const f = FONTS.find(x=>x[0]===(s.font||'Atkinson Hyperlegible')) || FONTS[0];
   r.setProperty('--font', f[1]);
   document.body.className = s.effectClass || '';
+  // Aktives Design an die App-Shell melden, damit das Update-Fenster im
+  // gleichen Thema (Farben + Schrift) erscheint.
+  if(window.bcfAPI && window.bcfAPI.sendTheme){
+    window.bcfAPI.sendTheme({ bg: theme.bg, surface: theme.surface, surface2: theme.surface2, border: theme.border, text: theme.text, muted: theme.muted, accent: s.accent || theme.accent, font: f[1] });
+  }
 }
 function nowClock(elT, elD){
   const n = new Date();
@@ -717,7 +730,6 @@ let currentView = 'start';
 let bellOpen = false;
 function defaultNav(){
   return [
-    {id:'chats', icon:'💬', text:'Chats', drag:true},
     {id:'email', icon:'✉️', text:'E-Mail', drag:true},
     {id:'labels', icon:'🏷️', text:'E-Mail Labels', drag:true},
     {id:'instagram', icon:'📸', text:'Instagram', drag:true},
@@ -729,13 +741,19 @@ function defaultNav(){
 function enterApp(userId){
   currentUser = userId;
   clearInterval(layerClockTimer);
-  if(!uget('settings', null)) uset('settings', { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:0, chatFont:'Atkinson Hyperlegible' });
+  if(!uget('settings', null)) uset('settings', { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:0, chatFont:'Atkinson Hyperlegible' });
   if(LS.get('navVersion', 1) < 2){
     const nn = defaultNav();
     uget('ownPoints', []).forEach(p=>{ if(!nn.some(n=>n.id===p.id)) nn.push({id:p.id, icon:'⭐', text:p.name, drag:true, own:true}); });
     uset('nav', nn); LS.set('navVersion', 2);
   }
   if(!uget('nav', null)) uset('nav', defaultNav());
+  if(LS.get('navVersion', 1) < 3){
+    // Ab 1.0.8 ist „Chats" ein fester Punkt oben (wie Startseite) und
+    // fliegt aus der ziehbaren Liste; die übrige Reihenfolge bleibt.
+    uset('nav', uget('nav', []).filter(n=>n.id!=='chats'));
+    LS.set('navVersion', 3);
+  }
   if(!uget('ownPoints', null)) uset('ownPoints', []);
   if(!uget('mailState', null)) uset('mailState', {});
   if(!uget('chats', null)) uset('chats', { c:[], f:[] });
@@ -756,7 +774,7 @@ function defaultProjects(){
     {id:'bcv1', name:'BC V1 Mod Menü', folder:'Gaming', status:'läuft', partner:'C', feature:'Skip Mission läuft einwandfrei (bestätigt 25.12.2026)', fixed:true,
      history:[['25.12.2026','Skip Mission offiziell – im Spiel bestätigt ✅'],['25.12.2026','Peilsender-Diagnose als Test-Asi (nur Diagnose)'],['24.12.2026','Teleport-Reihenfolge im Hauptmenü geändert']]},
     {id:'bcf', name:'BCF-Home Launcher', folder:'Apps', status:'läuft', partner:'C', feature:'Version '+VERSION+' – Windows-App mit GitHub-Updates', fixed:true,
-     history:[['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
+     history:[['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
   ];
 }
 function defaultNotifs(){
@@ -820,6 +838,7 @@ function renderShell(){
       <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}</div><div class="st">● Angemeldet</div></div></div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
+        <div class="nav-item fixed ${currentView==='chats'?'active':''}" data-nav="chats" id="navChatsFixed"><span class="ic">💬</span><span class="tx">Chats</span><span class="mute-ic" id="navChatMute" style="display:none">🔕</span><span class="cnt" id="navChatCnt" style="display:none"></span></div>
         <div id="navList"></div>
         <div id="ownBox"><h4>Eigene Punkte</h4>
           <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Eigene Bereiche anlegen – sie erscheinen oben in der Liste und lassen sich wie alles ziehen.</p>
@@ -833,6 +852,7 @@ function renderShell(){
         <button class="foot-row" id="btnLogout">🚪 Abmelden</button>
       </div>
       <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span></div>
+      <div id="sidebarResizer" title="Sidebar-Breite ziehen"></div>
     </aside>
     <main id="main">
       <div id="topbar">
@@ -853,6 +873,20 @@ function renderShell(){
   const tick = ()=>{ nowClock($('#mainClock'), $('#mainDate')); nowClock($('#sideClockT'), $('#sideClockD')); };
   tick(); clearInterval(window._bcfClock); window._bcfClock = setInterval(tick, 1000);
   document.querySelector('[data-nav="start"]').addEventListener('click', ()=>go('start'));
+  const navChatsEl = $('#navChatsFixed');
+  navChatsEl.addEventListener('click', ()=>go('chats'));
+  navChatsEl.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'nav', 'chats'); });
+  // Sidebar-Breite: gespeichert, mit der Maus ziehbar (230–380 px)
+  const sbEl = $('#sidebar'); const savedSbW = LS.get('sidebarWidth', 0);
+  if(savedSbW) sbEl.style.width = savedSbW + 'px';
+  const sbRz = $('#sidebarResizer');
+  sbRz.addEventListener('mousedown', (e)=>{
+    e.preventDefault(); sbRz.classList.add('drag');
+    const startX = e.clientX, startW = sbEl.offsetWidth;
+    const mv = (ev)=>{ sbEl.style.width = Math.min(380, Math.max(230, startW + ev.clientX - startX)) + 'px'; };
+    const up = ()=>{ sbRz.classList.remove('drag'); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); LS.set('sidebarWidth', sbEl.offsetWidth); };
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+  });
   $('#btnSettings').addEventListener('click', ()=>go('settings'));
   $('#btnLogout').addEventListener('click', ()=>{ currentUser=null; showLogin(); });
   $('#bellBtn').addEventListener('click', (e)=>{ e.stopPropagation(); toggleBell(); });
@@ -878,9 +912,10 @@ function renderNav(){
   const unreadChats = Object.keys(chats).reduce((sum,k)=> sum + Math.max(0, (chats[k]||[]).filter(m=>m.from!==currentUser).length - (uget('chatRead',{})[k]||0)), 0);
   const unreadMails = MAILS.filter(m=>{ const st = uget('mailState',{})[m.id]||{}; return m.unread && !st.read; }).length;
   const muted = uget('muted', {});
-  $('#navList').innerHTML = nav.map(item=>{
+  const ccEl = $('#navChatCnt'); if(ccEl){ if(unreadChats>0){ ccEl.textContent = unreadChats; ccEl.style.display = ''; } else ccEl.style.display = 'none'; }
+  const cmEl = $('#navChatMute'); if(cmEl) cmEl.style.display = muted['chats'] ? '' : 'none';
+  $('#navList').innerHTML = nav.filter(n=>n.id!=='chats').map(item=>{
     let cnt = '';
-    if(item.id==='chats' && unreadChats>0) cnt = `<span class="cnt">${unreadChats}</span>`;
     if(item.id==='email' && unreadMails>0) cnt = `<span class="cnt">${unreadMails}</span>`;
     const muteIc = muted[item.id] && item.id!=='schnellstart' ? '<span class="mute-ic">🔕</span>' : '';
     return `<div class="nav-item ${currentView===item.id?'active':''}" data-nav="${item.id}" draggable="${item.drag?'true':'false'}">
@@ -1441,6 +1476,7 @@ function renderChats(c){
   const s = uget('settings', {});
   const bg = BACKGROUNDS[s.chatBg||0] || BACKGROUNDS[0];
   const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
+  if(!partners.some(p=>p.id===chatPartner)) chatPartner = partners[0].id;
   const chats = uget('chats', {}), read = uget('chatRead', {});
   c.innerHTML = `
   <h2 class="vt">💬 Chats</h2>
@@ -1452,19 +1488,24 @@ function renderChats(c){
         const unread = Math.max(0, msgs.filter(m=>m.from!==currentUser).length - (read[p.id]||0));
         const last = msgs[msgs.length-1];
         return `<button class="chat-partner ${chatPartner===p.id?'sel':''}" data-partner="${p.id}">
-          ${avatarHTML(p.id,44)}<span style="flex:1;min-width:0"><span style="font-weight:700;display:block">${esc(displayName(p.id))}</span>
-          <span style="color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last? esc(last.text) : 'Noch keine Nachrichten'}</span></span>
+          ${avatarHTML(p.id,48)}<span style="flex:1;min-width:0"><span style="font-weight:700;font-size:15.5px;display:block">${esc(displayName(p.id))}</span>
+          <span style="color:var(--muted);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${last? esc(last.text) : 'Noch keine Nachrichten'}</span>
+          <span style="color:var(--green);font-size:11.5px;display:block;margin-top:2px">● angemeldet</span></span>
           ${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread}</span>`:''}
         </button>`;
       }).join('')}
-      <div class="card" style="margin-top:6px"><h4 style="font-size:14px;margin-bottom:6px">👨‍👦‍👦 Nur ihr drei</h4>
-      <p style="font-size:13px;color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Kontakte. 🔒</p>
-      <hr class="sep"><p style="font-size:13px;color:var(--muted)">🎨 Hintergrund und Schriftart stellst du in den Einstellungen unter „Chats" ein.</p></div>
+      <div style="margin-top:auto;display:grid;gap:11px">
+        <div class="card"><h4 style="font-size:14px;margin-bottom:6px">👨‍👦‍👦 Nur ihr vier</h4>
+        <p style="font-size:13px;color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Kontakte. 🔒</p></div>
+        <div class="card"><h4 style="font-size:14px;margin-bottom:6px">🎨 Chat-Design</h4>
+        <p style="font-size:13px;color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</p>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div></div>
+      </div>
     </div>
     <div class="chat-window">
-      <div class="chat-head">${avatarHTML(chatPartner,40)}<div><div style="font-weight:700">${esc(displayName(chatPartner))}</div><div style="font-size:12px;color:var(--green)">● angemeldet</div></div></div>
+      <div class="chat-head">${avatarHTML(chatPartner,46)}<div><div style="font-weight:700;font-size:16px">${esc(displayName(chatPartner))}</div><div style="font-size:12.5px;color:var(--green);margin-top:1px">● angemeldet</div></div></div>
       <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
-        ${(chats[chatPartner]||[]).length? (chats[chatPartner]||[]).map(m=>bubbleHTML(m)).join('') : '<div style="text-align:center;color:var(--muted);font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px">Noch keine Nachrichten – schreib die erste! 💬</div>'}
+        ${(chats[chatPartner]||[]).length? (chats[chatPartner]||[]).map(m=>bubbleHTML(m)).join('') : '<div style="text-align:center;color:var(--muted);font-size:13.5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin:auto;max-width:340px">💬 Noch keine Nachrichten<br><span style="font-size:12.5px">Schreib unten die erste Nachricht an ' + esc(displayName(chatPartner)) + '!</span></div>'}
       </div>
       <div class="chat-inputbar"><div class="chat-inputrow">
         <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
@@ -1484,6 +1525,8 @@ function renderChats(c){
     all[chatPartner].push({from: currentUser, text, time: new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), status:'read'});
     uset('chats', all); renderChats(c);
   };
+  const gdBtn = c.querySelector('#chatGoDesign'); if(gdBtn) gdBtn.addEventListener('click', ()=>go('settings-chats'));
+  const gtBtn = c.querySelector('#chatGoTones'); if(gtBtn) gtBtn.addEventListener('click', ()=>go('settings-toene'));
   c.querySelector('#chatSend').addEventListener('click', send);
   c.querySelector('#chatInp').addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
   c.querySelector('#chatInp').addEventListener('input', ()=>playType(uget('settings',{}).typeTone||0));
@@ -1598,14 +1641,29 @@ function renderSettings(c, tab){
   else if(tab==='info') setInfo(body, s);
 }
 function applyBarHTML(text){
-  return `<div class="apply-bar"><span>⏳ ${text||'Änderung ist noch nicht aktiv'}</span><span style="flex:1"></span><button class="btn" id="applyBtn">✅ Übernehmen</button></div><div id="restartNote"></div>`;
+  return `<div class="apply-bar"><span class="apply-bar-text">⏳ ${text||'Änderung ist noch nicht aktiv'}</span><span style="flex:1"></span><button class="btn ghost relaunch-btn" style="display:none">🔄 Jetzt neu starten</button><button class="btn" id="applyBtn">✅ Übernehmen</button></div>`;
+}
+function relaunchApp(){
+  if(window.bcfAPI && window.bcfAPI.relaunch){ window.bcfAPI.relaunch(); toast('🔄 Launcher startet neu …'); }
+  else toast('ℹ️ Der echte Neustart passiert in der installierten Windows-App.');
+}
+function showRelaunchInBar(scope){
+  const bar = scope.querySelector('.apply-bar'); if(!bar) return;
+  const txt = bar.querySelector('.apply-bar-text');
+  if(txt) txt.innerHTML = '🔄 <b>Bitte neu starten</b> – die Änderung ist gespeichert. Ein Neustart lädt alles sauber.';
+  const rb = bar.querySelector('.relaunch-btn');
+  if(rb){ rb.style.display = ''; if(!rb.dataset.wired){ rb.dataset.wired = '1'; rb.addEventListener('click', relaunchApp); } }
+  const ab = bar.querySelector('#applyBtn'); if(ab) ab.style.display = 'none';
+}
+function stickyRestartBarHTML(){
+  return `<div class="apply-bar"><span class="apply-bar-text">🔄 <b>Bitte neu starten</b> – die Änderung ist gespeichert. Ein Neustart lädt alles sauber.</span><span style="flex:1"></span><button class="btn relaunch-btn">🔄 Jetzt neu starten</button></div>`;
 }
 function wireApplyBar(scope, onApply){
   const btn = scope.querySelector('#applyBtn'); if(!btn) return;
   btn.addEventListener('click', ()=>{
     onApply();
     applyThemeFont();
-    scope.querySelector('#restartNote').innerHTML = `<div class="card" style="margin-top:12px;border-top-color:var(--blue)"><b>🔄 Bitte neu starten</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">Die Änderung ist gespeichert. Bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sauber lädt.</p></div>`;
+    showRelaunchInBar(scope);
     toast('✅ Übernommen – bitte Launcher neu starten');
   });
 }
@@ -1614,6 +1672,44 @@ function saveSettings(patch){
   uset('settings', s);
   LS.set('loginSettings', { theme: s.theme, font: s.font, accent: s.accent, effectClass: s.effectClass });
   return s;
+}
+/* ---------- Zurücksetzen (Standardwerte) ---------- */
+const DEFAULT_SETTINGS = { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, notifPrio:false, notifBadges:true, chatBg:0, chatFont:'Atkinson Hyperlegible' };
+function confirmReset(title, text, onOk){
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
+  wrap.innerHTML = `<div class="card"><b style="font-size:16px">${title}</b><hr class="sep"><p style="font-size:14px;color:var(--muted)">${text}</p><hr class="sep"><div style="display:flex;gap:9px"><button class="btn ghost" id="crCancel" style="flex:1">Abbrechen</button><button class="btn" id="crOk" style="flex:1">↩️ Ja, zurücksetzen</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#crCancel').addEventListener('click', ()=>wrap.remove());
+  wrap.querySelector('#crOk').addEventListener('click', ()=>{ wrap.remove(); onOk(); });
+}
+function finishReset(tab, label){
+  renderSettings($('#content'), tab);
+  const body = $('#setBody');
+  if(body){
+    if(body.querySelector('#applyBtn')) showRelaunchInBar(body);
+    else { body.insertAdjacentHTML('beforeend', stickyRestartBarHTML()); const rb = body.querySelector('.apply-bar .relaunch-btn'); if(rb) rb.addEventListener('click', relaunchApp); }
+  }
+  toast('↩️ ' + label + ' zurückgesetzt – bitte Launcher neu starten');
+}
+function doReset(keys, tab, label){
+  confirmReset('↩️ ' + label + ' zurücksetzen', 'Wirklich zurücksetzen? Nur dieser Bereich wird auf die Standardwerte gesetzt – alles andere bleibt unverändert. Zugangsdaten und Profil bleiben in jedem Fall erhalten.', ()=>{
+    const patch = {}; keys.forEach(k=>{ patch[k] = DEFAULT_SETTINGS[k]; });
+    saveSettings(patch); applyThemeFont(); finishReset(tab, label);
+  });
+}
+function doResetAll(){
+  confirmReset('🗑️ Alle Einstellungen zurücksetzen', 'Wirklich alles zurücksetzen? Alle Anzeige- und Verhaltens-Einstellungen dieses Kontos werden auf die Standardwerte gesetzt (Thema „Kohle", Standardschrift, Töne, Benachrichtigungen, Chats). Zugangsdaten, Profil, Mails, Chats und Projekte bleiben unverändert.', ()=>{
+    saveSettings(Object.assign({}, DEFAULT_SETTINGS));
+    uset('muted', {});
+    applyThemeFont(); renderNav(); finishReset('allgemein', 'Alle Einstellungen');
+  });
+}
+function resetAreaHTML(label){
+  return `<hr class="sep"><h4 class="sub">↩️ Zurücksetzen</h4><button class="btn ghost" id="resetAreaBtn">🗑️ ${label} zurücksetzen</button>`;
+}
+function wireResetArea(b, keys, tab, label){
+  const btn = b.querySelector('#resetAreaBtn'); if(!btn) return;
+  btn.addEventListener('click', ()=>doReset(keys, tab, label));
 }
 function setAllgemein(b, s){
   b.innerHTML = `<h3>🛠️ Allgemein</h3>
@@ -1624,7 +1720,11 @@ function setAllgemein(b, s){
   <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px">Dein Vorschlag wird gespeichert und für den Versand an BCF vorbereitet (echter E-Mail-Versand läuft über die verknüpfte Version).</p>
   <textarea class="inp" id="suggText" rows="4" placeholder="Deine Idee oder Verbesserung …"></textarea>
   <button class="btn" id="suggSend" style="margin-top:9px">📨 Senden</button>
-  <div id="suggOk"></div>`;
+  <div id="suggOk"></div>
+  <hr class="sep"><h4 class="sub">↩️ Zurücksetzen</h4>
+  <p style="font-size:13.5px;color:var(--muted)">Setzt <b>alle</b> Anzeige- und Verhaltens-Einstellungen dieses Kontos auf die Standardwerte zurück (Thema „Kohle", Standardschrift, Effekte, Töne, Benachrichtigungen, Chats). Zugangsdaten, Profil, Mails, Chats und Projekte bleiben unverändert.</p>
+  <button class="btn ghost" id="agResetAll" style="margin-top:9px">🗑️ Alle Einstellungen zurücksetzen</button>`;
+  b.querySelector('#agResetAll').addEventListener('click', doResetAll);
   b.querySelector('#agNotif').addEventListener('change', e=>{ saveSettings({notifDesktop: e.target.checked}); toast('💾 Gespeichert'); });
   b.querySelector('#agWiz').addEventListener('click', ()=>{ LS.set('setupDone', false); showWizard(); });
   b.querySelector('#agBday').addEventListener('click', ()=>showBirthday());
@@ -1655,7 +1755,8 @@ function setDarstellung(b, s){
   <div style="display:flex;gap:9px;margin-bottom:10px"><button class="btn small ghost" id="fxPreviewBtn">👀 Vorschau</button></div>
   <div class="theme-grid">${EFFECTS.map((e,i)=>`<div class="theme-tile ${(s.effect||'')===e[0]?'sel':''}" data-effect="${esc(e[0])}" data-fxclass="${e[1]}"><div class="tn">✨ ${esc(e[0])}</div><div class="td">Effekt Nr. ${i+1}</div></div>`).join('')}</div>
   ${applyBarHTML('Schriftart / Effekt noch nicht aktiv')}
-  <div id="fxPreview"></div>`;
+  <div id="fxPreview"></div>
+  ${resetAreaHTML('Darstellung')}`;
   const pend = { font: s.font, effect: s.effect||'', effectClass: s.effectClass||'' };
   b.querySelectorAll('[data-theme]').forEach(t=>t.addEventListener('click', ()=>{
     saveSettings({theme: +t.dataset.theme, accent:''}); applyThemeFont(); renderSettings($('#content'), 'darstellung');
@@ -1684,6 +1785,7 @@ function setDarstellung(b, s){
       </div></div>`;
   });
   wireApplyBar(b, ()=>{ saveSettings({font: pend.font, effect: pend.effect, effectClass: pend.effectClass}); });
+  wireResetArea(b, ['theme','accent','font','effect','effectClass'], 'darstellung', 'Darstellung');
 }
 function themeTile(t, s){
   return `<div class="theme-tile ${(s.theme||5)===t.nr?'sel':''}" data-theme="${t.nr}">
@@ -1702,7 +1804,8 @@ function setChats(b, s){
   <div id="bgArea">${bgGridHTML(BACKGROUNDS.slice(0,12), s)}</div>
   <h4 class="sub">🔤 Chat-Schriftart</h4>
   <div>${FONTS.slice(0,14).map(f=>`<div class="font-row ${s.chatFont===f[0]?'sel':''}" data-cfont="${esc(f[0])}"><span style="font-family:${f[1]};font-size:15px">Hallo, wie geht's dir?</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
-  ${applyBarHTML('Chat-Änderung noch nicht aktiv')}`;
+  ${applyBarHTML('Chat-Änderung noch nicht aktiv')}
+  ${resetAreaHTML('Chats')}`;
   const pend = { chatBg: s.chatBg||0, chatFont: s.chatFont };
   const wireBg = ()=>{
     b.querySelectorAll('[data-bg]').forEach(t=>t.addEventListener('click', ()=>{
@@ -1721,6 +1824,7 @@ function setChats(b, s){
     b.querySelectorAll('[data-cfont]').forEach(x=>x.classList.toggle('sel', x.dataset.cfont===pend.chatFont));
   }));
   wireApplyBar(b, ()=>{ saveSettings({chatBg: pend.chatBg, chatFont: pend.chatFont}); });
+  wireResetArea(b, ['chatBg','chatFont'], 'chats', 'Chats');
 }
 function bgGridHTML(list, s, withIx){
   return `<div class="bg-grid">${list.map((x,i)=>{ const ix = withIx? x.ix : i; return `<div class="bg-tile ${(s.chatBg||0)===ix?'sel':''}" data-bg="${ix}" title="${esc(x.name)}" style="background:${x.css}"></div>`; }).join('')}</div>`;
@@ -1734,13 +1838,15 @@ function setToene(b, s){
   ${toneRows('🖱️ Klickton', CLICK_TONES, 'clickTone', s.clickTone||0)}
   ${toneRows('⌨️ Tippton', TYPE_TONES, 'typeTone', s.typeTone||0)}
   <h4 class="sub">💬 Chat-Töne (Benachrichtigung)</h4>
-  <p style="font-size:13px;color:var(--muted)">Eigener Ton, wenn C oder F schreibt – pro Chat getrennt einstellbar.</p>
+  <p style="font-size:13px;color:var(--muted)">Eigener Ton, wenn C, F oder E schreibt – pro Chat getrennt einstellbar.</p>
   <div class="theme-grid" style="margin-top:8px">
     <div class="theme-tile"><div class="tn">💬 C</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneC||0])}</div><button class="btn small ghost" data-chattone="chatToneC" style="margin-top:8px">Ton wechseln & hören</button></div>
     <div class="theme-tile"><div class="tn">💬 F</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneF||0])}</div><button class="btn small ghost" data-chattone="chatToneF" style="margin-top:8px">Ton wechseln & hören</button></div>
+    <div class="theme-tile"><div class="tn">💬 E</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneE||0])}</div><button class="btn small ghost" data-chattone="chatToneE" style="margin-top:8px">Ton wechseln & hören</button></div>
   </div>
-  ${applyBarHTML('Ton-Auswahl noch nicht aktiv')}`;
-  const pend = { clickTone: s.clickTone||0, typeTone: s.typeTone||0, chatToneC: s.chatToneC||0, chatToneF: s.chatToneF||0 };
+  ${applyBarHTML('Ton-Auswahl noch nicht aktiv')}
+  ${resetAreaHTML('Töne')}`;
+  const pend = { clickTone: s.clickTone||0, typeTone: s.typeTone||0, chatToneC: s.chatToneC||0, chatToneF: s.chatToneF||0, chatToneE: s.chatToneE||0 };
   b.querySelectorAll('[data-tone]').forEach(t=>t.addEventListener('click', ()=>{
     const [key, ix] = t.dataset.tone.split(':'); pend[key] = +ix;
     if(key==='clickTone') playClick(+ix); else playType(+ix);
@@ -1754,6 +1860,7 @@ function setToene(b, s){
   }));
   b.querySelector('#tOff').addEventListener('change', e=>{ saveSettings({soundsOff: e.target.checked}); toast('💾 Gespeichert'); });
   wireApplyBar(b, ()=>{ saveSettings(pend); });
+  wireResetArea(b, ['clickTone','typeTone','chatToneC','chatToneF','chatToneE','soundsOff'], 'toene', 'Töne');
 }
 function setNotif(b, s){
   b.innerHTML = `<h3>🔔 Benachrichtigungen</h3>
@@ -1763,12 +1870,14 @@ function setNotif(b, s){
   <div class="switchline"><span>❗ Prioritäts-Meldungen rot mit Ausrufezeichen zeigen</span><label class="switch"><input type="checkbox" data-nk="notifPrio" ${s.notifPrio?'checked':''}><i></i></label></div>
   <div class="switchline"><span>🔢 Zahlen-Badges an Sidebar und Glocke</span><label class="switch"><input type="checkbox" data-nk="notifBadges" ${s.notifBadges!==false?'checked':''}><i></i></label></div>
   <h4 class="sub">💬 Ton pro Chat</h4>
-  <p style="font-size:13.5px;color:var(--muted)">C: <b>${esc(CHAT_TONES[s.chatToneC||0])}</b> · F: <b>${esc(CHAT_TONES[s.chatToneF||0])}</b><br>Ändern kannst du die Töne unter Einstellungen → Töne.</p>
+  <p style="font-size:13.5px;color:var(--muted)">C: <b>${esc(CHAT_TONES[s.chatToneC||0])}</b> · F: <b>${esc(CHAT_TONES[s.chatToneF||0])}</b> · E: <b>${esc(CHAT_TONES[s.chatToneE||0])}</b><br>Ändern kannst du die Töne unter Einstellungen → Töne.</p>
   <hr class="sep">
-  <p style="font-size:13px;color:var(--muted)">🔕 Einzelne Bereiche stummschalten: Rechtsklick auf einen Punkt in der Sidebar (außer Schnellstart).</p>`;
+  <p style="font-size:13px;color:var(--muted)">🔕 Einzelne Bereiche stummschalten: Rechtsklick auf einen Punkt in der Sidebar (außer Schnellstart).</p>
+  ${resetAreaHTML('Benachrichtigungen')}`;
   b.querySelectorAll('[data-nk]').forEach(inp=>inp.addEventListener('change', ()=>{
     saveSettings({[inp.dataset.nk]: inp.checked}); toast('💾 Gespeichert');
   }));
+  wireResetArea(b, ['notifDesktop','notifMail','notifChat','notifPrio','notifBadges'], 'benachrichtigungen', 'Benachrichtigungen');
 }
 function setAccounts(b, s){
   const connected = uget('connected', {});
@@ -1840,18 +1949,25 @@ function setKonto(b, s){
   b.querySelector('#avFile').addEventListener('change', e=>{
     const f = e.target.files[0]; if(!f) return;
     const rd = new FileReader();
-    rd.onload = ()=>{ const all = accountSettings(); all[currentUser].avatar = rd.result; saveAccountSettings(all); toast('🖼️ Profilbild aktualisiert'); renderShell(); go('settings-konto'); };
+    rd.onload = ()=>{ const all = accountSettings(); const entry = all[currentUser] || acctCfg(currentUser); entry.avatar = rd.result; all[currentUser] = entry; saveAccountSettings(all); toast('🖼️ Profilbild aktualisiert'); renderShell(); go('settings-konto'); };
     rd.readAsDataURL(f);
   });
   b.querySelector('#kSave').addEventListener('click', ()=>{
     const all = accountSettings(); const err = b.querySelector('#kErr');
+    const entry = all[currentUser] || acctCfg(currentUser);
     const pw = b.querySelector('#kPw').value, pw2 = b.querySelector('#kPw2').value;
     if(pw && pw!==pw2){ err.textContent = '❌ Die Passwörter stimmen nicht überein.'; err.classList.remove('hidden'); return; }
-    all[currentUser].displayName = b.querySelector('#kDisplay').value.trim();
-    all[currentUser].username = b.querySelector('#kUser').value.trim() || all[currentUser].username;
-    if(pw) all[currentUser].password = pw;
+    entry.displayName = b.querySelector('#kDisplay').value.trim();
+    entry.username = b.querySelector('#kUser').value.trim() || entry.username;
+    if(pw){
+      entry.password = pw;
+      // Auf diesem PC gemerktes Passwort mitziehen, sonst füllt der Login
+      // weiter das alte Passwort ein und die Anmeldung schlägt fehl.
+      if(LS.get('remember_'+currentUser, '')) LS.set('remember_'+currentUser, pw);
+    }
+    all[currentUser] = entry;
     saveAccountSettings(all);
-    renderShell(); go('settings-konto'); toast('💾 Konto gespeichert');
+    renderShell(); go('settings-konto'); toast('💾 Konto gespeichert – ab jetzt gelten die neuen Zugangsdaten');
   });
 }
 function setInfo(b, s){
