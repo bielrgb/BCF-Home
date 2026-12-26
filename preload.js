@@ -23,6 +23,23 @@ contextBridge.exposeInMainWorld('updateAPI', {
 //   Main-Prozess, der die Session (Tokens) verschlüsselt verwahrt.
 const backendInvoke = (channel) => (...args) => ipcRenderer.invoke(channel, args[0] || {});
 
+// Sichere Brücke für das Freunde-Fenster (app/friends.html,
+// 1.12.0-Vorbereitung) und das Hauptfenster: Das Hauptfenster öffnet
+// das Fenster mit den echten Daten (open) und schiebt Änderungen nach
+// (update); das Freunde-Fenster holt den letzten Stand (getData),
+// abonniert Updates (onData) und meldet „Chat öffnen" (openChat) bzw.
+// „Schließen" (close, ESC-Taste) zurück. Das Hauptfenster empfängt
+// die Chat-Öffnen-Meldung über onOpenChat.
+contextBridge.exposeInMainWorld('friendsAPI', {
+  open: (data) => ipcRenderer.invoke('friends:open', data || {}),
+  update: (data) => ipcRenderer.send('friends:update', data || {}),
+  getData: () => ipcRenderer.invoke('friends:getData'),
+  onData: (callback) => ipcRenderer.on('friends:data', (_event, data) => callback(data)),
+  openChat: (id) => ipcRenderer.send('friends:openChat', { id }),
+  close: () => ipcRenderer.send('friends:close'),
+  onOpenChat: (callback) => ipcRenderer.on('friends:open-chat', (_event, data) => callback(data))
+});
+
 contextBridge.exposeInMainWorld('bcfAPI', {
   // Diagnose-Log (seit 1.1.1): Die Oberfläche meldet Boot-/Login-Schritte
   // an den Main-Prozess, der sie nach %TEMP%\BCF-Home-Log.txt schreibt.
@@ -41,10 +58,35 @@ contextBridge.exposeInMainWorld('bcfAPI', {
   // (app.getVersion() = package.json) – u. a. fuer die Start-Animation,
   // damit dort nie eine hart eingetragene Nummer stehen muss.
   getVersion: () => ipcRenderer.invoke('app:getVersion'),
+  // Browser-Bereich (ab 1.12.0-Vorbereitung): Pop-out-Fenster fuer
+  // Tabs/Links, Link-Verhalten (Fenster vs. neuer Tab) und das Event,
+  // mit dem der Main-Prozess einen Fenster-Link als neuen Tab an die
+  // Oberflaeche meldet (Schalter steht auf AUS).
+  browser: {
+    popout: (url, title) => ipcRenderer.invoke('browser:popout', { url, title }),
+    setLinkPopout: (on) => ipcRenderer.send('browser:setLinkPopout', !!on),
+    onOpenTab: (callback) => ipcRenderer.on('browser:open-tab', (_event, data) => callback(data)),
+    // Steam/Xbox (1.12.0-Vorbereitung): ehrlicher Session-Status
+    // (Cookie-Nachweis im Main-Prozess, KEINE Zugangsdaten hier) und
+    // „Trennen" = Session des Dienstes im Browser loeschen.
+    serviceStatus: () => ipcRenderer.invoke('browser:serviceStatus'),
+    clearServiceSession: (service) => ipcRenderer.invoke('browser:clearServiceSession', { service }),
+    onDownloadDone: (callback) => ipcRenderer.on('browser:download-done', (_event, data) => callback(data))
+  },
+  // AdBlocker (ab 1.12.0-Vorbereitung): Zustand an den Main-Prozess
+  // melden (wirkt auf der Browser-Session), Gesamtzahl geblockter
+  // Elemente abfragen und laufende Zaehler-Updates empfangen.
+  adblock: {
+    setEnabled: (on) => ipcRenderer.send('adblock:setEnabled', !!on),
+    getState: () => ipcRenderer.invoke('adblock:getState'),
+    onCount: (callback) => ipcRenderer.on('adblock:count', (_event, data) => callback(data))
+  },
   notify: (title, body) => ipcRenderer.invoke('app:notify', { title, body }),
   relaunch: () => ipcRenderer.send('app-relaunch'),
   sendTheme: (theme) => ipcRenderer.send('ui-theme', theme),
   onUpdateReady: (callback) => ipcRenderer.on('update-ready', (_event, data) => callback(data)),
+  onUpdatePrompt: (callback) => ipcRenderer.on('update-prompt', (_event, data) => callback(data)),
+  updatePromptAnswer: (yes, version) => ipcRenderer.send('update-prompt-answer', { yes: !!yes, version: String(version || '') }),
   installUpdate: () => ipcRenderer.send('install-update'),
   // Gmail-Anschluss (ab 1.1.3): echter Abruf über die Gmail-API.
   // Die Oberfläche bekommt KEINE Tokens zu sehen – OAuth, Token-Ablage
@@ -108,7 +150,7 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     attachFile: (chatId, messageId, att) => ipcRenderer.invoke('backend:attachFile', { chatId, messageId, att }),
     chatFileUrl: (path) => ipcRenderer.invoke('backend:chatFileUrl', { path }),
     // Feeds (ab 1.10.0): Posts/Kommentare/Reaktionen + Bild-Upload.
-    feedPost: (text, imagePath) => ipcRenderer.invoke('backend:feedPost', { text, imagePath }),
+    feedPost: (text, imagePath, caption) => ipcRenderer.invoke('backend:feedPost', { text, imagePath, caption }),
     feedDeletePost: (id) => ipcRenderer.invoke('backend:feedDeletePost', { id }),
     feedComment: (postId, text) => ipcRenderer.invoke('backend:feedComment', { postId, text }),
     feedDeleteComment: (id) => ipcRenderer.invoke('backend:feedDeleteComment', { id }),

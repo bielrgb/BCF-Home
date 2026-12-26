@@ -1,9 +1,10 @@
-const { app, BrowserWindow, ipcMain, shell, screen, Notification } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, screen, Notification, session } = require('electron');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { autoUpdater } = require('electron-updater');
+const { isBlockedUrl } = require('./adblock-list');
 
 /* =====================================================================
    DIAGNOSE-LOG (seit 1.1.1)
@@ -228,7 +229,7 @@ function computeUpdateWindowBounds() {
   return { x, y, width, height };
 }
 
-function openUpdateWindow(version) {
+function openUpdateWindow(version, ready) {
   if (!shouldOpenUpdateWindow(version, updateDismissedVersion)) {
     diagLog('UPDATE', 'Update-Fenster für Version ' + version + ' bleibt geschlossen (per „Später" weggeklickt) – nur der Button unten links bleibt sichtbar');
     return;
@@ -238,8 +239,13 @@ function openUpdateWindow(version) {
     updateWindow.focus();
     return;
   }
-  updateWindowAllowedToClose = false;
-  updateWinState = 'downloading';
+  /* 1.12.0 (Biel): ready=true heisst – das Update ist schon fertig
+     heruntergeladen und der Nutzer hat die Ja/Nein-Anfrage mit „Ja"
+     beantwortet. Das Fenster startet dann direkt im Bereit-Zustand
+     (Changelog + Neustart-/Schliessen-Knopf, schliessbar), statt im
+     Download-Zustand. */
+  updateWindowAllowedToClose = !!ready;
+  updateWinState = ready ? 'downloaded' : 'downloading';
   clearUpdateAutoClose();
   const bounds = computeUpdateWindowBounds();
   updateWindow = new BrowserWindow({
@@ -279,10 +285,22 @@ function openUpdateWindow(version) {
     uiTheme ? { query: uiTheme } : undefined
   );
   updateWindow.webContents.on('did-finish-load', () => {
-    updateWindow.webContents.send('update-status', {
-      state: 'available',
-      version
-    });
+    if (ready) {
+      // Bereit-Zustand (nach „Ja" in der Anfrage): Changelog-Stand +
+      // Neustart-Knopf direkt zeigen, Fenster ist schliessbar.
+      updateWindow.webContents.send('update-status', { state: 'downloaded', version });
+      if (updateWindow && !updateWindow.isDestroyed()) updateWindow.setClosable(true);
+      if (version) {
+        fetchReleaseNotes(version).then(hit => {
+          if (hit) sendUpdateStatus({ state: 'notes', version, notes: hit.notes || '', date: hit.date || '' });
+        });
+      }
+    } else {
+      updateWindow.webContents.send('update-status', {
+        state: 'available',
+        version
+      });
+    }
   });
   updateWindow.on('close', (event) => {
     if (!updateWindowAllowedToClose) event.preventDefault();
@@ -343,8 +361,11 @@ function checkForUpdates() {
 
 autoUpdater.on('update-available', (info) => {
   diagLog('UPDATE', 'Update verfügbar: Version ' + (info && info.version) + ' – Download startet automatisch');
-  // Direkt Bescheid sagen, egal was der Nutzer gerade in der App macht.
-  openUpdateWindow(info.version);
+  /* 1.12.0 (Biel): Das Update-Fenster oeffnet sich NICHT mehr sofort.
+     Erst wenn der Download fertig ist, kommt die kleine Ja/Nein-
+     Anfrage in der Oberflaeche („Moechtest du updaten?") – erst bei
+     „Ja" oeffnet sich das Update-Fenster (siehe update-downloaded
+     und der IPC-Kanal update-prompt-answer). */
 });
 autoUpdater.on('update-not-available', (info) => {
   diagLog('UPDATE', 'Kein Update verfügbar (installiert ist aktuell, Server meldet ' + (info && info.version) + ')');
@@ -381,6 +402,15 @@ autoUpdater.on('update-downloaded', (info) => {
   sendUpdateStatus({ state: 'downloaded', version: info.version });
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('update-ready', { version: info.version });
+    /* 1.12.0 (Biel): Ja/Nein-Anfrage nur, wenn sie fuer diese Version
+       noch nicht beantwortet/weggeklickt wurde (gleiche Persistenz
+       wie die „Spaeter"-Regel: bcf-update-dismissed.json). Sie kommt
+       einmal pro Version – auch bei einem frischen App-Start, bei dem
+       ein schon geladenes Update wartet (der Download-Event feuert
+       dann erneut), aber nie doppelt fuer eine beantwortete Version. */
+    if (shouldOpenUpdateWindow(info.version, updateDismissedVersion)) {
+      mainWindow.webContents.send('update-prompt', { version: info.version });
+    }
   }
   // Info-Fenster (Regel ab 1.1.7, Biels Wunsch): Es schließt sich NICHT
   // mehr von selbst. Im Fenster erscheint der orange Button „🔄 Jetzt
@@ -453,6 +483,22 @@ autoUpdater.on('error', (err) => {
 // Button „🔄 Jetzt neu starten" unten links in der App).
 ipcMain.on('check-for-updates', () => {
   checkForUpdates();
+});
+
+/* 1.12.0 (Biel): Antwort auf die Ja/Nein-Anfrage in der Oberflaeche.
+   „Ja" → das bestehende Update-Fenster oeffnet sich im Bereit-Zustand
+   (Changelog, Neustart-/Schliessen-Knopf, nie Auto-Schliessen).
+   „Nein" → wie „Spaeter": fuer diese Version kommt nichts mehr von
+   selbst; nur der Neustart-Knopf unten links bleibt (mit Warn-Badge). */
+ipcMain.on('update-prompt-answer', (_e, args) => {
+  const version = String((args && args.version) || updateWindowVersion || '');
+  if (args && args.yes) {
+    diagLog('UPDATE', 'Anfrage mit „Ja" beantwortet – Update-Fenster oeffnet sich (Version ' + version + ')');
+    openUpdateWindow(version, true);
+  } else {
+    diagLog('UPDATE', 'Anfrage mit „Nein" beantwortet (Version ' + version + ') – nur der Button unten links bleibt');
+    if (version) dismissUpdateWindowFor(version);
+  }
 });
 
 // Aktives Design der Hauptoberfläche (Farben + Schrift) entgegennehmen,
@@ -673,13 +719,18 @@ async function buildPull(light) {
     // loeschen nur ihre eigenen abgelaufenen Posts, der Admin (b)
     // alle. Serverseitig gibt es ohne neue SQL keinen besseren Weg
     // (kein Cron im Projekt) – deshalb hier, transparent geloggt.
+    // 1.12.0 (Biel-Wunsch): Posts MIT Kommentaren bleiben erhalten –
+    // geloescht werden nur alte Posts ganz ohne Kommentare (wer
+    // darauf geantwortet hat, soll die Unterhaltung nicht verlieren).
     if (!feedCleanupDone) {
       feedCleanupDone = true;
       try {
         const all = await backend.listFeedPosts(500);
         if (all.ok) {
+          const cl = await backend.listFeedComments(500).catch(() => ({ ok: false, data: [] }));
+          const postsWithComments = new Set(((cl && cl.data) || []).map(cm => cm.post_id));
           const cutoff = Date.now() - FEED_MAX_AGE_MS;
-          const expired = (all.data || []).filter(p => feedPostExpired(p, cutoff) && (currentAccountId === 'b' || p.account_id === currentAccountId));
+          const expired = (all.data || []).filter(p => feedPostExpired(p, cutoff) && !postsWithComments.has(p.id) && (currentAccountId === 'b' || p.account_id === currentAccountId));
           const deletedIds = new Set();
           for (const p of expired) {
             const dr = await backend.deleteFeedPost(p.id).catch(() => ({ ok: false }));
@@ -1093,11 +1144,21 @@ ipcMain.handle('backend:feedPost', async (_e, args) => {
   const text = String((args && args.text) || '').trim().slice(0, 2000);
   const imagePath = args && args.imagePath ? String(args.imagePath) : null;
   if (!text && !imagePath) return { ok: false, error: 'Der Post ist leer' };
-  const r = await backend.insertFeedPost({ account_id: currentAccountId, text, image_path: imagePath });
+  // 1.12.0: Bildunterschrift (Spalte caption, feed-bildunterschrift-
+  // schema.sql). Fehlt die Spalte auf dem Server noch, wird der Post
+  // ehrlich OHNE Unterschrift angelegt und captionMissing gemeldet –
+  // der Post selbst geht nie verloren.
+  const caption = String((args && args.caption) || '').trim().slice(0, 500);
+  let captionMissing = false;
+  let r = await backend.insertFeedPost({ account_id: currentAccountId, text, image_path: imagePath, ...(caption ? { caption } : {}) });
+  if (!r.ok && caption && /caption/i.test(String(r.error || ''))) {
+    const r2 = await backend.insertFeedPost({ account_id: currentAccountId, text, image_path: imagePath });
+    if (r2.ok) { r = r2; captionMissing = true; }
+  }
   if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
   const row = Array.isArray(r.data) ? r.data[0] : null;
-  diagLog('FEED', 'Post erstellt' + (imagePath ? ' (mit Bild)' : ''));
-  return { ok: true, post: row };
+  diagLog('FEED', 'Post erstellt' + (imagePath ? ' (mit Bild)' : '') + (caption ? (captionMissing ? ' (Unterschrift wartet auf SQL)' : ' (mit Bildunterschrift)') : ''));
+  return { ok: true, post: row, captionMissing };
 });
 
 ipcMain.handle('backend:feedDeletePost', async (_e, args) => {
@@ -1176,7 +1237,7 @@ ipcMain.handle('backend:feedImageUrl', async (_e, args) => {
 const FEED_MAX_AGE_MS = 30 * 24 * 3600 * 1000;
 let feedCleanupDone = false;
 function feedPostExpired(p, cutoff) {
-  if (!p || p.pinned) return false; // Angepinnte sind ausgenommen
+  if (!p || p.pinned || p.top_pinned) return false; // Angepinnte + Admin-Top-Pin sind ausgenommen
   const t = new Date(p.created_at).getTime();
   return Number.isFinite(t) && t < (cutoff || (Date.now() - FEED_MAX_AGE_MS));
 }
@@ -1191,6 +1252,18 @@ ipcMain.handle('backend:feedUpdatePost', async (_e, args) => {
     patch.edited_at = new Date().toISOString();
   }
   if (typeof pin.pinned === 'boolean') patch.pinned = pin.pinned;
+  /* Admin-Top-Pin (1.12.0-Vorbereitung): NUR Konto b (Admin). Neuer
+     Top-Pin loest den alten serverseitig ab (hoechstens einer). Die
+     DB sperrt Aenderungen an top_pinned fuer Nicht-Admins zusaetzlich
+     per Trigger (feeds-update-schema.sql). */
+  if (typeof pin.topPinned === 'boolean') {
+    if (currentAccountId !== 'b') return { ok: false, error: 'Nur der Admin darf den Top-Pin setzen oder entfernen' };
+    if (pin.topPinned) {
+      const cr = await backend.clearFeedTopPins(id);
+      if (!cr.ok) return { ok: false, missing: !!cr.missing, updateMissing: !!cr.updateMissing, error: cr.error };
+    }
+    patch.top_pinned = pin.topPinned;
+  }
   if (!Object.keys(patch).length) return { ok: false, error: 'Nichts zu ändern' };
   const r = await backend.updateFeedPost(id, patch);
   if (!r.ok) return { ok: false, missing: !!r.missing, updateMissing: !!r.updateMissing, error: r.error };
@@ -1273,6 +1346,322 @@ ipcMain.handle('app:displayInfo', async () => displayInfoPayload());
    app.getVersion() liest die echte Version aus der package.json –
    die Anzeige im Splash kommt damit immer aus dem Build selbst. */
 ipcMain.handle('app:getVersion', () => app.getVersion());
+
+/* =====================================================================
+   BROWSER-BEREICH (1.12.0-Vorbereitung)
+   ---------------------------------------------------------------------
+   - Eigene Session-Partition "persist:bcf-browser" NUR fuer die
+     eingebetteten Web-Ansichten (webview) und die Pop-out-Fenster:
+     Web-Logins bleiben unter sich, getrennt vom Rest der App.
+   - AdBlocker (Basis): webRequest auf GENAU dieser Session bricht
+     Anfragen an bekannte Werbe-/Tracking-Domains ab (eigene Liste in
+     adblock-list.js – solider Basis-Blocker, kein uBlock). Standard:
+     AN; die Oberflaeche meldet den Pro-Konto-Zustand per IPC.
+   - Link-Verhalten: Schalter in der Browser-Leiste ("Links in
+     eigenem Fenster oeffnen"). AN = Fenster-Links der Gast-Seiten
+     werden ein eigenes Pop-out-Fenster (wie beim Gmail-Assistenten),
+     AUS = sie gehen als neuer Tab in den Browser-Bereich (Event an
+     den Renderer). Zustand meldet der Renderer per IPC.
+   ===================================================================== */
+const BROWSER_PARTITION = 'persist:bcf-browser';
+let browserLinkPopout = false;
+let adblockEnabled = true;
+let adblockBlockedTotal = 0;
+let adblockPushTimer = null;
+
+function browserSession() {
+  return session.fromPartition(BROWSER_PARTITION);
+}
+
+function pushAdblockCount() {
+  if (adblockPushTimer) return;
+  adblockPushTimer = setTimeout(() => {
+    adblockPushTimer = null;
+    try {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('adblock:count', { enabled: adblockEnabled, blocked: adblockBlockedTotal });
+      }
+    } catch (e) { /* Fenster evtl. schon zu */ }
+  }, 300);
+}
+
+let browserSessionReady = false;
+function setupBrowserSession() {
+  if (browserSessionReady) return;
+  browserSessionReady = true;
+  try {
+    browserSession().webRequest.onBeforeRequest({ urls: ['*://*/*'] }, (details, callback) => {
+      if (adblockEnabled && isBlockedUrl(details.url)) {
+        adblockBlockedTotal++;
+        pushAdblockCount();
+        callback({ cancel: true });
+      } else {
+        callback({});
+      }
+    });
+    // Downloads aus dem Browser-Bereich (1.12.0-Vorbereitung): Es gab
+    // bisher KEINEN Download-Handler – Dateien aus Webviews (auch aus
+    // Steam-/Xbox-Seiten) liefen unkontrolliert. Jetzt: fester
+    // Zielordner „Downloads" des Windows-Kontos, kein Überschreiben
+    // (Zähler-Suffix), Eintrag ins Diagnose-Log + Toast-Meldung ans
+    // Hauptfenster. Kein Speichern-Dialog, damit ein Klick auf der
+    // Webseite nicht in einem zweiten Fenster hängen bleibt.
+    browserSession().on('will-download', (_event, item) => {
+      let name = item.getFilename() || 'download';
+      try {
+        const dir = app.getPath('downloads');
+        let candidate = path.join(dir, name);
+        let n = 1;
+        const ext = path.extname(name), base = path.basename(name, ext);
+        while (fs.existsSync(candidate)) { candidate = path.join(dir, base + ' (' + n + ')' + ext); n++; }
+        item.setSavePath(candidate);
+        name = path.basename(candidate);
+      } catch (e) { /* ohne Zielpfad laedt Electron in den Standard-Ordner */ }
+      item.once('done', (_e, state) => {
+        diagLog('BROWSER', 'Download ' + state + ': ' + name);
+        try {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('browser:download-done', { name, state });
+          }
+        } catch (e) { /* Fenster evtl. schon zu */ }
+      });
+    });
+    diagLog('BROWSER', 'Browser-Session eingerichtet (Partition ' + BROWSER_PARTITION + ', AdBlocker-Standard: an)');
+  } catch (e) {
+    diagLog('BROWSER', 'Browser-Session FEHLER: ' + String((e && e.message) || e));
+  }
+}
+
+/* Eigenes Fenster fuer eine Webseite (Pop-out): BCF-Rahmen (Icon,
+   dunkler Grund, keine Menueleiste), gleiche Browser-Session wie der
+   Browser-Bereich (Web-Logins bleiben erhalten), Launcher bleibt
+   offen daneben. Fenster-Links INNERHALB eines Pop-outs oeffnen ein
+   weiteres Pop-out – wie in einem echten Browser. */
+const browserPopouts = new Set();
+function openBrowserPopout(url, title) {
+  if (!/^https?:\/\//i.test(String(url || ''))) return null;
+  const win = new BrowserWindow({
+    width: 1100,
+    height: 750,
+    minWidth: 480,
+    minHeight: 320,
+    backgroundColor: '#171310',
+    autoHideMenuBar: true,
+    icon: appIcon(),
+    title: title ? String(title).slice(0, 80) + ' – BCF-Home' : 'BCF-Home Browser',
+    webPreferences: {
+      session: browserSession(),
+      contextIsolation: true,
+      nodeIntegration: false,
+      webviewTag: false
+    }
+  });
+  attachDiag(win, 'Browser-Popout');
+  win.webContents.setWindowOpenHandler(({ url: next }) => {
+    if (/^https?:\/\//i.test(next)) openBrowserPopout(next);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (e, navUrl) => {
+    if (!/^(https?|about):/i.test(navUrl)) {
+      e.preventDefault();
+      if (/^(mailto|tel):/i.test(navUrl)) shell.openExternal(navUrl).catch(() => {});
+    }
+  });
+  win.webContents.on('page-title-updated', (_e, t) => {
+    if (t && !win.isDestroyed()) win.setTitle(String(t).slice(0, 80) + ' – BCF-Home');
+  });
+  browserPopouts.add(win);
+  win.on('closed', () => browserPopouts.delete(win));
+  win.loadURL(url).catch(() => {});
+  diagLog('BROWSER', 'Pop-out-Fenster geoeffnet');
+  return win;
+}
+
+ipcMain.handle('browser:popout', (_e, args) => {
+  const win = openBrowserPopout(args && args.url, args && args.title);
+  return { ok: !!win };
+});
+ipcMain.on('browser:setLinkPopout', (_e, on) => { browserLinkPopout = !!on; });
+ipcMain.on('adblock:setEnabled', (_e, on) => {
+  adblockEnabled = !!on;
+  diagLog('BROWSER', 'AdBlocker ' + (adblockEnabled ? 'aktiviert' : 'deaktiviert') + ' (Oberflaeche)');
+  pushAdblockCount();
+});
+ipcMain.handle('adblock:getState', () => ({ enabled: adblockEnabled, blocked: adblockBlockedTotal }));
+
+/* =====================================================================
+   STEAM / XBOX (1.12.0-Vorbereitung) – ehrlicher Session-Status
+   ---------------------------------------------------------------------
+   Die App speichert KEINE Steam-/Xbox-Zugangsdaten und KEINE Tokens.
+   „Verbunden" heisst nur: In der Browser-Session (Partition
+   persist:bcf-browser) liegt eine erkannte Anmelde-Session der
+   offiziellen Seite (Cookie-Nachweis unten). „Trennen" loescht die
+   Cookies + den Webspeicher dieser Dienste in genau dieser Session
+   (echtes Abmelden auf der offiziellen Seite). Es werden nur
+   Dienst-Namen und Zaehler geloggt – niemals Cookie-Werte.
+   ===================================================================== */
+const SERVICE_COOKIE_DOMAINS = {
+  steam: ['steamcommunity.com', 'steampowered.com'],
+  xbox: ['xbox.com', 'live.com', 'microsoft.com', 'microsoftonline.com'],
+  spotify: ['spotify.com']
+};
+const SERVICE_CLEAR_ORIGINS = {
+  steam: ['https://steamcommunity.com', 'https://store.steampowered.com', 'https://help.steampowered.com', 'https://login.steampowered.com'],
+  xbox: ['https://www.xbox.com', 'https://account.xbox.com', 'https://login.live.com', 'https://account.microsoft.com'],
+  spotify: ['https://open.spotify.com', 'https://accounts.spotify.com', 'https://www.spotify.com']
+};
+function serviceDomainMatch(cookieDomain, domains) {
+  const d = String(cookieDomain || '').replace(/^\./, '');
+  return domains.some(x => d === x || d.endsWith('.' + x));
+}
+async function serviceLoggedIn(service) {
+  const domains = SERVICE_COOKIE_DOMAINS[service];
+  if (!domains) return false;
+  try {
+    const cookies = await browserSession().cookies.get({});
+    if (service === 'steam') {
+      // Steam setzt nach der Anmeldung das Cookie „steamLoginSecure".
+      return cookies.some(c => c.name === 'steamLoginSecure' && serviceDomainMatch(c.domain, domains));
+    }
+    if (service === 'spotify') {
+      // Spotify setzt nach der Anmeldung das Cookie „sp_dc" (Session).
+      return cookies.some(c => c.name === 'sp_dc' && serviceDomainMatch(c.domain, domains));
+    }
+    // Xbox/Microsoft: Anmelde-Cookies der Microsoft-Anmeldung
+    // (login.live.com) oder ein Auth-Cookie direkt auf xbox.com.
+    return cookies.some(c => /^(MSPAuth|MSPProf|WLSSC)$/i.test(c.name) && serviceDomainMatch(c.domain, domains))
+        || cookies.some(c => /auth|token/i.test(c.name) && serviceDomainMatch(c.domain, ['xbox.com']));
+  } catch (e) { return false; }
+}
+ipcMain.handle('browser:serviceStatus', async () => ({
+  steam: await serviceLoggedIn('steam'),
+  xbox: await serviceLoggedIn('xbox'),
+  spotify: await serviceLoggedIn('spotify')
+}));
+ipcMain.handle('browser:clearServiceSession', async (_e, args) => {
+  const service = String((args && args.service) || '');
+  const domains = SERVICE_COOKIE_DOMAINS[service];
+  if (!domains) return { ok: false, error: 'Unbekannter Dienst' };
+  const ses = browserSession();
+  let removed = 0;
+  try {
+    const cookies = await ses.cookies.get({});
+    for (const c of cookies) {
+      if (!serviceDomainMatch(c.domain, domains)) continue;
+      const host = String(c.domain || '').replace(/^\./, '');
+      const url = (c.secure ? 'https://' : 'http://') + host + (c.path || '/');
+      try { await ses.cookies.remove(url, c.name); removed++; } catch (e) { /* einzelnes Cookie evtl. schon weg */ }
+    }
+    for (const origin of SERVICE_CLEAR_ORIGINS[service] || []) {
+      try {
+        await ses.clearStorageData({ origin, storages: ['localstorage', 'indexdb', 'cachestorage', 'serviceworkers'] });
+      } catch (e) { /* Herkunft evtl. leer */ }
+    }
+    if (ses.cookies.flushStore) await ses.cookies.flushStore().catch(() => {});
+  } catch (e) {
+    diagLog('BROWSER', 'Service-Session loeschen FEHLER (' + service + '): ' + String((e && e.message) || e));
+    return { ok: false, error: 'Löschen fehlgeschlagen' };
+  }
+  diagLog('BROWSER', 'Service-Session getrennt: ' + service + ' (' + removed + ' Cookies gelöscht)');
+  return { ok: true, removed };
+});
+
+/* =====================================================================
+   FREUNDE-FENSTER (1.12.0-Vorbereitung) – wie die Steam-Freundesliste
+   ---------------------------------------------------------------------
+   Eigenes kleines Electron-Fenster (app/friends.html) – ausdruecklich
+   ein echtes separates Fenster wie bei Steam, KEIN schwebendes
+   Fenster im Launcher. Die Daten (echte Presence + Ungelesen-Zaehler)
+   liefert das Hauptfenster per IPC; Klicks im Fenster („Chat
+   oeffnen") gehen ans Hauptfenster zurueck. Position + Groesse merkt
+   sich die App in userData/friends-window.json.
+   ===================================================================== */
+let friendsWindow = null;
+let friendsDataCache = null;
+const FRIENDS_BOUNDS_PATH = () => path.join(app.getPath('userData'), 'friends-window.json');
+function loadFriendsBounds() {
+  try {
+    const b = JSON.parse(fs.readFileSync(FRIENDS_BOUNDS_PATH(), 'utf8'));
+    if (b && [b.x, b.y, b.width, b.height].every(v => Number.isFinite(v)) && b.width >= 300 && b.height >= 380) return b;
+  } catch (e) { /* noch keine gemerkte Position */ }
+  return null;
+}
+let friendsBoundsTimer = null;
+function saveFriendsBoundsSoon() {
+  if (friendsBoundsTimer) return;
+  friendsBoundsTimer = setTimeout(() => {
+    friendsBoundsTimer = null;
+    try {
+      if (friendsWindow && !friendsWindow.isDestroyed()) {
+        fs.writeFileSync(FRIENDS_BOUNDS_PATH(), JSON.stringify(friendsWindow.getBounds()), 'utf8');
+      }
+    } catch (e) { /* Merken ist Komfort, kein Muss */ }
+  }, 400);
+}
+function openFriendsWindow(data) {
+  if (data) friendsDataCache = data;
+  if (friendsWindow && !friendsWindow.isDestroyed()) {
+    if (friendsWindow.isMinimized()) friendsWindow.restore();
+    friendsWindow.focus();
+    if (friendsDataCache) friendsWindow.webContents.send('friends:data', friendsDataCache);
+    return friendsWindow;
+  }
+  const saved = loadFriendsBounds();
+  const opts = {
+    width: saved ? saved.width : 380,
+    height: saved ? saved.height : 640,
+    minWidth: 300,
+    minHeight: 380,
+    backgroundColor: '#16181a',
+    autoHideMenuBar: true,
+    icon: appIcon(),
+    title: 'Freunde – BCF-Home',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      webviewTag: false
+    }
+  };
+  if (saved) { opts.x = saved.x; opts.y = saved.y; }
+  friendsWindow = new BrowserWindow(opts);
+  attachDiag(friendsWindow, 'Freunde-Fenster');
+  friendsWindow.on('resize', saveFriendsBoundsSoon);
+  friendsWindow.on('move', saveFriendsBoundsSoon);
+  friendsWindow.on('closed', () => { friendsWindow = null; });
+  friendsWindow.webContents.on('did-finish-load', () => {
+    if (friendsDataCache && friendsWindow && !friendsWindow.isDestroyed()) {
+      friendsWindow.webContents.send('friends:data', friendsDataCache);
+    }
+  });
+  friendsWindow.loadFile(path.join(__dirname, 'app', 'friends.html')).catch(() => {});
+  diagLog('FREUNDE', 'Freunde-Fenster geoeffnet');
+  return friendsWindow;
+}
+ipcMain.handle('friends:open', (_e, data) => { openFriendsWindow(data); return { ok: true }; });
+ipcMain.on('friends:update', (_e, data) => {
+  friendsDataCache = data;
+  try {
+    if (friendsWindow && !friendsWindow.isDestroyed()) friendsWindow.webContents.send('friends:data', data);
+  } catch (e) { /* Fenster evtl. schon zu */ }
+});
+ipcMain.handle('friends:getData', () => friendsDataCache);
+ipcMain.on('friends:close', () => {
+  try { if (friendsWindow && !friendsWindow.isDestroyed()) friendsWindow.close(); } catch (e) {}
+});
+ipcMain.on('friends:openChat', (_e, args) => {
+  const id = String((args && args.id) || '');
+  if (!id) return;
+  try {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+      mainWindow.webContents.send('friends:open-chat', { id });
+    }
+  } catch (e) { /* Hauptfenster evtl. schon zu */ }
+  diagLog('FREUNDE', 'Chat-Oeffnen gemeldet: ' + id);
+});
 
 /* ---------- 1.10.0: Admin bearbeitet ein fremdes Konto ----------
    Nur Konto b (needAdmin). JEDE Aenderung wird mit altem und neuem
@@ -2090,7 +2479,7 @@ ipcMain.handle('gmail:connect', async (_e, args) => {
           const gotCode = u.searchParams.get('code');
           res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
           res.end('<html><body style="font-family:sans-serif;background:#171310;color:#f3ece4;text-align:center;padding-top:60px"><h2>BCF-Home</h2><p>' +
-            (gotCode ? 'Verbunden ✅ Du kannst dieses Fenster schließen und zum Launcher zurückgehen.' : 'Nicht verbunden – du kannst dieses Fenster schließen und es im Launcher erneut versuchen.') +
+            (gotCode ? 'Verbunden ✅ Du kannst dieses Fenster schließen und zu BCF-Home zurückgehen.' : 'Nicht verbunden – du kannst dieses Fenster schließen und es in BCF-Home erneut versuchen.') +
             '</p></body></html>');
           if (gotState !== state) return done(reject, new Error('Sicherheitsprüfung fehlgeschlagen (state)'));
           if (err) return done(reject, new Error('Google meldet: ' + err));
@@ -2225,14 +2614,24 @@ ipcMain.handle('gmail:getBody', async (_e, args) => {
 
 // --- App-Start -----------------------------------------------------------
 
-/* 1.11.0, Punkt 9: Links, die eine eingebettete Browser-Ansicht
-   (webview) in einem NEUEN Fenster öffnen will, gehen stattdessen
-   in den echten Standard-Browser – keine fremden Fenster aus der
-   App heraus, die Gast-Seite bleibt abgegrenzt. */
+/* 1.11.0, Punkt 9 / 1.12.0-Erweiterung: Links, die eine eingebettete
+   Browser-Ansicht (webview) in einem NEUEN Fenster oeffnen wollen,
+   folgen dem Schalter in der Browser-Leiste ("Links in eigenem
+   Fenster oeffnen", Pro-Konto-Zustand meldet der Renderer):
+   AN  = eigenes Pop-out-Fenster in der App (wie Gmail-Assistent),
+   AUS = neuer Tab im Browser-Bereich (Event an den Renderer).
+   Vor 1.12.0 gingen sie stattdessen in den echten Standard-Browser;
+   dafuer bleibt der Button "↗️ Browser" in der Leiste bestehen. */
 app.on('web-contents-created', (e, contents) => {
   if (contents.getType() === 'webview') {
     contents.setWindowOpenHandler(({ url }) => {
-      if (/^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
+      if (/^https?:\/\//i.test(url)) {
+        if (browserLinkPopout) {
+          openBrowserPopout(url);
+        } else if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('browser:open-tab', { url });
+        }
+      }
       return { action: 'deny' };
     });
   }
@@ -2243,6 +2642,7 @@ app.whenReady().then(() => {
   diagLog('START', '================================================================');
   diagLog('START', 'BCF-Home ' + app.getVersion() + ' gestartet · OS: ' + os.platform() + ' ' + os.release() + ' (' + os.arch() + ') · userData: ' + app.getPath('userData') + ' · Logdatei: ' + LOG_FILE);
   clearLoginLocksOnStart();
+  setupBrowserSession();
   createMainWindow();
   // Server-Gesundheits-Check beim Start (nur ins Log, blockiert nichts).
   backend.ping()

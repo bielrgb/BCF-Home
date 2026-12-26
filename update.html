@@ -29,12 +29,13 @@
        requestAnimationFrame (Drossel in main.js kommt dazu).
      ===================================================================== */
   :root {
-    --bg: #16181a;
-    --surface: #1f2225;
-    --surface2: #282c30;
-    --border: #3a3f45;
-    --text: #f0f1f2;
-    --muted: #9aa1a8;
+    /* 1.12.0: Standard-Design „BCF Glas Dunkel" (wie die ganze App) */
+    --bg: #060a12;
+    --surface: #0c1424;
+    --surface2: #122036;
+    --border: #263650;
+    --text: #eaf0fc;
+    --muted: #8ea3c4;
     --accent: #ff7a1a;
     --accent-text: #1c130a;
     --font: 'Atkinson Hyperlegible', "Segoe UI", Arial, sans-serif;
@@ -306,7 +307,7 @@
     if (data.state === 'downloaded') {
       winState = 'downloaded';
       title.textContent = '✅ Update ist geladen';
-      text.innerHTML = 'Alles heruntergeladen. Starte den Launcher neu, wann es dir passt –<br>der orange Button hier im Fenster (oder unten links in der App) installiert das Update.';
+      text.innerHTML = 'Alles heruntergeladen. Starte BCF-Home neu, wann es dir passt –<br>der orange Button hier im Fenster (oder unten links in der App) installiert das Update.';
       queueProgress(100);
       setStatus('✅ Fertig heruntergeladen');
       stateBadge.textContent = '✅ Bereit';

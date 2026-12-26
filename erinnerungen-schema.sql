@@ -6,6 +6,12 @@
 -- eingerichtet" – es wird nichts lokal vorgetaeuscht.
 --
 -- Tabelle public.memories: ein Eintrag gehoert genau einem Konto.
+--   account_id traegt den Enum-Typ public.account_id (wie in
+--   feeds-schema.sql) – NICHT text: public.accounts.id ist dieser
+--   Enum und public.current_account_id() liefert ihn. Mit text
+--   wuerde Postgres die Datei ablehnen (FK „incompatible types"
+--   und Policies „operator does not exist: text = account_id").
+--   Fix 1.12.0-Vorbereitung, 2026-12-26.
 --   Sichtbarkeit: PRIVAT (shared = false) sieht serverseitig NUR das
 --   eigene Konto; GETEILT (shared = true) sehen alle fuenf Konten.
 --   Schreiben/Loeschen darf immer nur der Besitzer selbst.
@@ -16,7 +22,7 @@
 
 create table if not exists public.memories (
   id           uuid primary key default gen_random_uuid(),
-  account_id   text not null references public.accounts(id) on delete cascade,
+  account_id   public.account_id not null references public.accounts(id) on delete cascade,
   title        text not null check (char_length(title) between 1 and 140),
   body         text check (body is null or char_length(body) <= 2000),
   day          date not null,

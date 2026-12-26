@@ -80,3 +80,46 @@ grant update on public.feed_posts to authenticated;
 
 -- PostgREST-Schema-Cache sicherheitshalber neu laden.
 notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------
+-- 5) Admin-Top-Pin (1.12.0-Vorbereitung, Nachtrag 2026-12-26)
+--    feed_posts.top_pinned – hoechstens EIN Post steht als Top-Pin
+--    fuer alle immer ganz oben im Feed. Setzen/aendern/entfernen darf
+--    ihn NUR der Admin (Konto b):
+--      - Unique-Index: serverseitig hoechstens ein Top-Pin.
+--      - Trigger: Aenderungen an top_pinned durch Nicht-Admins werden
+--        von der DB selbst zurueckgewiesen (der Main-Prozess prueft
+--        die Admin-Rolle zusaetzlich vorab).
+--    Der Top-Pin ist wie ein angepinnter Post vom 30-Tage-Auto-
+--    Loeschen ausgenommen. Wer die Datei schon ausgefuehrt hatte,
+--    fuehrt sie einfach erneut aus – dieser Abschnitt ist idempotent
+--    wie der Rest.
+-- ---------------------------------------------------------------------
+alter table public.feed_posts
+  add column if not exists top_pinned boolean not null default false;
+
+create unique index if not exists feed_posts_one_top_pin_uidx
+  on public.feed_posts (top_pinned)
+  where top_pinned;
+
+create or replace function public.feed_posts_guard_top_pin()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if (new.top_pinned is distinct from old.top_pinned) and not public.is_admin() then
+    raise exception 'Nur der Admin darf den Top-Pin setzen oder entfernen';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists feed_posts_guard_top_pin on public.feed_posts;
+create trigger feed_posts_guard_top_pin
+  before update on public.feed_posts
+  for each row execute function public.feed_posts_guard_top_pin();
+
+-- PostgREST-Schema-Cache sicherheitshalber neu laden.
+notify pgrst, 'reload schema';
