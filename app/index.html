@@ -772,11 +772,32 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 <body>
 <div id="root"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.9</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.2.0</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.1.9 – Verbundene App (Windows)
+   BCF-Home 1.2.0 – Verbundene App (Windows)
+   1.2.0: GMAIL-EINRICHTUNGS-ASSISTENT (Biels Wunsch + Schärfungen
+   aus dem Gegencheck): Eigenes Tutorial-Fenster (festes Overlay im
+   BCF-Design, kein Drag-Fenster), Einstieg in den Einstellungen
+   (Verbundene Accounts) und auf der Karte „Gmail noch nicht
+   eingerichtet". Vier Schritte: 1) Google Cloud Console vorbereiten
+   (Projekt „BCF-Home", Gmail API, OAuth-Zustimmungsbildschirm
+   Extern, Desktop-Client) – die Klicks dort macht der Kontoinhaber
+   selbst, der Assistent führt. 2) Eigener Schritt: Adresse als
+   TESTNUTZER eintragen (sonst blockt Google im Test-Modus mit
+   „Zugriff blockiert"). 3) Client-ID hierher bringen: JSON-Datei der
+   Console per Auswahl/Ziehen (App liest ID + Secret selbst aus)
+   ODER ID einfügen, Secret optional; Format-Prüfung; die App
+   speichert selbst über den Main-Prozess – ausschließlich
+   safeStorage-verschlüsselt im Nutzerordner (nie Klartext, nie Log,
+   nie Repo), der Nutzer fasst NIE eine Datei an. 4) Verbinden über
+   den bestehenden OAuth-Ablauf, vorher erklärt der Assistent den
+   Google-Warnbildschirm („App nicht verifiziert" → Erweitert →
+   Trotzdem fortfahren) und listet die Stolperstellen mit Lösungen
+   (falsches Konto, API nicht aktiviert, ID aus falschem Projekt,
+   Fehlercodes). Fortschritt pro Konto gespeichert – jederzeit
+   schließ- und fortsetzbar. Enthält alles aus 1.1.9 (Glas usw.).
    1.1.9 (Voice-Call-Aufträge von Biel): (1) GLAS-HINTERGRÜNDE als
    Einstellung – 15 Varianten + „Standard" unter Einstellungen →
    Darstellung, rein per CSS, pro Konto gespeichert (lokal + Server-
@@ -863,7 +884,7 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.1.9';
+const VERSION = '1.2.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2737,6 +2758,301 @@ async function gmailDisconnectFlow(addr){
     if(currentView==='labels') renderLabels($('#content'));
     renderNav();
   }catch(e){ toast('❌ Trennen fehlgeschlagen'); }
+}
+/* =====================================================================
+   GMAIL-EINRICHTUNGS-ASSISTENT (ab 1.2.0) – Tutorial-Fenster im
+   Launcher. Führt Schritt für Schritt durch die EINMALIGE Gmail-
+   Einrichtung, OHNE dass der Nutzer je eine Datei anfassen muss:
+   1) Google Cloud Console vorbereiten (Projekt, Gmail API,
+      OAuth-Zustimmungsbildschirm) – die Klicks dort macht der
+      Kontoinhaber selbst (Google lässt nur ihn), der Assistent führt.
+   2) Testnutzer eintragen (eigener Schritt – ohne ihn blockt Google
+      die Anmeldung im Test-Modus mit „Zugriff blockiert").
+   3) Client-ID hierher bringen: JSON-Datei der Console per Auswahl/
+      Ziehen ODER ID einfügen (+ Secret optional). Die App speichert
+      selbst – der Main-Prozess legt die Werte ausschließlich
+      safeStorage-verschlüsselt ab (nie Klartext, nie Log, nie Repo).
+   4) Verbinden (bestehender OAuth-Ablauf) inkl. Erklärung des
+      Google-Warnbildschirms und Stolperstellen-Hilfe.
+   Festes Overlay im BCF-Design (kein Drag-Fenster). Der Fortschritt
+   wird pro Konto gespeichert – jederzeit schließ- und fortsetzbar.
+   ===================================================================== */
+let wzCur = 1;
+let wzCfg = null; // { configured, clientId, hasSecret, source } aus dem Main-Prozess
+function wzState(){ return uget('gmailWizard', { step:1, s1:false, s2:false, idSaved:false, addr:'', done:false }); }
+function wzSave(patch){ const st = Object.assign(wzState(), patch || {}); uset('gmailWizard', st); return st; }
+function wzValidClientId(id){ return /^\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(String(id || '').trim()); }
+function wzParseClientJson(text){
+  let j;
+  try{ j = JSON.parse(String(text || '')); }catch(e){ return { ok:false, error:'Die Datei ist kein gültiges JSON' }; }
+  const root = (j && (j.installed || j.web)) || j || {};
+  const clientId = String(root.client_id || '').trim();
+  const clientSecret = String(root.client_secret || '').trim();
+  if(!clientId) return { ok:false, error:'In der Datei steht keine Client-ID (client_id fehlt) – bitte die JSON verwenden, die Google beim Erstellen der Client-ID zum Herunterladen anbietet' };
+  if(!wzValidClientId(clientId)) return { ok:false, error:'Die Client-ID in der Datei hat ein unerwartetes Format (sie muss auf .apps.googleusercontent.com enden)' };
+  return { ok:true, clientId, clientSecret };
+}
+function wzPrimaryAddr(){
+  const ae = activeMailEntry();
+  if(ae && ae.addr) return ae.addr;
+  const list = mailAddresses();
+  return (list[0] && list[0].addr) || '';
+}
+async function openGmailWizard(){
+  await refreshGmailStatus();
+  const api = GAPI_MAIL();
+  wzCfg = null;
+  if(api && api.getConfig){ try{ wzCfg = await api.getConfig(); }catch(e){ wzCfg = null; } }
+  const st = wzState();
+  let start = st.step || 1;
+  if(wzCfg && wzCfg.configured && start < 4) start = 4; // ID schon da → direkt zum Verbinden
+  if(st.done) start = 4;
+  wzCur = start;
+  let ov = document.getElementById('gmailWizard');
+  if(!ov){
+    ov = document.createElement('div');
+    ov.id = 'gmailWizard';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', (e)=>{ if(e.target === ov) closeGmailWizard(); });
+  }
+  wzRender();
+  DLOG('Gmail-Assistent geöffnet (Schritt ' + wzCur + ', eingerichtet: ' + !!(wzCfg && wzCfg.configured) + ')');
+}
+function closeGmailWizard(){
+  const ov = document.getElementById('gmailWizard');
+  if(ov) ov.remove();
+  // Darunterliegende Anzeigen auf den echten Stand bringen.
+  if(currentView === 'settings') renderSettings($('#content'), 'accounts');
+  if(currentView === 'email') renderMail($('#content'));
+  renderNav();
+}
+function wzGo(n){
+  wzCur = Math.min(4, Math.max(1, n));
+  const patch = { step: wzCur };
+  if(wzCur > 1) patch.s1 = true;
+  if(wzCur > 2) patch.s2 = true;
+  wzSave(patch);
+  wzRender();
+}
+function wzStepsHTML(st){
+  const names = ['1️⃣ Console', '2️⃣ Testnutzer', '3️⃣ Client-ID', '4️⃣ Verbinden'];
+  const doneFlags = [st.s1 || wzCur > 1, st.s2 || wzCur > 2, st.idSaved || (wzCfg && wzCfg.configured) || wzCur > 3, st.done];
+  return `<div class="wz-steps">${names.map((nm, i)=>`<button class="wz-step ${wzCur === i + 1 ? 'cur' : (doneFlags[i] ? 'done' : '')}" data-wzgo="${i + 1}">${doneFlags[i] && wzCur !== i + 1 ? '✅ ' : ''}${nm}</button>`).join('')}</div>`;
+}
+function wzRender(){
+  const ov = document.getElementById('gmailWizard');
+  if(!ov) return;
+  const st = wzState();
+  let body = '';
+  if(wzCur === 1) body = wzStep1HTML();
+  else if(wzCur === 2) body = wzStep2HTML(st);
+  else if(wzCur === 3) body = wzStep3HTML();
+  else body = wzStep4HTML(st);
+  ov.innerHTML = `<div class="card wz-card">
+    <div style="display:flex;align-items:flex-start;gap:10px">
+      <div style="flex:1;min-width:0"><b style="font-size:19px">🧭 Gmail Schritt für Schritt einrichten</b>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.55">Einmalige Einrichtung (ca. 5–10 Minuten). Du musst <b>nie eine Datei anfassen</b> – dieser Assistent führt dich und speichert alles selbst. Du kannst ihn jederzeit schließen und später hier weitermachen.</p></div>
+      <button class="btn ghost small" id="wzClose" title="Assistent schließen">✕</button>
+    </div>
+    ${wzStepsHTML(st)}
+    <hr class="sep">
+    <div id="wzBody">${body}</div>
+    <div class="wz-nav">
+      ${wzCur > 1 ? '<button class="btn ghost" id="wzBack">⬅️ Zurück</button>' : ''}
+      ${wzCur < 4 ? '<button class="btn" id="wzNext">Weiter ➡️</button>' : (st.done ? '<button class="btn" id="wzFinish">🎉 Fertig</button>' : '')}
+      <button class="btn ghost" id="wzLater">Später fortsetzen</button>
+    </div>
+  </div>`;
+  ov.querySelector('#wzClose').addEventListener('click', closeGmailWizard);
+  ov.querySelector('#wzLater').addEventListener('click', closeGmailWizard);
+  const back = ov.querySelector('#wzBack'); if(back) back.addEventListener('click', ()=>wzGo(wzCur - 1));
+  const next = ov.querySelector('#wzNext'); if(next) next.addEventListener('click', ()=>wzGo(wzCur + 1));
+  const fin = ov.querySelector('#wzFinish'); if(fin) fin.addEventListener('click', closeGmailWizard);
+  ov.querySelectorAll('[data-wzgo]').forEach(b=>b.addEventListener('click', ()=>wzGo(+b.dataset.wzgo)));
+  wzWireStep();
+}
+function wzStep1HTML(){
+  return `<b style="font-size:16px">Schritt 1: Google Cloud Console vorbereiten</b>
+  <p style="font-size:14px;line-height:1.6;margin-top:6px">Google verlangt für den Mail-Zugriff eine eigene kleine Anmeldung (die „Client-ID"). Die erstellst du einmalig in der <b>Google Cloud Console</b>. Ehrlich gesagt: Die Klicks auf Googles Seite kannst nur <b>du als Kontoinhaber</b> machen – Google lässt niemanden sonst. Dieser Assistent sagt dir jeden Klick und übernimmt danach alles Weitere.</p>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
+    <button class="btn" onclick="window.open('https://console.cloud.google.com/','_blank')">🌐 Google Cloud Console öffnen</button>
+    <button class="btn ghost" onclick="window.open('https://console.cloud.google.com/apis/library/gmail.googleapis.com','_blank')">📚 Direkt zur Gmail API</button>
+  </div>
+  <ol class="wz-klicks">
+    <li><b>Projekt anlegen/auswählen:</b> Oben in der Console das Projekt <b>BCF-Home</b> anlegen (oder auswählen, falls es schon da ist).</li>
+    <li><b>Gmail API aktivieren:</b> „APIs &amp; Dienste" → „Bibliothek" → <b>Gmail API</b> suchen → <b>Aktivieren</b> (oder den Knopf „Direkt zur Gmail API" oben nutzen).</li>
+    <li><b>OAuth-Zustimmungsbildschirm:</b> „APIs &amp; Dienste" → „OAuth-Zustimmungsbildschirm" → Benutzertyp <b>Extern</b> → Erstellen. App-Name z. B. „BCF-Home", deine E-Mail als Kontakt eintragen, dann „Speichern und weiter" (die Bereiche/Scopes kannst du überspringen).</li>
+  </ol>
+  <div class="wz-hintbox">⚠️ <b>Wichtig:</b> Oben in der Console muss immer genau <b>dieses Projekt</b> ausgewählt sein – die Client-ID aus einem anderen Projekt funktioniert hier nicht.</div>`;
+}
+function wzStep2HTML(st){
+  const addr = st.addr || wzPrimaryAddr();
+  return `<b style="font-size:16px">Schritt 2: Deine Adresse als Testnutzer eintragen</b>
+  <p style="font-size:14px;line-height:1.6;margin-top:6px">Der Zustimmungsbildschirm läuft im <b>Test-Modus</b>. Google lässt dann <b>nur eingetragene Testnutzer</b> rein – ohne Eintrag endet die Anmeldung in Schritt 4 mit <b>„Zugriff blockiert"</b>. Trage darum jetzt deine Gmail-Adresse dort ein:</p>
+  <ol class="wz-klicks">
+    <li>In der Console: „APIs &amp; Dienste" → <b>„OAuth-Zustimmungsbildschirm"</b> (Knopf unten öffnet die Seite direkt).</li>
+    <li>Runter zum Abschnitt <b>„Testnutzer"</b> → <b>„+ Benutzer hinzufügen"</b>.</li>
+    <li>Genau diese Adresse eintragen und speichern:</li>
+  </ol>
+  <input class="inp" id="wzTestAddr" type="email" value="${esc(addr)}" placeholder="deine Gmail-Adresse">
+  <p style="font-size:12.5px;color:var(--muted);margin-top:6px">Die Adresse wird auch in Schritt 4 zum Verbinden verwendet. Änderst du sie hier, gilt sie dort automatisch.</p>
+  <div style="margin-top:10px"><button class="btn" onclick="window.open('https://console.cloud.google.com/apis/credentials/consent','_blank')">🌐 Zustimmungsbildschirm öffnen</button></div>
+  <div class="wz-hintbox">💡 <b>Merke:</b> Für jede weitere Adresse, die du später verbinden willst, muss dieselbe Adresse dort als Testnutzer stehen.</div>`;
+}
+function wzStep3HTML(){
+  const cfg = wzCfg || {};
+  const statusLine = cfg.configured
+    ? `<p class="wz-status">✅ <b>Client-ID ist hinterlegt</b> (${esc(cfg.clientId || '')})${cfg.hasSecret ? ' · Client-Secret hinterlegt' : ''}${cfg.source === 'assistent' ? ' · über diesen Assistenten gespeichert' : ''}. Du kannst sie hier jederzeit ersetzen.</p>`
+    : `<p class="wz-status">ℹ️ Noch keine Client-ID hinterlegt.</p>`;
+  return `<b style="font-size:16px">Schritt 3: Client-ID erstellen und hierher bringen</b>
+  ${statusLine}
+  <ol class="wz-klicks">
+    <li>In der Console: „APIs &amp; Dienste" → <b>„Anmeldedaten"</b> → oben <b>„+ Anmeldedaten erstellen"</b> → <b>„OAuth-Client-ID"</b> (Knopf unten öffnet die Seite direkt).</li>
+    <li>Anwendungstyp: <b>Desktop-App</b> wählen, Name z. B. „BCF-Home" → <b>Erstellen</b>.</li>
+    <li>Google zeigt dir jetzt deine Client-ID und bietet <b>„JSON herunterladen"</b> an – lade die Datei herunter und bringe sie hierher:</li>
+  </ol>
+  <div style="margin-top:8px"><button class="btn ghost" onclick="window.open('https://console.cloud.google.com/apis/credentials','_blank')">🌐 Anmeldedaten-Seite öffnen</button></div>
+  <div class="wz-drop" id="wzDrop">📥 <b>JSON-Datei hierher ziehen</b> oder klicken, um sie auszuwählen<br><span style="color:var(--muted);font-size:12.5px">Die App liest Client-ID (und falls enthalten das Client-Secret) selbst aus und speichert sie verschlüsselt.</span></div>
+  <input type="file" id="wzJsonFile" accept=".json,application/json" class="hidden">
+  <p style="text-align:center;color:var(--muted);font-size:12.5px;margin:12px 0 4px">— oder manuell einfügen —</p>
+  <label class="lbl">🔑 Client-ID</label>
+  <input class="inp" id="wzClientId" placeholder="… .apps.googleusercontent.com" value="${esc(cfg.configured ? (cfg.clientId || '') : '')}">
+  <div class="wz-status" id="wzIdState"></div>
+  <label class="lbl">🔐 Client-Secret (optional – steht auch in der JSON)</label>
+  <input class="inp" id="wzClientSecret" type="password" placeholder="${cfg.hasSecret ? 'Hinterlegt (wird nicht angezeigt) – nur ausfüllen, um es zu ersetzen' : 'Optional, kann leer bleiben'}">
+  <div style="margin-top:12px"><button class="btn" id="wzSaveCfg">💾 Speichern</button></div>
+  <div class="wz-status" id="wzSaveState"></div>
+  <div class="wz-hintbox">🔒 <b>Sicherheit:</b> Die Werte speichert die App nur <b>lokal auf diesem PC und verschlüsselt</b> (wie deine Anmelde-Tokens) – nie im Klartext, nie in einem Log, nie außerhalb deines PCs.</div>`;
+}
+function wzStep4HTML(st){
+  const addr = st.addr || wzPrimaryAddr();
+  const connectedHere = addr && gmailIsConnected(addr);
+  return `<b style="font-size:16px">Schritt 4: Verbinden</b>
+  ${st.done || connectedHere ? `<div class="wz-hintbox" style="border-left-color:var(--green)">✅ <b>Verbunden als ${esc(addr || '')}!</b> Diese Adresse ist mit Gmail verbunden – ab jetzt lädt der Launcher deine Mails echt von Google. Du kannst den Assistenten schließen.</div>` : ''}
+  <label class="lbl" style="margin-top:10px">📧 Welche Gmail-Adresse verbinden?</label>
+  <input class="inp" id="wzAddr" type="email" value="${esc(addr)}" placeholder="deine Gmail-Adresse">
+  <div class="wz-hintbox">⚠️ <b>Google zeigt gleich einen Warnbildschirm:</b> „App nicht verifiziert" – das ist bei einer privaten App wie dieser <b>normal</b>. Klicke auf <b>„Erweitert"</b> und dann auf <b>„Zu BCF-Home fortfahren"</b>. Nur dann geht es weiter – nicht erschrecken, das ist kein Fehler.</div>
+  <div style="margin-top:12px"><button class="btn" id="wzConnect">🔗 Jetzt verbinden</button></div>
+  <div class="wz-status" id="wzResult"></div>
+  <div class="wz-hintbox">🛠️ <b>Häufige Stolperstellen:</b><br>
+  • <b>„Zugriff blockiert":</b> Die Adresse fehlt als Testnutzer → zurück zu Schritt 2 und dort eintragen.<br>
+  • <b>Falsches Google-Konto:</b> Verbunden wird nur, wenn das im Browser angemeldete Google-Konto zur Adresse oben passt – sonst dort mit dem richtigen Konto anmelden und erneut verbinden (die App meldet ehrlich, welches Konto es war).<br>
+  • <b>Fehler „accessNotConfigured" / „SERVICE_DISABLED":</b> Die Gmail API ist im Projekt nicht aktiviert → Schritt 1, Punkt 2.<br>
+  • <b>Client-ID aus dem falschen Projekt:</b> In der Console muss oben das Projekt stehen, in dem Gmail API + Zustimmungsbildschirm angelegt wurden (Schritt 1).<br>
+  • <b>Zeitüberschreitung (5 Minuten):</b> Der Browser-Schritt hat zu lange gedauert – einfach erneut verbinden.</div>`;
+}
+function wzWireStep(){
+  const ov = document.getElementById('gmailWizard');
+  if(!ov) return;
+  const testAddr = ov.querySelector('#wzTestAddr');
+  if(testAddr) testAddr.addEventListener('change', ()=>wzSave({ addr: testAddr.value.trim(), s2: true }));
+  const drop = ov.querySelector('#wzDrop');
+  const fileInp = ov.querySelector('#wzJsonFile');
+  if(drop && fileInp){
+    drop.addEventListener('click', ()=>fileInp.click());
+    fileInp.addEventListener('change', ()=>{ if(fileInp.files && fileInp.files[0]) wzReadJsonFile(fileInp.files[0]); });
+    ['dragover', 'dragenter'].forEach(ev=>drop.addEventListener(ev, (e)=>{ e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev=>drop.addEventListener(ev, (e)=>{ e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', (e)=>{
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) wzReadJsonFile(f);
+    });
+  }
+  const idInp = ov.querySelector('#wzClientId');
+  if(idInp) idInp.addEventListener('input', ()=>wzIdFeedback());
+  const saveBtn = ov.querySelector('#wzSaveCfg');
+  if(saveBtn) saveBtn.addEventListener('click', wzSaveConfig);
+  const connBtn = ov.querySelector('#wzConnect');
+  if(connBtn) connBtn.addEventListener('click', wzConnect);
+}
+function wzIdFeedback(){
+  const inp = document.querySelector('#wzClientId');
+  const box = document.querySelector('#wzIdState');
+  if(!inp || !box) return;
+  const v = inp.value.trim();
+  if(!v){ box.innerHTML = ''; return; }
+  box.innerHTML = wzValidClientId(v)
+    ? '<span style="color:var(--green)">✅ Format stimmt – die ID endet auf .apps.googleusercontent.com</span>'
+    : '<span style="color:#ff6b6b">🔴 Format stimmt noch nicht – die ID muss auf .apps.googleusercontent.com enden</span>';
+}
+function wzReadJsonFile(file){
+  const box = document.querySelector('#wzSaveState');
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const parsed = wzParseClientJson(String(reader.result || ''));
+    if(!parsed.ok){
+      if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ ' + esc(parsed.error) + '</span>';
+      return;
+    }
+    const idInp = document.querySelector('#wzClientId');
+    const secInp = document.querySelector('#wzClientSecret');
+    if(idInp) idInp.value = parsed.clientId;
+    if(secInp && parsed.clientSecret) secInp.value = parsed.clientSecret;
+    wzIdFeedback();
+    if(box) box.innerHTML = '📥 JSON gelesen – Client-ID übernommen, wird gespeichert …';
+    wzSaveConfig();
+  };
+  reader.onerror = ()=>{ if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Die Datei konnte nicht gelesen werden</span>'; };
+  reader.readAsText(file);
+}
+async function wzSaveConfig(){
+  const box = document.querySelector('#wzSaveState');
+  const idInp = document.querySelector('#wzClientId');
+  const secInp = document.querySelector('#wzClientSecret');
+  const clientId = idInp ? idInp.value.trim() : '';
+  const clientSecret = secInp ? secInp.value.trim() : '';
+  if(!wzValidClientId(clientId)){
+    if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Die Client-ID hat kein gültiges Format – sie muss auf .apps.googleusercontent.com enden</span>';
+    return;
+  }
+  const api = GAPI_MAIL();
+  if(!api || !api.setConfig){
+    if(box) box.innerHTML = 'ℹ️ Speichern geht nur in der installierten Windows-App – hier in der Vorschau bleibt nichts gespeichert.';
+    return;
+  }
+  if(box) box.innerHTML = '⏳ Wird gespeichert …';
+  try{
+    const r = await api.setConfig({ clientId, clientSecret });
+    if(r && r.ok){
+      wzCfg = { configured: true, clientId, hasSecret: !!clientSecret || (wzCfg && wzCfg.hasSecret), source: 'assistent' };
+      wzSave({ idSaved: true });
+      await refreshGmailStatus();
+      if(box) box.innerHTML = '<span style="color:var(--green)">✅ Client-ID gespeichert (Format ok)' + (r.persisted ? ' – verschlüsselt auf diesem PC abgelegt.' : ' – Achtung: Die System-Verschlüsselung fehlt, darum gilt sie nur bis zum Neustart der App.') + '</span> Weiter zu Schritt 4: Verbinden.';
+      setTimeout(()=>{ if(document.getElementById('gmailWizard')) wzGo(4); }, 1100);
+    } else {
+      if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Speichern abgelehnt: ' + esc((r && r.error) || 'unbekannter Fehler') + '</span>';
+    }
+  }catch(e){
+    if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Speichern fehlgeschlagen: ' + esc(e && e.message ? e.message : String(e)) + '</span>';
+  }
+}
+async function wzConnect(){
+  const box = document.querySelector('#wzResult');
+  const addrInp = document.querySelector('#wzAddr');
+  const addr = addrInp ? addrInp.value.trim() : '';
+  const api = GAPI_MAIL();
+  if(!api){ if(box) box.innerHTML = 'ℹ️ Verbinden läuft nur in der installierten Windows-App.'; return; }
+  if(!addr || !addr.includes('@')){ if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Bitte eine gültige Gmail-Adresse eintragen</span>'; return; }
+  wzSave({ addr });
+  await refreshGmailStatus();
+  if(!GMAIL_STATE.configured){
+    if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Es fehlt noch die Client-ID – bitte zuerst Schritt 3 erledigen</span>';
+    return;
+  }
+  if(box) box.innerHTML = '🌐 Die Google-Anmeldung öffnet sich im Browser … (denk an „Erweitert → Zu BCF-Home fortfahren")';
+  try{
+    const r = await api.connect(currentUser, addr);
+    await refreshGmailStatus();
+    if(r && r.ok){
+      wzSave({ done: true, addr: r.email || addr });
+      renderNav();
+      wzRender(); // zeigt die grüne „Verbunden"-Box + den Fertig-Knopf
+    } else {
+      if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Verbinden fehlgeschlagen: ' + esc((r && r.error) || 'unbekannt') + '</span><br><span style="color:var(--muted)">Prüfe unten die „Häufigen Stolperstellen" – dort steht zu fast jedem Fehler die Lösung.</span>';
+    }
+  }catch(e){
+    if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Verbinden fehlgeschlagen: ' + esc(e && e.message ? e.message : String(e)) + '</span>';
+  }
 }
 /* Zustands-Karte über der Mail-Liste: ehrlich zeigen, ob Gmail
    eingerichtet/verbunden ist – plus Zeitraum-Auswahl, Fortschritt
@@ -4719,7 +5035,7 @@ function addrListHTML(){
       : '<span class="pill grau">Nur hinterlegt</span>';
     return `<div class="addr-row"><span style="flex:1;min-width:0">📧 <b>${esc(e.addr)}</b>${e.primary ? ' <span class="pill grau">Primär</span>' : ''} ${pill}${act && act.addr === e.addr ? ' <span class="pill orange">Aktiv</span>' : ''}</span>
     ${act && act.addr !== e.addr ? `<button class="btn small ghost" data-addr-active="${esc(e.addr)}">Aktiv setzen</button>` : ''}
-    ${!conn ? `<button class="btn small" data-addr-connect="${esc(e.addr)}">🔗 ${st==='expired' || st==='mismatch' ? 'Erneut mit Google verbinden' : 'Mit Google verbinden'}</button>` : `<button class="btn small ghost" data-addr-disconnect="${esc(e.addr)}" style="color:var(--red)">Trennen</button>`}
+    ${!conn ? `<button class="btn small" data-addr-connect="${esc(e.addr)}">🔗 ${st==='expired' || st==='mismatch' ? 'Erneut mit Google verbinden' : 'Mit Google verbinden'}</button><button class="btn small ghost" data-addr-wizard="${esc(e.addr)}" title="Gmail Schritt für Schritt einrichten – für diese Adresse">🧭 Assistent</button>` : `<button class="btn small ghost" data-addr-disconnect="${esc(e.addr)}" style="color:var(--red)">Trennen</button>`}
     ${!e.primary ? `<button class="btn small ghost" data-addr-remove="${esc(e.addr)}">Entfernen</button>` : ''}
     </div>`;
   }).join('');
@@ -4871,8 +5187,7 @@ function setAccounts(b, s){
     <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">Jedes Profil kann bis zu 5 Adressen hinterlegen und verwalten. <b>Hinterlegt</b> = die Adresse ist gespeichert. <b>Verbunden</b> = du hast dich per Google-Anmeldung (OAuth) angemeldet, ein verschlüsselt gespeichertes Token liegt auf diesem PC, und der echte Abruf läuft. Dein Google-Passwort sieht die App nie. In der E-Mail-Ansicht wechselst du oben per Umschalter sofort zwischen deinen Adressen – ganz ohne Neustart.</p>
     ${GAPI_MAIL() ? (GMAIL_STATE.configured
       ? '<p style="font-size:12.5px;margin-top:8px">🟢 <b>Gmail ist eingerichtet</b> (Google-Client-ID vorhanden) – Verbinden funktioniert.</p>'
-      : '<p style="font-size:12.5px;margin-top:8px;line-height:1.6">🔴 <b>Gmail ist noch nicht eingerichtet:</b> Es fehlt die Google-Client-ID. Der Assistent unten führt dich Schritt für Schritt durch die einmalige Einrichtung – ganz ohne Dateien anfassen zu müssen. Solange das fehlt, zeigt die App ehrlich „nicht eingerichtet" und lädt keine Mails von Google.</p>') : ''}
-    <button class="btn" id="wzOpenBtn" style="margin-top:10px">🧭 Gmail Schritt für Schritt einrichten</button>
+      : '<p style="font-size:12.5px;margin-top:8px;line-height:1.6">🔴 <b>Gmail ist noch nicht eingerichtet:</b> Es fehlt die Google-Client-ID. Der Assistent (Knopf „🧭 Assistent" bei jeder Adresse unten) führt dich Schritt für Schritt durch die einmalige Einrichtung – ganz ohne Dateien anfassen zu müssen. Solange das fehlt, zeigt die App ehrlich „nicht eingerichtet" und lädt keine Mails von Google.</p>') : ''}
     <div id="addrList" style="margin-top:6px">${addrListHTML()}</div>
     <div style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="addrNew" type="email" placeholder="Neue E-Mail-Adresse hinzufügen" style="flex:1"><button class="btn small" id="addrAdd">➕ Hinzufügen</button></div>
     <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
@@ -4896,7 +5211,6 @@ function setAccounts(b, s){
     b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px;border-top-color:var(--blue)"><b>🔄 Bitte neu starten</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(sv)}" ist als verbunden markiert. Bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt.</p>${extra}</div>`;
     setTimeout(()=>renderSettings($('#content'), 'accounts'), 400);
   }));
-  const wzBtn = b.querySelector('#wzOpenBtn'); if(wzBtn) wzBtn.addEventListener('click', ()=>openGmailWizard());
   /* E-Mail-Adressen verwalten (hinzufügen, verbinden, aktiv, entfernen) */
   const addrBox = b.querySelector('#addrList');
   if(addrBox){
@@ -4912,6 +5226,16 @@ function setAccounts(b, s){
       scheduleSyncPush();
       renderSettings($('#content'), 'accounts');
       toast('🗑️ Adresse entfernt');
+    }));
+    /* Assistent PRO ADRESSE (Biel, verbindlich 1.2.0): Der Knopf steht
+       nur bei Adressen, die – aus derselben einen Gmail-Wahrheit
+       (gmailAddrState) – noch NICHT verbunden sind. Sobald eine
+       Adresse verbunden ist, verschwindet ihr Knopf; eine neu
+       hinzugefügte Adresse bekommt ihn wieder, bis sie verbunden ist.
+       Er öffnet den Assistenten mit genau dieser Adresse. */
+    addrBox.querySelectorAll('[data-addr-wizard]').forEach(btn=>btn.addEventListener('click', ()=>{
+      wzSave({ addr: btn.dataset.addrWizard });
+      openGmailWizard();
     }));
     /* ECHTES Verbinden (ab 1.1.3): Bis 1.1.2 setzte dieser Knopf nur
        ein lokales Häkchen („als verbunden markiert") – eine Google-
