@@ -17,12 +17,21 @@ contextBridge.exposeInMainWorld('updateAPI', {
 const backendInvoke = (channel) => (...args) => ipcRenderer.invoke(channel, args[0] || {});
 
 contextBridge.exposeInMainWorld('bcfAPI', {
+  // Diagnose-Log (seit 1.1.1): Die Oberfläche meldet Boot-/Login-Schritte
+  // an den Main-Prozess, der sie nach %TEMP%\BCF-Home-Log.txt schreibt.
+  // Nur kurze Schritt-Texte schicken – niemals Passwörter oder Inhalte.
+  log: (msg) => ipcRenderer.send('diag:log', String(msg == null ? '' : msg).slice(0, 300)),
+  // Fehler-Bericht (seit 1.1.2): Die Oberfläche holt sich die letzten
+  // Zeilen der Diagnose-Logdatei vom Main-Prozess (nur Lesen, zum
+  // Anhaengen an eine Support-Nachricht bzw. zum Vormerken ohne Login).
+  getLogTail: (maxLines) => ipcRenderer.invoke('diag:logTail', { maxLines: maxLines || 500 }),
   checkForUpdates: () => ipcRenderer.send('check-for-updates'),
   relaunch: () => ipcRenderer.send('app-relaunch'),
   sendTheme: (theme) => ipcRenderer.send('ui-theme', theme),
   onUpdateReady: (callback) => ipcRenderer.on('update-ready', (_event, data) => callback(data)),
   installUpdate: () => ipcRenderer.send('install-update'),
   backend: {
+    ping: () => ipcRenderer.invoke('backend:ping'),
     login: (username, password, remember) => ipcRenderer.invoke('backend:login', { username, password, remember }),
     restore: () => ipcRenderer.invoke('backend:restore'),
     logout: () => ipcRenderer.invoke('backend:logout'),
@@ -38,6 +47,9 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     markRead: (chatId) => ipcRenderer.invoke('backend:markRead', { chatId }),
     sendSuggestionText: (body) => ipcRenderer.invoke('backend:sendSuggestionText', { body }),
     sendSuggestionVoice: (base64, duration) => ipcRenderer.invoke('backend:sendSuggestionVoice', { base64, duration }),
+    sendSupportText: (subject, body) => ipcRenderer.invoke('backend:sendSupportText', { subject, body }),
+    sendSupportVoice: (base64, duration, subject) => ipcRenderer.invoke('backend:sendSupportVoice', { base64, duration, subject }),
+    sendSupportReport: (data) => ipcRenderer.invoke('backend:sendSupportReport', data || {}),
     uploadAvatar: (base64, ext) => ipcRenderer.invoke('backend:uploadAvatar', { base64, ext }),
     listDevices: () => ipcRenderer.invoke('backend:listDevices'),
     removeDevice: (id) => ipcRenderer.invoke('backend:removeDevice', { id }),

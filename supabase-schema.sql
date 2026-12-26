@@ -630,3 +630,17 @@ on conflict (participant_low, participant_high) do nothing;
 -- Fertig. Pruefbar im Dashboard: Table Editor (9 Tabellen),
 -- Storage (2 private Buckets), Authentication (4 Nutzer).
 -- =====================================================================
+
+-- ============================================================
+-- NACHTRAG 2026-12-26: Tabellen-Zugriffsrechte (GRANTs).
+-- Ohne diese Grants schlaegt JEDE Datenabfrage der App mit
+-- "permission denied for table ..." (PG 42501) fehl, obwohl die
+-- RLS-Policies existieren. Genau daran scheiterte der 1.1.0-Login
+-- (Auth ok, Konto laden 403, App zeigte faelschlich
+-- "Falsches Passwort"). Im Live-Projekt bereits ausgefuehrt.
+-- ============================================================
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+grant all on all tables in schema public to service_role;
+grant execute on all functions in schema public to anon, authenticated, service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to anon, authenticated;

@@ -55,21 +55,33 @@ class Backend {
 
   /* Zentraler Request: normalisiert Fehler. Netzwerkfehler werden als
      { ok:false, offline:true } gemeldet – die App zeigt dann ehrlich
-     den Offline-Stand statt eines Absturzes. */
+     den Offline-Stand statt eines Absturzes.
+     Seit 1.1.1: JEDE Anfrage hat ein hartes Timeout (15 s per
+     AbortController). Ein hängender Server/Fetch blockiert die App
+     nie mehr endlos – nach 15 s kommt sauber
+     { ok:false, offline:true, error:'Zeitüberschreitung' } zurück. */
   async _raw(fullUrl, opts) {
     opts = opts || {};
     let res;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 15000);
     try {
       res = await this.fetchImpl(fullUrl, {
         method: opts.method || 'GET',
         headers: opts.headers || this._headers(opts.headersExtra),
-        body: opts.body != null ? (typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body)) : undefined
+        body: opts.body != null ? (typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body)) : undefined,
+        signal: ctrl.signal
       });
     } catch (e) {
+      clearTimeout(timer);
+      if (e && (e.name === 'AbortError' || e.code === 20)) {
+        return { ok: false, offline: true, status: 0, error: 'Zeitüberschreitung' };
+      }
       return { ok: false, offline: true, status: 0, error: 'Server nicht erreichbar' };
     }
     let data = null;
     const text = await res.text().catch(() => '');
+    clearTimeout(timer);
     if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
     if (!res.ok) {
       const msg = (data && (data.message || data.msg || data.error_description || data.error)) || ('HTTP ' + res.status);
@@ -82,6 +94,17 @@ class Backend {
   _rest(path, opts) { return this._raw(this.url + '/rest/v1' + path, opts); }
   _storage(path, opts) { return this._raw(this.url + '/storage/v1' + path, opts); }
 
+  /* Leichter Server-Gesundheits-Check (seit 1.1.1): fragt nur die
+     öffentlichen Auth-Einstellungen des Projekts ab (anon-Key genügt,
+     keine Anmeldung nötig). Läuft über _raw → hat das 15-s-Timeout.
+     Ergebnis: { ok, ms, error } – ok=true heißt: Server erreichbar. */
+  async ping() {
+    if (!this.configured) return { ok: false, ms: 0, error: 'Kein Server konfiguriert' };
+    const t0 = Date.now();
+    const r = await this._auth('/settings');
+    return { ok: r.ok, ms: Date.now() - t0, error: r.ok ? '' : (r.error || 'Server nicht erreichbar') };
+  }
+
   /* ---------------- Auth ---------------- */
 
   async signIn(username, password) {
@@ -90,6 +113,11 @@ class Backend {
       body: { email: loginEmail(username), password: String(password || '') }
     });
     if (!r.ok) return r;
+    // Absicherung (1.1.1): Eine „ok"-Antwort ohne Token darf keine
+    // kaputte Sitzung erzeugen – ehrlich als Server-Fehler melden.
+    if (!r.data || !r.data.access_token) {
+      return { ok: false, status: r.status, error: 'Unerwartete Antwort vom Server (kein Token)' };
+    }
     this.setSession({
       accessToken: r.data.access_token,
       refreshToken: r.data.refresh_token,
@@ -305,9 +333,34 @@ class Backend {
   }
 
   async insertSuggestion(row) {
+    // WICHTIG (Fix 1.1.2, per Live-Test gefunden): KEIN
+    // return=representation! Auf "suggestions" gibt es bewusst keine
+    // SELECT-Policy fuer normale Konten (lesen darf nur der Admin) –
+    // mit RETURNING wendet PostgREST die SELECT-Policy auf die neue
+    // Zeile an und der INSERT scheitert mit einem RLS-Fehler (403),
+    // obwohl die INSERT-Policy den Eintrag erlaubt. Mit
+    // return=minimal kommt der Vorschlag zuverlaessig an.
     return this.rest('/suggestions', {
       method: 'POST', body: row,
-      headersExtra: { Prefer: 'return=representation' }
+      headersExtra: { Prefer: 'return=minimal' }
+    });
+  }
+
+  /* Support-Anfrage / Fehler-Bericht (seit 1.1.2): eigener Eintragstyp
+     kind='support' in derselben Tabelle wie die Vorschlaege, mit
+     Betreff (subject) und optionalem Log-Anhang (attachment_path im
+     privaten Bucket "support-files") oder Sprachnotiz (audio_path).
+     ACHTUNG: Der Server braucht dafuer die Migration aus
+     support-schema.sql (Enum-Wert 'support' + neue Spalten + Bucket).
+     Solange sie nicht ausgefuehrt ist, lehnt der Server den Eintrag
+     ab und die App merkt ihn lokal vor (Warteschlange). */
+  async insertSupport(row) {
+    // Wie bei insertSuggestion: return=minimal ist Pflicht, weil es
+    // fuer normale Konten keine SELECT-Policy auf der Tabelle gibt
+    // (siehe Kommentar dort).
+    return this.rest('/suggestions', {
+      method: 'POST', body: row,
+      headersExtra: { Prefer: 'return=minimal' }
     });
   }
 
@@ -329,6 +382,8 @@ class Backend {
     if (!(await this.ensureToken())) return { ok: false, error: 'Nicht angemeldet' };
     const buf = Buffer.from(String(base64 || ''), 'base64');
     let res;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 15000);
     try {
       res = await this.fetchImpl(this.url + '/storage/v1/object/' + bucket + '/' + pathName, {
         method: 'POST',
@@ -338,11 +393,17 @@ class Backend {
           'Content-Type': contentType || 'application/octet-stream',
           'x-upsert': 'true'
         },
-        body: buf
+        body: buf,
+        signal: ctrl.signal
       });
     } catch (e) {
+      clearTimeout(timer);
+      if (e && (e.name === 'AbortError' || e.code === 20)) {
+        return { ok: false, offline: true, status: 0, error: 'Zeitüberschreitung' };
+      }
       return { ok: false, offline: true, status: 0, error: 'Server nicht erreichbar' };
     }
+    clearTimeout(timer);
     const text = await res.text().catch(() => '');
     let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
     if (!res.ok) return { ok: false, status: res.status, error: (data && data.message) || ('HTTP ' + res.status), data };

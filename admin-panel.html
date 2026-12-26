@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BCF-Home · Admin Panel (extern)</title>
+<style>
+  :root{
+    --bg:#16181a; --surface:#1f2225; --surface2:#282c30; --border:#3a3f45;
+    --text:#f0f1f2; --muted:#9aa1a8; --accent:#ff7a1a; --accent-text:#1c130a;
+    --green:#3ecf6f; --red:#ff5252; --yellow:#f5b301;
+    --font:'Atkinson Hyperlegible','Segoe UI',Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);padding:22px 16px 40px;font-size:15px}
+  .wrap{max-width:880px;margin:0 auto}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+  .logo{width:46px;height:46px;border-radius:12px;background:var(--surface2);border-top:3px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:.5px}
+  .head h1{font-size:22px}
+  .sub{color:var(--muted);font-size:13.5px;margin-bottom:20px;line-height:1.55}
+  .btn{background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:9px 15px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:var(--font)}
+  .btn:hover{filter:brightness(1.1)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+  .btn.ghost:hover{background:var(--surface2)}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn.small{padding:6px 11px;font-size:12.5px;border-radius:8px}
+  .card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:14px;padding:20px 22px;margin-bottom:18px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .card h3{font-size:17px;margin-bottom:4px}
+  .rowline{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:5px 0}
+  .rowline span:first-child{color:var(--muted)}
+  .rowline span:last-child{font-weight:600;text-align:right}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .dev{font-size:13px;padding:7px 10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;margin-top:6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--surface2);border:1px solid var(--border)}
+  .pill.red{background:var(--red);color:#fff;border-color:var(--red)}
+  .pill.green{background:var(--green);color:#0c2416;border-color:var(--green)}
+  .sugg{padding:11px 12px;border:1px solid var(--border);border-radius:11px;margin-top:9px;background:var(--bg)}
+  .sugg .meta{font-size:12px;color:var(--muted);margin-bottom:4px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:11px 18px;z-index:99;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+  .denied{text-align:center;padding:50px 20px;color:var(--muted)}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  input[type=text],input[type=password]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 13px;font-size:15px;font-family:var(--font)}
+  input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+  .pwrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .pwrow input{flex:1;min-width:170px;width:auto}
+  .err{background:#3a1d1d;border:1px solid var(--red);color:#ffb3b3;border-radius:10px;padding:10px 13px;font-size:13.5px;margin-top:14px;display:none;line-height:1.5}
+  .help{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:10px}
+  @media (max-width:560px){ .card{padding:16px} .head h1{font-size:19px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======================= LOGIN ======================= -->
+  <div id="loginView">
+    <div class="head">
+      <div class="logo">BCF</div>
+      <h1>🛡️ BCF-Home Admin Panel</h1>
+    </div>
+    <p class="sub">Externes Admin-Panel für BCF-Home – steuert die Server-Konten, auch wenn du nicht in der App bist (PC und Handy). 🔒</p>
+    <div class="card">
+      <h3>🔑 Anmeldung</h3>
+      <p class="help">Nur das Admin-Konto <b>B</b> darf dieses Panel nutzen. Andere Konten werden nach der Anmeldung abgewiesen.</p>
+      <label for="loginUser">Benutzername</label>
+      <input type="text" id="loginUser" value="b" autocomplete="username" autocapitalize="none">
+      <label for="loginPw">Passwort</label>
+      <input type="password" id="loginPw" autocomplete="current-password">
+      <div class="actions" style="margin-top:16px">
+        <button class="btn" id="loginBtn">➡️ Anmelden</button>
+      </div>
+      <div class="err" id="loginErr"></div>
+      <p class="help">ℹ️ Hilfe: Dieses Panel ist mit dem echten BCF-Home-Server verbunden und steuert die Server-Konten der App – es wirkt ab App-Version 1.1.0. Passwörter werden nur an den Server geschickt und liegen dort ausschließlich verschlüsselt (Hash) vor.</p>
+    </div>
+  </div>
+
+  <!-- ======================= PANEL ======================= -->
+  <div id="panelView" style="display:none">
+    <div class="head">
+      <div class="logo">BCF</div>
+      <h1>🛡️ Admin Panel</h1>
+      <span style="flex:1"></span>
+      <button class="btn ghost" id="refreshBtn">🔄 Aktualisieren</button>
+      <button class="btn ghost" id="logoutBtn">🚪 Abmelden</button>
+    </div>
+    <p class="sub">Nur für den Administrator (Konto B). Hier siehst du alle vier Konten, ihre Geräte und letzten Aktivitäten – und kannst Passwörter/Einstellungen zurücksetzen oder ein Konto aus allen Logins werfen. Alles läuft über den Server und wird dort zusätzlich geprüft. 🔒</p>
+    <div id="content"><p style="color:var(--muted)">⏳ Daten werden vom Server geladen …</p></div>
+  </div>
+
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   BCF-Home · Externes Admin-Panel (Browser-Seite, ab App 1.1.0)
+   ---------------------------------------------------------------------
+   Spricht mit demselben Supabase-Backend wie die App (backend.js):
+   Auth ueber Supabase Auth (interne Kennungen <name>@bcf-home.local),
+   Daten ueber PostgREST, Admin-Aktionen ueber die RPCs aus
+   supabase-schema.sql. Es liegt hier NUR der oeffentliche anon-Key
+   (Schutz ueber RLS + Admin-Pruefung in den Datenbank-Funktionen).
+   KEIN service_role-Key, KEINE Passwoerter im Code – die einzige
+   Ausnahme ist der bekannte Startwert fuer den Schnell-Button
+   „Auf 12345 zuruecksetzen" (derselbe Wert steht auch im Schema-Seed).
+   ===================================================================== */
+const SUPABASE_URL = 'https://gklvmpokzsmskkuthcmy.supabase.co';
+const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdrbHZtcG9renNtc2trdXRoY215Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyMzcyNjUsImV4cCI6MjExMzgxMzI2NX0.7qUiGLoG6DLKD7hPlE4Mw5ZLDsDQqm9CW2EWNdD4drM';
+const START_PASSWORD = '12345'; // bekannter Startwert aller vier Konten (Schema-Seed)
+const SESSION_KEY = 'bcf_admin_panel_session';
+
+const $ = (s)=>document.querySelector(s);
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){
+  const t = document.createElement('div'); t.className='toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 3600);
+}
+function loginEmail(username){ return String(username||'').trim().toLowerCase() + '@bcf-home.local'; }
+
+/* ---------------- Sitzung (nur Tokens, nie Passwoerter) ---------------- */
+let session = null; // { accessToken, refreshToken, expiresAt, userId }
+function saveSession(){
+  try{
+    if(session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    else sessionStorage.removeItem(SESSION_KEY);
+  }catch(e){}
+}
+function loadSession(){
+  try{
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    if(raw) session = JSON.parse(raw);
+  }catch(e){ session = null; }
+}
+
+/* ---------------- HTTP-Kern (wie backend.js) ---------------- */
+function headers(extra){
+  const h = {
+    apikey: ANON_KEY,
+    Authorization: 'Bearer ' + (session && session.accessToken ? session.accessToken : ANON_KEY),
+    'Content-Type': 'application/json'
+  };
+  return Object.assign(h, extra || {});
+}
+async function raw(fullUrl, opts){
+  opts = opts || {};
+  let res;
+  try{
+    res = await fetch(fullUrl, {
+      method: opts.method || 'GET',
+      headers: opts.headers || headers(opts.headersExtra),
+      body: opts.body != null ? (typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body)) : undefined
+    });
+  }catch(e){
+    return { ok:false, offline:true, status:0, error:'Server nicht erreichbar (kein Internet?)' };
+  }
+  let data = null;
+  const text = await res.text().catch(()=> '');
+  if(text){ try{ data = JSON.parse(text); }catch(e){ data = text; } }
+  if(!res.ok){
+    const msg = (data && (data.message || data.msg || data.error_description || data.error)) || ('HTTP ' + res.status);
+    return { ok:false, status:res.status, error:String(msg), data };
+  }
+  return { ok:true, status:res.status, data };
+}
+const authApi = (path, opts)=> raw(SUPABASE_URL + '/auth/v1' + path, opts);
+async function rest(path, opts){
+  opts = opts || {};
+  if(session) await ensureToken();
+  let r = await raw(SUPABASE_URL + '/rest/v1' + path, opts);
+  if(r.status === 401 && session && session.refreshToken){
+    const rr = await refreshSession();
+    if(rr.ok) r = await raw(SUPABASE_URL + '/rest/v1' + path, opts);
+  }
+  return r;
+}
+function rpc(name, args){ return rest('/rpc/' + name, { method:'POST', body: args || {} }); }
+function q(params){
+  const parts = [];
+  Object.keys(params || {}).forEach(k=>{ if(params[k] != null) parts.push(k + '=' + encodeURIComponent(params[k])); });
+  return parts.length ? '?' + parts.join('&') : '';
+}
+
+/* ---------------- Auth ---------------- */
+async function signIn(username, password){
+  const r = await authApi('/token?grant_type=password', {
+    method:'POST',
+    headers: headers(),
+    body:{ email: loginEmail(username), password: String(password || '') }
+  });
+  if(!r.ok) return r;
+  session = {
+    accessToken: r.data.access_token,
+    refreshToken: r.data.refresh_token,
+    expiresAt: Date.now() + (r.data.expires_in || 3600) * 1000,
+    userId: r.data.user && r.data.user.id
+  };
+  saveSession();
+  return { ok:true, data: r.data.user };
+}
+async function refreshSession(){
+  if(!session || !session.refreshToken) return { ok:false, error:'Keine Sitzung' };
+  const r = await authApi('/token?grant_type=refresh_token', {
+    method:'POST',
+    headers: headers(),
+    body:{ refresh_token: session.refreshToken }
+  });
+  if(!r.ok){ session = null; saveSession(); return r; }
+  session = {
+    accessToken: r.data.access_token,
+    refreshToken: r.data.refresh_token,
+    expiresAt: Date.now() + (r.data.expires_in || 3600) * 1000,
+    userId: r.data.user && r.data.user.id
+  };
+  saveSession();
+  return { ok:true };
+}
+async function ensureToken(){
+  if(!session) return false;
+  if(session.expiresAt - Date.now() > 60 * 1000) return true;
+  const r = await refreshSession();
+  return r.ok;
+}
+async function signOut(){
+  if(session) { await authApi('/logout', { method:'POST' }).catch(()=>{}); }
+  session = null; saveSession();
+}
+
+/* Eigenes Konto laden und Admin-Recht pruefen. */
+let myAccount = null;
+async function getMyAccount(){
+  const r = await rest('/accounts' + q({ select:'*', auth_user_id: 'eq.' + session.userId }));
+  if(!r.ok) return r;
+  const row = Array.isArray(r.data) ? r.data[0] : null;
+  if(!row) return { ok:false, error:'Kein Konto gefunden' };
+  return { ok:true, data: row };
+}
+
+/* Admin-Protokoll schreiben (wie in der App, Policy verlangt Admin). */
+async function logAdminAction(action, target, detail){
+  return rest('/admin_actions', {
+    method:'POST',
+    body:{ admin_id: myAccount ? myAccount.id : 'b', action: action, target: target || null, detail: detail || null },
+    headersExtra:{ Prefer:'return=minimal' }
+  });
+}
+
+/* Signierte URL fuer Sprachnotizen (privater Bucket, nur Admin darf lesen). */
+async function storageSignedUrl(bucket, pathName, expiresIn){
+  const r = await raw(SUPABASE_URL + '/storage/v1/object/sign/' + bucket + '/' + pathName, {
+    method:'POST', body:{ expiresIn: expiresIn || 604800 }
+  });
+  if(!r.ok) return r;
+  const signed = r.data && r.data.signedURL ? r.data.signedURL : '';
+  return { ok:true, data:{ url: signed ? (SUPABASE_URL + '/storage/v1' + signed) : '' } };
+}
+
+/* ---------------- Anzeige ---------------- */
+const STATUS = {
+  online:   ['#3ecf6f','Online'],
+  away:     ['#f5b301','Abwesend'],
+  busy:     ['#ff5252','Beschäftigt'],
+  invisible:['#8d8172','Unsichtbar']
+};
+function statusOf(p){
+  if(!p) return ['#8d8172','Offline',''];
+  const seen = new Date(p.last_seen_at).getTime();
+  const fresh = Date.now() - seen < 70 * 1000;
+  if(!fresh || p.manual_status === 'invisible') return ['#8d8172','Offline', 'Zuletzt gesehen: ' + new Date(p.last_seen_at).toLocaleString('de-DE')];
+  const st = STATUS[p.manual_status] || STATUS.online;
+  return [st[0], st[1], 'Aktiv'];
+}
+const NAMES = { b:'B', c:'C', f:'F', edin:'E' };
+
+async function load(){
+  const box = $('#content');
+  box.innerHTML = '<p style="color:var(--muted)">⏳ Daten werden vom Server geladen …</p>';
+  const results = await Promise.all([
+    rest('/accounts' + q({ select:'id,username,display_name,avatar_path,is_admin,created_at,updated_at', order:'id.asc' })),
+    rest('/presence' + q({ select:'*' })),
+    rest('/devices' + q({ select:'*', order:'last_seen_at.desc' })),
+    rest('/account_settings' + q({ select:'account_id,version,updated_at' })),
+    rest('/suggestions' + q({ select:'*', order:'created_at.desc', limit:'200' })),
+    rest('/admin_actions' + q({ select:'*', order:'created_at.desc', limit:'100' }))
+  ]);
+  const accountsR = results[0];
+  if(!accountsR.ok){
+    box.innerHTML = '<div class="denied">❌ ' + esc(accountsR.error || 'Daten konnten nicht geladen werden') + '</div>';
+    return;
+  }
+  const accounts  = accountsR.data || [];
+  const presence  = results[1].ok ? (results[1].data || []) : [];
+  const devices   = results[2].ok ? (results[2].data || []) : [];
+  const settingsM = results[3].ok ? (results[3].data || []) : [];
+  const sugg      = results[4].ok ? (results[4].data || []) : [];
+  const acts      = results[5].ok ? (results[5].data || []) : [];
+
+  for(const s of sugg){
+    if(s.kind === 'voice' && s.audio_path){
+      const u = await storageSignedUrl('voice-notes', s.audio_path, 604800);
+      if(u.ok && u.data.url) s.audio_url = u.data.url;
+    }
+  }
+
+  const presBy = {}; presence.forEach(p=>presBy[p.account_id]=p);
+  const devBy  = {}; devices.forEach(d=>{ (devBy[d.account_id] = devBy[d.account_id] || []).push(d); });
+  const setBy  = {}; settingsM.forEach(s=>setBy[s.account_id]=s);
+
+  let html = accounts.map(a=>{
+    const p = presBy[a.id];
+    const st = statusOf(p);
+    const devs = devBy[a.id] || [];
+    const sm = setBy[a.id];
+    return '<div class="card">'
+      + '<h3>' + esc(a.display_name || NAMES[a.id] || a.id) + ' <span style="color:var(--muted);font-size:13px">@' + esc(a.username) + '</span> ' + (a.is_admin ? '<span class="pill green">Admin</span>' : '') + '</h3>'
+      + '<div class="rowline"><span>🟢 Status</span><span><span class="dot" style="background:' + st[0] + '"></span>' + st[1] + (st[2] ? ' · ' + esc(st[2]) : '') + '</span></div>'
+      + '<div class="rowline"><span>🕐 Zuletzt aktiv</span><span>' + (p ? new Date(p.last_seen_at).toLocaleString('de-DE') : '–') + '</span></div>'
+      + '<div class="rowline"><span>⚙️ Einstellungen</span><span>' + (sm ? 'Version ' + sm.version + ' · ' + new Date(sm.updated_at).toLocaleString('de-DE') : 'Noch keine gespeichert') + '</span></div>'
+      + '<div class="rowline"><span>💻 Geräte</span><span>' + devs.length + ' angemeldet</span></div>'
+      + devs.map(d=>'<div class="dev"><span>💻 ' + esc(d.device_name || 'Gerät') + ' (' + esc(d.platform || '') + ') ' + (d.revoked ? '<span class="pill red">Widerrufen</span>' : '') + '</span><span style="color:var(--muted)">zuletzt: ' + new Date(d.last_seen_at).toLocaleString('de-DE') + '</span></div>').join('')
+      + '<div class="pwrow">'
+      +   '<input type="password" id="pw-' + a.id + '" placeholder="Neues Passwort für ' + esc(NAMES[a.id] || a.id) + ' (mind. 4 Zeichen)" autocomplete="new-password">'
+      +   '<button class="btn small" data-act="pw" data-id="' + a.id + '">🔑 Passwort setzen</button>'
+      +   '<button class="btn small ghost" data-act="pwstart" data-id="' + a.id + '">⏮️ Auf ' + START_PASSWORD + ' zurücksetzen</button>'
+      + '</div>'
+      + '<div class="actions">'
+      +   '<button class="btn small ghost" data-act="settings" data-id="' + a.id + '">↩️ Daten zurücksetzen (Einstellungen + PIN)</button>'
+      +   '<button class="btn small ghost" data-act="pin" data-id="' + a.id + '">🔢 Nur PIN zurücksetzen</button>'
+      +   '<button class="btn small danger" data-act="kick" data-id="' + a.id + '">🚪 Aus allen Logins werfen</button>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+
+  html += '<div class="card"><h3>💡 Verbesserungsvorschläge (' + sugg.length + ')</h3>'
+    + '<p style="font-size:13px;color:var(--muted)">Alles, was über „Verbesserung vorschlagen" in der App ankommt – Text und Sprachnotizen, mit Absender.</p>'
+    + (sugg.length ? sugg.map(s=>'<div class="sugg">'
+        + '<div class="meta">👤 ' + esc(NAMES[s.sender_account_id] || s.sender_account_id) + ' · ' + new Date(s.created_at).toLocaleString('de-DE') + ' · ' + (s.kind === 'voice' ? '🎙️ Sprachnotiz' : '✏️ Text') + ' · Status: ' + esc(s.state) + '</div>'
+        + (s.body ? '<div>' + esc(s.body) + '</div>' : '')
+        + (s.audio_url ? '<audio controls src="' + esc(s.audio_url) + '" style="width:100%;max-width:320px;height:38px;margin-top:6px"></audio>' : '')
+        + '<div class="actions">'
+        + (s.state === 'new' ? '<button class="btn small ghost" data-sugg="' + s.id + '" data-state="read">👀 Als gelesen markieren</button>' : '')
+        + (s.state !== 'done' ? '<button class="btn small ghost" data-sugg="' + s.id + '" data-state="done">✅ Als erledigt markieren</button>' : '')
+        + '</div></div>').join('')
+      : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Vorschläge.</p>')
+    + '</div>';
+
+  const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet' };
+  html += '<div class="card"><h3>📜 Admin-Protokoll (' + acts.length + ')</h3>'
+    + '<p style="font-size:13px;color:var(--muted)">Jede Admin-Aktion wird hier festgehalten – wer sie gemacht hat, was passiert ist und wann. Aktionen aus diesem Panel und aus der App stehen gemeinsam hier. 🔒</p>'
+    + (acts.length ? acts.map(a2=>'<div class="sugg"><div class="meta">🕐 ' + new Date(a2.created_at).toLocaleString('de-DE') + ' · 👤 Admin: ' + esc(NAMES[a2.admin_id] || a2.admin_id) + (a2.target ? ' · 🎯 Konto: ' + esc(NAMES[a2.target] || a2.target) : '') + '</div><div>' + esc(ACT_LABELS[a2.action] || a2.action) + (a2.detail ? ' – ' + esc(a2.detail) : '') + '</div></div>').join('')
+      : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Admin-Aktionen protokolliert.</p>')
+    + '</div>';
+
+  box.innerHTML = html;
+  box.querySelectorAll('[data-act]').forEach(btn=>btn.addEventListener('click', ()=>adminAction(btn.dataset.act, btn.dataset.id, btn)));
+  box.querySelectorAll('[data-sugg]').forEach(btn=>btn.addEventListener('click', async ()=>{
+    const patch = { state: btn.dataset.state };
+    if(patch.state === 'read' || patch.state === 'done') patch.read_at = new Date().toISOString();
+    const r = await rest('/suggestions' + q({ id: 'eq.' + btn.dataset.sugg }), {
+      method:'PATCH', body: patch, headersExtra:{ Prefer:'return=representation' }
+    });
+    if(r.ok) await logAdminAction('suggestion_state', null, 'Vorschlag auf „' + patch.state + '" gesetzt').catch(()=>{});
+    toast(r.ok ? '✅ Vorschlag aktualisiert' : '❌ ' + (r.error || 'Fehler'));
+    if(r.ok) load();
+  }));
+}
+
+/* ---------------- Admin-Aktionen (RPCs aus supabase-schema.sql) ---------------- */
+async function adminAction(act, target, btn){
+  const name = NAMES[target] || target;
+  if(btn) btn.disabled = true;
+  try{
+    if(act === 'pw' || act === 'pwstart'){
+      let pw = START_PASSWORD;
+      if(act === 'pw'){
+        const field = document.getElementById('pw-' + target);
+        pw = field ? field.value : '';
+        if(!pw || pw.length < 4){ toast('⚠️ Bitte ein Passwort mit mind. 4 Zeichen eingeben.'); return; }
+      }
+      if(!confirm('Passwort für ' + name + ' wirklich auf „' + pw + '" setzen?\nDas Konto wird danach aus allen Logins geworfen und muss sich neu anmelden.')) return;
+      const r = await rpc('admin_reset_password', { target: target, new_password: pw });
+      if(r.ok) await logAdminAction('password_reset', target, 'Passwort über externes Panel zurückgesetzt, Sitzungen widerrufen').catch(()=>{});
+      toast(r.ok ? '🔑 Passwort für ' + name + ' zurückgesetzt' : '❌ ' + (r.error || 'Fehler'));
+      if(r.ok) load();
+      return;
+    }
+    if(act === 'settings'){
+      if(!confirm('Daten von ' + name + ' wirklich zurücksetzen?\nDie Einstellungen werden auf Standard gesetzt und der PIN-Schutz gelöscht.')) return;
+      const r = await rpc('admin_reset_settings', { target: target });
+      if(r.ok) await logAdminAction('settings_reset', target, 'Einstellungen über externes Panel auf Standard zurückgesetzt').catch(()=>{});
+      toast(r.ok ? '↩️ Daten von ' + name + ' zurückgesetzt' : '❌ ' + (r.error || 'Fehler'));
+      if(r.ok) load();
+      return;
+    }
+    if(act === 'pin'){
+      if(!confirm('PIN-Schutz von ' + name + ' wirklich löschen?')) return;
+      const r = await rest('/account_security' + q({ account_id: 'eq.' + target }), { method:'DELETE' });
+      if(r.ok) await logAdminAction('pin_reset', target, 'PIN-Schutz über externes Panel gelöscht').catch(()=>{});
+      toast(r.ok ? '🔢 PIN von ' + name + ' gelöscht' : '❌ ' + (r.error || 'Fehler'));
+      if(r.ok) load();
+      return;
+    }
+    if(act === 'kick'){
+      if(!confirm(name + ' wirklich aus allen Logins werfen? Die App meldet sich auf seinen Geräten beim nächsten Heartbeat ab.')) return;
+      const r = await rpc('admin_revoke_devices', { target: target });
+      if(r.ok) await logAdminAction('revoke_devices', target, 'Über externes Panel aus allen Logins geworfen').catch(()=>{});
+      toast(r.ok ? '🚪 ' + name + ' wurde aus allen Logins geworfen' : '❌ ' + (r.error || 'Fehler'));
+      if(r.ok) load();
+    }
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+
+/* ---------------- Ablaufsteuerung ---------------- */
+function showPanel(){
+  $('#loginView').style.display = 'none';
+  $('#panelView').style.display = 'block';
+  load();
+}
+function showLogin(msg){
+  $('#panelView').style.display = 'none';
+  $('#loginView').style.display = 'block';
+  const err = $('#loginErr');
+  if(msg){ err.textContent = msg; err.style.display = 'block'; }
+  else err.style.display = 'none';
+}
+
+async function doLogin(){
+  const user = $('#loginUser').value.trim();
+  const pw = $('#loginPw').value;
+  const btn = $('#loginBtn');
+  const err = $('#loginErr');
+  err.style.display = 'none';
+  if(!user || !pw){ err.textContent = '⚠️ Bitte Benutzername und Passwort eingeben.'; err.style.display = 'block'; return; }
+  btn.disabled = true;
+  try{
+    const r = await signIn(user, pw);
+    if(!r.ok){
+      err.textContent = '❌ Anmeldung fehlgeschlagen: ' + (r.error || 'Unbekannter Fehler');
+      err.style.display = 'block';
+      return;
+    }
+    const me = await getMyAccount();
+    if(!me.ok || !me.data.is_admin){
+      await signOut();
+      err.textContent = '🔒 Dieses Panel ist nur für das Admin-Konto B. Andere Konten haben hier keinen Zutritt.';
+      err.style.display = 'block';
+      return;
+    }
+    myAccount = me.data;
+    showPanel();
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+$('#loginBtn').addEventListener('click', doLogin);
+$('#loginPw').addEventListener('keydown', (e)=>{ if(e.key === 'Enter') doLogin(); });
+$('#refreshBtn').addEventListener('click', load);
+$('#logoutBtn').addEventListener('click', async ()=>{
+  await signOut();
+  myAccount = null;
+  showLogin();
+});
+
+/* Beim Oeffnen: vorhandene Sitzung (gleiches Browser-Tab) wieder aufnehmen. */
+(async function init(){
+  loadSession();
+  if(session && session.accessToken){
+    if(session.expiresAt - Date.now() <= 60 * 1000){
+      const rr = await refreshSession();
+      if(!rr.ok){ showLogin(); return; }
+    }
+    const me = await getMyAccount();
+    if(me.ok && me.data.is_admin){
+      myAccount = me.data;
+      showPanel();
+      return;
+    }
+    await signOut();
+  }
+  showLogin();
+})();
+</script>
+</body>
+</html>

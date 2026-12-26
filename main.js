@@ -1,6 +1,97 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
 const { autoUpdater } = require('electron-updater');
+
+/* =====================================================================
+   DIAGNOSE-LOG (seit 1.1.1)
+   ---------------------------------------------------------------------
+   Der Main-Prozess schreibt ein fortlaufendes Protokoll in den
+   Windows-Temp-Ordner: %TEMP%\BCF-Home-Log.txt (os.tmpdir()).
+   Darin stehen NUR Schritte, Zeitpunkte, Dauern und Fehlertexte –
+   NIEMALS Passwörter, Tokens oder Inhalte. Wenn etwas hängt, kann
+   der Nutzer die Datei einfach mitschicken, und man sieht genau,
+   welcher Schritt wie lange gedauert hat bzw. wo es klemmt.
+   ===================================================================== */
+const LOG_FILE = path.join(os.tmpdir(), 'BCF-Home-Log.txt');
+function diagLog(tag, msg) {
+  try {
+    const line = '[' + new Date().toISOString() + '] [' + tag + '] ' +
+      String(msg == null ? '' : msg).replace(/[\r\n]+/g, ' ') + '\n';
+    fs.appendFileSync(LOG_FILE, line, 'utf8');
+  } catch (e) { /* Loggen darf die App niemals stören */ }
+}
+function diagErrorText(r) {
+  if (!r) return 'keine Antwort';
+  let t = r.error || 'unbekannter Fehler';
+  if (r.status) t += ' (HTTP ' + r.status + ')';
+  return t;
+}
+/* Einen Backend-Schritt ausführen und mit Dauer + Ergebnis loggen. */
+async function loggedStep(name, promise) {
+  const t0 = Date.now();
+  try {
+    const r = await promise;
+    const ms = Date.now() - t0;
+    if (r && r.ok === false) diagLog('BACKEND', name + ': FEHLER nach ' + ms + ' ms – ' + diagErrorText(r));
+    else diagLog('BACKEND', name + ': ok (' + ms + ' ms)');
+    return r;
+  } catch (e) {
+    diagLog('BACKEND', name + ': AUSNAHME nach ' + (Date.now() - t0) + ' ms – ' + (e && e.message ? e.message : e));
+    throw e;
+  }
+}
+/* Lade-Ereignisse und Renderer-Fehler eines Fensters ins Log holen. */
+function attachDiag(win, label) {
+  if (!win || !win.webContents) return;
+  const wc = win.webContents;
+  wc.on('did-finish-load', () => diagLog('FENSTER', label + ': did-finish-load'));
+  wc.on('did-fail-load', (_e, code, desc) => diagLog('FENSTER', label + ': did-fail-load ' + code + ' ' + desc));
+  wc.on('console-message', (_e, level, message, line, sourceId) => {
+    // Level: 0=verbose, 1=info, 2=Warnung, 3=Fehler – ab Warnung loggen.
+    if (level >= 2) {
+      diagLog('RENDERER', label + ' Konsole L' + level + ': ' + String(message).slice(0, 400) +
+        ' (' + String(sourceId || '').split('/').pop() + ':' + line + ')');
+    }
+  });
+  wc.on('render-process-gone', (_e, details) => {
+    diagLog('RENDERER', label + ': render-process-gone – ' + (details && details.reason) +
+      ' (Exit ' + (details && details.exitCode) + ')');
+  });
+}
+/* Unbehandelte Fehler im Main-Prozess ins Log schreiben statt still
+   zu sterben – so bleibt auch ein Absturz-Grund nachvollziehbar. */
+process.on('uncaughtException', (err) => {
+  diagLog('MAIN', 'uncaughtException: ' + (err && err.stack ? err.stack.split('\n').slice(0, 3).join(' | ') : err));
+  console.error('Unbehandelter Fehler:', err);
+});
+process.on('unhandledRejection', (reason) => {
+  diagLog('MAIN', 'unhandledRejection: ' + (reason && reason.message ? reason.message : reason));
+});
+/* Die Oberfläche meldet ihre Boot-/Login-Schritte über diesen Kanal. */
+ipcMain.on('diag:log', (_e, msg) => {
+  diagLog('UI', String(msg == null ? '' : msg).slice(0, 300));
+});
+/* Fehler-Bericht (seit 1.1.2): Die Oberfläche liest hier die letzten
+   Zeilen der Logdatei, um sie an eine Support-Nachricht zu hängen
+   (oder ohne Login lokal vorzumerken). Nur LESEN – die Datei enthält
+   laut Log-Regel keine Passwörter/Tokens/Inhalte. */
+ipcMain.handle('diag:logTail', async (_e, args) => {
+  const maxLines = Math.min(Math.max(parseInt(args && args.maxLines, 10) || 500, 10), 2000);
+  try {
+    if (!fs.existsSync(LOG_FILE)) return { ok: true, text: '', lines: 0, bytes: 0 };
+    const raw = fs.readFileSync(LOG_FILE, 'utf8');
+    const all = raw.split(/\r?\n/);
+    const tail = all.slice(-maxLines).join('\n');
+    diagLog('SUPPORT', 'Logdatei gelesen für Fehler-Bericht: letzte ' + Math.min(maxLines, all.length) + ' von ' + all.length + ' Zeilen (' + raw.length + ' Zeichen)');
+    return { ok: true, text: tail, lines: all.length, bytes: raw.length };
+  } catch (e) {
+    diagLog('SUPPORT', 'Logdatei konnte nicht gelesen werden: ' + (e && e.message ? e.message : e));
+    return { ok: false, error: 'Logdatei nicht lesbar', text: '', lines: 0, bytes: 0 };
+  }
+});
+diagLog('START', 'Main-Prozess geladen · BCF-Home ' + app.getVersion() + ' · ' + os.platform() + ' ' + os.release() + ' (' + os.arch() + ')');
 
 // Update-Quelle: GitHub-Releases (bielrgb / BCF-Home, siehe package.json
 // unter "build.publish"). Geprüft wird bei JEDEM Start und danach alle
@@ -45,6 +136,8 @@ function createMainWindow() {
       nodeIntegration: false
     }
   });
+  attachDiag(mainWindow, 'Hauptfenster');
+  diagLog('FENSTER', 'Hauptfenster erstellt, lade Oberfläche');
   mainWindow.loadFile(path.join(__dirname, 'app', 'index.html'));
 }
 
@@ -76,6 +169,7 @@ function openUpdateWindow(version) {
   });
   // Design-Werte (Farben + Schrift) als Query-Parameter mitgeben, damit das
   // Update-Fenster im aktuell aktiven Thema der App erscheint.
+  attachDiag(updateWindow, 'Update-Fenster');
   updateWindow.loadFile(
     path.join(__dirname, 'update.html'),
     uiTheme ? { query: uiTheme } : undefined
@@ -102,15 +196,22 @@ function sendUpdateStatus(payload) {
 
 function checkForUpdates() {
   if (app.isPackaged) {
-    autoUpdater.checkForUpdates().catch(() => {});
+    diagLog('UPDATE', 'Update-Prüfung gestartet');
+    autoUpdater.checkForUpdates().catch((e) => {
+      diagLog('UPDATE', 'Update-Prüfung FEHLER: ' + (e && e.message ? e.message : e));
+    });
   }
 }
 
 // --- Update-Ablauf -------------------------------------------------------
 
 autoUpdater.on('update-available', (info) => {
+  diagLog('UPDATE', 'Update verfügbar: Version ' + (info && info.version) + ' – Download startet automatisch');
   // Direkt Bescheid sagen, egal was der Nutzer gerade in der App macht.
   openUpdateWindow(info.version);
+});
+autoUpdater.on('update-not-available', (info) => {
+  diagLog('UPDATE', 'Kein Update verfügbar (installiert ist aktuell, Server meldet ' + (info && info.version) + ')');
 });
 
 autoUpdater.on('download-progress', (progress) => {
@@ -118,6 +219,8 @@ autoUpdater.on('download-progress', (progress) => {
 });
 
 autoUpdater.on('update-downloaded', (info) => {
+  diagLog('UPDATE', 'Update ' + (info && info.version) + ' fertig heruntergeladen – wartet auf „Jetzt neu starten"');
+
   // Download ist fertig – aber KEIN automatischer Neustart mehr (seit
   // 1.0.12): Das Update liegt bereit und wartet, bis der Nutzer in der
   // Oberfläche unten links auf „🔄 Jetzt neu starten" klickt (IPC
@@ -149,6 +252,7 @@ autoUpdater.on('update-downloaded', (info) => {
 // „Fertigstellen") werden gezeigt; isForceRunAfter = true → die App
 // startet danach von selbst in die neue Version.
 ipcMain.on('install-update', () => {
+  diagLog('UPDATE', '„Jetzt neu starten" geklickt – Update wird installiert');
   updateWindowAllowedToClose = true;
   autoUpdater.quitAndInstall(true, true);
 });
@@ -156,6 +260,7 @@ ipcMain.on('install-update', () => {
 autoUpdater.on('error', (err) => {
   // Fehler bei der Prüfung (z. B. kein Netz) bleiben still –
   // die App startet normal weiter.
+  diagLog('UPDATE', 'Update-Fehler: ' + (err == null ? 'unbekannt' : err.message));
   console.error('Update-Fehler:', err == null ? 'unbekannt' : err.message);
 });
 
@@ -201,8 +306,6 @@ ipcMain.on('app-relaunch', () => {
      (Konto b) kann Geräte widerrufen; die App prüft das bei jedem
      Heartbeat und meldet sich dann selbst ab.
    ===================================================================== */
-const fs = require('fs');
-const os = require('os');
 const crypto = require('crypto');
 const { safeStorage } = require('electron');
 const { Backend, ACCOUNT_IDS } = require('./backend.js');
@@ -284,17 +387,41 @@ function guardFail(username) {
   const all = loginGuard();
   const g = all[username] || { fails: 0 };
   g.fails = (g.fails || 0) + 1;
+  let lockSec = 0;
   if (g.fails >= 5) {
     const over = Math.min(g.fails - 5, 4);
-    g.lockedUntil = Date.now() + Math.min(30000 * Math.pow(2, over), 300000);
+    lockSec = Math.min(30 * Math.pow(2, over), 300);
+    g.lockedUntil = Date.now() + lockSec * 1000;
   }
   all[username] = g;
   saveLoginGuard(all);
+  diagLog('LOGIN', 'guardFail: Fehlversuch Nr. ' + g.fails + ' für Konto „' + username + '"' +
+    (lockSec ? ' – Sperre für ' + lockSec + ' s gesetzt' : ' (noch keine Sperre)'));
 }
 function guardReset(username) {
   const all = loginGuard();
+  const had = !!all[username];
   delete all[username];
   saveLoginGuard(all);
+  if (had) diagLog('LOGIN', 'guardReset: Fehlversuch-Zähler für Konto „' + username + '" zurückgesetzt');
+}
+/* Beim App-Start aktive Zeit-Sperren aufheben (1.1.1): Wer die App neu
+   startet, soll nicht von einer alten Sperre ausgesperrt werden. Der
+   Fehlversuch-Zähler bleibt bestehen – ein weiterer Fehlversuch ab
+   Zähler 5 sperrt sofort wieder. So blockiert die Sperre nach einem
+   Neustart nie fälschlich, schützt aber weiter vor Dauer-Raten. */
+function clearLoginLocksOnStart() {
+  try {
+    const g = loginGuard();
+    let changed = false;
+    Object.keys(g).forEach((k) => {
+      if (g[k] && g[k].lockedUntil) { delete g[k].lockedUntil; changed = true; }
+    });
+    if (changed) {
+      saveLoginGuard(g);
+      diagLog('LOGIN', 'Aktive Login-Sperren beim App-Start aufgehoben (Fehlversuch-Zähler bleiben bestehen)');
+    }
+  } catch (e) { /* Sperren-Aufräumen darf den Start nie verhindern */ }
 }
 
 async function registerDevice(accountId) {
@@ -312,34 +439,39 @@ async function registerDevice(accountId) {
 }
 
 async function buildPull(light) {
-  const me = await backend.getMyAccount();
+  const me = await loggedStep('Pull: getMyAccount', backend.getMyAccount());
   if (!me.ok) return me;
   const myId = me.data.id;
   currentAccountId = myId;
   const out = { ok: true, account: me.data, light: !!light };
-  const [accounts, presence] = await Promise.all([backend.listAccounts(), backend.listPresence()]);
+  const [accounts, presence] = await Promise.all([
+    loggedStep('Pull: listAccounts', backend.listAccounts()),
+    loggedStep('Pull: listPresence', backend.listPresence())
+  ]);
   out.accounts = accounts.ok ? accounts.data : [];
   out.presence = presence.ok ? presence.data : [];
   // Signierte Avatar-URLs für alle Konten mit Server-Profilbild.
   out.avatars = {};
   for (const a of out.accounts) {
     if (a.avatar_path) {
-      const u = await backend.storageSignedUrl('avatars', a.avatar_path, 604800);
+      const u = await loggedStep('Pull: storageSignedUrl (Avatar Konto ' + a.id + ')', backend.storageSignedUrl('avatars', a.avatar_path, 604800));
       if (u.ok && u.data.url) out.avatars[a.id] = u.data.url;
     }
   }
   // Chats + Nachrichten; Zustellung für an mich gerichtete vermerken.
-  const chatsR = await backend.listChats();
+  const chatsR = await loggedStep('Pull: listChats', backend.listChats());
   out.chats = chatsR.ok ? chatsR.data : [];
   out.messages = {};
   for (const ch of out.chats) {
-    const mr = await backend.listMessages(ch.id, 300);
+    const mr = await loggedStep('Pull: listMessages (Chat ' + ch.id + ')', backend.listMessages(ch.id, 300));
     out.messages[ch.id] = mr.ok ? mr.data.slice().reverse() : [];
-    await backend.markDelivered(ch.id, myId);
+    await loggedStep('Pull: markDelivered (Chat ' + ch.id + ')', backend.markDelivered(ch.id, myId));
   }
   if (!light) {
     const [settings, security, devices] = await Promise.all([
-      backend.getSettings(myId), backend.getMySecurity(), backend.listDevices(myId)
+      loggedStep('Pull: getSettings', backend.getSettings(myId)),
+      loggedStep('Pull: getMySecurity', backend.getMySecurity()),
+      loggedStep('Pull: listDevices', backend.listDevices(myId))
     ]);
     out.settingsRow = settings.ok ? settings.data : null;
     out.security = security.ok && security.data
@@ -347,12 +479,16 @@ async function buildPull(light) {
       : { pinEnabled: false, pinHash: '', pinSalt: '' };
     out.devices = devices.ok ? devices.data : [];
     if (me.data.is_admin) {
-      const sg = await backend.listSuggestions();
+      const sg = await loggedStep('Pull: listSuggestions', backend.listSuggestions());
       out.suggestions = sg.ok ? sg.data : [];
       for (const s of out.suggestions) {
-        if (s.kind === 'voice' && s.audio_path) {
-          const u = await backend.storageSignedUrl('voice-notes', s.audio_path, 604800);
+        if ((s.kind === 'voice' || s.kind === 'support') && s.audio_path) {
+          const u = await loggedStep('Pull: storageSignedUrl (Sprachnotiz)', backend.storageSignedUrl('voice-notes', s.audio_path, 604800));
           if (u.ok && u.data.url) s.audio_url = u.data.url;
+        }
+        if (s.attachment_path) {
+          const u = await loggedStep('Pull: storageSignedUrl (Log-Anhang)', backend.storageSignedUrl('support-files', s.attachment_path, 604800));
+          if (u.ok && u.data.url) s.attachment_url = u.data.url;
         }
       }
     }
@@ -373,39 +509,89 @@ function needAdmin() {
 
 /* ---------------- IPC: Backend ---------------- */
 
+/* Server-Gesundheits-Check (1.1.1): Die Login-Anzeige zeigt ehrlich an,
+   ob der Server erreichbar ist; jedes Ergebnis landet im Diagnose-Log. */
+ipcMain.handle('backend:ping', async () => {
+  const p = await backend.ping();
+  diagLog('HEALTH', 'Server-Check: ' + (p.ok ? 'erreichbar (' + p.ms + ' ms)' : 'NICHT erreichbar – ' + (p.error || 'unbekannt')));
+  return p;
+});
+
 ipcMain.handle('backend:login', async (_e, args) => {
-  if (!backend.configured) return { ok: false, error: 'Kein Server konfiguriert', unconfigured: true };
+  const loginT0 = Date.now();
   const username = String((args && args.username) || '').trim().toLowerCase();
-  const chk = guardCheck(username);
-  if (chk.locked) return { ok: false, locked: true, waitSec: chk.waitSec, error: 'Zu viele Fehlversuche – bitte kurz warten.' };
-  sessionRemember = !!(args && args.remember);
-  const r = await backend.signIn(username, (args && args.password) || '');
-  if (!r.ok) {
-    if (!r.offline) guardFail(username);
-    return { ok: false, offline: !!r.offline, error: r.offline ? 'Server nicht erreichbar' : 'Falsches Passwort' };
+  diagLog('LOGIN', 'Login-Versuch für Konto „' + username + '" gestartet');
+  try {
+    if (!backend.configured) {
+      diagLog('LOGIN', 'FEHLER: Kein Server konfiguriert');
+      return { ok: false, error: 'Kein Server konfiguriert', unconfigured: true };
+    }
+    const chk = guardCheck(username);
+    diagLog('LOGIN', 'guardCheck: ' + (chk.locked ? 'GESPERRT (noch ' + chk.waitSec + ' s)' : 'offen'));
+    if (chk.locked) return { ok: false, locked: true, waitSec: chk.waitSec, error: 'Zu viele Fehlversuche – bitte kurz warten.' };
+    sessionRemember = !!(args && args.remember);
+    const r = await loggedStep('signIn', backend.signIn(username, (args && args.password) || ''));
+    if (!r.ok) {
+      // Ehrliche Klassifizierung (1.1.1): „Falsches Passwort" NUR bei
+      // echter Auth-Ablehnung (HTTP 400/401). Server-Fehler und Netz-
+      // Probleme heißen auch so – und nur echte Passwort-Fehler zählen
+      // für die Login-Sperre.
+      const wrongPw = !r.offline && (r.status === 400 || r.status === 401);
+      if (wrongPw) guardFail(username);
+      diagLog('LOGIN', 'Login abgelehnt nach ' + (Date.now() - loginT0) + ' ms: ' +
+        (r.offline ? 'Server nicht erreichbar' : (wrongPw ? 'Falsches Passwort' : 'Server-Fehler – ' + diagErrorText(r))));
+      return {
+        ok: false, offline: !!r.offline, wrongPw,
+        error: r.offline ? 'Server nicht erreichbar' : (wrongPw ? 'Falsches Passwort' : 'Server-Fehler: ' + diagErrorText(r))
+      };
+    }
+    guardReset(username);
+    const me = await loggedStep('getMyAccount (Login)', backend.getMyAccount());
+    if (!me.ok) {
+      // Das Passwort war RICHTIG – nur die Konto-Daten laden nicht.
+      // Nutzer trotzdem reinlassen (degradiert/Offline-Modus in der UI),
+      // statt den Login mit einer falschen Meldung zu verweigern.
+      diagLog('LOGIN', 'DEGRADIERT nach ' + (Date.now() - loginT0) + ' ms: Angemeldet, aber Konto-Daten nicht ladbar – ' + diagErrorText(me));
+      return { ok: true, degraded: true, reason: 'Konto-Daten konnten nicht geladen werden', account: { id: username } };
+    }
+    currentAccountId = me.data.id;
+    // Geräte-Registrierung und Presence sind NICHT kritisch für den
+    // Eintritt: Fehler werden geloggt, blockieren den Login aber nicht.
+    let device = null;
+    try { device = await loggedStep('registerDevice', registerDevice(me.data.id)); }
+    catch (e) { diagLog('LOGIN', 'registerDevice fehlgeschlagen (nicht kritisch): ' + (e && e.message ? e.message : e)); }
+    try { await loggedStep('upsertPresence (Login)', backend.upsertPresence(me.data.id, { last_seen_at: new Date().toISOString() })); }
+    catch (e) { diagLog('LOGIN', 'upsertPresence fehlgeschlagen (nicht kritisch): ' + (e && e.message ? e.message : e)); }
+    diagLog('LOGIN', 'Login erfolgreich nach ' + (Date.now() - loginT0) + ' ms');
+    return { ok: true, account: me.data, device };
+  } catch (e) {
+    diagLog('LOGIN', 'AUSNAHME im Login-Ablauf nach ' + (Date.now() - loginT0) + ' ms: ' + (e && e.message ? e.message : e));
+    return { ok: false, error: 'Unerwarteter Fehler bei der Anmeldung' };
   }
-  guardReset(username);
-  const me = await backend.getMyAccount();
-  if (!me.ok) return { ok: false, error: 'Konto konnte nicht geladen werden' };
-  currentAccountId = me.data.id;
-  const device = await registerDevice(me.data.id);
-  await backend.upsertPresence(me.data.id, { last_seen_at: new Date().toISOString() });
-  return { ok: true, account: me.data, device };
 });
 
 ipcMain.handle('backend:restore', async () => {
-  if (!backend.configured) return { ok: false, unconfigured: true };
-  const sess = loadSessionFromDisk();
-  if (!sess) return { ok: false, error: 'Keine gemerkte Anmeldung' };
-  sessionRemember = true;
-  backend.setSession(sess);
-  const rr = await backend.refreshSession();
-  if (!rr.ok) return { ok: false, error: 'Sitzung abgelaufen' };
-  const me = await backend.getMyAccount();
-  if (!me.ok) return { ok: false, error: 'Konto konnte nicht geladen werden' };
-  currentAccountId = me.data.id;
-  const device = await registerDevice(me.data.id);
-  return { ok: true, account: me.data, device };
+  diagLog('LOGIN', 'Sitzungswiederherstellung (Auto-Login) gestartet');
+  try {
+    if (!backend.configured) { diagLog('LOGIN', 'Restore FEHLER: Kein Server konfiguriert'); return { ok: false, unconfigured: true }; }
+    const sess = loadSessionFromDisk();
+    if (!sess) { diagLog('LOGIN', 'Restore: Keine gemerkte Anmeldung vorhanden'); return { ok: false, error: 'Keine gemerkte Anmeldung' }; }
+    sessionRemember = true;
+    backend.setSession(sess);
+    const rr = await loggedStep('refreshSession (Restore)', backend.refreshSession());
+    if (!rr.ok) { diagLog('LOGIN', 'Restore FEHLER: Sitzung abgelaufen/nicht erneuerbar – ' + diagErrorText(rr)); return { ok: false, error: 'Sitzung abgelaufen' }; }
+    const me = await loggedStep('getMyAccount (Restore)', backend.getMyAccount());
+    if (!me.ok) { diagLog('LOGIN', 'Restore FEHLER: Konto konnte nicht geladen werden – ' + diagErrorText(me)); return { ok: false, error: 'Konto konnte nicht geladen werden' }; }
+    currentAccountId = me.data.id;
+    let device = null;
+    try { device = await loggedStep('registerDevice (Restore)', registerDevice(me.data.id)); }
+    catch (e) { diagLog('LOGIN', 'registerDevice (Restore) fehlgeschlagen (nicht kritisch): ' + (e && e.message ? e.message : e)); }
+    diagLog('LOGIN', 'Sitzung erfolgreich wiederhergestellt');
+    return { ok: true, account: me.data, device };
+  } catch (e) {
+    diagLog('LOGIN', 'Restore AUSNAHME: ' + (e && e.message ? e.message : e));
+    return { ok: false, error: 'Sitzung konnte nicht wiederhergestellt werden' };
+  }
 });
 
 ipcMain.handle('backend:logout', async () => {
@@ -421,14 +607,30 @@ ipcMain.handle('backend:logout', async () => {
 
 ipcMain.handle('backend:pull', async () => {
   const n = needLogin(); if (n) return n;
-  try { return await buildPull(false); }
-  catch (e) { return { ok: false, offline: true, error: 'Server nicht erreichbar' }; }
+  const t0 = Date.now();
+  diagLog('PULL', 'Pull (voll) gestartet');
+  try {
+    const out = await buildPull(false);
+    diagLog('PULL', 'Pull (voll) beendet: ' + (out && out.ok ? 'ok' : 'FEHLER – ' + diagErrorText(out)) + ' (' + (Date.now() - t0) + ' ms)');
+    return out;
+  } catch (e) {
+    diagLog('PULL', 'Pull (voll) AUSNAHME nach ' + (Date.now() - t0) + ' ms – ' + (e && e.message ? e.message : e));
+    return { ok: false, offline: true, error: 'Server nicht erreichbar' };
+  }
 });
 
 ipcMain.handle('backend:pullChats', async () => {
   const n = needLogin(); if (n) return n;
-  try { return await buildPull(true); }
-  catch (e) { return { ok: false, offline: true, error: 'Server nicht erreichbar' }; }
+  const t0 = Date.now();
+  diagLog('PULL', 'Pull (leicht, nur Chats) gestartet');
+  try {
+    const out = await buildPull(true);
+    diagLog('PULL', 'Pull (leicht) beendet: ' + (out && out.ok ? 'ok' : 'FEHLER – ' + diagErrorText(out)) + ' (' + (Date.now() - t0) + ' ms)');
+    return out;
+  } catch (e) {
+    diagLog('PULL', 'Pull (leicht) AUSNAHME nach ' + (Date.now() - t0) + ' ms – ' + (e && e.message ? e.message : e));
+    return { ok: false, offline: true, error: 'Server nicht erreichbar' };
+  }
 });
 
 ipcMain.handle('backend:heartbeat', async () => {
@@ -507,10 +709,13 @@ ipcMain.handle('backend:markRead', async (_e, args) => {
 
 ipcMain.handle('backend:sendSuggestionText', async (_e, args) => {
   const n = needLogin(); if (n) return n;
-  const r = await backend.insertSuggestion({
+  // Versand wird im Diagnose-Log vermerkt (1.1.2): So ist nachvollziehbar,
+  // ob ein Vorschlag den Server erreicht hat oder vorgemerkt bleiben muss.
+  const r = await loggedStep('Vorschlag senden (Text)', backend.insertSuggestion({
     sender_account_id: currentAccountId, kind: 'text',
     body: String((args && args.body) || '').slice(0, 4000)
-  });
+  }));
+  if (!r.ok) diagLog('VORSCHLAG', 'Text-Vorschlag NICHT zugestellt – bleibt in der Sende-Warteschlange: ' + diagErrorText(r));
   return r.ok ? { ok: true } : { ok: false, offline: !!r.offline, error: r.error };
 });
 
@@ -518,14 +723,102 @@ ipcMain.handle('backend:sendSuggestionVoice', async (_e, args) => {
   const n = needLogin(); if (n) return n;
   const fileName = crypto.randomUUID() + '.webm';
   const storagePath = currentAccountId + '/' + fileName;
-  const up = await backend.storageUpload('voice-notes', storagePath, (args && args.base64) || '', 'audio/webm');
-  if (!up.ok) return { ok: false, offline: !!up.offline, error: up.error };
-  const r = await backend.insertSuggestion({
+  const up = await loggedStep('Vorschlag senden (Sprach-Upload)', backend.storageUpload('voice-notes', storagePath, (args && args.base64) || '', 'audio/webm'));
+  if (!up.ok) { diagLog('VORSCHLAG', 'Sprach-Vorschlag NICHT zugestellt (Upload) – bleibt in der Sende-Warteschlange: ' + diagErrorText(up)); return { ok: false, offline: !!up.offline, error: up.error }; }
+  const r = await loggedStep('Vorschlag senden (Sprachnotiz)', backend.insertSuggestion({
     sender_account_id: currentAccountId, kind: 'voice',
     audio_path: storagePath,
     audio_duration_seconds: Math.max(0, Math.round((args && args.duration) || 0))
-  });
+  }));
+  if (!r.ok) diagLog('VORSCHLAG', 'Sprach-Vorschlag NICHT zugestellt – bleibt in der Sende-Warteschlange: ' + diagErrorText(r));
   return r.ok ? { ok: true } : { ok: false, offline: !!r.offline, error: r.error };
+});
+
+/* ---------------- Support-Anfragen & Fehler-Berichte (1.1.2) ---------
+   Zustellung laeuft VOLLAUTOMATISCH mit einem Knopfdruck: Der Client
+   laedt Anhaenge (Logdatei) selbst in den privaten Bucket
+   "support-files" und legt den Eintrag kind='support' in der Tabelle
+   "suggestions" an. Biel sieht ihn im Administrator-Bereich und oeffnet
+   die Logdatei dort per signierter URL. KEIN Mailprogramm, KEIN
+   manuelles Anhaengen. (Ein echter automatischer E-Mail-Versand an
+   Biel wird spaeter separat ueber einen Mail-Dienst am Server
+   eingerichtet – nicht Teil dieser Version.)
+   Server-Voraussetzung: Migration support-schema.sql. Solange sie
+   fehlt, lehnt der Server ab und die App merkt die Nachricht lokal
+   vor (Warteschlange) – das wird hier ehrlich zurueckgemeldet. */
+
+ipcMain.handle('backend:sendSupportText', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await loggedStep('Support senden (Text)', backend.insertSupport({
+    sender_account_id: currentAccountId, kind: 'support',
+    subject: String((args && args.subject) || '').slice(0, 200) || null,
+    body: String((args && args.body) || '').slice(0, 4000)
+  }));
+  if (!r.ok) diagLog('SUPPORT', 'Support-Nachricht NICHT zugestellt – bleibt in der Warteschlange: ' + diagErrorText(r));
+  return r.ok ? { ok: true } : { ok: false, offline: !!r.offline, error: r.error };
+});
+
+ipcMain.handle('backend:sendSupportVoice', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const fileName = crypto.randomUUID() + '.webm';
+  const storagePath = currentAccountId + '/' + fileName;
+  const up = await loggedStep('Support senden (Sprach-Upload)', backend.storageUpload('voice-notes', storagePath, (args && args.base64) || '', 'audio/webm'));
+  if (!up.ok) { diagLog('SUPPORT', 'Support-Sprachnotiz NICHT zugestellt (Upload) – bleibt in der Warteschlange: ' + diagErrorText(up)); return { ok: false, offline: !!up.offline, error: up.error }; }
+  const r = await loggedStep('Support senden (Sprachnotiz)', backend.insertSupport({
+    sender_account_id: currentAccountId, kind: 'support',
+    subject: String((args && args.subject) || '').slice(0, 200) || null,
+    audio_path: storagePath,
+    audio_duration_seconds: Math.max(0, Math.round((args && args.duration) || 0))
+  }));
+  if (!r.ok) diagLog('SUPPORT', 'Support-Sprachnotiz NICHT zugestellt – bleibt in der Warteschlange: ' + diagErrorText(r));
+  return r.ok ? { ok: true } : { ok: false, offline: !!r.offline, error: r.error };
+});
+
+/* Fehler-Bericht: EIN Knopfdruck genuegt. Der Main-Prozess liest die
+   Logdatei selbst (oder nimmt den von der Oberfläche vorgemerkten
+   Log-Ausschnitt aus der Warteschlange), laedt sie als Datei in den
+   Bucket "support-files" und legt den Support-Eintrag mit Anhang-
+   Pfad an. Klappt der Upload nicht (z. B. Migration fehlt), kommt
+   der Log-Ausschnitt gekuerzt direkt in den Nachrichtentext – und
+   wenn auch der Eintrag scheitert, meldet die App ehrlich
+   { ok:false } und die Nachricht bleibt in der Warteschlange. */
+ipcMain.handle('backend:sendSupportReport', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const subject = String((args && args.subject) || '🐞 Fehler-Bericht').slice(0, 200);
+  const userText = String((args && args.body) || '').slice(0, 1200);
+  let logText = String((args && args.logText) || '');
+  if (!logText) {
+    try {
+      const raw = fs.existsSync(LOG_FILE) ? fs.readFileSync(LOG_FILE, 'utf8') : '';
+      logText = raw.split(/\r?\n/).slice(-500).join('\n');
+    } catch (e) { logText = ''; }
+  }
+  diagLog('SUPPORT', 'Fehler-Bericht wird gesendet: Betreff „' + subject + '", Log-Ausschnitt ' + logText.length + ' Zeichen');
+  let attachmentPath = null;
+  if (logText) {
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const p = currentAccountId + '/log-' + stamp + '.txt';
+    const b64 = Buffer.from(logText, 'utf8').toString('base64');
+    const up = await loggedStep('Fehler-Bericht: Log-Upload', backend.storageUpload('support-files', p, b64, 'text/plain'));
+    if (up.ok) attachmentPath = p;
+    else diagLog('SUPPORT', 'Log-Upload fehlgeschlagen – Log kommt gekürzt in den Text: ' + diagErrorText(up));
+  }
+  let body = userText;
+  if (!attachmentPath && logText) {
+    const tail = logText.slice(-2600);
+    body = (body ? body + '\n\n' : '') + '--- Log-Ausschnitt (letzte Zeilen, gekürzt) ---\n' + tail;
+  }
+  body = body.slice(0, 4000) || 'Fehler-Bericht ohne Beschreibung.';
+  const r = await loggedStep('Fehler-Bericht: Eintrag anlegen', backend.insertSupport({
+    sender_account_id: currentAccountId, kind: 'support',
+    subject, body, attachment_path: attachmentPath
+  }));
+  if (!r.ok) {
+    diagLog('SUPPORT', 'Fehler-Bericht NICHT zugestellt – bleibt in der Warteschlange: ' + diagErrorText(r));
+    return { ok: false, offline: !!r.offline, error: r.error };
+  }
+  diagLog('SUPPORT', 'Fehler-Bericht zugestellt' + (attachmentPath ? ' (Logdatei: ' + attachmentPath + ')' : ' (Log im Text)'));
+  return { ok: true, attachment: !!attachmentPath };
 });
 
 ipcMain.handle('backend:uploadAvatar', async (_e, args) => {
@@ -596,6 +889,7 @@ ipcMain.handle('backend:openAdmin', async () => {
       nodeIntegration: false
     }
   });
+  attachDiag(adminWindow, 'Admin-Fenster');
   adminWindow.loadFile(path.join(__dirname, 'app', 'admin.html'));
   adminWindow.on('closed', () => { adminWindow = null; });
   return { ok: true };
@@ -610,9 +904,13 @@ ipcMain.handle('backend:adminData', async () => {
   ]);
   const suggData = suggestions.ok ? suggestions.data : [];
   for (const s of suggData) {
-    if (s.kind === 'voice' && s.audio_path) {
+    if ((s.kind === 'voice' || s.kind === 'support') && s.audio_path) {
       const u = await backend.storageSignedUrl('voice-notes', s.audio_path, 604800);
       if (u.ok && u.data.url) s.audio_url = u.data.url;
+    }
+    if (s.attachment_path) {
+      const u = await backend.storageSignedUrl('support-files', s.attachment_path, 604800);
+      if (u.ok && u.data.url) s.attachment_url = u.data.url;
     }
   }
   return {
@@ -669,7 +967,15 @@ ipcMain.handle('backend:setSuggestionState', async (_e, args) => {
 // --- App-Start -----------------------------------------------------------
 
 app.whenReady().then(() => {
+  // Sitzungs-Trennlinie im Diagnose-Log: neuer App-Start ist klar erkennbar.
+  diagLog('START', '================================================================');
+  diagLog('START', 'BCF-Home ' + app.getVersion() + ' gestartet · OS: ' + os.platform() + ' ' + os.release() + ' (' + os.arch() + ') · userData: ' + app.getPath('userData') + ' · Logdatei: ' + LOG_FILE);
+  clearLoginLocksOnStart();
   createMainWindow();
+  // Server-Gesundheits-Check beim Start (nur ins Log, blockiert nichts).
+  backend.ping()
+    .then((p) => diagLog('HEALTH', 'Server-Check beim Start: ' + (p.ok ? 'erreichbar (' + p.ms + ' ms)' : 'NICHT erreichbar – ' + (p.error || 'unbekannt'))))
+    .catch(() => {});
   // Bei jedem Start die installierte Version gegen GitHub prüfen.
   checkForUpdates();
   // Zusätzlich alle 60 Sekunden im Hintergrund prüfen, damit ein neu
