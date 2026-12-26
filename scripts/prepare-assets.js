@@ -9,6 +9,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const pairs = [
   ['app/assets/logo.b64.txt', 'app/assets/logo.png'],
+  ['app/assets/logo-tile.b64.txt', 'app/assets/logo-tile.png'],
   ['build/icon.png.b64.txt', 'build/icon.png'],
   ['build/icon.ico.b64.txt', 'build/icon.ico']
 ];
