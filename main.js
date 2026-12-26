@@ -202,8 +202,13 @@ function createMainWindow() {
 // Fußbox) – das alte Fenster war mit 480×360 deutlich zu klein, der
 // Inhalt wurde oben/unten abgeschnitten („Fenster schaut oben weg").
 // 1.1.7: + Button-Zone (Neustart-/OK-Button direkt im Fenster).
-const UPDATE_WIN_W = 500;
-const UPDATE_WIN_H = 700;
+// 1.13.1: Breiteres Fenster fuer den zweigeteilten Aufbau der von Biel
+// gewaehlten Glas-Variante „Neon-Rand" (links Kopf/Infos/Fortschritt/
+// Knoepfe, rechts die volle Aenderungsliste) – bei 500 px wuerde der
+// Aufbau wie in der Vorschau einspaltig stapeln statt zweigeteilt zu
+// stehen.
+const UPDATE_WIN_W = 880;
+const UPDATE_WIN_H = 660;
 
 // Berechnet Position + Größe so, dass das Fenster IMMER vollständig im
 // sichtbaren Arbeitsbereich liegt und sauber zentriert ist:
