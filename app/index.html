@@ -1730,6 +1730,33 @@ body.glass-on .browser-card{-webkit-backdrop-filter:none!important;backdrop-filt
 .gsr-t{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gsr-t small{display:block;font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gsr-none{padding:12px 13px;font-size:13.5px;color:var(--muted)}
+/* ---------- 1.13.1: Globale Suche – Layer-Fix + Einblend-Animation
+   Fehlerbild (Biel, Screenshot zur 1.13.0): Die Trefferliste lag halb
+   HINTER den Startseiten-Karten (News/Hero malte ueber den ersten
+   Treffer, Liste wirkte abgeschnitten). Ursache: Im Glas-Design bilden
+   #topbar UND #content per backdrop-filter je einen eigenen Stapel-
+   Kontext; #content steht im DOM nach der Top-Leiste und malte deshalb
+   ueber deren kompletten Inhalt – der z-index:260 der Liste wirkte nur
+   innerhalb des Top-Leisten-Kontexts. Fix: Die Top-Leiste bekommt eine
+   eigene positionierte Ebene (z-index 120) ueber dem Inhalt – damit
+   liegt die Trefferliste in JEDER Ansicht vollstaendig obenauf,
+   bleibt aber unter echten Overlays (Kontextmenue 200, Profilkarte
+   230, Toast 300). Dazu Biels Wunsch: Die Liste blendet weich ein
+   (Fade + leichtes Gleiten von oben, Ursprung oben), die Treffer
+   blenden gestaffelt kurz nacheinander auf. ---------- */
+#topbar{position:relative;z-index:120}
+@keyframes gsrIn{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+#topSearchResults{transform-origin:top center;animation:gsrIn .22s cubic-bezier(.2,.75,.25,1)}
+@keyframes gsrItemIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+#topSearchResults .gsr-item,#topSearchResults .gsr-none{animation:gsrItemIn .26s ease both}
+#topSearchResults .gsr-item:nth-child(2){animation-delay:.03s}
+#topSearchResults .gsr-item:nth-child(3){animation-delay:.06s}
+#topSearchResults .gsr-item:nth-child(4){animation-delay:.09s}
+#topSearchResults .gsr-item:nth-child(5){animation-delay:.12s}
+#topSearchResults .gsr-item:nth-child(6){animation-delay:.15s}
+#topSearchResults .gsr-item:nth-child(7){animation-delay:.18s}
+#topSearchResults .gsr-item:nth-child(8){animation-delay:.21s}
+#topSearchResults .gsr-item:nth-child(9){animation-delay:.24s}
 /* ---------- 1.13.0: Hover-Tooltips an reinen Icon-Knoepfen
    (data-tip; erscheint nach kurzem Verweilen, keine feste
    Beschriftung neben den Icons noetig) ---------- */
@@ -1768,7 +1795,7 @@ details.bg-group:not([open ]) summary::after{transform:rotate(-90deg)}
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.13.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.13.1</div>
 <script>
 
 /* =====================================================================
@@ -1980,7 +2007,7 @@ details.bg-group:not([open ]) summary::after{transform:rotate(-90deg)}
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.13.0';
+const VERSION = '1.13.1';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2504,7 +2531,7 @@ function beep(freq, dur, type, vol){
   }catch(e){}
 }
 const WAVES = ['sine','triangle','square','sawtooth'];
-function playClick(idx, force){ if(!currentUser) return; const s = uget('settings', {}); if(s.soundsOff) return; if(!force && s.clickSounds === false) return; beep(280 + (idx%20)*45, 0.1, WAVES[idx%4], 0.07); }
+function playClick(idx, force){ if(!currentUser) return; const s = uget('settings', {}); if(s.soundsOff) return; if(!force && s.clickSounds !== true) return; beep(280 + (idx%20)*45, 0.1, WAVES[idx%4], 0.07); } // 1.13.1 (Biel): Klicktoene nur noch bei ausdruecklich gespeicherter Einschaltung (Standard = AUS, wie schon bei den Tipptoenen) – gespeicherte eigene Werte bleiben unveraendert wirksam
 function playType(idx, force){ const s = currentUser? uget('settings', {}) : {}; if(s.soundsOff) return; if(!force && s.typeSounds !== true) return; beep(500 + (idx%20)*30, 0.05, 'triangle', 0.035); }
 function playChatTone(idx){ beep(620 + (idx%10)*60, 0.18, 'sine', 0.09); setTimeout(()=>beep(880 + (idx%10)*40, 0.22, 'sine', 0.07), 120); }
 /* ---------- Helfer ---------- */
@@ -3331,7 +3358,7 @@ function enterApp(userId){
   currentUser = userId || currentUser;
   DLOG('enterApp erreicht (Konto ' + currentUser + ')');
   clearInterval(layerClockTimer);
-  if(!uget('settings', null)) uset('settings', { font:'Atkinson Hyperlegible', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:-1, chatFont:'Atkinson Hyperlegible' });
+  if(!uget('settings', null)) uset('settings', { font:'Atkinson Hyperlegible', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, clickSounds:false, typeSounds:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:-1, chatFont:'Atkinson Hyperlegible' }); // 1.13.1: clickSounds/typeSounds im Startwert ausdruecklich AUS
   if(LS.get('navVersion', 1) < 2){
     const nn = defaultNav();
     uget('ownPoints', []).forEach(p=>{ if(!nn.some(n=>n.id===p.id)) nn.push({id:p.id, icon:'⭐', text:p.name, drag:true, own:true}); });
@@ -8036,7 +8063,7 @@ function saveSettings(patch){
   return s;
 }
 /* ---------- Zurücksetzen (Standardwerte) ---------- */
-const DEFAULT_SETTINGS = { font:'Atkinson Hyperlegible', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, clickSounds:true, typeSounds:false, notifDesktop:true, notifMail:true, notifChat:true, notifFeed:true, notifPrio:false, notifBadges:true, feedBadge:true, chatBg:-1, chatFont:'Atkinson Hyperlegible', gfxQuality:'hd', gfxFx:'hoch', gfxBlur:22, gfxAnim:'an', gfxIcons:'normal', chatWa:true, chatLock:false, adblock:true, browserPopoutLinks:false, browserVolume:100, browserBookmarks:[], bgImage:'stadt-bokeh' };
+const DEFAULT_SETTINGS = { font:'Atkinson Hyperlegible', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, clickSounds:false, typeSounds:false, notifDesktop:true, notifMail:true, notifChat:true, notifFeed:true, notifPrio:false, notifBadges:true, feedBadge:true, chatBg:-1, chatFont:'Atkinson Hyperlegible', gfxQuality:'hd', gfxFx:'hoch', gfxBlur:22, gfxAnim:'an', gfxIcons:'normal', chatWa:true, chatLock:false, adblock:true, browserPopoutLinks:false, browserVolume:100, browserBookmarks:[], bgImage:'stadt-bokeh' };
 function confirmReset(title, text, onOk){
   const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
   wrap.innerHTML = `<div class="card"><b style="font-size:16px">${title}</b><hr class="sep"><p style="font-size:14px;color:var(--muted)">${text}</p><hr class="sep"><div style="display:flex;gap:9px"><button class="btn ghost" id="crCancel" style="flex:1">Abbrechen</button><button class="btn" id="crOk" style="flex:1">↩️ Ja, zurücksetzen</button></div></div>`;
@@ -9881,7 +9908,7 @@ function toneRows(title, names, key, current, playFn){
 function setToene(b, s){
   b.innerHTML = `<h3>🔊 Töne</h3>
   <div class="switchline"><span>🔇 Alle Bedientöne aus</span><label class="switch"><input type="checkbox" id="tOff" ${s.soundsOff?'checked':''}><i></i></label></div>
-  <div class="switchline"><span>🖱️ Klicktöne <span style="color:var(--muted);font-size:12.5px">– dezenter Ton bei Klicks auf Knöpfe und Bedienelemente</span></span><label class="switch"><input type="checkbox" id="tClick" ${s.clickSounds===false?'':'checked'}><i></i></label></div>
+  <div class="switchline"><span>🖱️ Klicktöne <span style="color:var(--muted);font-size:12.5px">– dezenter Ton bei Klicks auf Knöpfe und Bedienelemente (Standard: aus)</span></span><label class="switch"><input type="checkbox" id="tClick" ${s.clickSounds===true?'checked':''}><i></i></label></div>
   <div class="switchline"><span>⌨️ Tipptöne <span style="color:var(--muted);font-size:12.5px">– dezenter Ton nur beim Tippen im Chat-Eingabefeld (Standard: aus)</span></span><label class="switch"><input type="checkbox" id="tType" ${s.typeSounds===true?'checked':''}><i></i></label></div>
   ${toneRows('🖱️ Klickton', CLICK_TONES, 'clickTone', s.clickTone||0)}
   ${toneRows('⌨️ Tippton', TYPE_TONES, 'typeTone', s.typeTone||0)}
