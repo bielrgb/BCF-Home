@@ -6,11 +6,14 @@ const { autoUpdater } = require('electron-updater');
 // unter "build.publish"). Geprüft wird bei JEDEM Start und danach alle
 // 60 Sekunden im Hintergrund – ein neu veröffentlichtes Update wird also
 // auch bei laufender App praktisch sofort gefunden.
-// Ablauf (seit 1.0.9 VOLLAUTOMATISCH): Sobald ein Update da ist, lädt es
-// von selbst herunter, installiert sich still (ohne Installations-Klicks)
-// und die App startet von selbst in die neue Version neu. Kein einziger
-// Knopfdruck nötig. Ein nicht schließbares Info-Fenster zeigt nur den
-// Download-Fortschritt an.
+// Ablauf (seit 1.0.12): Sobald ein Update da ist, lädt es von selbst
+// herunter (autoDownload bleibt). Danach startet die App aber NICHT mehr
+// von selbst neu: main.js meldet der Oberfläche per IPC „update-ready",
+// und dort erscheint unten links neben der Mini-Zeile ein orangefarbener
+// Button „🔄 Jetzt neu starten". Erst der Klick darauf installiert das
+// Update still (quitAndInstall) und startet die App in die neue Version.
+// Ein Info-Fenster zeigt den Download-Fortschritt an und darf nach dem
+// Download geschlossen werden.
 autoUpdater.autoDownload = true; // Download startet sofort von selbst
 autoUpdater.autoInstallOnAppQuit = true;
 
@@ -53,11 +56,11 @@ function openUpdateWindow(version) {
   updateWindowAllowedToClose = false;
   updateWindow = new BrowserWindow({
     width: 480,
-    height: 340,
+    height: 360,
     resizable: false,
     maximizable: false,
     minimizable: false,
-    closable: false, // kein X – reines Info-Fenster, Update läuft automatisch
+    closable: false, // während des Downloads kein X – danach wird es freigegeben (siehe update-downloaded)
     alwaysOnTop: true,
     backgroundColor: '#171310',
     autoHideMenuBar: true,
@@ -115,19 +118,39 @@ autoUpdater.on('download-progress', (progress) => {
 });
 
 autoUpdater.on('update-downloaded', (info) => {
-  // Download ist fertig: kurz den Hinweis zeigen (ca. 3 Sekunden), dann
-  // automatisch installieren und neu starten – ganz ohne Zutun.
-  // quitAndInstall(true, true): isSilent = true → der NSIS-Installer läuft
-  // komplett still, KEINE Assistenten-Seiten („Wird installiert …" /
-  // „Fertigstellen") werden gezeigt; isForceRunAfter = true → die App
-  // startet danach von selbst in die neue Version.
+  // Download ist fertig – aber KEIN automatischer Neustart mehr (seit
+  // 1.0.12): Das Update liegt bereit und wartet, bis der Nutzer in der
+  // Oberfläche unten links auf „🔄 Jetzt neu starten" klickt (IPC
+  // „install-update"). So kann er erst fertig machen, was er gerade tut.
   sendUpdateStatus({ state: 'downloaded', version: info.version });
-  setTimeout(() => {
-    // Info-Fenster darf jetzt schließen, damit es den App-Abschied für die
-    // Installation nicht blockiert.
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('update-ready', { version: info.version });
+  }
+  // Info-Fenster: Ab jetzt darf der Nutzer es schließen, und es schließt
+  // sich nach kurzer Zeit (8 Sekunden) von selbst. Der Neustart-Button in
+  // der App bleibt als Aufforderung stehen.
+  if (updateWindow && !updateWindow.isDestroyed()) {
     updateWindowAllowedToClose = true;
-    autoUpdater.quitAndInstall(true, true);
-  }, 3000);
+    updateWindow.setClosable(true);
+    const win = updateWindow;
+    setTimeout(() => {
+      if (win && !win.isDestroyed()) {
+        updateWindowAllowedToClose = true;
+        win.close();
+      }
+    }, 8000);
+  }
+});
+
+// „🔄 Jetzt neu starten" aus der Oberfläche (Button unten links neben der
+// Mini-Zeile): Erst jetzt wird das fertig geladene Update installiert.
+// quitAndInstall(true, true): isSilent = true → der NSIS-Installer läuft
+// komplett still, KEINE Assistenten-Seiten („Wird installiert …" /
+// „Fertigstellen") werden gezeigt; isForceRunAfter = true → die App
+// startet danach von selbst in die neue Version.
+ipcMain.on('install-update', () => {
+  updateWindowAllowedToClose = true;
+  autoUpdater.quitAndInstall(true, true);
 });
 
 autoUpdater.on('error', (err) => {
@@ -137,8 +160,8 @@ autoUpdater.on('error', (err) => {
 });
 
 // „Nach Updates suchen" aus den Einstellungen der Oberfläche –
-// nutzt denselben vollautomatischen Ablauf (finden → laden → still
-// installieren → Neustart), ganz ohne Knopfdruck.
+// nutzt denselben Ablauf (finden → automatisch laden → Neustart per
+// Button „🔄 Jetzt neu starten" unten links in der App).
 ipcMain.on('check-for-updates', () => {
   checkForUpdates();
 });

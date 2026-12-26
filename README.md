@@ -3,12 +3,15 @@
 Privater Launcher von BCF als echte Windows-App (Electron).
 Die App prüft bei **jedem Start** und danach **alle 60 Sekunden im Hintergrund**
 auf GitHub (Repo `bielrgb/BCF-Home`, Releases), ob es eine neue Version gibt.
-Seit 1.0.9 laufen Updates **vollautomatisch**: Ein gefundenes Update lädt von
-selbst herunter, installiert sich still (`quitAndInstall(true, true)` – der
-NSIS-Assistent mit seinen Klick-Seiten erscheint bei Updates nie) und die App
-startet von selbst in die neue Version neu. Kein einziger Knopfdruck nötig.
-Ein nicht schließbares Info-Fenster zeigt nur den Download-Fortschritt –
-im aktuell eingestellten Thema und in der eingestellten Schrift der App.
+Der Download läuft **automatisch**: Ein gefundenes Update lädt von selbst
+herunter. Seit 1.0.12 startet die App danach aber **nicht mehr von selbst
+neu**: Unten links neben der Mini-Zeile erscheint ein orangefarbener Button
+„🔄 Jetzt neu starten" – erst der Klick darauf installiert das Update still
+(`quitAndInstall(true, true)` – der NSIS-Assistent mit seinen Klick-Seiten
+erscheint bei Updates nie) und startet die App in die neue Version. So kann
+man erst fertig machen, was man gerade tut. Ein Info-Fenster zeigt den
+Download-Fortschritt – im aktuell eingestellten Thema und in der
+eingestellten Schrift der App; nach dem Download darf es geschlossen werden.
 
 **Keine Adminrechte nötig:** Der NSIS-Installer läuft als Per-User-Installation
 (`perMachine: false`, `allowElevation: false`) in den Benutzerordner –
@@ -24,7 +27,7 @@ die installierte Version.
 1. **Repo:** `https://github.com/bielrgb/BCF-Home` (existiert bereits).
 2. **Code hochladen:** Inhalt dieses Ordners ins Repo (ohne `node_modules`).
 3. **Tag setzen:** Version in der `package.json` prüfen, dann Tag erstellen:
-   `git tag v1.0.11` und `git push origin v1.0.11`.
+   `git tag v1.0.12` und `git push origin v1.0.12`.
 4. **Release erscheint:** Die GitHub Action (`.github/workflows/build-windows.yml`)
    baut auf einem Windows-Runner den NSIS-Installer und hängt ihn samt
    `latest.yml` ans Release zum Tag. Das dauert ein paar Minuten.
@@ -32,11 +35,12 @@ die installierte Version.
 ## So laufen Updates
 
 - Neue Version bauen: Zahl in der `package.json` hochzählen
-  (`1.0.10` → `1.0.11` …), committen, neuen Tag `v1.0.11` pushen.
+  (`1.0.11` → `1.0.12` …), committen, neuen Tag `v1.0.12` pushen.
 - Fertig. Jede installierte App findet das Release beim nächsten Start oder
-  innerhalb von 60 Sekunden im laufenden Betrieb (Hintergrund-Prüfung),
-  lädt es automatisch herunter, installiert es still (kein
-  Installations-Assistent, keine Klicks) und startet von selbst neu.
+  innerhalb von 60 Sekunden im laufenden Betrieb (Hintergrund-Prüfung) und
+  lädt es automatisch herunter. Installiert und neu gestartet wird erst per
+  Klick auf den Button „🔄 Jetzt neu starten" unten links in der App
+  (Installation still, kein Installations-Assistent).
   Niemand muss Dateien von Hand weiterschicken.
 - **Zurückwechseln:** Einstellungen → Updates → „Version wechseln" –
   ältere Version aus der Liste wählen, Installer lädt herunter, starten, fertig.
@@ -49,7 +53,7 @@ die installierte Version.
 
 ## Hinweise
 
-- **Oberfläche:** Die komplette BCF-Home-Oberfläche (Stand 1.0.11) liegt
+- **Oberfläche:** Die komplette BCF-Home-Oberfläche (Stand 1.0.12) liegt
   eigenständig unter `app/` (Startseite, E-Mail, Labels, Chats, Projekte,
   Einstellungen mit Themen/Schriftarten/Tönen/Effekten/Info). Zustand wird
   lokal pro Konto im Gerät gespeichert (localStorage).

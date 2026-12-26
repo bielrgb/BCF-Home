@@ -66,15 +66,15 @@
 <body>
   <div class="card">
     <span class="badge">⬆️ Update</span>
-    <h1 id="title">⬆️ Neues Update wird installiert</h1>
-    <p id="text">Das Update lädt von selbst herunter und installiert sich.<br>Du musst nichts drücken.</p>
+    <h1 id="title">⬆️ Neues Update lädt herunter</h1>
+    <p id="text">Das Update lädt von selbst herunter.<br>Du musst nichts drücken.</p>
     <hr class="sep">
     <div class="row"><span>📦 Neue Version</span><span id="version">–</span></div>
     <div class="row"><span>🔗 Quelle</span><span>GitHub Releases</span></div>
     <div class="progress"><div id="progressBar"></div></div>
     <div class="percent" id="percent">0 %</div>
     <hr class="sep">
-    <p id="foot">🔄 Die App startet gleich von selbst neu.<br><span class="muted">Danach ist direkt die neue Version drin.</span></p>
+    <p id="foot">🔄 Kein automatischer Neustart.<br><span class="muted">Nach dem Download erscheint unten links in der App der Button „Jetzt neu starten".</span></p>
   </div>
 <script>
   // Aktives Thema der Haupt-App übernehmen (Farben + Schrift kommen als
@@ -95,9 +95,11 @@
   const percentEl = document.getElementById('percent');
   const foot = document.getElementById('foot');
 
-  // Reines Info-Fenster: keine Knöpfe, kein Timer. main.js meldet nur den
-  // Stand (Download-Fortschritt per IPC), Installation und Neustart
-  // passieren vollautomatisch.
+  // Reines Info-Fenster: keine Knöpfe. main.js meldet nur den Stand
+  // (Download-Fortschritt per IPC). Der Download läuft automatisch,
+  // installiert wird erst, wenn der Nutzer in der App unten links auf
+  // „🔄 Jetzt neu starten" klickt. Dieses Fenster darf nach dem Download
+  // geschlossen werden und schließt sich kurz danach von selbst.
   window.updateAPI.onStatus((data) => {
     if (data.version) versionEl.textContent = 'Version ' + data.version;
     if (data.state === 'downloading') {
@@ -107,10 +109,10 @@
     }
     if (data.state === 'downloaded') {
       title.textContent = '✅ Update ist geladen';
-      text.textContent = 'Die Installation läuft still im Hintergrund.';
+      text.innerHTML = 'Starte den Launcher neu, wann es dir passt –<br>unten links erscheint der Button „Jetzt neu starten".';
       progressBar.style.width = '100%';
       percentEl.textContent = '100 %';
-      foot.innerHTML = '🔄 Die App startet jetzt von selbst neu.<br><span class="muted">Gleich geht es mit der neuen Version weiter.</span>';
+      foot.innerHTML = '🔄 Kein automatischer Neustart.<br><span class="muted">Du kannst dieses Fenster jetzt schließen.</span>';
     }
   });
 </script>
