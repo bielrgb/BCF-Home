@@ -94,10 +94,9 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 #profileArea .nm{font-weight:700;font-size:16px}
 #profileArea .st{color:var(--green);font-size:12.5px}
 #navScroll{flex:1;overflow-y:auto;padding:6px 12px 12px}
-.nav-item{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;cursor:pointer;font-size:14.5px;position:relative;margin-bottom:3px;transition:background .15s}
+.nav-item{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;cursor:pointer;font-size:14.5px;position:relative;margin-bottom:3px;transition:background .15s;border:1px solid transparent}
 .nav-item:hover{background:var(--surface2)}
 .nav-item.active{background:var(--surface2);outline:2px solid var(--accent);outline-offset:-2px}
-.nav-item .grip{color:var(--muted);font-size:11px;letter-spacing:-2px;cursor:grab;flex:none;padding-right:2px;opacity:.75}
 .nav-item .ic{width:24px;text-align:center;flex:none;font-size:17px}
 .nav-item .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav-item .cnt{background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
@@ -232,7 +231,7 @@ select.inp{width:auto}
 .news-big .nm3{color:var(--muted);font-size:12px;margin-top:5px}
 
 /* --- Space-Angleichung: Sidebar-Uhr, Fußzeilen, Kopfbereich, Ordner-Pills, Mail-Karten --- */
-#sideClock{padding:10px 16px 2px;border-top:1px solid var(--border)}
+#sideClock{padding:10px 16px 2px}
 #sideClock .t{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 #sideClock .d{font-size:11.5px;color:var(--muted)}
 .foot-row{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:left;color:var(--text);font-size:14px;width:100%}
@@ -241,6 +240,7 @@ select.inp{width:auto}
 #sidebarFooter .mini{font-size:10px;color:var(--muted)}
 #updateRestartBtn{background:var(--accent);color:var(--accent-text);border:0;border-radius:9px;padding:6px 12px;font-weight:700;font-size:12px;cursor:pointer;font-family:var(--font)}
 #updateRestartBtn:hover{filter:brightness(1.08)}
+#updateHint{font-size:11px;line-height:1;color:var(--accent);font-weight:700;display:inline-flex;align-items:center}
 #clockChip .t{font-size:19px}
 .folder-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .fpill{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;font-family:var(--font)}
@@ -562,8 +562,6 @@ label.lbl{margin:16px 0 7px}
 .ampel{flex:none;margin-right:0;vertical-align:middle}
 .conn-line{display:inline-flex;align-items:center;gap:6px;line-height:1;vertical-align:middle}
 .brand-topleft{line-height:1}
-/* ---------- 1.1.5: Test-Badge für das Markus-Profil (Konto m) ---------- */
-.test-badge{display:inline-block;background:var(--surface2);border:1px dashed var(--accent);color:var(--accent);font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 7px;margin-left:7px;vertical-align:2px;white-space:nowrap;line-height:1.35}
 /* ---------- 1.1.7: Chats – festes Zwei-Bereiche-Layout (ersetzt 1.1.5) ----------
    Die freien, ziehbaren Fenster aus 1.1.5 wurden von Biel nach seinem
    Test KOMPLETT verworfen (Fenster überlappten sich, Kopfzeilen waren
@@ -625,15 +623,81 @@ label.lbl{margin:16px 0 7px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
 ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* ---------- 1.1.9: Sidebar-Kacheln wie im Glas-Vorschau-Mock +
+   Glas-Hintergründe als Einstellung ----------
+   Kacheln: Die Sidebar-Punkte haben die Form aus Biels abgenommenem
+   Vorschau-Mock (1 px transparenter Rahmen, aktiver Punkt mit feiner
+   heller Oberkante) – im Normal- UND im Glas-Modus dieselbe Form.
+   Die sechs Griff-Pünktchen sind weg (nur noch Icon + Name); gezogen
+   wird weiter über die ganze Kachel. „Startseite" ist fest oben
+   verankert, „Chats" ist ein normaler ziehbarer Punkt.
+   Glas: Liegt eine Glas-Variante an (body.glass-on), sitzt hinter der
+   ganzen App die Farbfläche #glassBg (reines CSS, keine Bilder) und
+   ALLE Flächen werden einheitlich halbtransparent-milchig mit Blur –
+   Themen-Rahmen, Akzent und Schrift laufen unverändert weiter.
+   „Standard" (kein body.glass-on) = exakt der bisherige Hintergrund. */
+.nav-item.active{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#glassBg{position:fixed;inset:0;z-index:-1;display:none;pointer-events:none}
+body.glass-on{background:transparent}
+body.glass-on #glassBg{display:block}
+body.glass-on #sidebar,body.glass-on #topbar{
+  background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 55%,transparent);
+  -webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%);
+  box-shadow:10px 0 34px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+body.glass-on #topbar{box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08)}
+body.glass-on #sidebarFooter{background:color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%)}
+body.glass-on .card,body.glass-on .kachel,body.glass-on .acct-card,body.glass-on .apply-bar,body.glass-on .toast,body.glass-on #bellPanel,body.glass-on #ctxMenu,body.glass-on .status-menu,body.glass-on .cpanel,body.glass-on .chat-list,body.glass-on .chat-window,body.glass-on .chat-partner,body.glass-on .chat-empty,body.glass-on .mail-item,body.glass-on .label-item,body.glass-on .news-big,body.glass-on .news-small{
+  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.09)}
+body.glass-on .chat-head,body.glass-on .chat-inputbar{
+  background:linear-gradient(155deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 52%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+body.glass-on .inp,body.glass-on .theme-tile,body.glass-on .wichtigste,body.glass-on .agb-box,body.glass-on .chat-note{
+  background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 55%,rgba(255,255,255,.03)),color-mix(in srgb,var(--bg) 55%,transparent)}
+body.glass-on .font-row,body.glass-on #ownBox,body.glass-on #newsCarousel,body.glass-on #weatherChip,body.glass-on .fpill,body.glass-on .cat-chips button,body.glass-on .set-rail button.sel,body.glass-on .chat-settings-drawer,body.glass-on .quote-bar{
+  background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 55%,rgba(255,255,255,.03)),color-mix(in srgb,var(--surface) 55%,transparent)}
+body.glass-on .foot-row,body.glass-on .icon-btn{
+  background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 55%,rgba(255,255,255,.03)),color-mix(in srgb,var(--surface2) 55%,transparent)}
+body.glass-on .bubble.them{
+  background:linear-gradient(155deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface2) 58%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+body.glass-on .day-sep{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+body.glass-on .layer{background:transparent}
+body.glass-on .nav-item:hover{background:rgba(255,255,255,.05)}
+body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.glass-tile .sw{height:52px;border-top:0}
+/* ---------- 1.1.9: Zwei ziehbare Balken (pro Konto gespeichert) ----------
+   Sidebar unten: Die Trennlinie über dem unteren Bereich (Uhr +
+   Benachrichtigungen/Einstellungen/Support/Abmelden) lässt sich nach
+   oben/unten ziehen – die Nav-Liste darüber gewinnt/verliert Höhe.
+   Obere Leiste: Ihre Unterkante lässt sich ziehen, die Leiste wird
+   höher/flacher, der Inhalt darunter gewinnt/verliert Platz. */
+#sideBottomResizer{flex:none;height:8px;cursor:ns-resize;position:relative;z-index:5}
+#sideBottomResizer::before{content:'';position:absolute;left:14px;right:14px;top:3px;border-top:1px solid var(--border)}
+#sideBottomResizer:hover::before,#sideBottomResizer.drag::before{border-top:2px solid var(--accent)}
+#sideBottom{flex:none;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+#topbar{flex:none}
+#topbarResizer{flex:none;height:8px;margin-top:-4px;cursor:ns-resize;position:relative;z-index:6}
+#topbarResizer::before{content:'';position:absolute;left:18px;right:18px;top:3px;border-top:2px solid var(--accent);opacity:0;transition:opacity .15s}
+#topbarResizer:hover::before,#topbarResizer.drag::before{opacity:1}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.7</div>
+<div id="glassBg"></div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.9</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.1.7 – Verbundene App (Windows)
+   BCF-Home 1.1.8 – Verbundene App (Windows)
+   1.1.8: Markus ist jetzt ein ganz normales, vollwertiges Profil
+   wie alle anderen – seine Sonder-Markierung (Chat-Karte,
+   Gesprächs-Kopf, Detail-Bereich, Profilbereich) wurde überall
+   entfernt. Konto, Einstellungen, Server-Bereich und Chats
+   unverändert; er ist kein Admin (wie c/f/edin). Sonst nichts
+   geändert.
    1.1.7: Drei Fixes nach Biels Tests – (1) Gmail-Verbindung: Der
    Knopf „Mit Google verbinden" ist nie mehr tot (frische Prüfung +
    sichtbare Rückmeldung + Log in jedem Zweig) und es gibt EINE
@@ -655,7 +719,7 @@ label.lbl{margin:16px 0 7px}
    Flächen (weichere Schatten, Verlauf-Karten, Hover/Fokus/Scrollbalken).
    1.1.5: Chat-Bereich komplett neu – drei frei ziehbare Fenster
    (Liste, Gespräch, Details) mit gespeicherten Positionen,
-   Fußzeilen-Ausrichtung und „🧪 Test"-Badge am Markus-Profil.
+   Fußzeilen-Ausrichtung und Profil-Badge am Markus-Profil.
    1.1.4: Fünftes Profil „Markus" (Konto m) – gleichberechtigt in
    Anmeldung, Chats, Präsenz, Einstellungen und Gmail-Anschluss.
    Sein Server-Konto wird per markus-account.sql angelegt; seine
@@ -686,7 +750,7 @@ label.lbl{margin:16px 0 7px}
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.1.7';
+const VERSION = '1.1.8';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -799,6 +863,37 @@ const EFFECTS = [
  ['Glow nur Buttons','fx-btn'],['Karten-Hover-Lift','fx-lift'],['Glas-Look','fx-glass'],
  ['Glow Sidebar','fx-side'],['Glow Glocke','fx-bell'],['Alles leicht glühen','fx-all-soft']
 ];
+/* ---------- Glas-Hintergründe (15, ab 1.1.9) ----------
+   Reines CSS (Verläufe mit weichen Farbflächen) – keine Bilder,
+   keine Dateien. Die Fläche liegt als #glassBg hinter der ganzen
+   App; die Flächen darüber werden per body.glass-on halbtransparent-
+   milchig mit Blur (siehe CSS-Block „1.1.9"). Auswahl pro Konto in
+   den Einstellungen → Darstellung, gespeichert wie Thema/Schrift
+   (lokal + Server-Sync über das settings-Objekt). '' = Standard
+   (kein Glas, bisheriger Hintergrund). */
+const GLASS_BGS = [
+ {id:'glut', name:'Orange Glut', css:'radial-gradient(1000px 700px at 12% -10%, rgba(255,122,26,.55) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(77,163,255,.45) 0%, transparent 64%),radial-gradient(600px 500px at 52% 48%, rgba(255,82,82,.30) 0%, transparent 66%),linear-gradient(150deg,#1d1712 0%,#171310 48%,#12161c 100%)'},
+ {id:'blunacht', name:'Blau Nacht', css:'radial-gradient(1000px 700px at 15% -10%, rgba(77,163,255,.50) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(38,80,180,.50) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(125,211,252,.25) 0%, transparent 66%),linear-gradient(150deg,#0a1220 0%,#0d1420 48%,#070d18 100%)'},
+ {id:'tiefsee', name:'Tiefsee Türkis', css:'radial-gradient(1000px 700px at 12% -10%, rgba(45,212,191,.45) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(14,116,144,.55) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(34,211,238,.25) 0%, transparent 66%),linear-gradient(150deg,#081a1c 0%,#0b1a1c 48%,#06131a 100%)'},
+ {id:'violett', name:'Violett Dämmerung', css:'radial-gradient(1000px 700px at 12% -10%, rgba(168,85,247,.50) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(124,92,255,.45) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(255,77,166,.25) 0%, transparent 66%),linear-gradient(150deg,#150f22 0%,#120a1e 48%,#0d0716 100%)'},
+ {id:'rubin', name:'Rot Rubin', css:'radial-gradient(1000px 700px at 12% -10%, rgba(255,82,82,.50) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(160,20,40,.55) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(255,150,80,.22) 0%, transparent 66%),linear-gradient(150deg,#1d0f12 0%,#170a0e 48%,#10060a 100%)'},
+ {id:'wald', name:'Grün Wald', css:'radial-gradient(1000px 700px at 12% -10%, rgba(62,207,111,.45) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(20,90,50,.55) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(163,184,107,.22) 0%, transparent 66%),linear-gradient(150deg,#0f1a12 0%,#0b140d 48%,#060d08 100%)'},
+ {id:'rosa', name:'Rosa Sonnenuntergang', css:'radial-gradient(1000px 700px at 12% -10%, rgba(240,101,149,.50) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(255,140,66,.45) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(150,80,200,.30) 0%, transparent 66%),linear-gradient(150deg,#22101c 0%,#1a0c18 48%,#100612 100%)'},
+ {id:'gold', name:'Gold Sand', css:'radial-gradient(1000px 700px at 12% -10%, rgba(255,215,0,.40) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(217,119,6,.50) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(255,190,90,.25) 0%, transparent 66%),linear-gradient(150deg,#1a1408 0%,#171106 48%,#100b04 100%)'},
+ {id:'eis', name:'Eis Hell', css:'radial-gradient(1000px 700px at 12% -10%, rgba(125,211,252,.55) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(190,225,250,.50) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(255,255,255,.35) 0%, transparent 66%),linear-gradient(150deg,#33505f 0%,#274b5c 48%,#1d3a47 100%)'},
+ {id:'lavendel', name:'Lavendel', css:'radial-gradient(1000px 700px at 12% -10%, rgba(167,139,250,.50) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(196,181,253,.40) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(240,171,252,.22) 0%, transparent 66%),linear-gradient(150deg,#171233 0%,#130e29 48%,#0d0919 100%)'},
+ {id:'mitternacht', name:'Mitternacht', css:'radial-gradient(1000px 700px at 12% -10%, rgba(60,80,160,.40) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(30,40,90,.50) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(90,110,200,.18) 0%, transparent 66%),linear-gradient(150deg,#0a0e1a 0%,#070a14 48%,#04060d 100%)'},
+ {id:'koralle', name:'Koralle', css:'radial-gradient(1000px 700px at 12% -10%, rgba(255,111,97,.50) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(255,150,110,.40) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(200,90,90,.25) 0%, transparent 66%),linear-gradient(150deg,#1f1210 0%,#191010 48%,#100a09 100%)'},
+ {id:'smaragd', name:'Smaragd', css:'radial-gradient(1000px 700px at 12% -10%, rgba(52,211,153,.45) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(10,90,60,.55) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(212,175,55,.20) 0%, transparent 66%),linear-gradient(150deg,#0a1a14 0%,#081410 48%,#050d0a 100%)'},
+ {id:'kupfer', name:'Kupfer', css:'radial-gradient(1000px 700px at 12% -10%, rgba(224,122,95,.50) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(150,80,50,.50) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(255,170,110,.20) 0%, transparent 66%),linear-gradient(150deg,#1c1210 0%,#171110 48%,#0f0a09 100%)'},
+ {id:'nebel', name:'Nebel Grau', css:'radial-gradient(1000px 700px at 12% -10%, rgba(150,160,175,.35) 0%, transparent 62%),radial-gradient(900px 700px at 88% 108%, rgba(100,115,135,.40) 0%, transparent 64%),radial-gradient(600px 500px at 55% 50%, rgba(200,205,215,.15) 0%, transparent 66%),linear-gradient(150deg,#17191d 0%,#131519 48%,#0d0e11 100%)'}
+];
+function glassBgById(id){ return GLASS_BGS.find(g=>g.id===id) || null; }
+function glassTile(g, s){
+  const sel = (s.glassBg||'') === (g ? g.id : '');
+  const bg = g ? g.css : 'var(--bg)';
+  return `<div class="theme-tile glass-tile ${sel?'sel':''}" data-glass="${g?g.id:''}"><div class="sw" style="background:${bg}"></div><div class="tn">🪟 ${esc(g?g.name:'Standard')}</div><div class="td">${g?'Glas-Look für den ganzen Launcher':'Kein Glas – bisheriger Hintergrund'}</div></div>`;
+}
 /* ---------- Töne (WebAudio) ---------- */
 const CLICK_TONES = ['Sanft','Hell','Tief','Blip','Pop','Tick','Klick Holz','Glas','Tropfen','Münze','Laser kurz','Blase','Feder','Knopf','Signal','Welle','Kristall','Holzblock','Mini-Ping','Retro'];
 const TYPE_TONES = ['Leise Taste','Mechanik','Weich','Klicker','Bläschen','Tippen Hell','Tippen Tief','Schreibmaschine','Gummi','Perle','Nadel','Sand','Regen','Seide','Papier','Kork','Kiesel','Federleicht','Nacht','Morgen'];
@@ -1141,6 +1236,15 @@ function applyThemeFont(){
   const f = FONTS.find(x=>x[0]===(s.font||'Atkinson Hyperlegible')) || FONTS[0];
   r.setProperty('--font', f[1]);
   document.body.className = s.effectClass || '';
+  // Glas-Hintergrund (1.1.9): Gewählte Variante als Fläche hinter die
+  // ganze App legen und body.glass-on schalten – alle Flächen werden
+  // per CSS einheitlich glasig. ''/unbekannt = Standard (kein Glas,
+  // bisheriger Hintergrund). Läuft auch vor der Anmeldung über die
+  // Einstellungen des zuletzt genutzten Profils (lastUser).
+  const gb = glassBgById(s.glassBg || '');
+  const glEl = document.getElementById('glassBg');
+  if(gb){ document.body.classList.add('glass-on'); if(glEl) glEl.style.background = gb.css; }
+  else if(glEl){ glEl.style.background = ''; }
   // Aktives Design an die App-Shell melden, damit das Update-Fenster im
   // gleichen Thema (Farben + Schrift) erscheint.
   if(window.bcfAPI && window.bcfAPI.sendTheme){
@@ -1529,6 +1633,9 @@ function showPreLoginSettings(tab){
   <div style="display:flex;gap:8px;align-items:center"><input type="color" id="preAccent" value="${s.accent || (THEMES[(s.theme||5)-1]||THEMES[4]).accent}" style="width:56px;height:38px;background:none;border:1px solid var(--border);border-radius:9px"><span style="font-size:13px;color:var(--muted)">Wirkt sofort im ganzen Launcher.</span></div>
   <h4 class="sub">🔤 Schriftart</h4>
   <div style="margin-top:10px">${FONTS.map(f=>`<div class="font-row ${(s.font||'Atkinson Hyperlegible')===f[0]?'sel':''}" data-pfont="${esc(f[0])}"><span style="font-family:${f[1]};font-size:16px">Beispiel: BCF-Home ist unser Launcher</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
+  <h4 class="sub">🪟 Glas-Hintergrund</h4>
+  <p style="font-size:13px;color:var(--muted)">Glas-Look für den ganzen Launcher – wirkt sofort, auch hier an der Anmeldung. „Standard" ist der bisherige Hintergrund ohne Glas.</p>
+  <div class="theme-grid" style="margin-top:10px">${glassTile(null, s)}${GLASS_BGS.map(g=>glassTile(g, s)).join('')}</div>
   <p style="font-size:13px;color:var(--muted);margin-top:12px">✨ Effekte und 🎵 Töne stellst du nach der Anmeldung in den Einstellungen ein.</p>`;
   body.querySelectorAll('[data-theme]').forEach(t=>t.addEventListener('click', ()=>{
     preSettingsSave({theme: +t.dataset.theme, accent: ''});
@@ -1538,6 +1645,10 @@ function showPreLoginSettings(tab){
   if(acc) acc.addEventListener('input', e=>{ preSettingsSave({accent: e.target.value}); });
   body.querySelectorAll('[data-pfont]').forEach(r=>r.addEventListener('click', ()=>{
     preSettingsSave({font: r.dataset.pfont});
+    showPreLoginSettings('darstellung');
+  }));
+  body.querySelectorAll('[data-glass]').forEach(t=>t.addEventListener('click', ()=>{
+    preSettingsSave({glassBg: t.dataset.glass});
     showPreLoginSettings('darstellung');
   }));
 }
@@ -1551,6 +1662,7 @@ let currentView = 'start';
 let bellOpen = false;
 function defaultNav(){
   return [
+    {id:'chats', icon:'💬', text:'Chats', drag:true},
     {id:'email', icon:'✉️', text:'E-Mail', drag:true},
     {id:'labels', icon:'🏷️', text:'E-Mail Labels', drag:true},
     {id:'instagram', icon:'📸', text:'Instagram', drag:true},
@@ -1590,7 +1702,7 @@ function mergeNavWithDefaults(stored, defaults){
   const list = Array.isArray(stored) ? stored : [];
   list.forEach(n=>{
     if(!n || typeof n.id !== 'string' || !n.id) return;
-    if(n.id === 'chats') return; // „Chats" ist ein fester Punkt oben – nie Teil der ziehbaren Liste
+    if(n.id === 'start') return; // „Startseite" ist fest oben verankert – NIE Teil der ziehbaren Liste, kein Punkt kann an ihre Stelle rutschen
     if(seen.has(n.id)) return;
     const d = defById[n.id];
     if(d){
@@ -1602,7 +1714,16 @@ function mergeNavWithDefaults(stored, defaults){
     }
     // Unbekannte fremde IDs werden verworfen.
   });
+  const chatsWasStored = seen.has('chats');
   defs.forEach(d=>{ if(d && d.id && !seen.has(d.id)) out.push({ id: d.id, icon: d.icon, text: d.text, drag: true }); });
+  // 1.1.9: Fehlte „Chats" im gespeicherten Stand (bis 1.1.8 war er ein
+  // fester Punkt oben), kommt er an seinen Standard-Platz: erste Stelle
+  // der ziehbaren Liste, direkt unter der fest verankerten Startseite.
+  // War er gespeichert, bleibt seine gezogene Position unverändert.
+  if(!chatsWasStored){
+    const ci = out.findIndex(n=>n.id==='chats');
+    if(ci > 0){ const [ch] = out.splice(ci, 1); out.unshift(ch); }
+  }
   return out;
 }
 /* PURE-NAV-ENDE */
@@ -1628,11 +1749,15 @@ function enterApp(userId){
     uset('nav', nn); LS.set('navVersion', 2);
   }
   if(!uget('nav', null)) uset('nav', defaultNav());
-  if(LS.get('navVersion', 1) < 3){
-    // Ab 1.0.8 ist „Chats" ein fester Punkt oben (wie Startseite) und
-    // fliegt aus der ziehbaren Liste; die übrige Reihenfolge bleibt.
-    uset('nav', uget('nav', []).filter(n=>n.id!=='chats'));
-    LS.set('navVersion', 3);
+  if(LS.get('navVersion', 1) < 4){
+    // 1.1.9 (Biels Vorgabe): „Startseite" ist fest ganz oben verankert
+    // und kann NICHT gezogen werden – kein Punkt kann über sie oder an
+    // ihre Stelle rutschen (sie ist gar nicht Teil der Liste).
+    // „Chats" ist dagegen wieder ein normaler ziehbarer Punkt wie alle
+    // anderen. repairNav()/mergeNavWithDefaults stellen sicher, dass
+    // „Chats" in der Liste steht (Standard-Platz: direkt unter der
+    // Startseite), ohne die übrige Reihenfolge anzufassen.
+    LS.set('navVersion', 4);
   }
   // Selbst-Reparatur (1.1.7): Egal, was aus alten Versionen, Sync oder
   // Import gespeichert ist – die Sidebar-Liste wird gegen die
@@ -1720,10 +1845,9 @@ function renderShell(){
   root.innerHTML = `
   <div id="appShell">
     <aside id="sidebar">
-      <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}${testBadgeHTML(currentUser)}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button></div><div id="statusMenu" class="status-menu hidden"></div></div>
+      <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button></div><div id="statusMenu" class="status-menu hidden"></div></div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
-        <div class="nav-item fixed ${currentView==='chats'?'active':''}" data-nav="chats" id="navChatsFixed"><span class="ic">💬</span><span class="tx">Chats</span><span class="mute-ic" id="navChatMute" style="display:none">🔕</span><span class="cnt" id="navChatCnt" style="display:none"></span></div>
         <div id="navList"></div>
         <div id="ownBox"><h4>Eigene Punkte</h4>
           <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Eigene Bereiche anlegen – sie erscheinen oben in der Liste und lassen sich wie alles ziehen.</p>
@@ -1731,6 +1855,8 @@ function renderShell(){
           <button class="btn small" id="ownAdd" style="width:100%">+ Eigenen Punkt hinzufügen</button>
         </div>
       </div>
+      <div id="sideBottomResizer" title="Höhe des unteren Bereichs ziehen"></div>
+      <div id="sideBottom">
       <div id="sideClock"><div class="t" id="sideClockT">--:--:--</div><div class="d" id="sideClockD"></div></div>
       <div style="padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px">
         <button class="foot-row" id="bellBtn" style="display:flex;align-items:center;gap:9px"><span>🔔</span><span style="flex:1;text-align:left">Benachrichtigungen</span><span id="bellBadge" class="hidden">0</span></button>
@@ -1738,7 +1864,8 @@ function renderShell(){
         <button class="foot-row" id="btnSupport">🆘 Support</button>
         <button class="foot-row" id="btnLogout">🚪 Abmelden</button>
       </div>
-      <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span><span id="connChip"></span><button id="updateRestartBtn" class="hidden" title="Update installieren und neu starten">🔄 Jetzt neu starten</button></div>
+      </div>
+      <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span><span id="connChip"></span><span id="updateHint" class="hidden">⬆️ Update bereit – bitte neu starten</span><button id="updateRestartBtn" class="hidden" title="Update installieren und neu starten">🔄 Jetzt neu starten</button></div>
       <div id="sidebarResizer" title="Sidebar-Breite ziehen"></div>
     </aside>
     <main id="main">
@@ -1749,6 +1876,7 @@ function renderShell(){
         <div id="clockChip"><div class="t" id="mainClock">--:--:--</div><div class="d" id="mainDate"></div></div>
         <div id="weatherChip" title="Wetter aktualisieren"><span style="font-size:20px" id="wcIcon">🌦️</span><div><div class="wt" id="wcTemp">–° · Parsberg</div><div class="wd" id="wcDesc">Parsberg lädt …</div></div><span style="color:var(--muted);font-size:14px">🔄</span></div>
       </div>
+      <div id="topbarResizer" title="Höhe der oberen Leiste ziehen"></div>
       <div id="content"></div>
     </main>
   </div>
@@ -1759,9 +1887,6 @@ function renderShell(){
   const tick = ()=>{ nowClock($('#mainClock'), $('#mainDate')); nowClock($('#sideClockT'), $('#sideClockD')); };
   tick(); clearInterval(window._bcfClock); window._bcfClock = setInterval(tick, 1000);
   document.querySelector('[data-nav="start"]').addEventListener('click', ()=>go('start'));
-  const navChatsEl = $('#navChatsFixed');
-  navChatsEl.addEventListener('click', ()=>go('chats'));
-  navChatsEl.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'nav', 'chats'); });
   // Sidebar-Breite: gespeichert, mit der Maus ziehbar (230–380 px)
   const sbEl = $('#sidebar'); const savedSbW = uget('sidebarWidth', LS.get('sidebarWidth', 0));
   if(savedSbW) sbEl.style.width = savedSbW + 'px';
@@ -1773,6 +1898,41 @@ function renderShell(){
     const up = ()=>{ sbRz.classList.remove('drag'); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); uset('sidebarWidth', sbEl.offsetWidth); };
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
   });
+  // Unterer Sidebar-Bereich: Höhe per Trennlinie ziehbar (1.1.9),
+  // pro Konto gespeichert, mit Mindest-/Maximalhöhe – die Nav-Liste
+  // darüber gewinnt/verliert entsprechend Höhe.
+  const sbBottom = $('#sideBottom'), sbBotRz = $('#sideBottomResizer');
+  if(sbBottom && sbBotRz){
+    const clampBottomH = (h)=>{
+      const maxBySpace = $('#sidebar').offsetHeight - $('#sidebarFooter').offsetHeight - 250;
+      return Math.min(460, Math.max(130, Math.min(h, Math.max(170, maxBySpace))));
+    };
+    const savedBH = uget('sidebarBottomH', 0);
+    if(savedBH) sbBottom.style.height = clampBottomH(savedBH) + 'px';
+    sbBotRz.addEventListener('mousedown', (e)=>{
+      e.preventDefault(); sbBotRz.classList.add('drag');
+      const startY = e.clientY, startH = sbBottom.offsetHeight;
+      const mv = (ev)=>{ sbBottom.style.height = clampBottomH(startH + (startY - ev.clientY)) + 'px'; };
+      const up = ()=>{ sbBotRz.classList.remove('drag'); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); uset('sidebarBottomH', sbBottom.offsetHeight); };
+      document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    });
+  }
+  // Obere Leiste: Höhe per Unterkante ziehbar (1.1.9), pro Konto
+  // gespeichert, mit Mindest-/Maximalhöhe – der Inhalt darunter
+  // gewinnt/verliert entsprechend Platz.
+  const tbEl = $('#topbar'), tbRz = $('#topbarResizer');
+  if(tbEl && tbRz){
+    const clampTbH = (h)=> Math.min(220, Math.max(64, h));
+    const savedTbH = uget('topbarH', 0);
+    if(savedTbH) tbEl.style.height = clampTbH(savedTbH) + 'px';
+    tbRz.addEventListener('mousedown', (e)=>{
+      e.preventDefault(); tbRz.classList.add('drag');
+      const startY = e.clientY, startH = tbEl.offsetHeight;
+      const mv = (ev)=>{ tbEl.style.height = clampTbH(startH + (ev.clientY - startY)) + 'px'; };
+      const up = ()=>{ tbRz.classList.remove('drag'); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); uset('topbarH', tbEl.offsetHeight); };
+      document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    });
+  }
   $('#btnSettings').addEventListener('click', ()=>go('settings'));
   $('#btnSupport').addEventListener('click', ()=>openSupportModal(false));
   wireStatusButton();
@@ -1781,7 +1941,7 @@ function renderShell(){
   $('#btnLogout').addEventListener('click', ()=>{ backendLogout(); });
   const updBtn = $('#updateRestartBtn');
   if(updBtn){
-    if(updateReadyVersion){ updBtn.classList.remove('hidden'); updBtn.title = 'Update auf Version '+updateReadyVersion+' installieren und neu starten'; }
+    if(updateReadyVersion){ showUpdateRestart(updateReadyVersion); }
     updBtn.addEventListener('click', ()=>{
       if(window.bcfAPI && window.bcfAPI.installUpdate){ window.bcfAPI.installUpdate(); toast('🔄 Update wird installiert – Launcher startet neu …'); }
       else { toast('ℹ️ Das Update wird in der installierten Windows-App per Button installiert.'); }
@@ -1810,17 +1970,18 @@ function renderNav(){
   // kann so keine Punkte mehr verschwinden lassen.
   const nav = mergeNavWithDefaults(uget('nav', []), defaultNav());
   const chats = uget('chats', {});
-  const unreadChats = Object.keys(chats).reduce((sum,k)=> sum + Math.max(0, (chats[k]||[]).filter(m=>m.from!==currentUser).length - (uget('chatRead',{})[k]||0)), 0);
+  const unreadChats = Object.keys(chats).reduce((sum,k)=> sum + chatUnreadFor(k, chats[k]), 0);
   const unreadMails = myMails().filter(m=>{ const st = uget('mailState',{})[m.id]||{}; return m.unread && !st.read; }).length;
   const muted = uget('muted', {});
-  const ccEl = $('#navChatCnt'); if(ccEl){ if(unreadChats>0){ ccEl.textContent = unreadChats; ccEl.style.display = ''; } else ccEl.style.display = 'none'; }
-  const cmEl = $('#navChatMute'); if(cmEl) cmEl.style.display = muted['chats'] ? '' : 'none';
-  $('#navList').innerHTML = nav.filter(n=>n.id!=='chats').map(item=>{
+  // 1.1.9: „Chats" ist ein normaler ziehbarer Punkt in der Liste (mit
+  // Zähler + Stumm-Symbol wie gehabt). Kacheln zeigen nur Icon + Name –
+  // keine Griff-Pünktchen mehr; gezogen wird über die ganze Kachel.
+  $('#navList').innerHTML = nav.map(item=>{
     let cnt = '';
     if(item.id==='email' && unreadMails>0) cnt = `<span class="cnt">${unreadMails}</span>`;
+    if(item.id==='chats' && unreadChats>0) cnt = `<span class="cnt">${unreadChats}</span>`;
     const muteIc = muted[item.id] && item.id!=='schnellstart' ? '<span class="mute-ic">🔕</span>' : '';
-    return `<div class="nav-item ${currentView===item.id?'active':''}" data-nav="${item.id}" draggable="${item.drag?'true':'false'}">
-      ${item.drag?'<span class="grip">⠿</span>':''}<span class="ic">${item.icon}</span><span class="tx">${esc(item.text)}</span>${muteIc}${cnt}</div>`;
+    return `<div class="nav-item ${currentView===item.id?'active':''}" data-nav="${item.id}" draggable="${item.drag?'true':'false'}"><span class="ic">${item.icon}</span><span class="tx">${esc(item.text)}</span>${muteIc}${cnt}</div>`;
   }).join('');
   document.querySelectorAll('#navList .nav-item').forEach(el=>{
     el.addEventListener('click', ()=>go(el.dataset.nav));
@@ -1863,7 +2024,7 @@ function go(view){
 function updateBellBadge(){
   const notifs = uget('notifs', []);
   const chats = uget('chats', {}), read = uget('chatRead', {});
-  const unreadChats = Object.keys(chats).reduce((s,k)=> s + Math.max(0,(chats[k]||[]).filter(m=>m.from!==currentUser).length - (read[k]||0)), 0);
+  const unreadChats = Object.keys(chats).reduce((s,k)=> s + chatUnreadFor(k, chats[k]), 0);
   const n = notifs.filter(x=>!x.read).length + unreadChats;
   const b = $('#bellBadge'); if(!b) return;
   b.textContent = n; b.classList.toggle('hidden', n===0);
@@ -1935,7 +2096,7 @@ function toggleBell(force){
 }
 /* ---------- Kontextmenü ---------- */
 function hideCtx(){ const m = $('#ctxMenu'); if(m) m.classList.add('hidden'); }
-function showCtx(x, y, kind, id){
+function showCtx(x, y, kind, id, extra){
   const m = $('#ctxMenu'); if(!m) return;
   const muted = uget('muted', {});
   let items = [];
@@ -1948,15 +2109,104 @@ function showCtx(x, y, kind, id){
     }
   }
   if(kind==='chat'){
+    // Rechtsklick auf einen Chat in der Liste (1.1.9, wie bei WhatsApp –
+    // nur Einträge, die ECHT funktionieren; Anheften/Ungelesen/Ausblenden
+    // sind lokale Zustände pro Konto, der Server kennt sie nicht).
     const nm = displayName(id);
+    const msgs = (uget('chats', {})[id]) || [];
+    const unread = chatUnreadFor(id, msgs);
+    const pinnedTop = chatPinnedList().includes(id);
+    const hiddenCnt = chatHiddenFor(id).length;
+    items.push(['💬 Chat öffnen', ()=>{ chatPartner = id; chatSettingsOpen = false; if(currentView==='chats') renderChats($('#content')); else go('chats'); }]);
+    if(unread > 0) items.push(['✅ Als gelesen markieren', ()=>{ const rd = uget('chatRead', {}); rd[id] = msgs.filter(mm=>mm.from!==currentUser).length; uset('chatRead', rd); const fu = chatForceUnread(); delete fu[id]; uset('chatForceUnread', fu); updateBellBadge(); renderNav(); if(currentView==='chats') renderChats($('#content')); }]);
+    else items.push(['📩 Als ungelesen markieren', ()=>{ const fu = chatForceUnread(); fu[id] = 1; uset('chatForceUnread', fu); updateBellBadge(); renderNav(); if(currentView==='chats') renderChats($('#content')); toast('📩 Chat als ungelesen markiert (nur auf diesem Gerät)'); }]);
+    items.push([pinnedTop? '📌 Anheftung lösen' : '📌 Chat oben anheften', ()=>{ let pt = chatPinnedList(); pt = pinnedTop? pt.filter(xx=>xx!==id) : pt.concat(id); uset('chatPinnedTop', pt); if(currentView==='chats') renderChats($('#content')); toast(pinnedTop? '📌 Anheftung gelöst' : '📌 Chat oben angeheftet (nur auf diesem Gerät)'); }]);
     items.push([muted['chat_'+id]?'🔔 Stummschaltung aufheben':'🔕 Chat stummschalten', ()=>{ const mm=uget('muted',{}); mm['chat_'+id]=!mm['chat_'+id]; uset('muted',mm); toast('🔕 Einstellung gespeichert'); }]);
     items.push(['⏰ Erinnerung setzen, '+nm+' zu schreiben', ()=>{ const ns=uget('notifs',[]); ns.unshift({id:'rem_'+Date.now(), icon:'⏰', title:'Erinnerung', text:nm+' eine Nachricht schicken', time:'Jetzt', view:'chats', read:false, prio:false}); uset('notifs',ns); updateBellBadge(); toast('⏰ Erinnerung gesetzt'); }]);
+    items.push(['🟢 Partner-Status ansehen', ()=>{ infoDialog('🟢 Status von ' + esc(nm), `<div style="display:flex;gap:12px;align-items:center"><span class="pavatar">${avatarHTML(id,52)}<span class="pdot" style="background:${statusColor(id)}"></span></span><div><b>${esc(nm)}</b><br>${statusLineHTML(id)}</div></div>`); }]);
+    items.push(['⚙️ Chat-Einstellungen öffnen', ()=>{ chatPartner = id; chatSettingsOpen = true; if(currentView==='chats') renderChats($('#content')); else go('chats'); }]);
+    if(hiddenCnt > 0) items.push(['🙈 Ausgeblendete einblenden (' + hiddenCnt + ')', ()=>{ const h = uget('chatHidden', {}); h[id] = []; uset('chatHidden', h); if(currentView==='chats') renderChats($('#content')); toast('🙈 Alle Nachrichten wieder eingeblendet'); }]);
+  }
+  if(kind==='msg'){
+    // Rechtsklick auf EINE Nachricht (1.1.9). Ehrliche Grenze: Löschen/
+    // Bearbeiten gibt es NICHT – der Server hat dafür bewusst keine
+    // Regel. „Nur für mich ausblenden" ist rein lokal (s. u.).
+    const pid = id, key = extra;
+    const msg = ((uget('chats', {})[pid]) || []).find(xx=>msgKey(xx)===key);
+    if(!msg) return;
+    const pins = chatPinsFor(pid);
+    const isPinned = pins.includes(key);
+    if(msg.audio) items.push(['▶️ Sprachnachricht abspielen', ()=>{ const el = document.querySelector('.bubble[data-mkey="' + key + '"] audio'); if(el){ el.play(); } else toast('🎙️ Kein Audio gefunden'); }]);
+    items.push(['↩️ Antworten', ()=>{ chatQuote = { partner: pid, fromId: msg.from, name: displayName(msg.from), text: msg.text? msg.text : '🎙️ Sprachnachricht' }; chatPartner = pid; if(currentView==='chats') renderChats($('#content')); else go('chats'); setTimeout(()=>{ const inp = $('#chatInp'); if(inp) inp.focus(); }, 60); }]);
+    if(msg.text) items.push(['📋 Text kopieren', ()=>{ copyText(msg.text); }]);
+    if(msg.text) items.push(['↪️ Weiterleiten …', ()=>{ forwardDialog(pid, msg); }]);
+    items.push([isPinned? '📌 Anheftung lösen' : '📌 Nachricht anpinnen', ()=>{ const all = uget('chatPins', {}); let arr = all[pid] || []; arr = isPinned? arr.filter(k=>k!==key) : arr.concat(key); all[pid] = arr; uset('chatPins', all); if(currentView==='chats') renderChats($('#content')); toast(isPinned? '📌 Anheftung gelöst' : '📌 Nachricht angepinnt (nur auf diesem Gerät)'); }]);
+    if(pins.length) items.push(['📌 Gepinnte ansehen', ()=>{ pinnedDialog(pid); }]);
+    items.push(['🙈 Nur für mich ausblenden', ()=>{ const all = uget('chatHidden', {}); const arr = all[pid] || []; if(!arr.includes(key)) arr.push(key); all[pid] = arr; uset('chatHidden', all); if(currentView==='chats') renderChats($('#content')); toast('🙈 Nur für dich ausgeblendet – die Nachricht bleibt auf dem Server und beim Partner sichtbar'); }]);
   }
   if(!items.length) return;
   m.innerHTML = items.map((it,i)=>`<button data-i="${i}">${it[0]}</button>`).join('');
-  m.style.left = Math.min(x, innerWidth-250)+'px'; m.style.top = Math.min(y, innerHeight-items.length*44-20)+'px';
+  m.style.left = Math.max(8, Math.min(x, innerWidth-250))+'px'; m.style.top = Math.max(8, Math.min(y, innerHeight-items.length*44-20))+'px';
   m.classList.remove('hidden');
   m.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{ items[+b.dataset.i][1](); hideCtx(); }));
+}
+/* ---------- Info-Dialog + Chat-Menü-Helfer (1.1.9) ---------- */
+function infoDialog(title, bodyHTML){
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
+  wrap.innerHTML = `<div class="card"><b style="font-size:16px">${title}</b><hr class="sep"><div style="font-size:14px;line-height:1.55">${bodyHTML}</div><hr class="sep"><button class="btn" id="idOk" style="width:100%">OK</button></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#idOk').addEventListener('click', ()=>wrap.remove());
+  wrap.addEventListener('click', (e)=>{ if(e.target===wrap) wrap.remove(); });
+}
+function copyText(t){
+  const done = ()=>toast('📋 Text kopiert');
+  const fallback = ()=>{
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('❌ Kopieren war nicht möglich'); }
+    ta.remove();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(fallback);
+  else fallback();
+}
+function forwardDialog(fromPid, msg){
+  const targets = ACCOUNTS.filter(a=>a.id!==currentUser && a.id!==fromPid);
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
+  wrap.innerHTML = `<div class="card"><b style="font-size:16px">↪️ Weiterleiten an …</b><hr class="sep"><p style="font-size:13.5px;color:var(--muted);margin-bottom:10px">„${esc(String(msg.text||'').replace(/\s+/g,' ').slice(0,80))}"</p>${targets.map(t=>`<button class="btn ghost fwd-btn" data-t="${t.id}" style="width:100%;margin-bottom:8px;text-align:left">💬 ${esc(displayName(t.id))}</button>`).join('')}<hr class="sep"><button class="btn ghost" id="fwdCancel" style="width:100%">Abbrechen</button></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#fwdCancel').addEventListener('click', ()=>wrap.remove());
+  wrap.addEventListener('click', (e)=>{ if(e.target===wrap) wrap.remove(); });
+  wrap.querySelectorAll('.fwd-btn').forEach(b=>b.addEventListener('click', ()=>{
+    const target = b.dataset.t;
+    const all = uget('chats', {}); all[target] = all[target] || [];
+    const msgObj = {from: currentUser, text: msg.text, time: new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), date: new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'}), status:'sent', cid: 'c' + Date.now() + Math.floor(Math.random()*1e6)};
+    const qs = uget('chatQuotes', {}); if(msg.cid && qs[msg.cid]){ qs[msgObj.cid] = qs[msg.cid]; uset('chatQuotes', qs); }
+    all[target].push(msgObj); uset('chats', all);
+    wrap.remove();
+    backendSendChat(target, msgObj);
+    toast('↪️ An ' + displayName(target) + ' weitergeleitet');
+    if(currentView==='chats') renderChats($('#content'));
+  }));
+}
+function pinnedDialog(pid){
+  const pins = chatPinsFor(pid);
+  const msgs = ((uget('chats', {})[pid]) || []).filter(mm=>pins.includes(msgKey(mm)));
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
+  wrap.innerHTML = `<div class="card"><b style="font-size:16px">📌 Gepinnte Nachrichten</b><hr class="sep">${msgs.length? msgs.map(mm=>`<button class="btn ghost pin-row" data-k="${esc(msgKey(mm))}" style="width:100%;margin-bottom:8px;text-align:left"><span style="color:var(--muted);font-size:12px">${esc(mm.time||'')} · ${esc(displayName(mm.from))}</span><br>${esc(String(mm.text || '🎙️ Sprachnachricht').replace(/\s+/g,' ').slice(0,110))}</button>`).join('') : '<p style="font-size:14px;color:var(--muted)">Noch keine gepinnten Nachrichten in diesem Chat.</p>'}<hr class="sep"><button class="btn ghost" id="pinCancel" style="width:100%">Schließen</button></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#pinCancel').addEventListener('click', ()=>wrap.remove());
+  wrap.addEventListener('click', (e)=>{ if(e.target===wrap) wrap.remove(); });
+  wrap.querySelectorAll('.pin-row').forEach(b=>b.addEventListener('click', ()=>{
+    const k = b.dataset.k;
+    wrap.remove();
+    chatPartner = pid;
+    if(currentView==='chats') renderChats($('#content')); else go('chats');
+    setTimeout(()=>{
+      const el = document.querySelector('.bubble[data-mkey="' + k + '"]');
+      if(el){ el.scrollIntoView({block:'center', behavior:'smooth'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1700); }
+      else toast('🙈 Diese Nachricht ist für dich ausgeblendet');
+    }, 90);
+  }));
 }
 /* ---------- Rückfrage-Dialog (Launcher-Design) ---------- */
 function confirmDialog(title, text, okLabel, onOk){
@@ -2718,15 +2968,47 @@ function renderLabelMails(){
 /* ---------- Chats ---------- */
 let chatPartner = 'c';
 let chatSettingsOpen = false; // angedockte Pro-Chat-Einstellungen im Gespräch offen?
-function chatMsgsHTML(list){
-  if(!list.length) return '';
+/* =====================================================================
+   CHAT-LOKALZUSTAND (1.1.9) – Anheften, Nachrichten-Pins, Ausblenden,
+   Ungelesen-Markierung und Antwort-Zitate. Alles davon ist bewusst
+   NUR lokal pro Konto auf diesem Gerät: Der Server speichert bei
+   Nachrichten ausschließlich den Text (kein Bearbeiten/Löschen –
+   dafür gibt es im Schema absichtlich keine Regel), darum leben
+   diese Funktionen ehrlich lokal und werden auch so benannt
+   („Nur für mich ausblenden" löscht nichts auf dem Server).
+   ===================================================================== */
+let chatQuote = null; // {partner, fromId, name, text} – offenes Antwort-Zitat über der Eingabe
+function msgKey(m){ return m ? (m.sid || m.cid || '') : ''; }
+function chatForceUnread(){ return uget('chatForceUnread', {}); }
+function chatUnreadFor(pid, msgs){
+  const fu = chatForceUnread()[pid];
+  if(fu != null) return fu;
+  const incoming = (msgs||[]).filter(m=>m.from!==currentUser).length;
+  return Math.max(0, incoming - (uget('chatRead', {})[pid]||0));
+}
+function chatPinnedList(){ return uget('chatPinnedTop', []); }
+function chatPinsFor(pid){ return (uget('chatPins', {})[pid]) || []; }
+function chatHiddenFor(pid){ return (uget('chatHidden', {})[pid]) || []; }
+function visibleChatMsgs(pid, msgs){ const hid = chatHiddenFor(pid); return (msgs||[]).filter(m=>!hid.includes(msgKey(m))); }
+function chatMsgsHTML(list, pid){
+  const vis = visibleChatMsgs(pid, list);
+  if(!vis.length) return '';
+  const pins = chatPinsFor(pid);
+  const quotes = uget('chatQuotes', {});
   let html = '', lastDay = null;
-  list.forEach(m=>{
+  vis.forEach(m=>{
     const day = m.date || 'Heute';
     if(day!==lastDay){ html += `<div class="day-sep">${esc(day)}</div>`; lastDay = day; }
-    html += bubbleHTML(m);
+    html += bubbleHTML(m, pid, pins, quotes);
   });
   return html;
+}
+function chatTalkHTML(pid){
+  const all = (uget('chats', {})[pid]) || [];
+  const vis = visibleChatMsgs(pid, all);
+  if(!all.length) return '<div class="chat-empty"><div class="ce-ic">💬</div>Noch keine Nachrichten<br><span style="font-size:13.5px">Schreib unten die erste Nachricht an ' + esc(displayName(pid)) + '!</span></div>';
+  if(!vis.length) return '<div class="chat-empty"><div class="ce-ic">🙈</div>Alle Nachrichten sind für dich ausgeblendet<br><span style="font-size:13.5px">Per Rechtsklick auf den Chat in der Liste kannst du sie wieder einblenden.</span></div>';
+  return chatMsgsHTML(all, pid);
 }
 /* =====================================================================
    CHAT-AUFBAU (1.1.7) – FESTE Spaltenstruktur, KEINE Fenster mehr
@@ -2743,7 +3025,6 @@ function chatMsgsHTML(list){
    und in den Einstellungen/Server-Sync) räumt cleanupLegacyChatLayout
    weg, damit der verworfene Aufbau nie wieder auftauchen kann.
    ===================================================================== */
-function testBadgeHTML(id){ return id === 'm' ? ' <span class="test-badge">🧪 Test</span>' : ''; }
 function cleanupLegacyChatLayout(){
   let cleaned = false;
   if(uget('chatLayout', null)){ uset('chatLayout', null); cleaned = true; }
@@ -2792,20 +3073,20 @@ function renderChats(c){
       </div>
       <button class="btn small ghost" id="infoAdminOpen" style="width:100%;margin-top:10px">🛡️ Admin-Fenster öffnen</button>`;
   } else {
-    talkHead = `<div class="cpanel-head chat-head"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><div class="hname">${esc(displayName(chatPartner))}${testBadgeHTML(chatPartner)}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div><span class="chat-pill" style="margin-left:auto">🔒 Nur für BCF</span>${settingsToggleBtn}</div>`;
+    talkHead = `<div class="cpanel-head chat-head"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><div class="hname">${esc(displayName(chatPartner))}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div><span class="chat-pill" style="margin-left:auto">🔒 Nur für BCF</span>${settingsToggleBtn}</div>`;
     talkBody = `<div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${fontFam}">
-        ${(chats[chatPartner]||[]).length? chatMsgsHTML(chats[chatPartner]) : '<div class="chat-empty">💬 Noch keine Nachrichten<br><span style="font-size:13.5px">Schreib unten die erste Nachricht an ' + esc(displayName(chatPartner)) + '!</span></div>'}
+        ${chatTalkHTML(chatPartner)}
       </div>`;
-    talkFoot = `<div class="chat-inputbar"><div class="chat-inputrow">
+    talkFoot = `<div class="chat-inputbar">${(chatQuote && chatQuote.partner===chatPartner)? `<div class="quote-bar"><span class="qb-ic">↩️</span><span class="qb-tx"><b>${esc(chatQuote.name)}</b><br><span>${esc(chatQuote.text)}</span></span><button class="qb-x" id="quoteCancel" title="Zitat entfernen">✕</button></div>` : ''}<div class="chat-inputrow">
         <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
         <button class="send-btn" id="chatSend">➤</button>
       </div><div class="chat-hint">⏎ Enter zum Senden · ✓ gesendet · ✓✓ zugestellt · <span style="color:#53bdeb">✓✓</span> gelesen · 🕐 wartet auf Verbindung</div></div>`;
     const pMsgs = chats[chatPartner]||[];
-    const pUnread = Math.max(0, pMsgs.filter(m=>m.from!==currentUser).length - (read[chatPartner]||0));
+    const pUnread = chatUnreadFor(chatPartner, pMsgs);
     const mutedMap = uget('muted', {});
     drawerHTML = `
       <div class="chat-settings-grid">
-        <div class="cinfo-row"><span class="cinfo-ic">🟢</span><span><b>${esc(displayName(chatPartner))}${testBadgeHTML(chatPartner)}</b><br><span style="color:var(--muted)">${statusLineHTML(chatPartner)}</span>${typingActive(chatPartner)? '<br><span style="color:var(--green)">✍️ schreibt gerade …</span>' : ''}</span></div>
+        <div class="cinfo-row"><span class="cinfo-ic">🟢</span><span><b>${esc(displayName(chatPartner))}</b><br><span style="color:var(--muted)">${statusLineHTML(chatPartner)}</span>${typingActive(chatPartner)? '<br><span style="color:var(--green)">✍️ schreibt gerade …</span>' : ''}</span></div>
         <div class="cinfo-row"><span class="cinfo-ic">💬</span><span><b>${pMsgs.length} Nachrichten</b><br><span style="color:var(--muted)">${pUnread? pUnread + ' ungelesen' : 'Alles gelesen'}</span></span></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="infoMuteBtn" style="flex:1">${mutedMap['chat_'+chatPartner]? '🔔 Stummschaltung aufheben' : '🔕 Stummschalten'}</button><button class="btn small ghost" id="infoRemindBtn" style="flex:1">⏰ Erinnerung</button></div>
@@ -2830,12 +3111,14 @@ function renderChats(c){
       <div class="cpanel-head"><span class="cpanel-title">👨‍👦‍👦 Deine Leute</span><span class="chat-pill" style="margin-left:auto">${partners.length + (isAdmin?1:0)} Chats</span></div>
       <div class="cpanel-body">
       ${adminCard}
-      ${partners.map(p=>{
+      ${partners.slice().sort((a,b)=>{ const pt = chatPinnedList(); const pa = pt.indexOf(a.id), pb = pt.indexOf(b.id); if(pa>=0 && pb>=0) return pa-pb; if(pa>=0) return -1; if(pb>=0) return 1; return 0; }).map(p=>{
         const msgs = chats[p.id]||[];
-        const unread = Math.max(0, msgs.filter(m=>m.from!==currentUser).length - (read[p.id]||0));
-        const last = msgs[msgs.length-1];
+        const unread = chatUnreadFor(p.id, msgs);
+        const visMsgs = visibleChatMsgs(p.id, msgs);
+        const last = visMsgs[visMsgs.length-1];
+        const isPinnedTop = chatPinnedList().includes(p.id);
         return `<button class="chat-partner ${chatPartner===p.id?'sel':''}" data-partner="${p.id}">
-          <span class="pavatar">${avatarHTML(p.id,56)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="flex:1;min-width:0"><span class="prow1"><span class="pname">${esc(displayName(p.id))}${testBadgeHTML(p.id)}</span>${last&&last.time? `<span class="ptime">${esc(last.time)}</span>`:''}</span>
+          <span class="pavatar">${avatarHTML(p.id,56)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="flex:1;min-width:0"><span class="prow1"><span class="pname">${esc(displayName(p.id))}</span>${isPinnedTop? '<span class="pin-top" title="Oben angeheftet">📌</span>' : ''}${last&&last.time? `<span class="ptime">${esc(last.time)}</span>`:''}</span>
           <span class="pprev">${typingActive(p.id)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : (last? (last.text? (last.from===currentUser? 'Du: ':'') + esc(last.text) : '🎙️ Sprachnachricht') : 'Noch keine Nachrichten')}</span>
           <span class="prow3"><span class="pstat">${statusLineHTML(p.id)}</span>${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread} neu</span>`:''}</span></span>
         </button>`;
@@ -2851,12 +3134,18 @@ function renderChats(c){
   </div>`;
   if(!panel){
     const msgs = uget('chats', {})[chatPartner]||[];
-    const rd = uget('chatRead', {}); rd[chatPartner] = msgs.filter(m=>m.from!==currentUser).length; uset('chatRead', rd); updateBellBadge(); renderNav();
+    const rd = uget('chatRead', {}); rd[chatPartner] = msgs.filter(m=>m.from!==currentUser).length; uset('chatRead', rd);
+    const fu = chatForceUnread(); if(fu[chatPartner] != null){ delete fu[chatPartner]; uset('chatForceUnread', fu); }
+    updateBellBadge(); renderNav();
     backendMarkRead(chatPartner);
   }
   c.querySelectorAll('[data-partner]').forEach(b=>{
     b.addEventListener('click', ()=>{ chatPartner = b.dataset.partner; renderChats(c); });
     if(b.dataset.partner!=='admin') b.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'chat', b.dataset.partner); });
+  });
+  const qcBtn = c.querySelector('#quoteCancel'); if(qcBtn) qcBtn.addEventListener('click', ()=>{ chatQuote = null; renderChats(c); });
+  c.querySelectorAll('#chatMsgs .bubble[data-mkey]').forEach(bEl=>{
+    bEl.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'msg', chatPartner, bEl.dataset.mkey); });
   });
   const crBtn = c.querySelector('#chatsRefresh'); if(crBtn) crBtn.addEventListener('click', ()=>backendRefreshChats());
   const stBtn = c.querySelector('#chatSettingsToggle'); if(stBtn) stBtn.addEventListener('click', ()=>{
@@ -2880,6 +3169,16 @@ function renderChats(c){
       const inp = $('#chatInp'); const text = inp.value.trim(); if(!text) return;
       const all = uget('chats', {}); all[chatPartner] = all[chatPartner]||[];
       const msgObj = {from: currentUser, text, time: new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), date: new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'}), status:'sent', cid: 'c' + Date.now() + Math.floor(Math.random()*1e6)};
+      // Antwort-Zitat (1.1.9): Die Bezugs-Zeile reist als erste Textzeile
+      // mit (der Server speichert nur Text – so sieht der Partner den
+      // Bezug), lokal wird das Zitat zur Blase gespeichert und dort
+      // als Zitat-Block gerendert.
+      if(chatQuote && chatQuote.partner===chatPartner){
+        const ex = String(chatQuote.text || '').replace(/\s+/g, ' ').slice(0, 90);
+        msgObj.text = '↩️ ' + chatQuote.name + ': „' + ex + '"\n' + text;
+        const qs = uget('chatQuotes', {}); qs[msgObj.cid] = { name: chatQuote.name, text: ex }; uset('chatQuotes', qs);
+        chatQuote = null;
+      }
       all[chatPartner].push(msgObj);
       uset('chats', all); renderChats(c);
       backendSendChat(chatPartner, msgObj); backendTypingClear();
@@ -2890,10 +3189,25 @@ function renderChats(c){
   }
   const cm = $('#chatMsgs'); if(cm) cm.scrollTop = cm.scrollHeight;
 }
-function bubbleHTML(m){
+function bubbleHTML(m, pid, pins, quotes){
   const mine = m.from===currentUser;
+  const key = msgKey(m);
   const ticks = mine? `<span class="ticks">${(typeof isMsgQueued==='function' && isMsgQueued(m.cid))? '🕐' : (m.status==='read'? '<span style="color:#53bdeb">✓✓</span>' : (m.status==='delivered'? '✓✓' : '✓'))}</span>` : '';
-  return `<div class="bubble ${mine?'me':'them'}"><div>${esc(m.text)}</div>${m.audio? `<audio controls src="${m.audio}"></audio>` : ''}<div class="bmeta"><span>${esc(m.time||'')}</span>${ticks}</div></div>`;
+  // Antwort-Zitat (1.1.9): Trägt die Nachricht eine Bezugs-Zeile
+  // („↩️ Name: „…"") und liegt das Zitat lokal vor, wird es als
+  // Zitat-Block ÜBER dem Text gezeigt statt als rohe Zeile im Text.
+  // Beim Partner (ohne lokalen Zitat-Eintrag) bleibt die Bezugs-Zeile
+  // als erste Textzeile sichtbar – der Server speichert nur Text.
+  let text = m.text || '';
+  let quoteHTML = '';
+  const q = (m.cid && quotes) ? quotes[m.cid] : null;
+  if(q && text.indexOf('↩️ ') === 0){
+    const nl = text.indexOf('\n');
+    quoteHTML = `<div class="bquote"><b>${esc(q.name)}</b><span>${esc(q.text)}</span></div>`;
+    text = nl >= 0 ? text.slice(nl + 1) : '';
+  }
+  const pinned = !!(key && (pins || []).includes(key));
+  return `<div class="bubble ${mine?'me':'them'}${pinned?' pinned':''}"${key? ` data-mkey="${esc(key)}"` : ''}>${quoteHTML}<div>${esc(text)}</div>${m.audio? `<audio controls src="${m.audio}"></audio>` : ''}<div class="bmeta">${pinned? '<span class="pin-chip" title="Angepinnt">📌</span>' : ''}<span>${esc(m.time||'')}</span>${ticks}</div></div>`;
 }
 </script>
 
@@ -3043,7 +3357,7 @@ function saveSettings(patch){
   return s;
 }
 /* ---------- Zurücksetzen (Standardwerte) ---------- */
-const DEFAULT_SETTINGS = { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, notifPrio:false, notifBadges:true, chatBg:0, chatFont:'Atkinson Hyperlegible' };
+const DEFAULT_SETTINGS = { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', glassBg:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, notifPrio:false, notifBadges:true, chatBg:0, chatFont:'Atkinson Hyperlegible' };
 function confirmReset(title, text, onOk){
   const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
   wrap.innerHTML = `<div class="card"><b style="font-size:16px">${title}</b><hr class="sep"><p style="font-size:14px;color:var(--muted)">${text}</p><hr class="sep"><div style="display:flex;gap:9px"><button class="btn ghost" id="crCancel" style="flex:1">Abbrechen</button><button class="btn" id="crOk" style="flex:1">↩️ Ja, zurücksetzen</button></div></div>`;
@@ -3203,6 +3517,9 @@ function setDarstellung(b, s){
   <div id="themeGallery"></div>
   <label class="lbl">🎨 Akzentfarbe</label>
   <div style="display:flex;gap:8px;align-items:center"><input type="color" id="accentPick" value="${s.accent || (THEMES[(s.theme||5)-1]||THEMES[4]).accent}" style="width:56px;height:38px;background:none;border:1px solid var(--border);border-radius:9px"><span style="font-size:13px;color:var(--muted)">Wirkt sofort im ganzen Launcher.</span></div>
+  <h4 class="sub">🪟 Glas-Hintergrund</h4>
+  <p style="font-size:13px;color:var(--muted)">Glas-Look für den <b>ganzen</b> Launcher: Alle Flächen werden halbtransparent-milchig über der gewählten Farbfläche. Wirkt <b>sofort</b> – „Standard" ist der bisherige Hintergrund ohne Glas.</p>
+  <div class="theme-grid" style="margin-top:10px">${glassTile(null, s)}${GLASS_BGS.map(g=>glassTile(g, s)).join('')}</div>
   <h4 class="sub">🚧 Design</h4>
   <div class="card"><b>🚧 Noch in Bearbeitung</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">Hier ändert ihr später das komplette Design der App (Aufbau, Formen, Stil). Der Bereich ist schon angelegt – gebaut wird er als Nächstes.</p></div>
   <h4 class="sub">🔤 Schriftart</h4>
@@ -3225,6 +3542,9 @@ function setDarstellung(b, s){
     }));
   });
   b.querySelector('#accentPick').addEventListener('input', e=>{ saveSettings({accent: e.target.value}); applyThemeFont(); });
+  b.querySelectorAll('[data-glass]').forEach(t=>t.addEventListener('click', ()=>{
+    saveSettings({glassBg: t.dataset.glass}); applyThemeFont(); renderSettings($('#content'), 'darstellung');
+  }));
   b.querySelectorAll('[data-font]').forEach(r=>r.addEventListener('click', ()=>{
     pend.font = r.dataset.font;
     b.querySelectorAll('[data-font]').forEach(x=>x.classList.toggle('sel', x.dataset.font===pend.font));
@@ -3242,7 +3562,7 @@ function setDarstellung(b, s){
       </div></div>`;
   });
   wireApplyBar(b, ()=>{ saveSettings({font: pend.font, effect: pend.effect, effectClass: pend.effectClass}); });
-  wireResetArea(b, ['theme','accent','font','effect','effectClass'], 'darstellung', 'Darstellung');
+  wireResetArea(b, ['theme','accent','font','effect','effectClass','glassBg'], 'darstellung', 'Darstellung');
 }
 function themeTile(t, s){
   return `<div class="theme-tile ${(s.theme||5)===t.nr?'sel':''}" data-theme="${t.nr}">
@@ -4699,11 +5019,19 @@ function setInfo(b, s){
    neben der Mini-Zeile der orange Button „🔄 Jetzt neu starten" – erst
    sein Klick installiert das Update und startet die App neu. */
 let updateReadyVersion = null;
+/* Button + Grund-Hinweis zusammen zeigen (1.1.9): Direkt am Button
+   steht, WARUM neu gestartet werden muss – der Hinweis erscheint nur,
+   wenn der Button auch da ist. */
+function showUpdateRestart(v){
+  const btn = document.getElementById('updateRestartBtn');
+  if(btn){ btn.classList.remove('hidden'); btn.title = 'Update auf Version '+v+' installieren und neu starten'; }
+  const hint = document.getElementById('updateHint');
+  if(hint){ hint.textContent = '⬆️ Update ' + v + ' bereit – bitte neu starten'; hint.classList.remove('hidden'); }
+}
 if(window.bcfAPI && window.bcfAPI.onUpdateReady){
   window.bcfAPI.onUpdateReady((data)=>{
     updateReadyVersion = (data && data.version) || 'neu';
-    const btn = document.getElementById('updateRestartBtn');
-    if(btn){ btn.classList.remove('hidden'); btn.title = 'Update auf Version '+updateReadyVersion+' installieren und neu starten'; }
+    showUpdateRestart(updateReadyVersion);
     toast('⬆️ Update '+updateReadyVersion+' ist geladen – unten links auf „Jetzt neu starten" klicken, wenn du bereit bist.');
   });
 }
