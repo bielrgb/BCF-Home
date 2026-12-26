@@ -767,16 +767,72 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 .wz-drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .wz-nav{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
 .wz-status{font-size:13.5px;margin-top:10px;line-height:1.6}
+/* ---------- 1.3.0: Profil-Leiste unten links + Profil-Karte ----------
+   Die Profil-Leiste sitzt jetzt UNTEN LINKS über dem Uhrzeit-Bereich
+   (Vorbild: Discords Nutzerleiste; Entscheidung aus dem Gegencheck) –
+   als EINE eingerahmte Einheit: Profilbild + Online-Status +
+   Anzeigename zusammen in einem Rahmen im BCF-Design, kompakt, damit
+   Update-Button und Mini-Zeile im Fuß ihren Platz behalten. Oben
+   links bleiben Logo/Navigation sauber. Die Profil-Karte öffnet oben
+   rechts als feste Ansicht (kein Drag-Fenster). */
+#profileArea{flex:none;margin:10px 12px 6px;padding:9px 12px;display:flex;gap:11px;align-items:center;background:linear-gradient(165deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.28);position:relative}
+#profileArea img,#profileArea .avatar-fallback{width:40px;height:40px;font-size:17px}
+#profileArea .pinfo{flex:1;min-width:0}
+#profileArea .nm{font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#profileArea .pstat-text{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+#profileAvatarBtn{cursor:pointer;flex:none;display:inline-flex}
+#profileCardBtn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;width:32px;height:32px;font-size:15px;cursor:pointer;flex:none}
+#profileCardBtn:hover{border-color:var(--accent)}
+#profileArea .status-menu{top:auto;bottom:calc(100% - 4px)}
+/* Profil-Effekte (nur eigene Anzeige, s. profileFx) */
+.fx-anim-name{background:linear-gradient(90deg,var(--fxnc,var(--accent)),#ffd23e,var(--fxnc,var(--accent)));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxNameSlide 3.4s linear infinite}
+@keyframes fxNameSlide{from{background-position:0% 0}to{background-position:220% 0}}
+.fx-frame-accent{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.fx-frame-double{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--accent),0 0 0 5.5px var(--surface),0 0 0 7px var(--border)}
+.fx-frame-gradient{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent);filter:drop-shadow(0 0 6px var(--accent))}
+.fx-frame-glowring{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent),0 0 16px 3px var(--accent);animation:fxRingPulse 2.6s ease-in-out infinite}
+.fx-frame-glowring.fx-static{animation:none}
+@media (prefers-reduced-motion: reduce){ .fx-anim-name{animation:none} .fx-frame-glowring{animation:none} }
+/* Profil-Karte (oben rechts, feste Ansicht) */
+#profileCard{position:fixed;top:74px;right:18px;z-index:230;width:min(430px,calc(100vw - 36px));max-height:calc(100vh - 96px);overflow-y:auto}
+#profileCard .pf-banner{height:96px;border-radius:14px 14px 0 0;background-size:cover;background-position:center;position:relative}
+#profileCard .pf-ava{margin:-34px 0 0 18px;position:relative;display:inline-block}
+#profileCard .pf-ava img,#profileCard .pf-ava .avatar-fallback{border:4px solid var(--surface);box-sizing:content-box}
+.pf-swatches{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.pf-sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);cursor:pointer;padding:0}
+.pf-sw.sel{border-color:var(--accent);transform:scale(1.12)}
+.pf-frames{display:flex;gap:8px;flex-wrap:wrap}
+.pf-frame-opt{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;padding:8px 11px;font-size:13px;cursor:pointer}
+.pf-frame-opt.sel{border-color:var(--accent);color:var(--accent)}
+.pf-banner-tile{width:64px;height:40px;border-radius:10px;border:2px solid var(--border);cursor:pointer;padding:0;background-size:cover;background-position:center}
+.pf-banner-tile.sel{border-color:var(--accent)}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.2.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.3.0</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.2.0 – Verbundene App (Windows)
+   BCF-Home 1.3.0 – Verbundene App (Windows)
+   1.3.0: PROFIL-KARTE WIE BEI DISCORD (eigene BCF-Umsetzung, keine
+   fremden Grafiken): Die Profil-Leiste sitzt jetzt UNTEN LINKS über
+   dem Uhrzeit-Bereich als EINE eingerahmte Einheit (Bild +
+   Online-Status + Anzeigename, Vorbild Discord-Nutzerleiste;
+   Platzierung aus dem Gegencheck entschieden) – oben links bleiben
+   Logo/Navigation sauber, Update-Button + Mini-Zeile behalten ihren
+   Platz. Klick auf Bild/Name/🎨 öffnet ein kleines Menü mit „Profil
+   öffnen" → die Profil-KARTE öffnet oben rechts (feste Ansicht):
+   Banner (Verlauf oder eigenes Bild mit Zuschnitt + 2-MB-Limit),
+   Avatar-Rahmen (auch animiert), Namensfarbe + Glow MIT
+   Kontrast-Schutz, Karten-Akzentfarbe, Status-Text, Bio, Badges/
+   Rolle, Live-Vorschau vor dem Speichern, Zurücksetzen,
+   Animationen abschaltbar + „Bewegung reduzieren" wird respektiert.
+   Speicherung im Settings-Objekt (profileFx) → lokal + Sync auf die
+   eigenen Geräte. EHRLICH: Andere sehen nur Name/Bild/Status – die
+   geteilten Datenwege (accounts/presence) haben kein Deko-Feld;
+   Deko bei anderen bräuchte eine Schema-Änderung (nicht enthalten).
    1.2.0: GMAIL-EINRICHTUNGS-ASSISTENT (Biels Wunsch + Schärfungen
    aus dem Gegencheck): Eigenes Tutorial-Fenster (festes Overlay im
    BCF-Design, kein Drag-Fenster), Einstieg in den Einstellungen
@@ -884,7 +940,7 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -1350,14 +1406,76 @@ function toast(msg){
 function displayName(id){ const c = acctCfg(id); return c.displayName || ACCOUNTS.find(a=>a.id===id).full; }
 /* Name für den Anmeldebildschirm: dort stehen bewusst nur die Initialen. */
 function loginName(id){ return ACCOUNTS.find(a=>a.id===id).name; }
+/* =====================================================================
+   PROFIL-EFFEKTE (ab 1.3.0) – Discord-artige Profil-Deko pro Konto.
+   Gespeichert im Settings-Objekt (profileFx) → lokal + über den
+   bestehenden Settings-Sync auf den eigenen Geräten. EHRLICHE
+   GRENZE: Andere Nutzer sehen davon NICHTS – die Datenwege, die alle
+   lesen (accounts: display_name/avatar_path; presence: Status/
+   Tippen), haben kein Feld für Deko. Die Effekte wirken also in der
+   EIGENEN App (Profil-Leiste, Begrüßung, Konto-Bereich, Profil-Karte
+   und überall, wo das eigene Bild per avatarHTML auftaucht). Für
+   Sichtbarkeit bei anderen bräuchte es eine neue Spalte auf dem
+   Server (Schema-Änderung) – bewusst nicht Teil dieser Version.
+   ===================================================================== */
+const PROFILE_FX_DEFAULTS = { nameColor:'', glow:false, glowColor:'#ff7a1a', animName:false, frame:'none', bannerType:'gradient', bannerId:'glut', bannerImg:'', bannerPos:50, themeColor:'', statusText:'', bio:'', motionOff:false };
+function profileFx(){ const s = currentUser ? uget('settings', {}) : {}; return Object.assign({}, PROFILE_FX_DEFAULTS, s.profileFx || {}); }
+function fxReducedMotion(fx){ fx = fx || profileFx(); return !!fx.motionOff || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+/* Kontrast-Schutz (reine Funktionen, werden vom Logik-Test geprüft):
+   Eine Namensfarbe, die auf dem dunklen App-Hintergrund untergeht,
+   bekommt automatisch einen dunklen Schutz-Schatten – der Name bleibt
+   auf jedem Hintergrund lesbar. */
+function fxLuminance(hex){
+  const m = String(hex || '').replace('#', '');
+  if(!/^[0-9a-fA-F]{6}$/.test(m)) return 1;
+  const f = (v)=>{ v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(parseInt(m.slice(0, 2), 16)) + 0.7152 * f(parseInt(m.slice(2, 4), 16)) + 0.0722 * f(parseInt(m.slice(4, 6), 16));
+}
+function fxContrastRatio(hexA, hexB){
+  const la = fxLuminance(hexA), lb = fxLuminance(hexB);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+function fxNameNeedsShield(hex){ return fxContrastRatio(hex, '#171310') < 2.4; }
+function fxNameStyleAttr(id, fx){
+  if(id !== currentUser) return '';
+  fx = fx || profileFx();
+  let out = '';
+  if(fx.animName && !fxReducedMotion(fx)){
+    out += '--fxnc:' + (fx.nameColor || 'var(--accent)') + ';';
+  } else if(fx.nameColor){
+    out += 'color:' + fx.nameColor + ';';
+  }
+  if(fx.glow) out += 'text-shadow:0 0 12px ' + (fx.glowColor || '#ff7a1a') + ',0 0 3px ' + (fx.glowColor || '#ff7a1a') + ';';
+  else if(fx.nameColor && fxNameNeedsShield(fx.nameColor)) out += 'text-shadow:0 1px 2px rgba(0,0,0,.92),0 0 6px rgba(0,0,0,.65);';
+  return out;
+}
+function fxNameClass(id, fx){
+  if(id !== currentUser) return '';
+  fx = fx || profileFx();
+  return (fx.animName && !fxReducedMotion(fx)) ? ' fx-anim-name' : '';
+}
+function fxNameHTML(id, fx){ return `<span class="fx-name${fxNameClass(id, fx)}" style="${fxNameStyleAttr(id, fx)}">${esc(displayName(id))}</span>`; }
+/* Begrüßungstext mit effekt-gestyltem eigenen Namen darin. */
+function fxGreetHTML(greet){
+  const e = esc(greet), en = esc(displayName(currentUser));
+  const i = e.indexOf(en);
+  if(i < 0) return e;
+  return e.slice(0, i) + fxNameHTML(currentUser) + e.slice(i + en.length);
+}
+function fxAvatarClass(fx){
+  fx = fx || profileFx();
+  if(!fx.frame || fx.frame === 'none') return '';
+  return 'fx-frame fx-frame-' + fx.frame + (fx.frame === 'glowring' && fxReducedMotion(fx) ? ' fx-static' : '');
+}
 function avatarHTML(id, size){
   const c = acctCfg(id), a = ACCOUNTS.find(x=>x.id===id);
   // Server-Profilbild (serverseitig gespeichert, für alle sichtbar und
   // synchron) hat Vorrang, danach das lokal gespeicherte Bild.
   const srv = (LS.get('srvAvatars', {}) || {})[id];
-  if(srv) return `<img src="${srv}" alt="" style="width:${size}px;height:${size}px">`;
-  if(c.avatar) return `<img src="${c.avatar}" alt="" style="width:${size}px;height:${size}px">`;
-  return `<span class="avatar-fallback" style="width:${size}px;height:${size}px">${a.initial}</span>`;
+  const fxCls = id === currentUser ? fxAvatarClass() : '';
+  if(srv) return `<img class="${fxCls}" src="${srv}" alt="" style="width:${size}px;height:${size}px">`;
+  if(c.avatar) return `<img class="${fxCls}" src="${c.avatar}" alt="" style="width:${size}px;height:${size}px">`;
+  return `<span class="avatar-fallback ${fxCls}" style="width:${size}px;height:${size}px">${a.initial}</span>`;
 }
 function applyThemeFont(){
   const s = currentUser? uget('settings', {}) : LS.get('u_'+LS.get('lastUser','b')+'_settings', {});
@@ -1979,7 +2097,6 @@ function renderShell(){
   root.innerHTML = `
   <div id="appShell">
     <aside id="sidebar">
-      <div id="profileArea">${avatarHTML(currentUser,48)}<div><div class="nm">${esc(displayName(currentUser))}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button></div><div id="statusMenu" class="status-menu hidden"></div></div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
         <div id="navList"></div>
@@ -1989,6 +2106,7 @@ function renderShell(){
           <button class="btn small" id="ownAdd" style="width:100%">+ Eigenen Punkt hinzufügen</button>
         </div>
       </div>
+      <div id="profileArea"><span id="profileAvatarBtn" title="Profil öffnen">${avatarHTML(currentUser,40)}</span><div class="pinfo"><div class="nm" id="profileNameBtn" title="Profil öffnen">${fxNameHTML(currentUser)}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button>${profileFx().statusText ? `<div class="pstat-text">${esc(profileFx().statusText)}</div>` : ''}</div><button id="profileCardBtn" title="Profil öffnen">🎨</button><div id="statusMenu" class="status-menu hidden"></div></div>
       <div id="sideBottomResizer" title="Höhe des unteren Bereichs ziehen"></div>
       <div id="sideBottom">
       <div id="sideClock"><div class="t" id="sideClockT">--:--:--</div><div class="d" id="sideClockD"></div></div>
@@ -2260,6 +2378,12 @@ function showCtx(x, y, kind, id, extra){
     items.push(['🟢 Partner-Status ansehen', ()=>{ infoDialog('🟢 Status von ' + esc(nm), `<div style="display:flex;gap:12px;align-items:center"><span class="pavatar">${avatarHTML(id,52)}<span class="pdot" style="background:${statusColor(id)}"></span></span><div><b>${esc(nm)}</b><br>${statusLineHTML(id)}</div></div>`); }]);
     items.push(['⚙️ Chat-Einstellungen öffnen', ()=>{ chatPartner = id; chatSettingsOpen = true; if(currentView==='chats') renderChats($('#content')); else go('chats'); }]);
     if(hiddenCnt > 0) items.push(['🙈 Ausgeblendete einblenden (' + hiddenCnt + ')', ()=>{ const h = uget('chatHidden', {}); h[id] = []; uset('chatHidden', h); if(currentView==='chats') renderChats($('#content')); toast('🙈 Alle Nachrichten wieder eingeblendet'); }]);
+  }
+  if(kind==='profile'){
+    // Kleines Menü an der Profil-Leiste unten links (1.3.0).
+    items.push(['👤 Profil öffnen', ()=>openProfileCard()]);
+    items.push(['🎨 Status ändern', ()=>{ const sb = $('#statusBtn'); if(sb) sb.click(); }]);
+    items.push(['⚙️ Konto & Profil (Einstellungen)', ()=>go('settings-konto')]);
   }
   if(kind==='msg'){
     // Rechtsklick auf EINE Nachricht (1.1.9). Ehrliche Grenze: Löschen/
@@ -2667,7 +2791,7 @@ function renderMail(c){
     // unten die volle Mail-Ansicht mit ihren eigenen Mails.
     const addr = myMailAddress();
     c.innerHTML = `
-  <h2 class="vt">${esc(greet)}</h2>
+  <h2 class="vt">${fxGreetHTML(greet)}</h2>
   <div><h3 style="font-size:19px;display:inline">✉️ E-Mail</h3> ${addrSwitcherHTML()}</div>
   ${gmailBarHTML()}
   <div class="card" style="margin-top:16px">
@@ -2679,7 +2803,7 @@ function renderMail(c){
     return;
   }
   c.innerHTML = `
-  <h2 class="vt">${esc(greet)}</h2>
+  <h2 class="vt">${fxGreetHTML(greet)}</h2>
   <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
     <div><h3 style="font-size:19px;display:inline">✉️ E-Mail</h3> ${addrSwitcherHTML()}
     <p class="vsub" style="margin-bottom:0">${gmailActive ? 'Echte Mails von Gmail · Zeitraum: ' + GMAIL_PERIOD_LABELS[gmailPeriod()] + ' · Verschieben und Status werden für den Gmail-Abgleich lokal vorgemerkt' : (activeMailEntry() && activeMailEntry().primary ? 'Lokaler Stand: ' + MAIL_STAND + ' · Für echte, aktuelle Mails die Adresse oben mit Gmail verbinden · Verschieben und Status werden für den Gmail-Abgleich vorgemerkt' : 'Für diese Adresse liegen hier noch keine Mails vor. Sobald sie mit Gmail verbunden ist, laden ihre echten Mails hier rein – fremde Inhalte werden nie gezeigt. 🔒')}</p></div>
@@ -3054,6 +3178,191 @@ async function wzConnect(){
     if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Verbinden fehlgeschlagen: ' + esc(e && e.message ? e.message : String(e)) + '</span>';
   }
 }
+/* =====================================================================
+   PROFIL-KARTE (ab 1.3.0) – öffnet oben rechts als feste Ansicht.
+   Aufbau wie bei Discord (Banner, Avatar, Name, Badges, Bio), aber
+   eigene BCF-Umsetzung ohne fremde Grafiken. Alle Änderungen sind
+   erst ein ENTWURF mit Live-Vorschau oben in der Karte – aktiv (und
+   gespeichert) werden sie erst mit „Speichern". „Zurücksetzen"
+   stellt die Effekt-Standards wieder her. Gespeichert wird im
+   Settings-Objekt (profileFx) + Anzeigename im Konto – lokal und per
+   Settings-Sync auf den eigenen Geräten. Sichtbarkeit bei ANDEREN:
+   ehrlich nur Name/Bild/Status (s. Kommentar bei profileFx).
+   ===================================================================== */
+let pfDraft = null;       // { displayName, ...profileFx } – Entwurf in der Karte
+let pfBannerImgObj = null; // geladenes Banner-Bild zum Nach-Zuschneiden
+const PF_NAME_COLORS = ['', '#ff7a1a', '#ffd23e', '#ff5252', '#ff7ad9', '#b388ff', '#53bdeb', '#4ade80', '#f3ece4', '#8d8172'];
+const PF_BANNER_IDS = ['glut', 'tiefsee', 'violett', 'rubin', 'smaragd', 'mitternacht'];
+function pfBannerCss(fx){
+  if(fx.bannerType === 'image' && fx.bannerImg) return '';
+  if(fx.bannerId === 'akzent') return 'linear-gradient(120deg,var(--accent),#ffd23e)';
+  const g = glassBgById(fx.bannerId);
+  return g ? g.css : 'linear-gradient(120deg,var(--accent),#ffd23e)';
+}
+function openProfileCard(){
+  pfDraft = Object.assign({ displayName: displayName(currentUser) }, profileFx());
+  pfBannerImgObj = null;
+  renderProfileCard();
+}
+function closeProfileCard(){
+  const el = document.getElementById('profileCard');
+  if(el) el.remove();
+  pfDraft = null;
+  pfBannerImgObj = null;
+}
+function renderProfileCard(){
+  closeProfileCardKeepDraft();
+  const wrap = document.createElement('div');
+  wrap.id = 'profileCard';
+  const acct = ACCOUNTS.find(a=>a.id===currentUser);
+  const roleBadge = currentUser === 'b' ? '<span class="pill orange">👑 Admin</span>' : '<span class="pill grau">Mitglied</span>';
+  wrap.innerHTML = `<div class="card" style="padding:0;overflow:hidden;position:relative">
+    <div class="pf-banner" id="pfPrevBanner"></div>
+    <span class="pf-ava" id="pfPrevAvatar"></span>
+    <button class="btn ghost small" id="pfClose" style="position:absolute;top:10px;right:10px;z-index:3">✕</button>
+    <div style="padding:4px 18px 18px">
+      <div id="pfPrevName" style="font-size:21px;font-weight:800;line-height:1.25"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:7px 0">${roleBadge}<span class="pill grau">@${esc(acct.username)}</span><span class="pill grau">BCF</span></div>
+      <div id="pfPrevStatus" style="font-size:13px"></div>
+      <p id="pfPrevBio" style="font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px"></p>
+      <hr class="sep">
+      <label class="lbl">🏷️ Anzeigename</label>
+      <input class="inp" id="pfName" maxlength="40" value="${esc(pfDraft.displayName)}">
+      <label class="lbl">💬 Status-Text (unter deinem Namen)</label>
+      <input class="inp" id="pfStatusText" maxlength="60" value="${esc(pfDraft.statusText)}" placeholder="z. B. Am Zocken 🎮">
+      <label class="lbl">📝 Kurze Bio (nur in dieser Karte)</label>
+      <textarea class="inp" id="pfBio" rows="2" maxlength="160" placeholder="Ein, zwei Sätze über dich …">${esc(pfDraft.bio)}</textarea>
+      <h4 class="sub pf-sec">🎨 Namensfarbe</h4>
+      <div class="pf-swatches" id="pfNameColors">${PF_NAME_COLORS.map(col=>`<button class="pf-sw ${pfDraft.nameColor === col ? 'sel' : ''}" data-ncol="${esc(col)}" title="${col || 'Standard'}" style="background:${col || 'var(--surface2)'}"></button>`).join('')}</div>
+      <div style="display:flex;gap:8px;align-items:center"><input type="color" id="pfNameColorCustom" value="${pfDraft.nameColor && PF_NAME_COLORS.includes(pfDraft.nameColor) ? pfDraft.nameColor : '#ff7a1a'}" style="width:44px;height:32px;padding:0;border:1px solid var(--border);border-radius:8px;background:none"><span style="font-size:12.5px;color:var(--muted)">Eigene Farbe wählen</span></div>
+      <p id="pfContrastWarn" style="font-size:12.5px;color:#ffd23e;margin-top:6px" class="hidden">⚠️ Diese Farbe ist auf dunklem Hintergrund schwer lesbar – es wird automatisch ein Schutz-Schatten gelegt, damit dein Name lesbar bleibt.</p>
+      <label style="display:flex;gap:9px;align-items:center;font-size:14px;margin-top:12px;cursor:pointer"><input type="checkbox" id="pfGlow" ${pfDraft.glow ? 'checked' : ''}> ✨ Glow / Leuchten <input type="color" id="pfGlowColor" value="${esc(pfDraft.glowColor || '#ff7a1a')}" style="width:40px;height:28px;padding:0;border:1px solid var(--border);border-radius:8px;background:none"></label>
+      <label style="display:flex;gap:9px;align-items:center;font-size:14px;margin-top:9px;cursor:pointer"><input type="checkbox" id="pfAnim" ${pfDraft.animName ? 'checked' : ''}> 🌈 Animierter Name (Farbverlauf)</label>
+      <h4 class="sub pf-sec">🖼️ Avatar-Rahmen</h4>
+      <div class="pf-frames" id="pfFrames">${[['none','Keiner'],['accent','Akzent-Ring'],['double','Doppelring'],['gradient','Verlauf-Ring'],['glowring','Leucht-Ring (animiert)']].map(([v, nm])=>`<button class="pf-frame-opt ${pfDraft.frame === v ? 'sel' : ''}" data-frame="${v}">${nm}</button>`).join('')}</div>
+      <h4 class="sub pf-sec">🌅 Profil-Banner</h4>
+      <div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn small ${pfDraft.bannerType === 'gradient' ? '' : 'ghost'}" data-btype="gradient">🎨 Verlauf</button><button class="btn small ${pfDraft.bannerType === 'image' ? '' : 'ghost'}" data-btype="image">🖼️ Eigenes Bild</button></div>
+      <div id="pfBannerGrads" class="${pfDraft.bannerType === 'gradient' ? '' : 'hidden'}"><div class="pf-swatches">${PF_BANNER_IDS.map(id=>{ const g = glassBgById(id); return g ? `<button class="pf-banner-tile ${pfDraft.bannerId === id ? 'sel' : ''}" data-banner="${id}" title="${esc(g.name)}" style="background:${g.css}"></button>` : ''; }).join('')}<button class="pf-banner-tile ${pfDraft.bannerId === 'akzent' ? 'sel' : ''}" data-banner="akzent" title="Akzent-Verlauf" style="background:linear-gradient(120deg,var(--accent),#ffd23e)"></button></div></div>
+      <div id="pfBannerImgBox" class="${pfDraft.bannerType === 'image' ? '' : 'hidden'}">
+        <button class="btn small ghost" id="pfBannerPick">🖼️ Bild wählen (max. 2 MB)</button>
+        <input type="file" id="pfBannerFile" accept="image/*" class="hidden">
+        ${pfDraft.bannerImg ? `<div style="margin-top:10px"><label class="lbl">↕️ Bildausschnitt (oben ↔ unten)</label><input type="range" id="pfBannerPos" min="0" max="100" value="${pfDraft.bannerPos || 50}" style="width:100%"><button class="btn small ghost" id="pfBannerRemove" style="margin-top:6px">Bild entfernen</button></div>` : ''}
+        <p id="pfBannerErr" style="font-size:12.5px;color:#ff6b6b;margin-top:6px"></p>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px">Das Bild wird in der App auf Banner-Größe zugeschnitten (720 × 180) und als kleine Kopie gespeichert.</p>
+      </div>
+      <h4 class="sub pf-sec">🎨 Karten-Akzentfarbe</h4>
+      <div class="pf-swatches" id="pfThemeColors">${PF_NAME_COLORS.map(col=>`<button class="pf-sw ${pfDraft.themeColor === col ? 'sel' : ''}" data-tcol="${esc(col)}" title="${col || 'Standard (App-Akzent)'}" style="background:${col || 'var(--surface2)'}"></button>`).join('')}</div>
+      <label style="display:flex;gap:9px;align-items:center;font-size:14px;margin-top:6px;cursor:pointer"><input type="checkbox" id="pfMotionOff" ${pfDraft.motionOff ? 'checked' : ''}> 🐢 Bewegung reduzieren (Animationen an meinem Profil aus)</label>
+      <div class="wz-hintbox">ℹ️ <b>Ehrlich:</b> Deine Deko wirkt in <b>deiner eigenen App</b> (Profil-Leiste unten links, Begrüßung, Konto-Bereich, diese Karte) und auf deinen anderen Geräten. Andere sehen deinen Namen, dein Bild und deinen Status wie bisher – für Deko-Anzeige bei anderen bräuchte der Server ein neues Feld.</div>
+      <div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="pfSave">💾 Speichern</button><button class="btn ghost" id="pfReset">♻️ Effekte zurücksetzen</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:8px">Die Vorschau oben zeigt alles sofort – aktiv wird es erst mit „Speichern".</p>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  pfWireCard(wrap);
+  pfApplyPreview();
+}
+function closeProfileCardKeepDraft(){
+  const el = document.getElementById('profileCard');
+  if(el) el.remove();
+}
+function pfApplyPreview(){
+  if(!pfDraft) return;
+  const banner = document.getElementById('pfPrevBanner');
+  if(banner){
+    if(pfDraft.bannerType === 'image' && pfDraft.bannerImg){ banner.style.background = ''; banner.style.backgroundImage = 'url(' + pfDraft.bannerImg + ')'; }
+    else { banner.style.backgroundImage = ''; banner.style.background = pfBannerCss(pfDraft); }
+  }
+  const ava = document.getElementById('pfPrevAvatar');
+  if(ava){
+    ava.innerHTML = avatarHTML(currentUser, 76);
+    const img = ava.querySelector('img,.avatar-fallback');
+    if(img){ ['fx-frame','fx-frame-accent','fx-frame-double','fx-frame-gradient','fx-frame-glowring','fx-static'].forEach(cl=>img.classList.remove(cl)); fxAvatarClass(pfDraft).split(' ').filter(Boolean).forEach(cl=>img.classList.add(cl)); }
+  }
+  const nm = document.getElementById('pfPrevName');
+  if(nm) nm.innerHTML = `<span class="fx-name${fxNameClass(currentUser, pfDraft)}" style="${fxNameStyleAttr(currentUser, pfDraft)}">${esc(pfDraft.displayName || displayName(currentUser))}</span>`;
+  const st = document.getElementById('pfPrevStatus');
+  if(st) st.textContent = pfDraft.statusText || '';
+  const bio = document.getElementById('pfPrevBio');
+  if(bio) bio.textContent = pfDraft.bio || '';
+  const warn = document.getElementById('pfContrastWarn');
+  if(warn) warn.classList.toggle('hidden', !(pfDraft.nameColor && fxNameNeedsShield(pfDraft.nameColor)));
+  const card = document.getElementById('profileCard');
+  if(card) card.querySelectorAll('.pf-sec').forEach(h=>{ h.style.color = pfDraft.themeColor || ''; });
+}
+function pfCropBanner(img, posY){
+  const W = 720, H = 180;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+  const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+  ctx.drawImage(img, (W - dw) / 2, (H - dh) * (posY == null ? 0.5 : posY), dw, dh);
+  return cv.toDataURL('image/jpeg', 0.82);
+}
+function pfHandleBannerFile(file){
+  const err = document.getElementById('pfBannerErr');
+  if(!file) return;
+  if(file.size > 2 * 1024 * 1024){ if(err) err.textContent = '❌ Das Bild ist zu groß (max. 2 MB) – bitte ein kleineres wählen'; return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = ()=>{
+    pfBannerImgObj = img;
+    pfDraft.bannerImg = pfCropBanner(img, (pfDraft.bannerPos || 50) / 100);
+    pfDraft.bannerType = 'image';
+    renderProfileCard();
+  };
+  img.onerror = ()=>{ if(err) err.textContent = '❌ Dieses Bild konnte nicht gelesen werden'; };
+  img.src = url;
+}
+function pfWireCard(wrap){
+  const q = (sel)=>wrap.querySelector(sel);
+  q('#pfClose').addEventListener('click', closeProfileCard);
+  q('#pfName').addEventListener('input', (e)=>{ pfDraft.displayName = e.target.value; pfApplyPreview(); });
+  q('#pfStatusText').addEventListener('input', (e)=>{ pfDraft.statusText = e.target.value; pfApplyPreview(); });
+  q('#pfBio').addEventListener('input', (e)=>{ pfDraft.bio = e.target.value; pfApplyPreview(); });
+  q('#pfNameColors').querySelectorAll('[data-ncol]').forEach(b=>b.addEventListener('click', ()=>{ pfDraft.nameColor = b.dataset.ncol; renderProfileCard(); }));
+  q('#pfNameColorCustom').addEventListener('input', (e)=>{ pfDraft.nameColor = e.target.value; pfApplyPreview(); });
+  q('#pfGlow').addEventListener('change', (e)=>{ pfDraft.glow = e.target.checked; pfApplyPreview(); });
+  q('#pfGlowColor').addEventListener('input', (e)=>{ pfDraft.glowColor = e.target.value; pfApplyPreview(); });
+  q('#pfAnim').addEventListener('change', (e)=>{ pfDraft.animName = e.target.checked; pfApplyPreview(); });
+  q('#pfFrames').querySelectorAll('[data-frame]').forEach(b=>b.addEventListener('click', ()=>{ pfDraft.frame = b.dataset.frame; renderProfileCard(); }));
+  wrap.querySelectorAll('[data-btype]').forEach(b=>b.addEventListener('click', ()=>{ pfDraft.bannerType = b.dataset.btype; renderProfileCard(); }));
+  const grads = q('#pfBannerGrads');
+  if(grads) grads.querySelectorAll('[data-banner]').forEach(b=>b.addEventListener('click', ()=>{ pfDraft.bannerId = b.dataset.banner; pfDraft.bannerType = 'gradient'; renderProfileCard(); }));
+  const pick = q('#pfBannerPick'), fileInp = q('#pfBannerFile');
+  if(pick && fileInp){ pick.addEventListener('click', ()=>fileInp.click()); fileInp.addEventListener('change', ()=>{ if(fileInp.files && fileInp.files[0]) pfHandleBannerFile(fileInp.files[0]); }); }
+  const pos = q('#pfBannerPos');
+  if(pos) pos.addEventListener('input', (e)=>{ pfDraft.bannerPos = +e.target.value; if(pfBannerImgObj){ pfDraft.bannerImg = pfCropBanner(pfBannerImgObj, pfDraft.bannerPos / 100); pfApplyPreview(); } });
+  const rem = q('#pfBannerRemove');
+  if(rem) rem.addEventListener('click', ()=>{ pfDraft.bannerImg = ''; pfBannerImgObj = null; renderProfileCard(); });
+  q('#pfThemeColors').querySelectorAll('[data-tcol]').forEach(b=>b.addEventListener('click', ()=>{ pfDraft.themeColor = b.dataset.tcol; renderProfileCard(); }));
+  q('#pfMotionOff').addEventListener('change', (e)=>{ pfDraft.motionOff = e.target.checked; pfApplyPreview(); });
+  q('#pfReset').addEventListener('click', ()=>{
+    const dn = pfDraft.displayName;
+    pfDraft = Object.assign({ displayName: dn }, JSON.parse(JSON.stringify(PROFILE_FX_DEFAULTS)));
+    renderProfileCard();
+    toast('♻️ Effekte auf Standard zurückgesetzt – mit „Speichern" übernehmen');
+  });
+  q('#pfSave').addEventListener('click', pfSave);
+}
+function pfSave(){
+  if(!pfDraft) return;
+  const all = accountSettings();
+  const entry = all[currentUser] || acctCfg(currentUser);
+  entry.displayName = (pfDraft.displayName || '').trim();
+  all[currentUser] = entry;
+  saveAccountSettings(all);
+  const s = uget('settings', {});
+  const fx = {};
+  Object.keys(PROFILE_FX_DEFAULTS).forEach(k=>{ fx[k] = pfDraft[k]; });
+  s.profileFx = fx;
+  uset('settings', s);
+  scheduleSyncPush(true);
+  toast('🎨 Profil gespeichert');
+  renderShell();
+  pfDraft = Object.assign({ displayName: displayName(currentUser) }, profileFx());
+  renderProfileCard();
+}
 /* Zustands-Karte über der Mail-Liste: ehrlich zeigen, ob Gmail
    eingerichtet/verbunden ist – plus Zeitraum-Auswahl, Fortschritt
    und „Weiter laden" (Paginierung), alles im Launcher-Design. */
@@ -3309,7 +3618,7 @@ function renderLabels(c){
   const lGmail = !!(lEntry && lEntry.addr && gmailIsConnected(lEntry.addr));
   if(currentUser!=='b' && !lGmail){
     c.innerHTML = `
-  <h2 class="vt">${esc(greet)}</h2>
+  <h2 class="vt">${fxGreetHTML(greet)}</h2>
   <p class="vsub">🏷️ E-Mail Labels · Dein eigener Bereich</p>
   <div class="card">
     <p>📭 <b>Noch keine Labels und keine Mails hier.</b></p>
@@ -3320,7 +3629,7 @@ function renderLabels(c){
   }
   const gmailLabelNames = [...new Set(myMails().filter(m=>m.gmail).flatMap(m=>m.glabels || []))];
   c.innerHTML = `
-  <h2 class="vt">${esc(greet)}</h2>
+  <h2 class="vt">${fxGreetHTML(greet)}</h2>
   <p class="vsub">🏷️ E-Mail Labels · ${lGmail ? 'Echte Labels und Mails von Gmail (Zeitraum: ' + GMAIL_PERIOD_LABELS[gmailPeriod()] + ')' : 'Alle Labels und alle Mails darin (Stand: ' + MAIL_STAND + ')'} · ${mailAddrLine()}</p>
   <div style="margin-bottom:14px"><button class="btn small" id="labelsRefresh">🔄 Alle Labels aktualisieren</button></div>
   <div class="mail-layout" style="gap:22px">
@@ -4435,6 +4744,15 @@ function wireStatusButton(){
   const btn = $('#statusBtn'), menu = $('#statusMenu');
   if(!btn || !menu || btn.dataset.wired) return;
   btn.dataset.wired = '1';
+  // Profil-Leiste (1.3.0): Klick auf Bild, Name oder den 🎨-Knopf
+  // öffnet das kleine Profil-Menü (u. a. „Profil öffnen").
+  [['#profileAvatarBtn'], ['#profileNameBtn'], ['#profileCardBtn']].forEach(([sel])=>{
+    const el = $(sel);
+    if(el && !el.dataset.pwired){
+      el.dataset.pwired = '1';
+      el.addEventListener('click', (e)=>{ e.stopPropagation(); showCtx(e.clientX, e.clientY, 'profile', currentUser); });
+    }
+  });
   /* FIX (1.1.3): Das Menü wurde bisher NIRGENDS mit Einträgen gefüllt –
      renderShell() erzeugte nur ein leeres <div id="statusMenu">, und
      querySelectorAll('[data-status]') fand folglich keine Buttons.
