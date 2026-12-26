@@ -256,6 +256,7 @@ select.inp{width:auto}
 @media (max-width:900px){#sidebar{width:210px}.mail-list{width:270px}}
 
 /* =====================================================================
+   1.0.11 – Eigene Profile für jeden (getrennte Einstellungen und E-Mails)
    1.0.10 – Komplette Design-Überarbeitung (luftiger, größer, ruhiger)
    ===================================================================== */
 /* Kopfbereich */
@@ -374,17 +375,21 @@ select.inp{width:auto}
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.10</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.11</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.0.10 – Standalone-App (Windows)
-   Ehrlichkeit: Diese App läuft lokal auf dem PC. Mails sind der
-   gekennzeichnete Stand vom 23. Dezember 2026 (Live-Abruf aller Mails
-   folgt über die verknüpfte Version). News und Wetter werden, wenn
+   BCF-Home 1.0.11 – Standalone-App (Windows)
+   Ehrlichkeit: Diese App läuft lokal auf dem PC. Jedes der vier Profile
+   hat seinen eigenen, getrennten Bereich (Einstellungen, Mails, Entwürfe).
+   Der Mail-Stand vom 23. Dezember 2026 gehört nur zum Profil B; die
+   anderen Profile sehen nur ihre eigenen Mails, sobald sie ihr Gmail
+   verbinden (Live-Abruf aller Mails folgt über die verknüpfte Version).
+   Geräteübergreifende Synchronisation (z. B. geändertes Passwort gilt auf
+   jedem PC) ist lokal nicht möglich und folgt mit der verbundenen Version. News und Wetter werden, wenn
    möglich, live geladen – sonst steht der Stand ehrlich dran.
    ===================================================================== */
-const VERSION = '1.0.10';
+const VERSION = '1.0.11';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -561,6 +566,14 @@ const MAILS = [
    body:'Sehr geehrter Herr B,\n\nwir haben die gewünschte Bescheinigung an Sie versandt. Sie erhalten diese in den nächsten Tagen per Post.\n\nMit freundlichen Grüßen\nIhre AOK Bayern',
    wichtigste:[['✉️ Versand','Per Briefpost'],['⏳ Status','Ankunft noch offen'],['🩺 Wofür','Arztbesuch']]}
 ];
+/* ---------- Strikte Profil-Trennung bei den E-Mails ----------
+   Der Mail-Stand unten gehört allein zum Profil B. Alle anderen
+   Profile bekommen hier eine leere Liste und sehen nur ihre eigenen
+   Mails, sobald sie ihr eigenes Gmail verbunden haben. So schlägt kein
+   fremder Inhalt in ein anderes Profil durch. */
+function myMails(){ return currentUser==='b' ? MAILS : []; }
+function myMailAddress(){ return uget('mailAddress', ''); }
+function mailAddrLine(){ const a = myMailAddress(); return '📧 ' + (a? esc(a) : 'Keine E-Mail verbunden'); }
 const MAIL_STATUSES = [
   ['none','Kein Status','grau'],['wichtig','Wichtig','rot'],['ungelesen','Ungelesen','orange'],
   ['spaeter','Brauche ich erst später','blau'],['loeschen','Löschen','lila'],['erledigt','Erledigt','gruen']
@@ -606,7 +619,7 @@ function avatarHTML(id, size){
   return `<span class="avatar-fallback" style="width:${size}px;height:${size}px">${a.initial}</span>`;
 }
 function applyThemeFont(){
-  const s = currentUser? uget('settings', {}) : LS.get('loginSettings', {});
+  const s = currentUser? uget('settings', {}) : LS.get('u_'+LS.get('lastUser','b')+'_settings', {});
   const theme = THEMES[(s.theme||5)-1] || THEMES[4];
   const r = document.documentElement.style;
   r.setProperty('--bg', theme.bg); r.setProperty('--surface', theme.surface);
@@ -838,7 +851,7 @@ function showLogin(){
   $('#loginBtn').addEventListener('click', doLogin);
   $('#loginPw').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
 }
-function uget0(k){ return LS.get('loginSettings', {})[k]||0; }
+function uget0(k){ return (LS.get('u_'+LS.get('lastUser','b')+'_settings', {})||{})[k]||0; }
 </script>
 
 <script>
@@ -893,12 +906,12 @@ function defaultProjects(){
     {id:'bcv1', name:'BC V1 Mod Menü', folder:'Gaming', status:'läuft', partner:'C', feature:'Skip Mission läuft einwandfrei (bestätigt 25.12.2026)', fixed:true,
      history:[['25.12.2026','Skip Mission offiziell – im Spiel bestätigt ✅'],['25.12.2026','Peilsender-Diagnose als Test-Asi (nur Diagnose)'],['24.12.2026','Teleport-Reihenfolge im Hauptmenü geändert']]},
     {id:'bcf', name:'BCF-Home Launcher', folder:'Apps', status:'läuft', partner:'C', feature:'Version '+VERSION+' – Windows-App mit GitHub-Updates', fixed:true,
-     history:[['26.12.2026','Version 1.0.10 – Komplette Design-Überarbeitung'],['26.12.2026','Version 1.0.9 – Updates installieren sich von selbst (automatisch herunterladen, installieren, Neustart)'],['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
+     history:[['26.12.2026','Version 1.0.11 – Eigene Profile für jeden: getrennte Einstellungen und E-Mails, Gmail pro Profil verbindbar'],['26.12.2026','Version 1.0.10 – Komplette Design-Überarbeitung'],['26.12.2026','Version 1.0.9 – Updates installieren sich von selbst (automatisch herunterladen, installieren, Neustart)'],['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
   ];
 }
 function defaultNotifs(){
   const n = [];
-  MAILS.filter(m=>m.folder==='posteingang').forEach(m=>n.push({id:'n_'+m.id, icon:'✉️', title:'E-Mail von '+m.from, text:m.subject, time:m.time, view:'email', mailId:m.id, read:false, prio:false}));
+  myMails().filter(m=>m.folder==='posteingang').forEach(m=>n.push({id:'n_'+m.id, icon:'✉️', title:'E-Mail von '+m.from, text:m.subject, time:m.time, view:'email', mailId:m.id, read:false, prio:false}));
   n.push({id:'n_upd', icon:'⬇️', title:'BCF-Home '+VERSION, text:'Du hast die aktuellste Version', time:'Heute', view:'settings-updates', read:false, prio:false});
   return n;
 }
@@ -996,14 +1009,14 @@ function renderShell(){
   navChatsEl.addEventListener('click', ()=>go('chats'));
   navChatsEl.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'nav', 'chats'); });
   // Sidebar-Breite: gespeichert, mit der Maus ziehbar (230–380 px)
-  const sbEl = $('#sidebar'); const savedSbW = LS.get('sidebarWidth', 0);
+  const sbEl = $('#sidebar'); const savedSbW = uget('sidebarWidth', LS.get('sidebarWidth', 0));
   if(savedSbW) sbEl.style.width = savedSbW + 'px';
   const sbRz = $('#sidebarResizer');
   sbRz.addEventListener('mousedown', (e)=>{
     e.preventDefault(); sbRz.classList.add('drag');
     const startX = e.clientX, startW = sbEl.offsetWidth;
     const mv = (ev)=>{ sbEl.style.width = Math.min(380, Math.max(230, startW + ev.clientX - startX)) + 'px'; };
-    const up = ()=>{ sbRz.classList.remove('drag'); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); LS.set('sidebarWidth', sbEl.offsetWidth); };
+    const up = ()=>{ sbRz.classList.remove('drag'); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); uset('sidebarWidth', sbEl.offsetWidth); };
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
   });
   $('#btnSettings').addEventListener('click', ()=>go('settings'));
@@ -1029,7 +1042,7 @@ function renderNav(){
   const nav = uget('nav', []);
   const chats = uget('chats', {});
   const unreadChats = Object.keys(chats).reduce((sum,k)=> sum + Math.max(0, (chats[k]||[]).filter(m=>m.from!==currentUser).length - (uget('chatRead',{})[k]||0)), 0);
-  const unreadMails = MAILS.filter(m=>{ const st = uget('mailState',{})[m.id]||{}; return m.unread && !st.read; }).length;
+  const unreadMails = myMails().filter(m=>{ const st = uget('mailState',{})[m.id]||{}; return m.unread && !st.read; }).length;
   const muted = uget('muted', {});
   const ccEl = $('#navChatCnt'); if(ccEl){ if(unreadChats>0){ ccEl.textContent = unreadChats; ccEl.style.display = ''; } else ccEl.style.display = 'none'; }
   const cmEl = $('#navChatMute'); if(cmEl) cmEl.style.display = muted['chats'] ? '' : 'none';
@@ -1140,8 +1153,8 @@ function showCtx(x, y, kind, id){
     if(id!=='schnellstart') items.push([muted[id]?'🔔 Stummschaltung aufheben':'🔕 Stummschalten', ()=>{ const mm=uget('muted',{}); mm[id]=!mm[id]; uset('muted',mm); renderNav(); }]);
     items.push(['❗ Als Priorität markieren', ()=>{ const ns=uget('notifs',[]); ns.unshift({id:'prio_'+Date.now(), icon:'❗', title:'Priorität: '+id, text:'Als Priorität markiert', time:'Jetzt', view:id, read:false, prio:true}); uset('notifs',ns); updateBellBadge(); toast('❗ Priorität gesetzt'); }]);
     if(id==='email'||id==='labels'){
-      items.push(['✅ Alle als gelesen markieren', ()=>{ const st=uget('mailState',{}); MAILS.forEach(ml=>{ st[ml.id]=st[ml.id]||{}; st[ml.id].read=true; }); uset('mailState',st); renderNav(); if(currentView==='email'||currentView==='labels') go(currentView); }]);
-      items.push(['📩 Alle als ungelesen markieren', ()=>{ const st=uget('mailState',{}); MAILS.forEach(ml=>{ st[ml.id]=st[ml.id]||{}; st[ml.id].read=false; }); uset('mailState',st); renderNav(); if(currentView==='email'||currentView==='labels') go(currentView); }]);
+      items.push(['✅ Alle als gelesen markieren', ()=>{ const st=uget('mailState',{}); myMails().forEach(ml=>{ st[ml.id]=st[ml.id]||{}; st[ml.id].read=true; }); uset('mailState',st); renderNav(); if(currentView==='email'||currentView==='labels') go(currentView); }]);
+      items.push(['📩 Alle als ungelesen markieren', ()=>{ const st=uget('mailState',{}); myMails().forEach(ml=>{ st[ml.id]=st[ml.id]||{}; st[ml.id].read=false; }); uset('mailState',st); renderNav(); if(currentView==='email'||currentView==='labels') go(currentView); }]);
     }
   }
   if(kind==='chat'){
@@ -1272,7 +1285,7 @@ function renderStart(c){
   <h4 class="home-sec">✉️ Dein Überblick</h4>
   <div class="grid c2">
     <div class="card"><span class="badge">✉️ E-Mail</span><h3 style="margin:10px 0 6px;font-size:18px">Posteingang</h3>
-      ${MAILS.map(m=>`<div class="mail-row2"><span class="mf2">${esc(m.from)}</span><span class="ms2">${esc(m.subject)}</span></div>`).join('')}
+      ${myMails().length? myMails().map(m=>`<div class="mail-row2"><span class="mf2">${esc(m.from)}</span><span class="ms2">${esc(m.subject)}</span></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px">📭 Noch keine E-Mails hier. Verbinde dein Gmail in den Einstellungen – dann laden deine E-Mails automatisch hier rein.</p>'}
       <hr class="sep"><button class="btn" onclick="go('email')">Zu den E-Mails ➡️</button></div>
     <div class="card"><span class="badge">💬 Chats</span><h3 style="margin:10px 0 6px;font-size:18px">Deine Chats</h3>
       <div class="home-partners">${partners.map(p=>`<span class="home-partner">${avatarHTML(p.id,52)}<span>${esc(displayName(p.id))}</span></span>`).join('')}</div>
@@ -1407,11 +1420,11 @@ function statusOptionsHTML(m){
   return opts;
 }
 function pillCount(id){
-  if(id==='alle') return MAILS.length;
-  if(id==='ungelesen') return MAILS.filter(m=>!isRead(m)).length;
-  if(id==='favoriten') return MAILS.filter(m=>mailState(m.id).fav).length;
+  if(id==='alle') return myMails().length;
+  if(id==='ungelesen') return myMails().filter(m=>!isRead(m)).length;
+  if(id==='favoriten') return myMails().filter(m=>mailState(m.id).fav).length;
   if(id==='entwuerfe') return uget('drafts',[]).length;
-  return MAILS.filter(m=>m.folder===id).length;
+  return myMails().filter(m=>m.folder===id).length;
 }
 function allPills(){ return PILLS.concat(uget('ownFolders',[]).map(f=>[f.id, f.name])); }
 function pillsHTML(){
@@ -1425,7 +1438,7 @@ function bindPills(scope){
     b.addEventListener('dragleave', ()=>b.classList.remove('drop'));
     b.addEventListener('drop', e=>{
       e.preventDefault(); b.classList.remove('drop');
-      const mid = e.dataTransfer.getData('text/plain'); const m = MAILS.find(x=>x.id===mid); if(!m) return;
+      const mid = e.dataTransfer.getData('text/plain'); const m = myMails().find(x=>x.id===mid); if(!m) return;
       const target = b.dataset.pill;
       if(target==='favoriten'){ setMailState(mid,{fav:true}); toast('⭐ Als Favorit markiert'); }
       else if(target==='ungelesen'){ setMailState(mid,{read:false}); toast('📩 Als ungelesen markiert'); }
@@ -1453,7 +1466,7 @@ function openOwnFolderModal(){
   });
 }
 function filteredMails(){
-  let list = MAILS.slice();
+  let list = myMails().slice();
   if(mailFilter==='ungelesen') list = list.filter(m=>!isRead(m));
   else if(mailFilter==='favoriten') list = list.filter(m=>mailState(m.id).fav);
   else if(mailFilter!=='alle') list = list.filter(m=>m.folder===mailFilter);
@@ -1462,10 +1475,27 @@ function filteredMails(){
 }
 function renderMail(c){
   const greet = greetingFor(displayName(currentUser));
+  if(currentUser!=='b'){
+    // Fremde Profile sehen hier NIE die Mails von B – nur ihren eigenen,
+    // noch leeren Bereich bzw. ihren verbundenen Stand.
+    const conn = uget('connected', {});
+    const addr = myMailAddress();
+    c.innerHTML = `
+  <h2 class="vt">${esc(greet)}</h2>
+  <div><h3 style="font-size:19px;display:inline">✉️ E-Mail</h3> <span style="font-size:12.5px;color:var(--muted)">${mailAddrLine()}</span></div>
+  <div class="card" style="margin-top:16px">
+    ${conn['Gmail']? `<p>✅ <b>Dein Gmail ist verbunden${addr? ' ('+esc(addr)+')' : ''}.</b></p>
+    <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Deine E-Mails laden ab jetzt automatisch hier in deinen eigenen Bereich. Der echte Live-Abruf aller Mails läuft über die verknüpfte Version – nach dem Verbinden bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. 🔄</p>`
+    : `<p>📭 <b>Hier ist noch nichts – das hier ist dein eigener E-Mail-Bereich.</b></p>
+    <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Verbinde dein Gmail in den Einstellungen – dann laden deine E-Mails automatisch hier rein. Fremde E-Mails siehst du hier nicht: Jeder hat seinen eigenen Bereich. 🔒</p>
+    <hr class="sep"><button class="btn" onclick="go('settings-accounts')">🔗 Zu „Verbundene Accounts" ➡️</button>`}
+  </div>`;
+    return;
+  }
   c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
   <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
-    <div><h3 style="font-size:19px">✉️ E-Mail</h3>
+    <div><h3 style="font-size:19px;display:inline">✉️ E-Mail</h3> <span style="font-size:12.5px;color:var(--muted)">${mailAddrLine()}</span>
     <p class="vsub" style="margin-bottom:0">Alle Mails &amp; alle Labels aus diesem Stand geladen (auch die älteren) · Stand: ${MAIL_STAND} · Live-Abruf aller Mails folgt über die verknüpfte Version</p></div>
     <div style="display:flex;gap:9px;flex:none">
       <button class="btn small ghost" id="mailRefresh">🔄 Mails aktualisieren</button>
@@ -1488,7 +1518,7 @@ function renderMail(c){
   c.querySelector('#mailSearch').addEventListener('input', e=>{ mailSearch = e.target.value; renderMailListOnly(); refreshPills(); });
   bindPills(c);
   bindMailList(c);
-  if(openMailId && MAILS.some(m=>m.id===openMailId)) openMail(openMailId);
+  if(openMailId && myMails().some(m=>m.id===openMailId)) openMail(openMailId);
 }
 function refreshPills(){
   const wrap = $('#folderPills'); if(!wrap) return;
@@ -1567,7 +1597,7 @@ function openDraft(i){
 }
 function openMail(id){
   openMailId = id;
-  const m = MAILS.find(x=>x.id===id); if(!m) return;
+  const m = myMails().find(x=>x.id===id); if(!m) return;
   setMailState(id, {read:true}); renderNav(); refreshPills();
   document.querySelectorAll('#mailList [data-mail]').forEach(b=>b.classList.toggle('sel', b.dataset.mail===id));
   const box = $('#mailRead'); if(!box) return;
@@ -1633,6 +1663,17 @@ function openCompose(replyTo){
 let openLabel = 'finanzen', openAcc = null;
 function renderLabels(c){
   const greet = greetingFor(displayName(currentUser));
+  if(currentUser!=='b'){
+    c.innerHTML = `
+  <h2 class="vt">${esc(greet)}</h2>
+  <p class="vsub">🏷️ E-Mail Labels · Dein eigener Bereich</p>
+  <div class="card">
+    <p>📭 <b>Noch keine Labels und keine Mails hier.</b></p>
+    <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Verbinde dein Gmail in den Einstellungen – dann laden deine E-Mails automatisch hier rein, sortiert in deine Labels. Fremde E-Mails und Labels siehst du hier nicht: Jeder hat seinen eigenen Bereich. 🔒</p>
+    <hr class="sep"><button class="btn" onclick="go('settings-accounts')">🔗 Zu „Verbundene Accounts" ➡️</button>
+  </div>`;
+    return;
+  }
   c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
   <p class="vsub">🏷️ E-Mail Labels · Alle Labels und alle Mails darin (Stand: ${MAIL_STAND})</p>
@@ -1640,7 +1681,7 @@ function renderLabels(c){
   <div class="mail-layout" style="gap:22px">
     <div style="width:322px;flex:none">
       ${LABELS.map(l=>{
-        const cnt = MAILS.filter(m=>m.label===l.id).length;
+        const cnt = myMails().filter(m=>m.label===l.id).length;
         return `<button class="label-item ${openLabel===l.id?'sel':''}" data-label="${l.id}"><span class="grip">⠿</span><span class="ic">${l.icon}</span><span class="tx">${esc(l.name)}</span><span class="cnt">${cnt}</span></button>`;
       }).join('')}
     </div>
@@ -1655,7 +1696,7 @@ function renderLabels(c){
 }
 function renderLabelMails(){
   const box = $('#labelMails'); if(!box) return;
-  const list = MAILS.filter(m=>m.label===openLabel);
+  const list = myMails().filter(m=>m.label===openLabel);
   box.innerHTML = list.length? list.map(m=>`
     <div class="mail-item label-mail ${openAcc===m.id?'sel':''}">
       <div data-acc="${m.id}" style="cursor:pointer">
@@ -1683,7 +1724,7 @@ function renderLabelMails(){
     renderLabelMails(); renderNav();
   }));
   box.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>{
-    const m = MAILS.find(x=>x.id===openAcc); if(!m) return;
+    const m = myMails().find(x=>x.id===openAcc); if(!m) return;
     const act = b.dataset.act;
     if(act==='fav'){ setMailState(m.id,{fav:!mailState(m.id).fav}); renderLabelMails(); }
     if(act==='unread'){ setMailState(m.id,{read:false}); renderNav(); renderLabelMails(); }
@@ -1691,7 +1732,7 @@ function renderLabelMails(){
     if(act==='move'){ const mb = b.closest('.mail-item').querySelector('[data-movebox]'); if(mb) mb.classList.toggle('hidden'); }
   }));
   box.querySelectorAll('[data-movelabel]').forEach(b=>b.addEventListener('click', ()=>{
-    const m = MAILS.find(x=>x.id===openAcc); if(!m) return;
+    const m = myMails().find(x=>x.id===openAcc); if(!m) return;
     m.label = b.dataset.movelabel; openLabel = m.label; openAcc = null;
     toast('📁 Mail verschoben'); renderLabels($('#content'));
   }));
@@ -1932,7 +1973,6 @@ function wireApplyBar(scope, onApply){
 function saveSettings(patch){
   const s = Object.assign({}, uget('settings', {}), patch);
   uset('settings', s);
-  LS.set('loginSettings', { theme: s.theme, font: s.font, accent: s.accent, effectClass: s.effectClass });
   return s;
 }
 /* ---------- Zurücksetzen (Standardwerte) ---------- */
@@ -2200,17 +2240,30 @@ function setNotif(b, s){
 }
 function setAccounts(b, s){
   const connected = uget('connected', {});
+  const mailAddr = myMailAddress();
   b.innerHTML = `<h3>🔗 Verbundene Accounts</h3>
-  <p style="font-size:13.5px;color:var(--muted)">Vorschau: In der Windows-App verbindest du hier deine echten Accounts per Link. Nach dem Verbinden den Launcher bitte einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. 🔄</p>
+  <p style="font-size:13.5px;color:var(--muted)">Jedes Profil verbindet hier seine eigenen Accounts – standardmäßig ist nichts verbunden, und deine Verbindungen gelten nur für dein Profil. 🔒 Vorschau: In der Windows-App verbindest du hier deine echten Accounts per Link. Nach dem Verbinden den Launcher bitte einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. 🔄</p>
   <div class="grid c2" style="margin-top:12px">
   ${SERVICES.map(sv=>`<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <b>${esc(sv)}</b>
     ${connected[sv]? '<span class="pill gruen">Verbunden ✅</span>' : `<button class="btn small" data-connect="${esc(sv)}">Verbinden</button>`}
-  </div></div>`).join('')}
+  </div>
+  ${sv==='Gmail' && connected[sv] && mailAddr? `<p style="font-size:12.5px;color:var(--muted);margin-top:6px">📧 ${esc(mailAddr)} – deine E-Mails laden automatisch in deinen E-Mail-Bereich.</p>` : ''}
+  ${sv==='Gmail' && !connected[sv]? `<input class="inp" id="gmailAddr" type="email" placeholder="Deine Gmail-Adresse" style="margin-top:9px" value="${esc(mailAddr)}">
+  <p style="font-size:12.5px;color:var(--muted);margin-top:6px">Sobald du Gmail verbindest, laden alle deine E-Mails automatisch in deinen eigenen E-Mail-Bereich – nur deine, niemand sonst sieht sie.</p>` : ''}
+  </div>`).join('')}
   </div><div id="connNote"></div>`;
   b.querySelectorAll('[data-connect]').forEach(btn=>btn.addEventListener('click', ()=>{
-    const cn = uget('connected', {}); cn[btn.dataset.connect] = true; uset('connected', cn);
-    b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px;border-top-color:var(--blue)"><b>🔄 Bitte neu starten</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(btn.dataset.connect)}" ist als verbunden markiert. Bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt.</p></div>`;
+    const sv = btn.dataset.connect;
+    const cn = uget('connected', {}); cn[sv] = true; uset('connected', cn);
+    let extra = '';
+    if(sv==='Gmail'){
+      const inp = b.querySelector('#gmailAddr');
+      const addr = inp? inp.value.trim() : '';
+      if(addr) uset('mailAddress', addr);
+      extra = `<p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">✉️ Ab jetzt laden alle E-Mails${addr? ' von '+esc(addr) : ''} automatisch in deinen eigenen E-Mail-Bereich. Der echte Live-Abruf aller Mails läuft über die verknüpfte Version.</p>`;
+    }
+    b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px;border-top-color:var(--blue)"><b>🔄 Bitte neu starten</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(sv)}" ist als verbunden markiert. Bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt.</p>${extra}</div>`;
     setTimeout(()=>renderSettings($('#content'), 'accounts'), 400);
   }));
 }
@@ -2264,7 +2317,8 @@ function setKonto(b, s){
   <label class="lbl">🔑 Passwort wiederholen</label>
   <input class="inp" id="kPw2" type="password" placeholder="Wiederholen">
   <p id="kErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden"></p>
-  <hr class="sep"><button class="btn" id="kSave">💾 Speichern</button>`;
+  <hr class="sep"><button class="btn" id="kSave">💾 Speichern</button>
+  <p style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6">🔒 Benutzername, Passwort, Anzeigename und Profilbild gelten nur für dein Profil und nur auf diesem Gerät. Dass ein geändertes Passwort auf jedem PC gilt (Synchronisation zwischen Geräten), folgt mit der verbundenen Version.</p>`;
   b.querySelector('#avFile').addEventListener('change', e=>{
     const f = e.target.files[0]; if(!f) return;
     const rd = new FileReader();
