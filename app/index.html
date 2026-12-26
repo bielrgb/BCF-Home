@@ -88,7 +88,11 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 #appShell{display:flex;height:100vh}
 #sidebar{width:290px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:relative}
 #sidebarResizer{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:ew-resize;z-index:40}
-#sidebarResizer:hover,#sidebarResizer.drag{background:var(--accent);opacity:.45}
+/* 1.7.0: Kein dicker oranger Hover-Balken mehr – nur eine duenne
+   orange Linie (wie die Trennlinie ueber der Sidebar-Uhr), beim
+   Hover/Ziehen hoechstens voll sichtbar, nie dicker. */
+#sidebarResizer::before{content:'';position:absolute;top:0;bottom:0;left:3px;border-left:1px solid var(--accent);opacity:.5;transition:opacity .15s}
+#sidebarResizer:hover::before,#sidebarResizer.drag::before{opacity:1}
 #profileArea{padding:20px 18px 14px;display:flex;gap:13px;align-items:center}
 #profileArea img,#profileArea .avatar-fallback{width:52px;height:52px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:22px;font-weight:800;color:var(--accent);flex:none}
 #profileArea .nm{font-weight:700;font-size:16px}
@@ -117,9 +121,8 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 #newsCarousel .nm2{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{position:relative;background:var(--bg);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:12px;font-size:18px;flex:none}
 .icon-btn .bdg{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:1px 6px}
-#clockChip{text-align:right;flex:none}
-#clockChip .t{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
-#clockChip .d{font-size:11px;color:var(--muted)}
+/* 1.7.0: #clockChip (Uhr/Datum oben) entfernt – Logo steht rechts
+   direkt neben dem Wetter. */
 #weatherChip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:6px 12px;flex:none;cursor:pointer}
 #weatherChip .wt{font-weight:800;font-size:16px}
 #weatherChip .wd{font-size:11px;color:var(--muted);line-height:1.25}
@@ -241,7 +244,7 @@ select.inp{width:auto}
 #updateRestartBtn{background:var(--accent);color:var(--accent-text);border:0;border-radius:9px;padding:6px 12px;font-weight:700;font-size:12px;cursor:pointer;font-family:var(--font)}
 #updateRestartBtn:hover{filter:brightness(1.08)}
 #updateHint{font-size:11px;line-height:1;color:var(--accent);font-weight:700;display:inline-flex;align-items:center}
-#clockChip .t{font-size:19px}
+
 .folder-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .fpill{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;font-family:var(--font)}
 .fpill:hover{border-color:var(--accent)}
@@ -677,12 +680,12 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Obere Leiste: Ihre Unterkante lässt sich ziehen, die Leiste wird
    höher/flacher, der Inhalt darunter gewinnt/verliert Platz. */
 #sideBottomResizer{flex:none;height:8px;cursor:ns-resize;position:relative;z-index:5}
-#sideBottomResizer::before{content:'';position:absolute;left:14px;right:14px;top:3px;border-top:1px solid var(--border)}
-#sideBottomResizer:hover::before,#sideBottomResizer.drag::before{border-top:2px solid var(--accent)}
+#sideBottomResizer::before{content:'';position:absolute;left:14px;right:14px;top:3px;border-top:1px solid var(--accent);opacity:.5;transition:opacity .15s}
+#sideBottomResizer:hover::before,#sideBottomResizer.drag::before{opacity:1}
 #sideBottom{flex:none;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
 #topbar{flex:none}
 #topbarResizer{flex:none;height:8px;margin-top:-4px;cursor:ns-resize;position:relative;z-index:6}
-#topbarResizer::before{content:'';position:absolute;left:18px;right:18px;top:3px;border-top:2px solid var(--accent);opacity:0;transition:opacity .15s}
+#topbarResizer::before{content:'';position:absolute;left:18px;right:18px;top:3px;border-top:1px solid var(--accent);opacity:.5;transition:opacity .15s}
 #topbarResizer:hover::before,#topbarResizer.drag::before{opacity:1}
 /* ---------- 1.1.9: Aufmerksamkeits-Badge am Neustart-Button ----------
    Solange ein Update bereitsteht und der Neustart aussteht, sitzt an
@@ -808,16 +811,89 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 .pf-frame-opt.sel{border-color:var(--accent);color:var(--accent)}
 .pf-banner-tile{width:64px;height:40px;border-radius:10px;border:2px solid var(--border);cursor:pointer;padding:0;background-size:cover;background-position:center}
 .pf-banner-tile.sel{border-color:var(--accent)}
+/* ---------- 1.7.0: CHATBEREICH KOMPLETT NEU (Biels ausdruecklicher
+   Wunsch – ersetzt das Zwei-Bereiche-Layout aus 1.1.7 vollstaendig):
+   Oben das KONTAKT-DECK (alle Gespraeche als Karten in EINER Reihe,
+   horizontal scrollbar), darunter die breite GESPRAECHS-BUEHNE mit
+   Kopf, Nachrichten und Eingabe. Die orange Auslauf-Leiste der alten
+   Kaesten (.cpanel::before) gibt es nicht mehr – klare, durchgehende
+   Rahmen in der Theme-Farbe statt Farbverlauf-Balken. Darunter
+   (Seite scrollt weiter): Notizen, Angepinntes, Partner-Status. */
+/* Rang-Abzeichen (Punkt 5): Admin in Gold mit Krone, Member dezent.
+   Der Rang kommt echt aus accounts.is_admin (s. accountRankKey). */
+.rank-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:2px 9px;white-space:nowrap;flex:none;vertical-align:middle;line-height:1.5}
+.rank-admin{background:linear-gradient(180deg,#ffe9a8,#f5b301);color:#4a3200;border:1px solid #c98f04;box-shadow:0 2px 8px rgba(245,179,1,.35)}
+.rank-member{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.chat-shell{display:flex;flex-direction:column;gap:16px;height:calc(100vh - 250px);min-height:600px}
+.chat-deck{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;flex:none;scrollbar-width:thin}
+.chat-deck::-webkit-scrollbar{height:8px}
+.chat-deck::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.chat-deck .chat-partner{flex:0 0 236px;width:236px;margin-bottom:0;flex-direction:column;align-items:stretch;gap:7px;padding:15px 16px;text-align:left}
+.chat-deck .chat-partner .dc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.chat-deck .chat-partner .dc-ava{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px;flex:none}
+.chat-deck .chat-partner .dc-name{display:flex;align-items:center;gap:8px;min-width:0}
+.chat-deck .chat-partner .dc-name .pname{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-deck .chat-partner .dc-row3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chat-deck .chat-partner .dc-row3 .pstat{margin-top:0}
+.chat-deck .chat-partner.sel{border:2px solid var(--accent);background:var(--surface2);padding:14px 15px}
+.chat-talk{flex:1;min-height:0;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden}
+.talk-head{display:flex;gap:13px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface2);flex:none;min-width:0}
+.talk-head .hname{font-weight:700;font-size:17.5px;display:flex;align-items:center;gap:9px;min-width:0}
+.talk-head .hstat{font-size:13px;color:var(--green);margin-top:2px}
+.talk-head img,.talk-head .avatar-fallback{width:52px;height:52px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface);font-weight:800;color:var(--accent);font-size:21px}
+.talk-head .pdot{border-color:var(--surface2)}
+.th-profile{display:flex;gap:13px;align-items:center;min-width:0;cursor:pointer;border-radius:14px;padding:2px 6px 2px 2px;margin:-2px 0}
+.th-profile:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.th-names{display:flex;flex-direction:column;min-width:0}
+.chat-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px;align-items:start}
+.extra-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:18px;padding:16px 18px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.extra-card h4{font-size:15px;font-weight:800;margin:0 0 6px}
+.extra-sub{font-size:12.5px;color:var(--muted);line-height:1.55;margin:0 0 10px}
+.notes-area{width:100%;resize:vertical;min-height:96px;line-height:1.55;font-size:14px}
+.extra-state{font-size:12px;color:var(--muted);margin-top:7px;min-height:15px}
+.extra-pin{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-bottom:8px;cursor:pointer;color:var(--text);font-size:13.5px;line-height:1.5}
+.extra-pin:hover{border-color:var(--accent)}
+.extra-pin .ep-meta{color:var(--muted);font-size:12px}
+body.glass-on .chat-talk,body.glass-on .extra-card{
+  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.09)}
+body.glass-on .talk-head{
+  background:linear-gradient(155deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 52%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.6.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.7.0</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.6.0 – Verbundene App (Windows)
+   BCF-Home 1.7.0 – Verbundene App (Windows)
+   1.7.0: (1) OBERER BALKEN: Uhrzeit/Datum oben entfernt (die Uhr
+   unten links in der Sidebar bleibt); das BCF-Logo steht jetzt
+   rechts direkt neben dem Wetter. (2) GMAIL-ASSISTENT: Alle
+   Erklaerungstexte neu – eins zu eins wie die echte Google Cloud
+   Console (Google Auth Plattform: Branding, Zielgruppe, Clients,
+   Datenzugriff; echte Menue- und Knopf-Namen DE + EN). (3) CHAT-
+   BEREICH KOMPLETT NEU (Biels ausdruecklicher Wunsch, ersetzt das
+   Zwei-Bereiche-Layout aus 1.1.7): Kontakt-Deck oben (Karten in
+   einer Reihe), darunter die breite Gespraechs-Buehne; die orange
+   Auslauf-Leiste der alten Kaesten (.cpanel::before) ist weg.
+   Alle Chat-Funktionen unveraendert (Server-Chats, Senden,
+   Lesebestaetigung, Tippen, Rechtsklick-Menues, Einstellungen im
+   Gespraech, Offline-Warteschlange). (4) PARTNER-PROFIL: Klick auf
+   Bild/Name im Gespraechs-Kopf → „Profilinfo" → Partner-Karte nur
+   zum Ansehen (Name, Server-Bild, Status – die Deko-Felder liegen
+   in den privaten Einstellungen des Partners und sind fuer andere
+   ehrlich NICHT lesbar). (5) RANG-ABZEICHEN in den Chats: Admin
+   (Gold mit Krone) / Member, echt aus accounts.is_admin abgeleitet
+   (Pull liefert es mit; Anzeige-Komponente rankBadgeHTML).
+   (6) UNTER DEM GESPRAECH: private Notizen pro Chat (nur eigenes
+   Konto; laufen ohne neue SQL im vorhandenen Settings-Sync-Blob
+   mit), angepinnte Nachrichten dieses Chats und eine Partner-
+   Status-Karte – alles mit vorhandenen Daten.
    1.6.0: ADMIN-RUNDNACHRICHTEN (Ergaenzung zum 1.4.0-Admin-Block).
    Der Admin schickt aus dem Admin-Fenster oder dem externen Panel
    eine Nachricht an ALLE Konten (auch an sich selbst; Server-
@@ -974,7 +1050,7 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2159,7 +2235,6 @@ function renderShell(){
         <div id="newsCarousel" class="hidden"><img id="ncImg" alt=""><div class="nt"><div class="nh" id="ncHead">News werden geladen …</div><div class="nm2" id="ncMeta"></div></div><button class="btn small ghost" id="ncRefresh" title="Aktualisieren">🔄</button></div>
         <div style="flex:1" id="topSpacer"></div>
         <img id="logoFixed" src="assets/logo.png" alt="BCF">
-        <div id="clockChip"><div class="t" id="mainClock">--:--:--</div><div class="d" id="mainDate"></div></div>
         <div id="weatherChip" title="Wetter aktualisieren"><span style="font-size:20px" id="wcIcon">🌦️</span><div><div class="wt" id="wcTemp">–° · Parsberg</div><div class="wd" id="wcDesc">Parsberg lädt …</div></div><span style="color:var(--muted);font-size:14px">🔄</span></div>
       </div>
       <div id="topbarResizer" title="Höhe der oberen Leiste ziehen"></div>
@@ -2170,7 +2245,9 @@ function renderShell(){
   <div id="ctxMenu" class="hidden"></div>`;
   renderNav();
   updateBellBadge();
-  const tick = ()=>{ nowClock($('#mainClock'), $('#mainDate')); nowClock($('#sideClockT'), $('#sideClockD')); };
+  // 1.7.0: Die Uhr oben im Balken ist entfernt – getickt wird nur
+  // noch die Uhr unten links in der Sidebar.
+  const tick = ()=>{ nowClock($('#sideClockT'), $('#sideClockD')); };
   tick(); clearInterval(window._bcfClock); window._bcfClock = setInterval(tick, 1000);
   document.querySelector('[data-nav="start"]').addEventListener('click', ()=>go('start'));
   // Sidebar-Breite: gespeichert, mit der Maus ziehbar (230–380 px)
@@ -2418,6 +2495,11 @@ function showCtx(x, y, kind, id, extra){
     items.push(['👤 Profil öffnen', ()=>openProfileCard()]);
     items.push(['🎨 Status ändern', ()=>{ const sb = $('#statusBtn'); if(sb) sb.click(); }]);
     items.push(['⚙️ Konto & Profil (Einstellungen)', ()=>go('settings-konto')]);
+  }
+  if(kind==='partner'){
+    // Kleines Menü am Kopf des offenen Gesprächs (1.7.0, Punkt 3):
+    // gleiches Muster wie „Profil öffnen" beim eigenen Profil.
+    items.push(['👤 Profilinfo', ()=>openPartnerCard(id)]);
   }
   if(kind==='msg'){
     // Rechtsklick auf EINE Nachricht (1.1.9). Ehrliche Grenze: Löschen/
@@ -2993,6 +3075,15 @@ async function gmailDisconnectFlow(addr){
       Google-Warnbildschirms und Stolperstellen-Hilfe.
    Festes Overlay im BCF-Design (kein Drag-Fenster). Der Fortschritt
    wird pro Konto gespeichert – jederzeit schließ- und fortsetzbar.
+   1.7.0: ALLE Erklaerungstexte neu geschrieben – eins zu eins wie
+   die echte Google Cloud Console heute (Google Auth Plattform mit
+   Branding / Zielgruppe (Audience) / Clients / Datenzugriff (Data
+   Access), echte Menue- und Knopf-Namen DE + EN in Klammern, jeder
+   Schritt mit „Fertig, wenn"-Zeile; Testnutzer besonders klar in
+   Schritt 2 Teil C, Desktop-statt-Web-Warnung in Schritt 3, ehr-
+   licher 7-Tage-Hinweis zum Test-Modus in Schritt 4). Aufbau,
+   Felder und Verdrahtung (wzDrop/wzClientId/wzTestAddr/wzConnect)
+   unveraendert.
    ===================================================================== */
 let wzCur = 1;
 let wzCfg = null; // { configured, clientId, hasSecret, source } aus dem Main-Prozess
@@ -3052,7 +3143,7 @@ function wzGo(n){
   wzRender();
 }
 function wzStepsHTML(st){
-  const names = ['1️⃣ Console', '2️⃣ Testnutzer', '3️⃣ Client-ID', '4️⃣ Verbinden'];
+  const names = ['1️⃣ Projekt & API', '2️⃣ Zustimmung & Testnutzer', '3️⃣ Client-ID', '4️⃣ Verbinden'];
   const doneFlags = [st.s1 || wzCur > 1, st.s2 || wzCur > 2, st.idSaved || (wzCfg && wzCfg.configured) || wzCur > 3, st.done];
   return `<div class="wz-steps">${names.map((nm, i)=>`<button class="wz-step ${wzCur === i + 1 ? 'cur' : (doneFlags[i] ? 'done' : '')}" data-wzgo="${i + 1}">${doneFlags[i] && wzCur !== i + 1 ? '✅ ' : ''}${nm}</button>`).join('')}</div>`;
 }
@@ -3089,46 +3180,109 @@ function wzRender(){
   wzWireStep();
 }
 function wzStep1HTML(){
-  return `<b style="font-size:16px">Schritt 1: Google Cloud Console vorbereiten</b>
-  <p style="font-size:14px;line-height:1.6;margin-top:6px">Google verlangt für den Mail-Zugriff eine eigene kleine Anmeldung (die „Client-ID"). Die erstellst du einmalig in der <b>Google Cloud Console</b>. Ehrlich gesagt: Die Klicks auf Googles Seite kannst nur <b>du als Kontoinhaber</b> machen – Google lässt niemanden sonst. Dieser Assistent sagt dir jeden Klick und übernimmt danach alles Weitere.</p>
+  return `<b style="font-size:16px">Schritt 1: Projekt anlegen und Gmail API einschalten</b>
+  <p style="font-size:14px;line-height:1.6;margin-top:6px">Google gibt deine Mails nur an eine kleine, eigene App frei – die richtest du hier einmalig ein. Die Klicks auf Googles Seite kannst nur <b>du als Kontoinhaber</b> machen, Google lässt niemanden sonst. Dieser Assistent sagt dir jeden Klick mit dem <b>echten Namen</b>, wie er bei Google steht (deutsch, englisch in Klammern – die Sprache hängt von deinem Google-Konto ab).</p>
   <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
     <button class="btn" onclick="window.open('https://console.cloud.google.com/','_blank')">🌐 Google Cloud Console öffnen</button>
     <button class="btn ghost" onclick="window.open('https://console.cloud.google.com/apis/library/gmail.googleapis.com','_blank')">📚 Direkt zur Gmail API</button>
   </div>
+  <hr class="sep">
+  <b>🗂️ Teil A: Projekt anlegen</b>
   <ol class="wz-klicks">
-    <li><b>Projekt anlegen/auswählen:</b> Oben in der Console das Projekt <b>BCF-Home</b> anlegen (oder auswählen, falls es schon da ist).</li>
-    <li><b>Gmail API aktivieren:</b> „APIs &amp; Dienste" → „Bibliothek" → <b>Gmail API</b> suchen → <b>Aktivieren</b> (oder den Knopf „Direkt zur Gmail API" oben nutzen).</li>
-    <li><b>OAuth-Zustimmungsbildschirm:</b> „APIs &amp; Dienste" → „OAuth-Zustimmungsbildschirm" → Benutzertyp <b>Extern</b> → Erstellen. App-Name z. B. „BCF-Home", deine E-Mail als Kontakt eintragen, dann „Speichern und weiter" (die Bereiche/Scopes kannst du überspringen).</li>
+    <li>Oben in der Console auf die <b>Projekt-Auswahl</b> klicken (neben „Google Cloud") → <b>„Neues Projekt"</b> (New Project).</li>
+    <li>Als Projektname <b>BCF-Home</b> eintragen → <b>„Erstellen"</b> (Create).</li>
+    <li>Kurz warten, dann oben über die Projekt-Auswahl (oder die Benachrichtigung „Projekt auswählen" / Select project) genau dieses Projekt öffnen.</li>
   </ol>
-  <div class="wz-hintbox">⚠️ <b>Wichtig:</b> Oben in der Console muss immer genau <b>dieses Projekt</b> ausgewählt sein – die Client-ID aus einem anderen Projekt funktioniert hier nicht.</div>`;
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Oben in der Console steht als aktives Projekt <b>BCF-Home</b>.</p>
+  <hr class="sep">
+  <b>📧 Teil B: Gmail API aktivieren (Pflicht!)</b>
+  <ol class="wz-klicks">
+    <li>Links oben das Menü <b>☰</b> öffnen → <b>„APIs und Dienste"</b> (APIs &amp; Services) → <b>„Bibliothek"</b> (Library). Oder den Knopf „Direkt zur Gmail API" oben nutzen.</li>
+    <li>In der Suche <b>Gmail API</b> eintippen → das Ergebnis <b>„Gmail API"</b> anklicken.</li>
+    <li>Den blauen Knopf <b>„Aktivieren"</b> (Enable) klicken.</li>
+  </ol>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Auf der Gmail-API-Seite steht, dass die API aktiviert ist (es gibt dann einen Knopf „Deaktivieren" / Disable).</p>
+  <div class="wz-hintbox">⚠️ <b>Ohne Teil B geht gar nichts</b> – das Verbinden in Schritt 4 endet sonst nur mit einem Fehler. Alles Weitere passiert in der <b>Google Auth Plattform</b>. Ihr linkes Menü heißt: <b>Übersicht</b> (Overview), <b>Branding</b>, <b>Zielgruppe</b> (Audience), <b>Clients</b>, <b>Datenzugriff</b> (Data Access). Weiter geht es in Schritt 2.</div>`;
 }
 function wzStep2HTML(st){
   const addr = st.addr || wzPrimaryAddr();
-  return `<b style="font-size:16px">Schritt 2: Deine Adresse als Testnutzer eintragen</b>
-  <p style="font-size:14px;line-height:1.6;margin-top:6px">Der Zustimmungsbildschirm läuft im <b>Test-Modus</b>. Google lässt dann <b>nur eingetragene Testnutzer</b> rein – ohne Eintrag endet die Anmeldung in Schritt 4 mit <b>„Zugriff blockiert"</b>. Trage darum jetzt deine Gmail-Adresse dort ein:</p>
+  return `<b style="font-size:16px">Schritt 2: Zustimmungsbildschirm, Testnutzer und Zugriff</b>
+  <p style="font-size:14px;line-height:1.6;margin-top:6px">Das läuft in der <b>Google Auth Plattform</b> – vier kurze Teile, genau in dieser Reihenfolge. Links in ihrem Menü klickst du dich durch: <b>Branding</b> → <b>Zielgruppe</b> (Audience) → <b>Datenzugriff</b> (Data Access).</p>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
+    <button class="btn ghost" onclick="window.open('https://console.cloud.google.com/auth/branding','_blank')">🎨 Branding öffnen</button>
+    <button class="btn ghost" onclick="window.open('https://console.cloud.google.com/auth/audience','_blank')">👥 Zielgruppe öffnen</button>
+    <button class="btn ghost" onclick="window.open('https://console.cloud.google.com/auth/data-access','_blank')">🔑 Datenzugriff öffnen</button>
+  </div>
+  <hr class="sep">
+  <b>🎨 Teil A: Branding</b>
   <ol class="wz-klicks">
-    <li>In der Console: „APIs &amp; Dienste" → <b>„OAuth-Zustimmungsbildschirm"</b> (Knopf unten öffnet die Seite direkt).</li>
-    <li>Runter zum Abschnitt <b>„Testnutzer"</b> → <b>„+ Benutzer hinzufügen"</b>.</li>
-    <li>Genau diese Adresse eintragen und speichern:</li>
+    <li>Links auf <b>„Branding"</b> → den Knopf <b>„Erste Schritte"</b> (Get Started) klicken.</li>
+    <li><b>App-Name:</b> <b>BCF-Home</b> eintragen.</li>
+    <li><b>Nutzer-Support-E-Mail:</b> deine Gmail-Adresse auswählen bzw. eintragen.</li>
+    <li><b>„Weiter"</b> (Next) klicken und die kurzen Folgeseiten mit „Weiter" durchklicken, bis das Branding gespeichert ist.</li>
+  </ol>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Unter „Branding" steht dein App-Name <b>BCF-Home</b>.</p>
+  <hr class="sep">
+  <b>👥 Teil B: Zielgruppe – Extern wählen</b>
+  <ol class="wz-klicks">
+    <li>Links auf <b>„Zielgruppe"</b> (Audience).</li>
+    <li>Als Nutzertyp <b>„Extern"</b> (External) wählen.</li>
+    <li>Als <b>Kontakt-E-Mail</b> deine Gmail-Adresse eintragen.</li>
+    <li><b>„Weiter"</b> (Continue) → <b>„Erstellen"</b> (Create).</li>
+  </ol>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Bei „Zielgruppe" der Status <b>„Testen"</b> (Testing) steht. Genau dieser Test-Modus ist der Grund für Teil C:</p>
+  <hr class="sep">
+  <b>🧪 Teil C: Testnutzer eintragen – hier NICHT weiterklicken, erst das hier machen</b>
+  <p style="font-size:14px;line-height:1.6;margin-top:6px">Im Test-Modus lässt Google <b>nur eingetragene Testnutzer</b> rein. Fehlt deine Adresse hier, endet das Verbinden in Schritt 4 mit <b>„Zugriff blockiert"</b>. Darum jetzt, in Ruhe:</p>
+  <ol class="wz-klicks">
+    <li>Bleib links bei <b>„Zielgruppe"</b> (Audience) – du bist schon auf der richtigen Seite.</li>
+    <li>Scrolle auf dieser Seite <b>ganz nach unten</b> zum Abschnitt <b>„Testnutzer"</b> (Test users).</li>
+    <li>Klicke auf <b>„Nutzer hinzufügen"</b> (Add users).</li>
+    <li>Trage <b>genau diese Adresse</b> ein (sie steht schon im Feld unten – sie muss Zeichen für Zeichen die sein, die du im Launcher verbinden willst):</li>
   </ol>
   <input class="inp" id="wzTestAddr" type="email" value="${esc(addr)}" placeholder="deine Gmail-Adresse">
-  <p style="font-size:12.5px;color:var(--muted);margin-top:6px">Die Adresse wird auch in Schritt 4 zum Verbinden verwendet. Änderst du sie hier, gilt sie dort automatisch.</p>
-  <div style="margin-top:10px"><button class="btn" onclick="window.open('https://console.cloud.google.com/apis/credentials/consent','_blank')">🌐 Zustimmungsbildschirm öffnen</button></div>
-  <div class="wz-hintbox">💡 <b>Merke:</b> Für jede weitere Adresse, die du später verbinden willst, muss dieselbe Adresse dort als Testnutzer stehen.</div>`;
+  <ol class="wz-klicks" start="5">
+    <li>Zum Schluss <b>„Speichern"</b> (Save) klicken.</li>
+  </ol>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Deine Adresse in der Liste der Testnutzer steht.</p>
+  <p style="font-size:12.5px;color:var(--muted);margin-top:6px">Die Adresse im Feld wird auch in Schritt 4 zum Verbinden verwendet. Änderst du sie hier, gilt sie dort automatisch.</p>
+  <hr class="sep">
+  <b>🔑 Teil D: Datenzugriff – Lese-Recht für Mails</b>
+  <ol class="wz-klicks">
+    <li>Links auf <b>„Datenzugriff"</b> (Data Access).</li>
+    <li><b>„Bereiche hinzufügen oder entfernen"</b> (Add or remove scopes) klicken.</li>
+    <li>In der Tabelle den Bereich <b>gmail.readonly</b> suchen (volle Zeile: <i>https://www.googleapis.com/auth/gmail.readonly</i>) und das <b>Häkchen</b> setzen. Das heißt nur: Die App darf Mails <b>lesen</b>, nichts senden oder löschen.</li>
+    <li><b>„Aktualisieren"</b> (Update) → danach <b>„Speichern"</b> (Save).</li>
+  </ol>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Unter „Datenzugriff" der Bereich <b>gmail.readonly</b> in der Liste steht.</p>
+  <div class="wz-hintbox">💡 <b>Merke:</b> Für jede weitere Adresse, die du später verbinden willst, muss dieselbe Adresse als Testnutzer eingetragen sein (Teil C) – sonst blockt Google sie.</div>`;
 }
 function wzStep3HTML(){
   const cfg = wzCfg || {};
   const statusLine = cfg.configured
     ? `<p class="wz-status">✅ <b>Client-ID ist hinterlegt</b> (${esc(cfg.clientId || '')})${cfg.hasSecret ? ' · Client-Secret hinterlegt' : ''}${cfg.source === 'assistent' ? ' · über diesen Assistenten gespeichert' : ''}. Du kannst sie hier jederzeit ersetzen.</p>`
     : `<p class="wz-status">ℹ️ Noch keine Client-ID hinterlegt.</p>`;
-  return `<b style="font-size:16px">Schritt 3: Client-ID erstellen und hierher bringen</b>
+  return `<b style="font-size:16px">Schritt 3: Client-ID erstellen (Desktop) und hierher bringen</b>
   ${statusLine}
+  <hr class="sep">
+  <b>🖥️ Teil A: Client erstellen</b>
   <ol class="wz-klicks">
-    <li>In der Console: „APIs &amp; Dienste" → <b>„Anmeldedaten"</b> → oben <b>„+ Anmeldedaten erstellen"</b> → <b>„OAuth-Client-ID"</b> (Knopf unten öffnet die Seite direkt).</li>
-    <li>Anwendungstyp: <b>Desktop-App</b> wählen, Name z. B. „BCF-Home" → <b>Erstellen</b>.</li>
-    <li>Google zeigt dir jetzt deine Client-ID und bietet <b>„JSON herunterladen"</b> an – lade die Datei herunter und bringe sie hierher:</li>
+    <li>In der Google Auth Plattform links auf <b>„Clients"</b> (Knopf unten öffnet die Seite direkt).</li>
+    <li><b>„Client erstellen"</b> (Create client) klicken.</li>
+    <li><b>Anwendungstyp:</b> <b>„Desktopanwendung"</b> (Desktop app) auswählen.</li>
+    <li><b>Name:</b> <b>BCF-Home</b> eintragen.</li>
+    <li><b>„Erstellen"</b> (Create) klicken.</li>
   </ol>
-  <div style="margin-top:8px"><button class="btn ghost" onclick="window.open('https://console.cloud.google.com/apis/credentials','_blank')">🌐 Anmeldedaten-Seite öffnen</button></div>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Dein Client in der Clients-Liste steht und als Typ <b>Desktop</b> angezeigt wird.</p>
+  <div style="margin-top:8px"><button class="btn ghost" onclick="window.open('https://console.cloud.google.com/auth/clients','_blank')">🌐 Clients-Seite öffnen</button></div>
+  <hr class="sep">
+  <b>📥 Teil B: JSON herunterladen und hier einfüttern</b>
+  <ol class="wz-klicks">
+    <li>In der Clients-Liste deinen <b>Desktop-Client</b> anklicken.</li>
+    <li>Den Knopf <b>„JSON herunterladen"</b> (Download JSON) klicken – die Datei landet in deinem Downloads-Ordner.</li>
+    <li>Die Datei hier unten in das Feld <b>ziehen</b> oder <b>anklicken und auswählen</b>. Du musst die Datei <b>nicht öffnen und nichts abtippen</b> – die App liest sie selbst.</li>
+  </ol>
+  <div class="wz-hintbox">⚠️ <b>Wichtig:</b> Es muss die JSON vom <b>Desktop-Client</b> sein. Eine JSON von <b>„Webanwendung"</b> (Web application) funktioniert <b>nicht</b> – wenn du aus Versehen einen Web-Client erstellt hast, lege unter „Clients" einfach zusätzlich einen als <b>Desktopanwendung</b> an und nimm dessen JSON.</div>
   <div class="wz-drop" id="wzDrop">📥 <b>JSON-Datei hierher ziehen</b> oder klicken, um sie auszuwählen<br><span style="color:var(--muted);font-size:12.5px">Die App liest Client-ID (und falls enthalten das Client-Secret) selbst aus und speichert sie verschlüsselt.</span></div>
   <input type="file" id="wzJsonFile" accept=".json,application/json" class="hidden">
   <p style="text-align:center;color:var(--muted);font-size:12.5px;margin:12px 0 4px">— oder manuell einfügen —</p>
@@ -3148,14 +3302,26 @@ function wzStep4HTML(st){
   ${st.done || connectedHere ? `<div class="wz-hintbox" style="border-left-color:var(--green)">✅ <b>Verbunden als ${esc(addr || '')}!</b> Diese Adresse ist mit Gmail verbunden – ab jetzt lädt der Launcher deine Mails echt von Google. Du kannst den Assistenten schließen.</div>` : ''}
   <label class="lbl" style="margin-top:10px">📧 Welche Gmail-Adresse verbinden?</label>
   <input class="inp" id="wzAddr" type="email" value="${esc(addr)}" placeholder="deine Gmail-Adresse">
-  <div class="wz-hintbox">⚠️ <b>Google zeigt gleich einen Warnbildschirm:</b> „App nicht verifiziert" – das ist bei einer privaten App wie dieser <b>normal</b>. Klicke auf <b>„Erweitert"</b> und dann auf <b>„Zu BCF-Home fortfahren"</b>. Nur dann geht es weiter – nicht erschrecken, das ist kein Fehler.</div>
+  <hr class="sep">
+  <b>🔗 So läuft die Anmeldung bei Google:</b>
+  <ol class="wz-klicks">
+    <li>Unten auf <b>„Jetzt verbinden"</b> klicken – dein Browser öffnet die Google-Anmeldung.</li>
+    <li>Melde dich mit <b>genau der Adresse oben</b> an (sie muss als Testnutzer eingetragen sein, Schritt 2, Teil C).</li>
+    <li>Es kommt ein <b>Warnbildschirm</b>: „Google hat diese App nicht überprüft" (Google hasn't verified this app). Das ist bei deiner eigenen, privaten App <b>normal und kein Fehler</b>.</li>
+    <li>Klicke auf dem Warnbildschirm unten auf <b>„Erweitert"</b> (Advanced).</li>
+    <li>Danach erscheint ein Link wie <b>„Zu BCF-Home fortfahren"</b> (Trotzdem fortfahren / Go to BCF-Home) – <b>den anklicken</b>. Nur dann geht es weiter, nicht erschrecken.</li>
+    <li>Den Zugriff <b>erlauben</b> („Weiter" / „Zulassen") – der Browser sagt danach, dass du das Fenster schließen kannst.</li>
+  </ol>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Hier im Assistenten (und bei der Adresse in den Einstellungen) <b>„Verbunden"</b> steht und deine Mails im Mail-Bereich laden.</p>
   <div style="margin-top:12px"><button class="btn" id="wzConnect">🔗 Jetzt verbinden</button></div>
   <div class="wz-status" id="wzResult"></div>
+  <div class="wz-hintbox">⏰ <b>Ehrlich:</b> Deine App läuft im <b>Test-Modus</b> (Schritt 2). Darum lässt Google die Verbindung nach etwa <b>7 Tagen</b> ablaufen. Dann steht bei der Adresse wieder „verbinden" – einfach erneut auf <b>„Mit Google verbinden"</b> klicken, das war es. Deine Mails gehen dadurch <b>nicht</b> verloren.</div>
   <div class="wz-hintbox">🛠️ <b>Häufige Stolperstellen:</b><br>
-  • <b>„Zugriff blockiert":</b> Die Adresse fehlt als Testnutzer → zurück zu Schritt 2 und dort eintragen.<br>
+  • <b>„Zugriff blockiert":</b> Die Adresse fehlt als Testnutzer → zurück zu Schritt 2, Teil C, und dort eintragen.<br>
   • <b>Falsches Google-Konto:</b> Verbunden wird nur, wenn das im Browser angemeldete Google-Konto zur Adresse oben passt – sonst dort mit dem richtigen Konto anmelden und erneut verbinden (die App meldet ehrlich, welches Konto es war).<br>
-  • <b>Fehler „accessNotConfigured" / „SERVICE_DISABLED":</b> Die Gmail API ist im Projekt nicht aktiviert → Schritt 1, Punkt 2.<br>
-  • <b>Client-ID aus dem falschen Projekt:</b> In der Console muss oben das Projekt stehen, in dem Gmail API + Zustimmungsbildschirm angelegt wurden (Schritt 1).<br>
+  • <b>Fehler „accessNotConfigured" / „SERVICE_DISABLED":</b> Die Gmail API ist im Projekt nicht aktiviert → Schritt 1, Teil B.<br>
+  • <b>Client-ID aus dem falschen Projekt:</b> In der Console muss oben das Projekt „BCF-Home" stehen, in dem Gmail API, Branding und Zielgruppe angelegt wurden (Schritte 1 und 2).<br>
+  • <b>JSON von „Webanwendung" statt „Desktopanwendung":</b> Funktioniert nicht → Schritt 3, Teil A, Client als Desktopanwendung anlegen.<br>
   • <b>Zeitüberschreitung (5 Minuten):</b> Der Browser-Schritt hat zu lange gedauert – einfach erneut verbinden.</div>`;
 }
 function wzWireStep(){
@@ -3455,6 +3621,48 @@ function pfSave(){
   renderShell();
   pfDraft = Object.assign({ displayName: displayName(currentUser) }, profileFx());
   renderProfileCard();
+}
+/* =====================================================================
+   PARTNER-PROFIL-KARTE (ab 1.7.0, Punkt 3) – nur im Chatbereich:
+   Klick auf Bild/Name im Kopf des offenen Gesprächs → „Profilinfo"
+   → diese Karte. Gleiches Karten-Design wie die eigene Profil-
+   Karte (Banner, Avatar, Name, Pills, Status), aber NUR ANSEHEN:
+   keine Eingabefelder, keine Aendern-Knoepfe.
+   EHRLICHE DATENLAGE (im Code geprueft): Fuer andere Konten sind
+   serverseitig nur Name (accounts.display_name), das Server-
+   Profilbild (accounts.avatar_path → srvAvatars) und die
+   Anwesenheit (presence: Status + zuletzt online) fuer alle
+   lesbar. Die Profil-Deko aus 1.3.0 (Namensfarbe, Glow, Rahmen,
+   Banner, Status-Text, Bio) liegt in den PRIVATEN Einstellungen
+   (account_settings, RLS: nur eigenes Konto + Admin) und wird vom
+   Launcher fuer andere NICHT gelesen – die Karte zeigt darum
+   genau die echten, geteilten Felder und sagt die Grenze offen.
+   Der Banner-Bereich ist reines Karten-Design (App-Standard-
+   Verlauf), keine Partner-Daten.
+   ===================================================================== */
+function openPartnerCard(id){
+  if(!id) return;
+  if(id === currentUser){ openProfileCard(); return; }
+  closeProfileCard();
+  const acct = ACCOUNTS.find(a=>a.id===id) || { username: id };
+  const wrap = document.createElement('div');
+  wrap.id = 'profileCard';
+  wrap.innerHTML = `<div class="card" style="padding:0;overflow:hidden;position:relative">
+    <div class="pf-banner" id="ptnBanner"></div>
+    <span class="pf-ava">${avatarHTML(id, 76)}</span>
+    <button class="btn ghost small" id="ptnClose" style="position:absolute;top:10px;right:10px;z-index:3">✕</button>
+    <div style="padding:4px 18px 18px">
+      <div style="font-size:21px;font-weight:800;line-height:1.25">${esc(displayName(id))}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:7px 0;align-items:center">${rankBadgeHTML(id)}<span class="pill grau">@${esc(acct.username)}</span><span class="pill grau">BCF</span></div>
+      <div style="font-size:13px">${statusLineHTML(id)}${typingActive(id) ? ' · <span style="color:var(--green)">✍️ schreibt gerade …</span>' : ''}</div>
+      <hr class="sep">
+      <div class="wz-hintbox" style="margin-top:0">👀 <b>Nur ansehen</b> – das ist das Profil von ${esc(displayName(id))}, ändern kannst du hier nichts.<br>ℹ️ <b>Ehrlich:</b> Gezeigt wird, was der Launcher wirklich mit allen teilt: <b>Name, Profilbild und Status</b>. Die Profil-Deko (Namensfarbe, Glow, Rahmen, Banner, Bio) liegt in den privaten Einstellungen des Partners und ist für andere nicht lesbar – dafür fehlt auf dem Server ein Feld.</div>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const bn = wrap.querySelector('#ptnBanner');
+  if(bn) bn.style.background = pfBannerCss(JSON.parse(JSON.stringify(PROFILE_FX_DEFAULTS)));
+  wrap.querySelector('#ptnClose').addEventListener('click', closeProfileCard);
 }
 /* Zustands-Karte über der Mail-Liste: ehrlich zeigen, ob Gmail
    eingerichtet/verbunden ist – plus Zeitraum-Auswahl, Fortschritt
@@ -3839,7 +4047,7 @@ function chatTalkHTML(pid){
   const all = (uget('chats', {})[pid]) || [];
   const vis = visibleChatMsgs(pid, all);
   if(!all.length) return '<div class="chat-empty"><div class="ce-ic">💬</div>Noch keine Nachrichten<br><span style="font-size:13.5px">Schreib unten die erste Nachricht an ' + esc(displayName(pid)) + '!</span></div>';
-  if(!vis.length) return '<div class="chat-empty"><div class="ce-ic">🙈</div>Alle Nachrichten sind für dich ausgeblendet<br><span style="font-size:13.5px">Per Rechtsklick auf den Chat in der Liste kannst du sie wieder einblenden.</span></div>';
+  if(!vis.length) return '<div class="chat-empty"><div class="ce-ic">🙈</div>Alle Nachrichten sind für dich ausgeblendet<br><span style="font-size:13.5px">Per Rechtsklick auf die Chat-Karte oben im Deck kannst du sie wieder einblenden.</span></div>';
   return chatMsgsHTML(all, pid);
 }
 /* =====================================================================
@@ -3864,6 +4072,24 @@ function cleanupLegacyChatLayout(){
   if(sv && sv.chatLayout){ delete sv.chatLayout; uset('settings', sv); cleaned = true; }
   if(cleaned) DLOG('Alte Chat-Fenster-Anordnung aus 1.1.5 entfernt – feste Struktur ab 1.1.7');
 }
+/* =====================================================================
+   CHAT-AUFBAU (ab 1.7.0) – KOMPLETT NEU, ersetzt das Zwei-Bereiche-
+   Layout aus 1.1.7 (Liste links, Gespraech rechts) vollstaendig:
+   Biel hat es ausdruecklich verworfen (u. a. die orange Auslauf-
+   Leiste oben an den Kaesten). Neuer Aufbau, eigene Erfindung:
+   - KONTAKT-DECK oben: alle Gespraeche als Karten in EINER Reihe
+     (horizontal scrollbar), gewaehlte Karte mit klarem Akzent-
+     Rahmen – kein Verlauf-Balken, keine ::before-Leiste.
+   - GESPRAECHS-BUEHNE darunter: eine breite Flaeche mit Kopf
+     (Bild/Name klickbar → „Profilinfo" → Partner-Karte, Punkt 3),
+     Rang-Abzeichen neben den Namen (Punkt 5), Einstellungs-
+     Schublade, Nachrichten und Eingabe wie gehabt.
+   - DARUNTER (Seite scrollt): private Notizen pro Chat, ange-
+     pinnte Nachrichten, Partner-Status-Karte (Punkt 6).
+   Alle Funktionen unveraendert: Server-Chats, Senden/Empfangen,
+   Lesebestaetigung, Tippen, Rechtsklick-Menues (Chats + Nach-
+   richten), Einstellungen im Gespraech, Offline-Warteschlange.
+   ===================================================================== */
 function renderChats(c){
   cleanupLegacyChatLayout();
   const s = uget('settings', {});
@@ -3880,16 +4106,30 @@ function renderChats(c){
     ? [suggOnly.length? suggOnly.length+' Verbesserungsvorschlag/Vorschläge' : '', suppOnly.length? suppOnly.length+' Support-Anfrage(n)' : ''].filter(Boolean).join(' · ') + ' eingegangen'
     : 'Noch keine Vorschläge';
   const adminCard = isAdmin? `<button class="chat-partner ${panel?'sel':''}" data-partner="admin">
-      <span class="avatar-fallback" style="width:56px;height:56px;font-size:24px">🛡️</span><span style="flex:1;min-width:0"><span class="prow1"><span class="pname">Administrator Panel</span>${sugg.length? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${sugg.length}</span>`:''}</span>
+      <span class="dc-top"><span class="dc-ava">🛡️</span>${sugg.length? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${sugg.length}</span>`:''}</span>
+      <span class="dc-name"><span class="pname">Administrator Panel</span></span>
       <span class="pprev">${adminPrev}</span>
-      <span class="pstat" style="color:var(--muted)">💡 Vorschläge · 🆘 Support · 🐞 Fehler-Logs</span></span>
+      <span class="pstat" style="color:var(--muted)">💡 Vorschläge · 🆘 Support · 🐞 Fehler-Logs</span>
     </button>` : '';
+  const deckCards = partners.slice().sort((a,b)=>{ const pt = chatPinnedList(); const pa = pt.indexOf(a.id), pb = pt.indexOf(b.id); if(pa>=0 && pb>=0) return pa-pb; if(pa>=0) return -1; if(pb>=0) return 1; return 0; }).map(p=>{
+    const msgs = chats[p.id]||[];
+    const unread = chatUnreadFor(p.id, msgs);
+    const visMsgs = visibleChatMsgs(p.id, msgs);
+    const last = visMsgs[visMsgs.length-1];
+    const isPinnedTop = chatPinnedList().includes(p.id);
+    return `<button class="chat-partner ${chatPartner===p.id?'sel':''}" data-partner="${p.id}">
+      <span class="dc-top"><span class="pavatar">${avatarHTML(p.id,56)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span>${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread} neu</span>`:''}</span>
+      <span class="dc-name"><span class="pname">${esc(displayName(p.id))}</span>${rankBadgeHTML(p.id)}${isPinnedTop? '<span class="pin-top" title="Oben angeheftet">📌</span>' : ''}</span>
+      <span class="pprev">${typingActive(p.id)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : (last? (last.text? (last.from===currentUser? 'Du: ':'') + esc(last.text) : '🎙️ Sprachnachricht') : 'Noch keine Nachrichten')}</span>
+      <span class="dc-row3"><span class="pstat">${statusLineHTML(p.id)}</span>${last&&last.time? `<span class="ptime">${esc(last.time)}</span>`:''}</span>
+    </button>`;
+  }).join('');
   const fontFam = (FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1];
-  let talkHead = '', talkBody = '', talkFoot = '', drawerHTML = '';
+  let talkHead = '', talkBody = '', talkFoot = '', drawerHTML = '', extrasHTML = '';
   const settingsToggleBtn = `<button class="btn small ghost" id="chatSettingsToggle" style="margin-left:10px;flex:none">${chatSettingsOpen? '⚙️ Einstellungen schließen' : '⚙️ Einstellungen'}</button>`;
   if(panel){
     const items = sugg.slice().reverse();
-    talkHead = `<div class="cpanel-head chat-head"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px">🛡️</span><div style="min-width:0"><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</div></div><span class="chat-pill" style="margin-left:auto">🛡️ Nur Admin</span>${settingsToggleBtn}</div>`;
+    talkHead = `<div class="talk-head"><span class="pavatar"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface);font-size:24px">🛡️</span></span><div style="min-width:0"><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</div></div><span class="chat-pill" style="margin-left:auto">🛡️ Nur Admin</span>${settingsToggleBtn}</div>`;
     talkBody = `<div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${fontFam}">
         ${items.length? items.map(sg=>{
           const isSupp = sg.kind==='support';
@@ -3905,7 +4145,7 @@ function renderChats(c){
       </div>
       <button class="btn small ghost" id="infoAdminOpen" style="width:100%;margin-top:10px">🛡️ Admin-Fenster öffnen</button>`;
   } else {
-    talkHead = `<div class="cpanel-head chat-head"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><div class="hname">${esc(displayName(chatPartner))}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div><span class="chat-pill" style="margin-left:auto">🔒 Nur für BCF</span>${settingsToggleBtn}</div>`;
+    talkHead = `<div class="talk-head"><span class="th-profile" id="chatHeadProfile" title="Profilinfo von ${esc(displayName(chatPartner))} ansehen"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><span class="th-names"><span class="hname">${esc(displayName(chatPartner))} ${rankBadgeHTML(chatPartner)}</span><span class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</span></span></span><span class="chat-pill" style="margin-left:auto">🔒 Nur für BCF</span>${settingsToggleBtn}</div>`;
     talkBody = `<div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${fontFam}">
         ${chatTalkHTML(chatPartner)}
       </div>`;
@@ -3918,7 +4158,7 @@ function renderChats(c){
     const mutedMap = uget('muted', {});
     drawerHTML = `
       <div class="chat-settings-grid">
-        <div class="cinfo-row"><span class="cinfo-ic">🟢</span><span><b>${esc(displayName(chatPartner))}</b><br><span style="color:var(--muted)">${statusLineHTML(chatPartner)}</span>${typingActive(chatPartner)? '<br><span style="color:var(--green)">✍️ schreibt gerade …</span>' : ''}</span></div>
+        <div class="cinfo-row"><span class="cinfo-ic">🟢</span><span><b>${esc(displayName(chatPartner))}</b> ${rankBadgeHTML(chatPartner)}<br><span style="color:var(--muted)">${statusLineHTML(chatPartner)}</span>${typingActive(chatPartner)? '<br><span style="color:var(--green)">✍️ schreibt gerade …</span>' : ''}</span></div>
         <div class="cinfo-row"><span class="cinfo-ic">💬</span><span><b>${pMsgs.length} Nachrichten</b><br><span style="color:var(--muted)">${pUnread? pUnread + ' ungelesen' : 'Alles gelesen'}</span></span></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="infoMuteBtn" style="flex:1">${mutedMap['chat_'+chatPartner]? '🔔 Stummschaltung aufheben' : '🔕 Stummschalten'}</button><button class="btn small ghost" id="infoRemindBtn" style="flex:1">⏰ Erinnerung</button></div>
@@ -3933,37 +4173,43 @@ function renderChats(c){
         <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Konten.</span></span></div>
         <div class="cinfo-row"><span class="cinfo-ic">🎨</span><span><b>Chat-Design</b><br><span style="color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</span></span></div>
       </div>`;
+    // Unter dem Gespraech (1.7.0, Punkt 6): private Notizen,
+    // Angepinntes und Partner-Status – alles mit vorhandenen Daten.
+    const myNotes = (uget('chatNotes', {}))[chatPartner] || '';
+    const pinKeys = chatPinsFor(chatPartner);
+    const pinMsgs = pMsgs.filter(mm=>pinKeys.includes(msgKey(mm)));
+    extrasHTML = `<div class="chat-extras">
+      <div class="extra-card">
+        <h4>📝 Private Notizen</h4>
+        <p class="extra-sub">Nur für dich – ${esc(displayName(chatPartner))} sieht diese Notizen nicht. Sie werden in deinen Einstellungen gespeichert und auf deine Geräte synchronisiert.</p>
+        <textarea class="inp notes-area" id="chatNotes" rows="5" placeholder="Notizen zu diesem Chat …">${esc(myNotes)}</textarea>
+        <div class="extra-state" id="chatNotesState"></div>
+      </div>
+      <div class="extra-card">
+        <h4>📌 Angepinnte Nachrichten</h4>
+        ${pinMsgs.length? pinMsgs.map(mm=>`<button class="extra-pin" data-pinkey="${esc(msgKey(mm))}"><span class="ep-meta">${esc(mm.time||'')} · ${esc(displayName(mm.from))}</span><br>${esc(String(mm.text || '🎙️ Sprachnachricht').replace(/\s+/g, ' ').slice(0, 140))}</button>`).join('') : '<p class="extra-sub">Noch nichts angepinnt. Per Rechtsklick auf eine Nachricht kannst du sie anpinnen – sie taucht dann hier auf.</p>'}
+      </div>
+      <div class="extra-card">
+        <h4>🟢 Partner-Status</h4>
+        <div style="display:flex;gap:12px;align-items:center"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><b>${esc(displayName(chatPartner))}</b> ${rankBadgeHTML(chatPartner)}<br><span style="font-size:13px">${statusLineHTML(chatPartner)}</span></div></div>
+        <p class="extra-sub" style="margin-top:10px;margin-bottom:0">💬 ${pMsgs.length} Nachrichten in diesem Chat · ${pUnread? pUnread + ' ungelesen' : 'alles gelesen'}${typingActive(chatPartner)? '<br><span style="color:var(--green)">✍️ schreibt gerade …</span>' : ''}</p>
+      </div>
+    </div>`;
   }
   c.innerHTML = `
   <h2 class="vt">💬 Chats</h2>
   <p class="vsub">${chatModeLine()}</p>
   <div style="margin:-6px 0 20px"><button class="btn small ghost" id="chatsRefresh">🔄 Chats aktualisieren</button></div>
-  <div class="chat-stage" id="chatStage">
-    <section class="cpanel" data-cpanel="list" id="cpList">
-      <div class="cpanel-head"><span class="cpanel-title">👨‍👦‍👦 Deine Leute</span><span class="chat-pill" style="margin-left:auto">${partners.length + (isAdmin?1:0)} Chats</span></div>
-      <div class="cpanel-body">
-      ${adminCard}
-      ${partners.slice().sort((a,b)=>{ const pt = chatPinnedList(); const pa = pt.indexOf(a.id), pb = pt.indexOf(b.id); if(pa>=0 && pb>=0) return pa-pb; if(pa>=0) return -1; if(pb>=0) return 1; return 0; }).map(p=>{
-        const msgs = chats[p.id]||[];
-        const unread = chatUnreadFor(p.id, msgs);
-        const visMsgs = visibleChatMsgs(p.id, msgs);
-        const last = visMsgs[visMsgs.length-1];
-        const isPinnedTop = chatPinnedList().includes(p.id);
-        return `<button class="chat-partner ${chatPartner===p.id?'sel':''}" data-partner="${p.id}">
-          <span class="pavatar">${avatarHTML(p.id,56)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="flex:1;min-width:0"><span class="prow1"><span class="pname">${esc(displayName(p.id))}</span>${isPinnedTop? '<span class="pin-top" title="Oben angeheftet">📌</span>' : ''}${last&&last.time? `<span class="ptime">${esc(last.time)}</span>`:''}</span>
-          <span class="pprev">${typingActive(p.id)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : (last? (last.text? (last.from===currentUser? 'Du: ':'') + esc(last.text) : '🎙️ Sprachnachricht') : 'Noch keine Nachrichten')}</span>
-          <span class="prow3"><span class="pstat">${statusLineHTML(p.id)}</span>${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread} neu</span>`:''}</span></span>
-        </button>`;
-      }).join('')}
-      </div>
-    </section>
-    <section class="cpanel" data-cpanel="talk" id="cpTalk">
+  <div class="chat-shell" id="chatStage">
+    <div class="chat-deck" id="chatDeck">${adminCard}${deckCards}</div>
+    <section class="chat-talk" id="cpTalk">
       ${talkHead}
       <div class="chat-settings-drawer" id="chatSettingsDrawer"${chatSettingsOpen? '' : ' hidden'}>${drawerHTML}</div>
       ${talkBody}
       ${talkFoot}
     </section>
-  </div>`;
+  </div>
+  ${extrasHTML}`;
   if(!panel){
     const msgs = uget('chats', {})[chatPartner]||[];
     const incomingCnt = msgs.filter(m=>m.from!==currentUser).length;
@@ -3984,6 +4230,10 @@ function renderChats(c){
     b.addEventListener('click', ()=>{ chatPartner = b.dataset.partner; const fu = chatForceUnread(); if(fu[chatPartner] != null){ delete fu[chatPartner]; uset('chatForceUnread', fu); } renderChats(c); });
     if(b.dataset.partner!=='admin') b.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'chat', b.dataset.partner); });
   });
+  // Partner-Profil (1.7.0, Punkt 3): Klick auf Bild/Name im Kopf
+  // des offenen Gespraechs → kleines Menue mit „Profilinfo".
+  const hpBtn = c.querySelector('#chatHeadProfile');
+  if(hpBtn) hpBtn.addEventListener('click', (e)=>{ e.stopPropagation(); showCtx(e.clientX, e.clientY, 'partner', chatPartner); });
   const qcBtn = c.querySelector('#quoteCancel'); if(qcBtn) qcBtn.addEventListener('click', ()=>{ chatQuote = null; renderChats(c); });
   c.querySelectorAll('#chatMsgs .bubble[data-mkey]').forEach(bEl=>{
     bEl.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'msg', chatPartner, bEl.dataset.mkey); });
@@ -4005,6 +4255,21 @@ function renderChats(c){
   const irBtn = c.querySelector('#infoRemindBtn'); if(irBtn) irBtn.addEventListener('click', ()=>{
     const ns = uget('notifs', []); ns.unshift({id:'rem_'+Date.now(), icon:'⏰', title:'Erinnerung', text:displayName(chatPartner)+' eine Nachricht schicken', time:'Jetzt', view:'chats', read:false, prio:false}); uset('notifs', ns); updateBellBadge(); toast('⏰ Erinnerung gesetzt');
   });
+  // Notizen (1.7.0, Punkt 6): bei jeder Eingabe sofort pro Konto
+  // speichern und in den Settings-Sync geben (kein Extra-Knopf).
+  const ntArea = c.querySelector('#chatNotes');
+  if(ntArea) ntArea.addEventListener('input', ()=>{
+    const all = uget('chatNotes', {}); all[chatPartner] = ntArea.value; uset('chatNotes', all);
+    scheduleSyncPush();
+    const stEl = c.querySelector('#chatNotesState');
+    if(stEl) stEl.textContent = '💾 Gespeichert · ' + new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+  });
+  // Angepinnte Nachrichten unten: Klick scrollt zur Blase im Verlauf.
+  c.querySelectorAll('[data-pinkey]').forEach(b=>b.addEventListener('click', ()=>{
+    const el = document.querySelector('.bubble[data-mkey="' + b.dataset.pinkey + '"]');
+    if(el){ el.scrollIntoView({block:'center', behavior:'smooth'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1700); }
+    else toast('🙈 Diese Nachricht ist für dich ausgeblendet');
+  }));
   if(!panel){
     const send = ()=>{
       const inp = $('#chatInp'); const text = inp.value.trim(); if(!text) return;
@@ -4699,7 +4964,7 @@ function themeTile(t, s){
    Server (dort gehasht). Lokal bleibt alles als Cache/Fallback erhalten:
    Server ist die Wahrheit, ohne Verbindung läuft der lokale Stand weiter.
    ===================================================================== */
-const BE = { mode:'local', online:false, account:null, presence:{}, chatIds:{}, suggestions:[], devices:[], security:null, myStatus:'online' };
+const BE = { mode:'local', online:false, account:null, presence:{}, chatIds:{}, suggestions:[], devices:[], security:null, myStatus:'online', ranks:null };
 function BAPI(){ return (window.bcfAPI && window.bcfAPI.backend) ? window.bcfAPI.backend : null; }
 /* Diagnose-Log (seit 1.1.1): kurze Schritt-Meldungen an den Main-Prozess,
    der sie nach %TEMP%\BCF-Home-Log.txt schreibt. NUR Schritte melden –
@@ -4840,6 +5105,7 @@ function applySettingsBlob(row){
   if(blob.muted) uset('muted', blob.muted);
   if(blob.ownPoints) uset('ownPoints', blob.ownPoints);
   if(blob.connected) uset('connected', blob.connected);
+  if(blob.chatNotes) uset('chatNotes', blob.chatNotes); // 1.7.0: private Chat-Notizen im selben Sync-Blob (keine neue SQL)
   if(blob.mailAddresses){ uset('mailAddresses', blob.mailAddresses); syncMailFlags(); } // 1.1.7: Flags sofort an die eine Gmail-Quelle angleichen
   if(blob.activeMail !== undefined) uset('activeMail', blob.activeMail);
   if(blob.displayName !== undefined){
@@ -4859,6 +5125,7 @@ function scheduleSyncPush(immediate){
       muted: uget('muted', {}),
       ownPoints: uget('ownPoints', []),
       connected: uget('connected', {}),
+      chatNotes: uget('chatNotes', {}),
       mailAddresses: mailAddresses(),
       activeMail: uget('activeMail', ''),
       displayName: acctCfg(currentUser).displayName || ''
@@ -4873,6 +5140,9 @@ function backendSyncProfile(){ scheduleSyncPush(true); }
 
 /* ---------- Chats: Server-Abgleich, Senden, Warteschlange ---------- */
 function applyChatPull(r){
+  // Rang-Abzeichen (ab 1.7.0): accounts.is_admin kommt mit jedem
+  // Pull mit (voll + leicht) – hier zentral uebernehmen.
+  if(r && r.accounts) applyAccountRanks(r.accounts);
   // Hauptprojekte + App-Infos (ab 1.4.0): kommen mit jedem Pull mit.
   if(Array.isArray(r.mainProjects)){
     if(applyMainProjects(r.mainProjects) && (currentView === 'projekte' || currentView === 'start')) go(currentView);
@@ -4999,7 +5269,9 @@ async function backendPollLight(){
     updateStatusUI(); updateConnChip();
     if(currentView === 'chats'){
       const inp = $('#chatInp');
-      const busy = inp && (document.activeElement === inp || inp.value.trim().length > 0);
+      const nInp = $('#chatNotes');
+      const busy = (inp && (document.activeElement === inp || inp.value.trim().length > 0))
+        || (nInp && document.activeElement === nInp);
       if(!busy) renderChats($('#content'));
       else updateChatPresenceDom();
     } else if(currentView === 'start'){
@@ -5078,6 +5350,35 @@ function typingActive(id){
   const p = BE.presence[id];
   if(!p || !p.typing_at) return false;
   return p.typing_to === currentUser && (Date.now() - new Date(p.typing_at).getTime() < 7000);
+}
+/* ---------- Rang-Abzeichen (ab 1.7.0, Punkt 5) ----------
+   Der Rang wird ECHT aus den Server-Daten abgeleitet: Der Pull
+   liefert fuer jedes Konto accounts.is_admin mit (listAccounts);
+   applyChatPull/applyPullData uebernehmen die Werte nach BE.ranks
+   (+ lokaler Cache srvRanks fuer den Start/offline). Noch keine
+   Server-Daten da → Fallback auf die bisherige App-Regel (Konto
+   'b' ist der Admin, wie in isAdminUser). Wiederverwendbare
+   Komponente: RANK_DEFS ist die einzige Stelle, an der spaeter
+   weitere Raenge ergaenzt werden. */
+const RANK_DEFS = {
+  admin:  { label:'Admin',  icon:'👑', cls:'rank-admin' },
+  member: { label:'Member', icon:'',   cls:'rank-member' }
+};
+function applyAccountRanks(accounts){
+  if(!Array.isArray(accounts)) return;
+  const m = {};
+  accounts.forEach(a=>{ if(a && a.id) m[a.id] = !!a.is_admin; });
+  BE.ranks = m;
+  try{ LS.set('srvRanks', m); }catch(e){}
+}
+function accountRankKey(id){
+  const m = BE.ranks || LS.get('srvRanks', null);
+  if(m && Object.prototype.hasOwnProperty.call(m, id)) return m[id] ? 'admin' : 'member';
+  return id === 'b' ? 'admin' : 'member';
+}
+function rankBadgeHTML(id){
+  const r = RANK_DEFS[accountRankKey(id)] || RANK_DEFS.member;
+  return `<span class="rank-badge ${r.cls}" title="Rang: ${r.label}">${r.icon ? r.icon + ' ' : ''}${r.label}</span>`;
 }
 let lastTypingPing = 0;
 function backendTypingPing(partner){
