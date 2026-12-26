@@ -237,8 +237,10 @@ select.inp{width:auto}
 #sideClock .d{font-size:11.5px;color:var(--muted)}
 .foot-row{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;text-align:left;color:var(--text);font-size:14px;width:100%}
 .foot-row:hover{border-color:var(--accent)}
-#sidebarFooter{padding:8px 16px}
+#sidebarFooter{padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #sidebarFooter .mini{font-size:10px;color:var(--muted)}
+#updateRestartBtn{background:var(--accent);color:var(--accent-text);border:0;border-radius:9px;padding:6px 12px;font-weight:700;font-size:12px;cursor:pointer;font-family:var(--font)}
+#updateRestartBtn:hover{filter:brightness(1.08)}
 #clockChip .t{font-size:19px}
 .folder-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .fpill{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;font-family:var(--font)}
@@ -256,6 +258,7 @@ select.inp{width:auto}
 @media (max-width:900px){#sidebar{width:210px}.mail-list{width:270px}}
 
 /* =====================================================================
+   1.0.12 – Update lädt automatisch, Neustart per Button unten links
    1.0.11 – Eigene Profile für jeden (getrennte Einstellungen und E-Mails)
    1.0.10 – Komplette Design-Überarbeitung (luftiger, größer, ruhiger)
    ===================================================================== */
@@ -375,11 +378,11 @@ select.inp{width:auto}
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.11</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.12</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.0.11 – Standalone-App (Windows)
+   BCF-Home 1.0.12 – Standalone-App (Windows)
    Ehrlichkeit: Diese App läuft lokal auf dem PC. Jedes der vier Profile
    hat seinen eigenen, getrennten Bereich (Einstellungen, Mails, Entwürfe).
    Der Mail-Stand vom 23. Dezember 2026 gehört nur zum Profil B; die
@@ -389,7 +392,7 @@ select.inp{width:auto}
    jedem PC) ist lokal nicht möglich und folgt mit der verbundenen Version. News und Wetter werden, wenn
    möglich, live geladen – sonst steht der Stand ehrlich dran.
    ===================================================================== */
-const VERSION = '1.0.11';
+const VERSION = '1.0.12';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -791,7 +794,7 @@ function agbText(){
     ['1. Zweck','BCF-Home ist ein privater Launcher für BCF. Er ist nicht für den öffentlichen Vertrieb bestimmt.'],
     ['2. Lokale Daten','Alle Einstellungen und Inhalte werden nur lokal auf diesem Gerät gespeichert. Es gibt keinen Server und keine Cloud.'],
     ['3. Bewusst ohne','Kein WhatsApp, keine Zahlungsdaten, keine Werbung, kein Tracking, keine Analyse-Tools, keine Weitergabe von Daten.'],
-    ['4. Updates','Updates kommen ausschließlich über GitHub Releases (Repo: bielrgb/BCF-Home). Ein gefundenes Update lädt automatisch herunter, installiert sich still und die App startet von selbst in die neue Version neu.'],
+    ['4. Updates','Updates kommen ausschließlich über GitHub Releases (Repo: bielrgb/BCF-Home). Ein gefundenes Update lädt automatisch herunter. Neu gestartet wird erst, wenn du unten links auf „Jetzt neu starten" klickst – dann installiert sich das Update still und die App startet in die neue Version.'],
     ['5. Haftung','Die App wird ohne Gewähr bereitgestellt. Für verlorene lokale Einstellungen wird keine Haftung übernommen.'],
     ['6. Änderungen','Diese Bedingungen können mit neuen Versionen angepasst werden. Es gilt die jeweils installierte Version.']
   ];
@@ -906,7 +909,7 @@ function defaultProjects(){
     {id:'bcv1', name:'BC V1 Mod Menü', folder:'Gaming', status:'läuft', partner:'C', feature:'Skip Mission läuft einwandfrei (bestätigt 25.12.2026)', fixed:true,
      history:[['25.12.2026','Skip Mission offiziell – im Spiel bestätigt ✅'],['25.12.2026','Peilsender-Diagnose als Test-Asi (nur Diagnose)'],['24.12.2026','Teleport-Reihenfolge im Hauptmenü geändert']]},
     {id:'bcf', name:'BCF-Home Launcher', folder:'Apps', status:'läuft', partner:'C', feature:'Version '+VERSION+' – Windows-App mit GitHub-Updates', fixed:true,
-     history:[['26.12.2026','Version 1.0.11 – Eigene Profile für jeden: getrennte Einstellungen und E-Mails, Gmail pro Profil verbindbar'],['26.12.2026','Version 1.0.10 – Komplette Design-Überarbeitung'],['26.12.2026','Version 1.0.9 – Updates installieren sich von selbst (automatisch herunterladen, installieren, Neustart)'],['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
+     history:[['26.12.2026','Version 1.0.12 – Update lädt automatisch, Neustart per Button unten links'],['26.12.2026','Version 1.0.11 – Eigene Profile für jeden: getrennte Einstellungen und E-Mails, Gmail pro Profil verbindbar'],['26.12.2026','Version 1.0.10 – Komplette Design-Überarbeitung'],['26.12.2026','Version 1.0.9 – Updates installieren sich von selbst (automatisch herunterladen, installieren, Neustart)'],['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
   ];
 }
 function defaultNotifs(){
@@ -983,7 +986,7 @@ function renderShell(){
         <button class="foot-row" id="btnSettings">⚙️ Einstellungen</button>
         <button class="foot-row" id="btnLogout">🚪 Abmelden</button>
       </div>
-      <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span></div>
+      <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span><button id="updateRestartBtn" class="hidden" title="Update installieren und neu starten">🔄 Jetzt neu starten</button></div>
       <div id="sidebarResizer" title="Sidebar-Breite ziehen"></div>
     </aside>
     <main id="main">
@@ -1021,6 +1024,14 @@ function renderShell(){
   });
   $('#btnSettings').addEventListener('click', ()=>go('settings'));
   $('#btnLogout').addEventListener('click', ()=>{ currentUser=null; showLogin(); });
+  const updBtn = $('#updateRestartBtn');
+  if(updBtn){
+    if(updateReadyVersion){ updBtn.classList.remove('hidden'); updBtn.title = 'Update auf Version '+updateReadyVersion+' installieren und neu starten'; }
+    updBtn.addEventListener('click', ()=>{
+      if(window.bcfAPI && window.bcfAPI.installUpdate){ window.bcfAPI.installUpdate(); toast('🔄 Update wird installiert – Launcher startet neu …'); }
+      else { toast('ℹ️ Das Update wird in der installierten Windows-App per Button installiert.'); }
+    });
+  }
   $('#bellBtn').addEventListener('click', (e)=>{ e.stopPropagation(); toggleBell(); });
   $('#weatherChip').addEventListener('click', ()=>loadWeather(true));
   $('#ncRefresh').addEventListener('click', (e)=>{ e.stopPropagation(); nextNews(true); });
@@ -2273,7 +2284,7 @@ async function setUpdates(b, s){
   <div class="rowline"><span>🔗 Update-Quelle</span><span>GitHub Releases · bielrgb/BCF-Home</span></div>
   <hr class="sep">
   <button class="btn" id="updCheck">🔄 Nach Updates suchen</button>
-  <p id="updMsg" style="font-size:13.5px;color:var(--muted);margin-top:10px">Die App prüft zusätzlich bei jedem Start und alle 60 Sekunden automatisch. Wenn ein Update da ist, lädt es von selbst herunter, installiert sich still und die App startet von selbst in die neue Version neu – ganz ohne Knopfdruck.</p>
+  <p id="updMsg" style="font-size:13.5px;color:var(--muted);margin-top:10px">Die App prüft zusätzlich bei jedem Start und alle 60 Sekunden automatisch. Wenn ein Update da ist, lädt es von selbst herunter – neu gestartet wird erst per Button „🔄 Jetzt neu starten" unten links, damit du erst fertig machen kannst, was du gerade tust.</p>
   <h4 class="sub">🔀 Version wechseln</h4>
   <p style="font-size:13.5px;color:var(--muted)">Alle Versionen liegen als eigenes Release auf GitHub. Einfach unten eine Version auswählen – der Installer dieser Version lädt herunter, danach startest du ihn und die Version wird ersetzt. Per-User-Installation, keine Adminrechte nötig. 🔓</p>
   <div id="relList"><p style="font-size:13.5px;color:var(--muted)">⏳ Releases werden von GitHub geladen …</p></div>`;
@@ -2376,6 +2387,19 @@ function setInfo(b, s){
 /* =====================================================================
    START
    ===================================================================== */
+/* Update bereit (seit 1.0.12): main.js meldet per IPC, sobald ein Update
+   fertig heruntergeladen ist. Dann erscheint unten links im Sidebar-Fuß
+   neben der Mini-Zeile der orange Button „🔄 Jetzt neu starten" – erst
+   sein Klick installiert das Update und startet die App neu. */
+let updateReadyVersion = null;
+if(window.bcfAPI && window.bcfAPI.onUpdateReady){
+  window.bcfAPI.onUpdateReady((data)=>{
+    updateReadyVersion = (data && data.version) || 'neu';
+    const btn = document.getElementById('updateRestartBtn');
+    if(btn){ btn.classList.remove('hidden'); btn.title = 'Update auf Version '+updateReadyVersion+' installieren und neu starten'; }
+    toast('⬆️ Update '+updateReadyVersion+' ist geladen – unten links auf „Jetzt neu starten" klicken, wenn du bereit bist.');
+  });
+}
 (function boot(){
   if(!LS.get('birthdateDone', false)){ showBirthday(); return; }
   if(!LS.get('setupDone', false)){ showWizard(); return; }
