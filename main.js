@@ -3,7 +3,9 @@ const path = require('path');
 const { autoUpdater } = require('electron-updater');
 
 // Update-Quelle: GitHub-Releases (bielrgb / BCF-Home, siehe package.json
-// unter "build.publish"). Geprüft wird bei JEDEM Start.
+// unter "build.publish"). Geprüft wird bei JEDEM Start und danach alle
+// 60 Sekunden im Hintergrund – ein neu veröffentlichtes Update wird also
+// auch bei laufender App praktisch sofort gefunden.
 // Ablauf : Sobald ein Update da ist, erscheint ein
 // blockierendes Fenster – der Nutzer kann nur „Update" (lädt automatisch
 // herunter und installiert) oder „Später" wählen. Kein Wegklicken.
@@ -13,6 +15,10 @@ autoUpdater.autoInstallOnAppQuit = true;
 let mainWindow = null;
 let updateWindow = null;
 let updateWindowAllowedToClose = false;
+// Aktuell aktives Design der Hauptoberfläche (Farben + Schrift), wird von
+// der UI per IPC gemeldet und ans Update-Fenster übergeben, damit es im
+// gleichen Thema erscheint. Ohne Meldung gilt in update.html „Kohle".
+let uiTheme = null;
 
 function appIcon() {
   return path.join(__dirname, 'build', 'icon.png');
@@ -63,7 +69,12 @@ function openUpdateWindow(version) {
       nodeIntegration: false
     }
   });
-  updateWindow.loadFile(path.join(__dirname, 'update.html'));
+  // Design-Werte (Farben + Schrift) als Query-Parameter mitgeben, damit das
+  // Update-Fenster im aktuell aktiven Thema der App erscheint.
+  updateWindow.loadFile(
+    path.join(__dirname, 'update.html'),
+    uiTheme ? { query: uiTheme } : undefined
+  );
   updateWindow.webContents.on('did-finish-load', () => {
     updateWindow.webContents.send('update-status', {
       state: 'available',
@@ -134,12 +145,34 @@ ipcMain.on('check-for-updates', () => {
   checkForUpdates();
 });
 
+// Aktives Design der Hauptoberfläche (Farben + Schrift) entgegennehmen,
+// damit das Update-Fenster im gleichen Thema erscheint.
+ipcMain.on('ui-theme', (_event, theme) => {
+  if (theme && typeof theme === 'object') {
+    const clean = {};
+    ['bg', 'surface', 'surface2', 'border', 'text', 'muted', 'accent', 'font'].forEach((k) => {
+      if (typeof theme[k] === 'string') clean[k] = theme[k];
+    });
+    uiTheme = clean;
+  }
+});
+
+// „Jetzt neu starten" aus der Oberfläche (Neustart-Hinweis nach „Übernehmen"
+// bzw. nach einem Zurücksetzen): App neu starten und selbst wieder öffnen.
+ipcMain.on('app-relaunch', () => {
+  app.relaunch();
+  app.exit(0);
+});
+
 // --- App-Start -----------------------------------------------------------
 
 app.whenReady().then(() => {
   createMainWindow();
   // Bei jedem Start die installierte Version gegen GitHub prüfen.
   checkForUpdates();
+  // Zusätzlich alle 60 Sekunden im Hintergrund prüfen, damit ein neu
+  // veröffentlichtes Update auch bei laufender App praktisch sofort aufploppt.
+  setInterval(checkForUpdates, 60 * 1000);
 });
 
 app.on('window-all-closed', () => {

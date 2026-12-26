@@ -4,11 +4,24 @@
 <meta charset="UTF-8">
 <title>BCF-Home Update</title>
 <style>
+  /* Standard-Design „Kohle" – wird überschrieben, sobald die Haupt-App ihr
+     aktuell aktives Thema (Farben + Schrift) per Query-Parameter mitgibt. */
+  :root {
+    --bg: #16181a;
+    --surface: #1f2225;
+    --surface2: #282c30;
+    --border: #3a3f45;
+    --text: #f0f1f2;
+    --muted: #9aa1a8;
+    --accent: #ff7a1a;
+    --accent-text: #1c130a;
+    --font: 'Atkinson Hyperlegible', "Segoe UI", Arial, sans-serif;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: #171310;
-    color: #f3ece4;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -16,9 +29,9 @@
     padding: 16px;
   }
   .card {
-    background: #241c16;
-    border: 1px solid #3a2e23;
-    border-top: 4px solid #ff7a1a;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
     border-radius: 14px;
     padding: 20px 22px;
     width: 100%;
@@ -26,8 +39,8 @@
   }
   .badge {
     display: inline-block;
-    background: #ff7a1a;
-    color: #1c130a;
+    background: var(--accent);
+    color: var(--accent-text);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .06em;
@@ -36,26 +49,27 @@
     text-transform: uppercase;
   }
   h1 { font-size: 19px; margin: 10px 0 6px; }
-  p { font-size: 14px; line-height: 1.5; color: #d8cbbd; }
-  .sep { border: 0; border-top: 1px solid #3a2e23; margin: 12px 0; }
+  p { font-size: 14px; line-height: 1.5; color: var(--text); }
+  .sep { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
   .row { display: flex; justify-content: space-between; font-size: 13px; }
-  .row span:first-child { color: #a8977f; }
+  .row span:first-child { color: var(--muted); }
   .row span:last-child { font-weight: 600; }
   .progress {
-    height: 8px; background: #171310; border-radius: 999px; overflow: hidden;
+    height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden;
     margin: 12px 0 2px; display: none;
   }
-  .progress > div { height: 100%; width: 0%; background: #ff7a1a; transition: width .2s; }
+  .progress > div { height: 100%; width: 0%; background: var(--accent); transition: width .2s; }
   .buttons { display: flex; gap: 10px; margin-top: 14px; }
   button {
     flex: 1; border: 0; border-radius: 10px; padding: 11px 10px;
     font-size: 14px; font-weight: 600; cursor: pointer;
+    font-family: var(--font);
   }
-  .primary { background: #ff7a1a; color: #1c130a; }
-  .primary:hover { background: #ff8c3a; }
+  .primary { background: var(--accent); color: var(--accent-text); }
+  .primary:hover { filter: brightness(1.1); }
   .primary:disabled { opacity: .65; cursor: default; }
-  .ghost { background: transparent; color: #d8cbbd; border: 1px solid #4a3a2b; }
-  .ghost:hover { background: #2e241b; }
+  .ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .ghost:hover { background: var(--surface2); }
 </style>
 </head>
 <body>
@@ -69,11 +83,22 @@
     <div class="progress" id="progressWrap"><div id="progressBar"></div></div>
     <hr class="sep">
     <div class="buttons">
-      <button class="primary" id="btnPrimary">⬇️ Update</button>
+      <button class="primary" id="btnPrimary" disabled>⬇️ Update (5)</button>
       <button class="ghost" id="btnLater">⏰ Später</button>
     </div>
   </div>
 <script>
+  // Aktives Thema der Haupt-App übernehmen (Farben + Schrift kommen als
+  // Query-Parameter von main.js). Ohne Parameter gilt „Kohle" (siehe :root).
+  (function applyThemeFromQuery() {
+    const params = new URLSearchParams(location.search);
+    const rootStyle = document.documentElement.style;
+    ['bg', 'surface', 'surface2', 'border', 'text', 'muted', 'accent', 'font'].forEach((k) => {
+      const v = params.get(k);
+      if (v) rootStyle.setProperty('--' + k, v);
+    });
+  })();
+
   const title = document.getElementById('title');
   const text = document.getElementById('text');
   const versionEl = document.getElementById('version');
@@ -83,10 +108,29 @@
   const btnLater = document.getElementById('btnLater');
   let mode = 'available';
 
+  // 5-Sekunden-Timer: Der „Update"-Button ist beim Erscheinen deaktiviert
+  // und zählt sichtbar von (5) bis (1) herunter. Erst danach ist er aktiv.
+  // „Später" ist sofort drückbar.
+  let remain = 5;
+  btnPrimary.disabled = true;
+  btnPrimary.textContent = '⬇️ Update (' + remain + ')';
+  const cdTimer = setInterval(() => {
+    if (mode !== 'available') { clearInterval(cdTimer); return; }
+    remain--;
+    if (remain <= 0) {
+      clearInterval(cdTimer);
+      btnPrimary.disabled = false;
+      btnPrimary.textContent = '⬇️ Update';
+    } else {
+      btnPrimary.textContent = '⬇️ Update (' + remain + ')';
+    }
+  }, 1000);
+
   window.updateAPI.onStatus((data) => {
     if (data.version) versionEl.textContent = 'Version ' + data.version;
     if (data.state === 'downloading') {
       mode = 'downloading';
+      clearInterval(cdTimer);
       title.textContent = '⬇️ Update wird geladen …';
       text.textContent = 'Bitte kurz warten, der Download läuft.';
       progressWrap.style.display = 'block';
