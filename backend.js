@@ -198,7 +198,159 @@ class Backend {
   }
 
   async listAccounts() {
-    return this.rest('/accounts' + this._q({ select: 'id,username,display_name,avatar_path,is_admin,created_at,updated_at', order: 'id.asc' }));
+    // 1.10.0: rank_label (individueller Rang pro Konto) kommt mit –
+    // ABER nur, wenn die Spalte schon existiert (admin-user-edit-
+    // schema.sql). Fehlt sie, wuerde PostgREST die GANZE Abfrage mit
+    // 400 ablehnen und kein Konto wuerde mehr laden – darum bei einem
+    // rank_label-Fehler ehrlich auf die alte Spaltenliste zurueck-
+    // fallen (Rang-Anzeige laeuft dann im bisherigen Admin/Member-
+    // Modell weiter, Admin-Rangwechsel degradiert sichtbar).
+    const withRank = await this.rest('/accounts' + this._q({ select: 'id,username,display_name,avatar_path,is_admin,rank_label,created_at,updated_at', order: 'id.asc' }));
+    if (withRank.ok) { this.accountsHaveRank = true; return withRank; }
+    if (/rank_label/i.test(String(withRank.error || '') + ' ' + JSON.stringify(withRank.data || ''))) {
+      this.accountsHaveRank = false;
+      return this.rest('/accounts' + this._q({ select: 'id,username,display_name,avatar_path,is_admin,created_at,updated_at', order: 'id.asc' }));
+    }
+    return withRank;
+  }
+
+  /* ---------- 1.10.0: Admin bearbeitet fremde Konten ----------
+     Name: geht mit den BESTEHENDEN Policies des Hauptschemas
+     (accounts_update_admin + GRANTs) – keine neue SQL noetig.
+     Rang (rank_label): braucht die neue Spalte aus
+     admin-user-edit-schema.sql – fehlt sie, kommt ehrlich
+     { ok:false, missing:true } zurueck.
+     Status (presence): braucht die Admin-Update-Policy aus
+     derselben SQL – ohne sie filtert RLS alle Zeilen weg, die
+     Antwort ist leer und wird hier als missing gemeldet.
+     NICHTS davon wird lokal vorgetaeuscht. */
+  _missingColumn(r) {
+    return !!r && (r.status === 400 || r.status === 404) && /rank_label|PGRST204|column .* does not exist|schema cache/i.test(String(r.error || '') + ' ' + JSON.stringify(r.data || ''));
+  }
+
+  async adminUpdateAccount(id, patch) {
+    const r = await this.rest('/accounts' + this._q({ id: 'eq.' + id }), {
+      method: 'PATCH', body: patch, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingColumn(r)) return { ok: false, missing: true, error: r.error };
+    if (r.ok && Array.isArray(r.data) && !r.data.length) return { ok: false, error: 'Keine Server-Erlaubnis für diese Änderung' };
+    return r;
+  }
+
+  async adminSetPresence(accountId, status) {
+    const r = await this.rest('/presence' + this._q({ account_id: 'eq.' + accountId }), {
+      method: 'PATCH', body: { manual_status: status },
+      headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    // Ohne die Admin-Policy (admin-user-edit-schema.sql) laesst RLS
+    // den Admin keine fremde Presence-Zeile anfassen: PostgREST
+    // antwortet dann mit Erfolg, aber NULL betroffenen Zeilen.
+    if (r.ok && Array.isArray(r.data) && !r.data.length) {
+      return { ok: false, missing: true, error: 'Server erlaubt dem Admin noch keine fremden Status (admin-user-edit-schema.sql fehlt)' };
+    }
+    return r;
+  }
+
+  /* ---------- 1.10.0: Feeds (feed_posts / feed_comments / feed_reactions) ----------
+     Braucht feeds-schema.sql. Fehlen die Tabellen, melden alle
+     Methoden ehrlich { ok:false, missing:true } – der Feed-Bereich
+     zeigt dann „noch nicht eingerichtet" statt leerer Versprechen. */
+  /* ---------- 1.10.0: Erinnerungen (memories) ----------
+     Braucht erinnerungen-schema.sql. RLS auf dem Server regelt die
+     Sichtbarkeit: eigene Eintraege immer, geteilte von allen fuenf,
+     private Eintraege anderer NIE. Fehlt die Tabelle, melden alle
+     Methoden ehrlich { ok:false, missing:true }. */
+  async listMemories(limit) {
+    const r = await this.rest('/memories' + this._q({ select: '*', order: 'day.asc', limit: String(limit || 500) }));
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async insertMemory(row) {
+    const r = await this.rest('/memories', {
+      method: 'POST', body: row, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async updateMemory(id, patch) {
+    const r = await this.rest('/memories' + this._q({ id: 'eq.' + id }), {
+      method: 'PATCH', body: patch, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    // Leeres Ergebnis = RLS hat den Zugriff verweigert (nicht mein Eintrag).
+    if (r.ok && Array.isArray(r.data) && r.data.length === 0) return { ok: false, missing: true, error: 'Kein Zugriff (RLS)' };
+    return r;
+  }
+
+  async deleteMemory(id) {
+    const r = await this.rest('/memories' + this._q({ id: 'eq.' + id }), { method: 'DELETE' });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async listFeedPosts(limit) {
+    const r = await this.rest('/feed_posts' + this._q({ select: '*', order: 'created_at.desc', limit: String(limit || 100) }));
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async insertFeedPost(row) {
+    const r = await this.rest('/feed_posts', {
+      method: 'POST', body: row, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async deleteFeedPost(id) {
+    const r = await this.rest('/feed_posts' + this._q({ id: 'eq.' + id }), { method: 'DELETE' });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async listFeedComments(limit) {
+    const r = await this.rest('/feed_comments' + this._q({ select: '*', order: 'created_at.asc', limit: String(limit || 500) }));
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async insertFeedComment(row) {
+    const r = await this.rest('/feed_comments', {
+      method: 'POST', body: row, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async deleteFeedComment(id) {
+    const r = await this.rest('/feed_comments' + this._q({ id: 'eq.' + id }), { method: 'DELETE' });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async listFeedReactions(limit) {
+    const r = await this.rest('/feed_reactions' + this._q({ select: '*', order: 'created_at.asc', limit: String(limit || 1000) }));
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async insertFeedReaction(row) {
+    const r = await this.rest('/feed_reactions', {
+      method: 'POST', body: row, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async deleteFeedReaction(postId, accountId, emoji) {
+    const r = await this.rest('/feed_reactions' + this._q({
+      post_id: 'eq.' + postId, account_id: 'eq.' + accountId, emoji: 'eq.' + emoji
+    }), { method: 'DELETE' });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
   }
 
   async updateMyAccount(patch) {

@@ -645,6 +645,37 @@ async function buildPull(light) {
   const bc = await loggedStep('Pull: listBroadcasts', backend.listBroadcasts());
   out.broadcasts = bc.ok ? bc.data : null;
   out.broadcastsMissing = !bc.ok && (bc.status === 404 || /PGRST205|schema cache|does not exist/i.test(String(bc.error || '') + ' ' + JSON.stringify(bc.data || '')));
+  // Feeds (ab 1.10.0): Posts + Kommentare + Reaktionen kommen mit
+  // jedem Pull mit (voll + leicht, damit der Feed-Bereich im Poll-
+  // Takt frisch bleibt). Fehlen die Tabellen (feeds-schema.sql nicht
+  // ausgefuehrt), meldet der Pull ehrlich feedsMissing – der Bereich
+  // zeigt dann „noch nicht eingerichtet" statt einer leeren Wand.
+  const fp = await loggedStep('Pull: listFeedPosts', backend.listFeedPosts(100));
+  if (fp.missing) {
+    out.feedsMissing = true;
+  } else if (fp.ok) {
+    const [fc, fr] = await Promise.all([
+      loggedStep('Pull: listFeedComments', backend.listFeedComments(500)),
+      loggedStep('Pull: listFeedReactions', backend.listFeedReactions(1000))
+    ]);
+    const posts = fp.data || [];
+    // Signierte URLs fuer die Feed-Bilder (privater Bucket).
+    for (const p of posts) {
+      if (p.image_path) {
+        const u = await loggedStep('Pull: storageSignedUrl (Feed-Bild)', backend.storageSignedUrl('feed-images', p.image_path, 604800));
+        if (u.ok && u.data.url) p.image_url = u.data.url;
+      }
+    }
+    out.feed = { posts, comments: fc.ok ? (fc.data || []) : [], reactions: fr.ok ? (fr.data || []) : [] };
+  }
+  // Erinnerungen (ab 1.10.0, Punkt 7): Die RLS auf dem Server
+  // entscheidet, was dieses Konto sehen darf (eigene immer, geteilte
+  // von allen, private anderer nie). Fehlt die Tabelle
+  // (erinnerungen-schema.sql nicht ausgefuehrt), kommt ehrlich
+  // memoriesMissing zurueck.
+  const mem = await loggedStep('Pull: listMemories', backend.listMemories(500));
+  if (mem.missing) out.memoriesMissing = true;
+  else if (mem.ok) out.memories = mem.data || [];
   // Signierte Avatar-URLs für alle Konten mit Server-Profilbild.
   out.avatars = {};
   for (const a of out.accounts) {
@@ -929,6 +960,216 @@ ipcMain.handle('backend:chatFileUrl', async (_e, args) => {
   const r = await backend.storageSignedUrl('chat-files', String((args && args.path) || ''), 3600);
   if (!r.ok) return { ok: false, error: r.error };
   return { ok: true, url: r.data && r.data.url };
+});
+
+/* ---------- 1.10.0: Feeds (IPC) ---------- */
+const FEED_IMG_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
+ipcMain.handle('backend:uploadFeedImage', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const name = String((args && args.fileName) || 'bild').replace(/[\\/:*?"<>|]/g, '_').slice(0, 120);
+  const ext = (name.toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
+  if (!FEED_IMG_EXT.includes(ext)) return { ok: false, error: 'Nur Bilder (PNG, JPG, GIF, WebP) sind im Feed erlaubt' };
+  const buf = Buffer.from(String((args && args.base64) || ''), 'base64');
+  if (buf.length > 10 * 1024 * 1024) return { ok: false, error: 'Bild zu groß (max. 10 MB)' };
+  if (!buf.length) return { ok: false, error: 'Bild ist leer' };
+  const pathName = currentAccountId + '/' + Date.now() + '-' + name;
+  const r = await backend.storageUpload('feed-images', pathName, String(args.base64 || ''), String(args.contentType || 'application/octet-stream'));
+  if (!r.ok) {
+    const missing = /bucket not found/i.test(String(r.error || ''));
+    return { ok: false, missing, error: r.error };
+  }
+  diagLog('FEED', 'Feed-Bild hochgeladen: ' + name + ' (' + buf.length + ' Bytes)');
+  return { ok: true, path: pathName };
+});
+
+/* ---------- Erinnerungen (1.10.0, Punkt 7) ----------
+   Speichern/loeschen/schlummern nur fuer EIGENE Eintraege – die RLS
+   auf dem Server erzwingt das zusaetzlich (updateMemory meldet ein
+   leeres Ergebnis als missing/kein Zugriff). */
+function sanitizeMemory(a) {
+  const colors = ['orange', 'blue', 'green', 'red', 'purple', 'yellow'];
+  const repeats = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
+  const day = String((a && a.day) || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const timeOk = (t) => t === null || t === '' || /^\d{2}:\d{2}(:\d{2})?$/.test(String(t));
+  const tf = a.timeFrom ? String(a.timeFrom) : null;
+  const tt = a.timeTo ? String(a.timeTo) : null;
+  const rt = a.remindTime ? String(a.remindTime) : null;
+  if (!timeOk(tf) || !timeOk(tt) || !timeOk(rt)) return null;
+  const title = String((a && a.title) || '').trim().slice(0, 140);
+  if (!title) return null;
+  return {
+    title,
+    body: String((a && a.body) || '').trim().slice(0, 2000) || null,
+    day,
+    time_from: tf, time_to: tt,
+    color: colors.includes(a.color) ? a.color : 'orange',
+    repeat_rule: repeats.includes(a.repeat) ? a.repeat : 'none',
+    remind: a.remind !== false,
+    remind_time: rt,
+    shared: !!a.shared
+  };
+}
+
+ipcMain.handle('backend:memorySave', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const row = sanitizeMemory(args || {});
+  if (!row) return { ok: false, error: 'Bitte Titel und ein gültiges Datum angeben' };
+  if (args && args.id) {
+    const r = await backend.updateMemory(String(args.id), row);
+    if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+    diagLog('MEMORY', 'Eintrag aktualisiert: ' + row.title);
+    return { ok: true };
+  }
+  row.account_id = currentAccountId;
+  const r = await backend.insertMemory(row);
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  diagLog('MEMORY', 'Eintrag erstellt: ' + row.title + (row.shared ? ' (geteilt)' : ' (privat)'));
+  return { ok: true };
+});
+
+ipcMain.handle('backend:memoryDelete', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.deleteMemory(String((args && args.id) || ''));
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  diagLog('MEMORY', 'Eintrag geloescht');
+  return { ok: true };
+});
+
+ipcMain.handle('backend:memorySnooze', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const minutes = Math.max(1, Math.min(60 * 48, parseInt((args && args.minutes) || '10', 10) || 10));
+  const until = new Date(Date.now() + minutes * 60000).toISOString();
+  const r = await backend.updateMemory(String((args && args.id) || ''), { snooze_until: until });
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  diagLog('MEMORY', 'Erinnerung geschlummert um ' + minutes + ' Min');
+  return { ok: true, snoozeUntil: until };
+});
+
+ipcMain.handle('backend:feedPost', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const text = String((args && args.text) || '').trim().slice(0, 2000);
+  const imagePath = args && args.imagePath ? String(args.imagePath) : null;
+  if (!text && !imagePath) return { ok: false, error: 'Der Post ist leer' };
+  const r = await backend.insertFeedPost({ account_id: currentAccountId, text, image_path: imagePath });
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  const row = Array.isArray(r.data) ? r.data[0] : null;
+  diagLog('FEED', 'Post erstellt' + (imagePath ? ' (mit Bild)' : ''));
+  return { ok: true, post: row };
+});
+
+ipcMain.handle('backend:feedDeletePost', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  // Eigene Posts darf jeder loeschen; fremde nur der Admin –
+  // beides erzwingt der Server per RLS (feeds-schema.sql).
+  const r = await backend.deleteFeedPost(String((args && args.id) || ''));
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  if (currentAccountId === 'b') await backend.logAdminAction('b', 'feed_post_delete', null, 'Feed-Post gelöscht: ' + String((args && args.id) || '')).catch(() => {});
+  diagLog('FEED', 'Post gelöscht: ' + String((args && args.id) || ''));
+  return { ok: true };
+});
+
+ipcMain.handle('backend:feedComment', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const text = String((args && args.text) || '').trim().slice(0, 1000);
+  if (!text) return { ok: false, error: 'Der Kommentar ist leer' };
+  const r = await backend.insertFeedComment({ post_id: String((args && args.postId) || ''), account_id: currentAccountId, text });
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  const row = Array.isArray(r.data) ? r.data[0] : null;
+  return { ok: true, comment: row };
+});
+
+ipcMain.handle('backend:feedDeleteComment', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.deleteFeedComment(String((args && args.id) || ''));
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  return { ok: true };
+});
+
+ipcMain.handle('backend:feedReact', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.insertFeedReaction({
+    post_id: String((args && args.postId) || ''), account_id: currentAccountId,
+    emoji: String((args && args.emoji) || '').slice(0, 16)
+  });
+  if (!r.ok && r.status === 409) return { ok: true, duplicate: true }; // schon reagiert
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  return { ok: true };
+});
+
+ipcMain.handle('backend:feedUnreact', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.deleteFeedReaction(String((args && args.postId) || ''), currentAccountId, String((args && args.emoji) || '').slice(0, 16));
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  return { ok: true };
+});
+
+ipcMain.handle('backend:feedImageUrl', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.storageSignedUrl('feed-images', String((args && args.path) || ''), 3600);
+  if (!r.ok) return { ok: false, error: r.error };
+  return { ok: true, url: r.data && r.data.url };
+});
+
+/* ---------- 1.10.0: Admin bearbeitet ein fremdes Konto ----------
+   Nur Konto b (needAdmin). JEDE Aenderung wird mit altem und neuem
+   Wert ins Admin-Protokoll geschrieben (admin_actions, RLS: nur
+   Admin). Die Rechte sitzen serverseitig: Name ueber die bestehende
+   Policy accounts_update_admin, Rang/Status ueber
+   admin-user-edit-schema.sql – ohne die SQL degradiert der Handler
+   ehrlich mit missing=true, NICHTS wird lokal vorgetaeuscht.
+   Der Admin-Rang von b selbst ist geschuetzt: Fuer Ziel 'b' wird
+   kein Rang gesetzt (is_admin bleibt die einzige Wahrheit). */
+async function adminTargetAccount(target) {
+  const r = await backend.listAccounts();
+  if (!r.ok) return null;
+  return (r.data || []).find(a => a.id === target) || null;
+}
+
+ipcMain.handle('backend:adminSetName', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const target = String((args && args.target) || '');
+  const name = String((args && args.name) || '').trim().slice(0, 60);
+  if (!ACCOUNT_IDS.includes(target)) return { ok: false, error: 'Unbekanntes Konto' };
+  if (!name) return { ok: false, error: 'Der Name darf nicht leer sein' };
+  const before = await adminTargetAccount(target);
+  const oldName = before ? before.display_name : '';
+  const r = await backend.adminUpdateAccount(target, { display_name: name });
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error || 'Änderung abgelehnt' };
+  await backend.logAdminAction('b', 'user_name_change', target, 'Anzeigename: „' + oldName + '" → „' + name + '"').catch(() => {});
+  diagLog('ADMIN', 'Anzeigename von ' + target + ' geändert: „' + oldName + '" → „' + name + '"');
+  return { ok: true };
+});
+
+ipcMain.handle('backend:adminSetRank', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const target = String((args && args.target) || '');
+  const label = String((args && args.label) || '').trim().slice(0, 40);
+  if (!ACCOUNT_IDS.includes(target)) return { ok: false, error: 'Unbekanntes Konto' };
+  if (target === 'b') return { ok: false, error: 'Der Admin-Rang von Konto b ist geschützt' };
+  const before = await adminTargetAccount(target);
+  const oldLabel = before ? (before.rank_label || '') : '';
+  const r = await backend.adminUpdateAccount(target, { rank_label: label || null });
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error || 'Änderung abgelehnt' };
+  await backend.logAdminAction('b', 'user_rank_change', target, 'Rang: „' + (oldLabel || 'Member') + '" → „' + (label || 'Member') + '"').catch(() => {});
+  diagLog('ADMIN', 'Rang von ' + target + ' geändert: „' + (oldLabel || 'Member') + '" → „' + (label || 'Member') + '"');
+  return { ok: true };
+});
+
+ipcMain.handle('backend:adminSetStatus', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const target = String((args && args.target) || '');
+  const status = String((args && args.status) || '');
+  if (!ACCOUNT_IDS.includes(target)) return { ok: false, error: 'Unbekanntes Konto' };
+  if (!['online', 'away', 'busy', 'invisible'].includes(status)) return { ok: false, error: 'Unbekannter Status' };
+  const pr = await backend.listPresence();
+  const oldRow = pr.ok ? (pr.data || []).find(p => p.account_id === target) : null;
+  const oldStatus = oldRow ? oldRow.manual_status : '';
+  const r = await backend.adminSetPresence(target, status);
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error || 'Änderung abgelehnt' };
+  await backend.logAdminAction('b', 'user_status_change', target, 'Status: ' + (oldStatus || '?') + ' → ' + status).catch(() => {});
+  diagLog('ADMIN', 'Status von ' + target + ' gesetzt: ' + (oldStatus || '?') + ' → ' + status);
+  return { ok: true };
 });
 
 ipcMain.handle('backend:logout', async () => {

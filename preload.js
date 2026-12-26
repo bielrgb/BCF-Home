@@ -98,6 +98,22 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     unreact: (chatId, messageId, emoji) => ipcRenderer.invoke('backend:unreact', { chatId, messageId, emoji }),
     uploadChatFile: (chatId, fileName, base64, contentType) => ipcRenderer.invoke('backend:uploadChatFile', { chatId, fileName, base64, contentType }),
     attachFile: (chatId, messageId, att) => ipcRenderer.invoke('backend:attachFile', { chatId, messageId, att }),
-    chatFileUrl: (path) => ipcRenderer.invoke('backend:chatFileUrl', { path })
+    chatFileUrl: (path) => ipcRenderer.invoke('backend:chatFileUrl', { path }),
+    // Feeds (ab 1.10.0): Posts/Kommentare/Reaktionen + Bild-Upload.
+    feedPost: (text, imagePath) => ipcRenderer.invoke('backend:feedPost', { text, imagePath }),
+    feedDeletePost: (id) => ipcRenderer.invoke('backend:feedDeletePost', { id }),
+    feedComment: (postId, text) => ipcRenderer.invoke('backend:feedComment', { postId, text }),
+    feedDeleteComment: (id) => ipcRenderer.invoke('backend:feedDeleteComment', { id }),
+    feedReact: (postId, emoji) => ipcRenderer.invoke('backend:feedReact', { postId, emoji }),
+    feedUnreact: (postId, emoji) => ipcRenderer.invoke('backend:feedUnreact', { postId, emoji }),
+    uploadFeedImage: (fileName, base64, contentType) => ipcRenderer.invoke('backend:uploadFeedImage', { fileName, base64, contentType }),
+    feedImageUrl: (path) => ipcRenderer.invoke('backend:feedImageUrl', { path }),
+    // Admin bearbeitet fremde Konten (ab 1.10.0, nur Konto b).
+    memorySave: (entry) => ipcRenderer.invoke('backend:memorySave', entry || {}),
+    memoryDelete: (id) => ipcRenderer.invoke('backend:memoryDelete', { id }),
+    memorySnooze: (id, minutes) => ipcRenderer.invoke('backend:memorySnooze', { id, minutes }),
+    adminSetName: (target, name) => ipcRenderer.invoke('backend:adminSetName', { target, name }),
+    adminSetRank: (target, label) => ipcRenderer.invoke('backend:adminSetRank', { target, label }),
+    adminSetStatus: (target, status) => ipcRenderer.invoke('backend:adminSetStatus', { target, status })
   }
 });
