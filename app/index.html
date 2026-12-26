@@ -1115,12 +1115,139 @@ body.bcf-dragging, body.bcf-dragging *{cursor:grabbing !important;user-select:no
   .v6-floatin{max-width:94%}
   .v6-extras{width:300px}
 }
+
+/* =====================================================================
+   1.10.0 – NEUE REGELN (ans Ende gestellt, damit sie gewinnen)
+   ===================================================================== */
+/* Punkt 2a: Chat passt sich an kleinere Fenster an – Elemente
+   fließen/schrumpen sinnvoll mit, nichts wird abgeschnitten oder
+   überlappt (Mindestfenster 960×600 bleibt). */
+@media (max-width:1320px){
+  .v6-extras{width:308px}
+  .v6-pchip{max-width:calc(100% - 320px)}
+}
+@media (max-width:1080px){
+  .v6-extras{width:262px}
+  .v6-bubbles{gap:5px;padding:6px 9px}
+  .v6-bubble img,.v6-bubble .avatar-fallback,.v6-admin-ic{width:36px;height:36px;font-size:15px}
+  .bubble{max-width:80%}
+  .v6-drawer{width:calc(100% - 24px);left:12px}
+  .v6-pchip{max-width:calc(100% - 250px)}
+}
+@media (max-height:840px){
+  .chat-v6{min-height:470px}
+  .v6-msgs{padding-top:86px;padding-bottom:160px}
+}
+@media (max-height:700px){
+  .chat-v6{min-height:380px;height:calc(100vh - 205px)}
+  .v6-msgs{padding-top:80px;padding-bottom:140px}
+  .v6-extras{gap:8px}
+}
+/* Punkt 2b: Größen-Griffe an den bewegbaren Kästchen – dünne Zonen
+   an allen Kanten + Ecken, erscheinen beim Darüberfahren. */
+.rsz{position:absolute;z-index:35;opacity:0;transition:opacity .15s;touch-action:none}
+.extra-card:hover .rsz,.v6-floatin:hover .rsz{opacity:1}
+.rsz-n{top:-4px;left:14px;right:14px;height:9px;cursor:ns-resize}
+.rsz-s{bottom:-4px;left:14px;right:14px;height:9px;cursor:ns-resize}
+.rsz-e{right:-4px;top:14px;bottom:14px;width:9px;cursor:ew-resize}
+.rsz-w{left:-4px;top:14px;bottom:14px;width:9px;cursor:ew-resize}
+.rsz-ne{top:-5px;right:-5px;width:16px;height:16px;cursor:nesw-resize}
+.rsz-sw{bottom:-5px;left:-5px;width:16px;height:16px;cursor:nesw-resize}
+.rsz-nw{top:-5px;left:-5px;width:16px;height:16px;cursor:nwse-resize}
+.rsz-se{bottom:-5px;right:-5px;width:16px;height:16px;cursor:nwse-resize}
+.rsz-ne,.rsz-sw,.rsz-nw,.rsz-se{border-radius:50%;background:color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.extra-card[data-detached="1"]{display:flex;flex-direction:column;overflow:hidden}
+.extra-card[data-detached="1"] .notes-area{flex:1;min-height:44px;resize:none}
+.extra-card[data-detached="1"] .extra-pin{flex:none}
+.v6-floatin[data-detached="1"] .chat-inputbar{height:100%;overflow-y:auto}
+/* Punkt 3b: Emoji-/Anhang-Knöpfe an der Eingabe – neue SVG-Icons,
+   KEINE Ränder/Rahmen mehr um die Icons (stehen frei). */
+.tool-btn{border:0;background:transparent;box-shadow:none;border-radius:50%}
+.tool-btn:hover{border:0;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.tool-btn svg{display:block}
+/* Punkt 3a: Emoji-Picker gross – Kategorien, Suche, Zuletzt-Reihe,
+   scrollbares Raster. */
+.emoji-pop{width:348px;max-width:calc(100vw - 48px);max-height:330px;overflow:hidden;display:flex;flex-direction:column;padding:0}
+.emoji-pop .ep-search{padding:9px 10px 6px}
+.emoji-pop .ep-search input{width:100%}
+.emoji-pop .ep-cats{display:flex;gap:2px;padding:0 8px 6px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.emoji-pop .ep-cat{border:0;background:transparent;font-size:16px;cursor:pointer;padding:4px 6px;border-radius:9px;line-height:1}
+.emoji-pop .ep-cat:hover{background:var(--surface2)}
+.emoji-pop .ep-cat.sel{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.emoji-pop .ep-grid{overflow-y:auto;padding:8px 10px 10px;scrollbar-width:thin}
+.emoji-pop .ep-grid button{font-size:22px;padding:3px}
+.emoji-pop .ep-h{font-size:11.5px;font-weight:700;color:var(--muted);margin:4px 0 3px;letter-spacing:.02em}
+.emoji-pop .ep-none{font-size:13px;color:var(--muted);padding:8px 2px}
+/* Punkt 4: Rang-Abzeichen fuer individuelle Raenge (Admin-vergeben) */
+.rank-custom{border-color:var(--accent);color:var(--accent)}
+/* Punkt 7: Erinnerungen (Variante-4-Aufbau, Variante-3-Tages-Karte,
+   Variante-2-Detail) im Launcher-Design; Schatten wie im Rest der
+   App (Karten tragen ihre Schatten bereits über .card). */
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border:1px solid var(--border);border-radius:99px;padding:1px 8px;margin-right:5px;color:var(--muted);background:var(--surface2)}
+.chipopt{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chipopt.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-weight:700}
+.mem-wrap{display:flex;gap:14px;align-items:stretch}
+.mem-calwrap{flex:1.3;display:flex;flex-direction:column;min-width:0;padding:0;overflow:hidden}
+.mem-upcard{flex:1;display:flex;flex-direction:column;min-width:280px}
+.mem-upcard h4{font-size:15.5px;margin-bottom:8px}
+.mem-calhead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.mem-calhead .mon{font-size:18.5px;font-weight:800}
+.mem-calhead .yr{color:var(--muted);font-weight:600}
+.mem-nav{width:34px;height:34px;border-radius:50%;font-size:19px;line-height:1;padding:0}
+.mem-wdrow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px 14px 0;font-size:12.5px;font-weight:700;color:var(--muted);text-align:center}
+.mem-wdrow .we{color:var(--accent)}
+.mem-calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:8px 14px 14px}
+.mem-day{border:1px solid var(--border);border-radius:12px;background:var(--surface2);padding:7px 9px;position:relative;display:flex;flex-direction:column;min-height:104px;cursor:pointer;transition:transform .13s,box-shadow .13s,border-color .13s}
+.mem-day:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.32)}
+.mem-day .dn{font-size:14.5px;font-weight:700}
+.mem-day.dim{opacity:.38}
+.mem-day.today .dn{color:var(--accent)}
+.mem-day.today{border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.mem-day.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface2));box-shadow:0 0 0 1px var(--accent),0 10px 22px rgba(0,0,0,.3)}
+.mem-day .dots{display:flex;gap:4px;margin-top:auto;padding-top:5px}
+.mem-day .dots i{width:7px;height:7px;border-radius:50%}
+.mem-mini{font-size:10.5px;line-height:1.3;margin-top:4px;border-radius:6px;padding:2px 5px;color:#1c130a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mem-legend{display:flex;gap:13px;flex-wrap:wrap;padding:0 16px 13px;font-size:12px;color:var(--muted);align-items:center}
+.mem-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.mem-up{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start;cursor:pointer}
+.mem-up:last-child{border-bottom:none}
+.mem-up .datebox{width:52px;flex:none;text-align:center;border:1px solid var(--border);border-radius:10px;padding:6px 0;background:var(--surface2);box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.mem-up .datebox b{display:block;font-size:17px}
+.mem-up .datebox span{font-size:10.5px;color:var(--muted);text-transform:uppercase}
+.mem-up .tt{font-weight:700;font-size:14.5px}
+.mem-up .mt{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.mem-up .cdot{width:9px;height:9px;border-radius:50%;flex:none;margin-top:6px}
+.mem-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:120}
+.mem-pop{position:fixed;z-index:121;left:50%;top:50%;transform:translate(-50%,-50%);width:620px;max-width:calc(100vw - 40px);max-height:88vh;overflow-y:auto;padding:20px 22px;box-shadow:0 22px 54px rgba(0,0,0,.55)}
+.mem-pop h3{font-size:18.5px}
+.mem-pop .sub{font-size:13px;color:var(--muted);margin-top:3px}
+.mem-entries{margin-top:12px;display:flex;flex-direction:column;gap:9px}
+.mem-entry{display:flex;gap:11px;align-items:flex-start;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 13px;box-shadow:0 5px 14px rgba(0,0,0,.2)}
+.mem-entry .bar{width:5px;align-self:stretch;border-radius:99px;flex:none}
+.mem-entry .tt{font-weight:700;font-size:14.5px}
+.mem-entry .mt{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.mem-optrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.mem-optrow .olbl{width:118px;flex:none;font-size:13.5px;font-weight:700}
+.mem-cdots{display:flex;gap:8px}
+.mem-cdots i{width:23px;height:23px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.mem-cdots i.on{border-color:#fff;transform:scale(1.12)}
+.mem-seg{display:flex;border:1px solid var(--border);border-radius:99px;overflow:hidden}
+.mem-seg button{border:0;background:transparent;color:var(--muted);padding:6px 13px;font-size:13px;cursor:pointer}
+.mem-seg button.on{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);font-weight:700}
+#memDueBar{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:130;display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:14px;padding:12px 16px;box-shadow:0 18px 44px rgba(0,0,0,.5);max-width:min(680px,calc(100vw - 40px))}
+@media (max-width:1180px){ .mem-wrap{flex-direction:column} .mem-day{min-height:88px} }
+/* Punkt 5: Feeds */
+.feed-img{width:100%;max-height:430px;object-fit:cover;border-radius:14px;border:1px solid var(--border);display:block;margin-top:8px}
+.feed-post{margin-bottom:14px}
+.feed-comments{margin-top:10px;border-top:1px solid var(--border);padding-top:10px}
+.feed-comment{display:flex;gap:9px;margin-bottom:8px;font-size:13.5px}
+.feed-comment .fc-body{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:7px 11px}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.9.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.10.0</div>
 <script>
 
 /* =====================================================================
@@ -1332,7 +1459,7 @@ body.bcf-dragging, body.bcf-dragging *{cursor:grabbing !important;user-select:no
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.9.0';
+const VERSION = '1.10.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -1505,6 +1632,37 @@ function buildBackgrounds(){
   return out; // 8*15 + 2 = 122
 }
 const BACKGROUNDS = buildBackgrounds();
+/* ---------- WhatsApp-Chat-Hintergrund als STANDARD (1.10.0, Punkt 3c) --
+   Das bekannte dezente WhatsApp-Doodle-Muster als EIGENE Umsetzung:
+   ein handgezeichnetes SVG-Kachelmuster (Sterne, Kreise, Tropfen,
+   Sprechblasen-artige Formen) in sehr dezenter Strichfarbe – keine
+   WhatsApp-Datei, nichts kopiert. Es gilt als Standard-Hintergrund
+   (chatBg nicht gesetzt oder -1), SOLANGE der Nutzer keinen eigenen
+   Hintergrund gewählt hat; jede eigene Wahl (Index >= 0) bleibt
+   unangetastet. In Hell und Dunkel jeweils passend dezent; die
+   Nachrichten-Blasen liegen auf eigenen Flächen darüber, der Text
+   bleibt in beiden Modi klar lesbar (Kontrast geprüft). */
+function waPatternSVG(stroke){
+  const shapes = "<g fill='none' stroke='" + stroke + "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'>"
+    + "<path d='M22 28l3.4 6.8 7.5 1.1-5.4 5.3 1.3 7.4L22 45.2l-6.8 3.4 1.3-7.4-5.4-5.3 7.5-1.1z'/>"
+    + "<circle cx='72' cy='22' r='7'/><path d='M122 16c6 0 10 4.4 10 9.8 0 6.8-10 13.7-10 13.7s-10-6.9-10-13.7C112 20.4 116 16 122 16z'/>"
+    + "<path d='M28 96c8-2.2 14.5 1.8 16.5 8-6.5 2.2-14.5-1.8-16.5-8z'/><circle cx='94' cy='76' r='4'/>"
+    + "<path d='M142 68l10 10m0-10l-10 10'/><path d='M50 128c5-8 15.5-8 20.5 0-5 8-15.5 8-20.5 0z'/><circle cx='60' cy='128' r='3'/>"
+    + "<path d='M116 116h24l-4.5 14h-15z'/><path d='M22 158c6.5-4.2 12.5-4.2 19 0'/><circle cx='162' cy='94' r='3'/>"
+    + "<path d='M150 148l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.6-5 2.6.9-5.6-4-4 5.6-.8z'/><path d='M84 158c3-5 9.5-5 12.5 0'/></g>";
+  return "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'>" + shapes + "</svg>");
+}
+function chatBgDef(s){
+  s = s || (currentUser ? uget('settings', {}) : {});
+  const ix = (s.chatBg === undefined || s.chatBg === null) ? -1 : s.chatBg;
+  if(ix === -1){
+    const light = themeIsLight();
+    const base = light ? '#ece5dd' : '#0b141a';
+    const stroke = light ? 'rgba(60,50,40,0.20)' : 'rgba(255,255,255,0.14)';
+    return { name: 'WhatsApp-Muster (Standard)', wa: true, css: base + ' url("' + waPatternSVG(stroke) + '") repeat' };
+  }
+  return BACKGROUNDS[ix] || BACKGROUNDS[0];
+}
 /* ---------- Grüße (32, nach Tageszeit) ---------- */
 const GREETINGS = {
   morgen:['Guten Morgen, {n}! ☀️','Morgen, {n}! Gut geschlafen? 🌅','Guten Morgen, {n}! Bereit für den Tag? 💪','Moin, {n}! ☕','Guten Morgen, {n}! Schön, dass du da bist 🌞','Morgen, {n}! Neuer Tag, neues Glück 🍀','Guten Morgen, {n}! Alles im Griff? ✌️','Moin Moin, {n}! 🐓'],
@@ -1795,7 +1953,20 @@ function toast(msg){
   const t = document.createElement('div'); t.className='toast'; t.textContent = msg;
   document.body.appendChild(t); setTimeout(()=>t.remove(), 3200);
 }
-function displayName(id){ const c = acctCfg(id); return c.displayName || ACCOUNTS.find(a=>a.id===id).full; }
+function displayName(id){
+  // 1.10.0: Für ANDERE Konten zählt der Server-Anzeigename (so wirken
+  // auch Admin-Namensänderungen überall); der eigene Name kommt wie
+  // bisher aus der eigenen Profil-Konfiguration.
+  try{
+    if(id !== currentUser && typeof BE !== 'undefined' && BE.accountInfo){
+      const srv = BE.accountInfo[id];
+      if(srv && srv.name) return srv.name;
+      const c = LS.get('srvAccountInfo', null);
+      if(c && c[id] && c[id].name) return c[id].name;
+    }
+  }catch(e){}
+  const c = acctCfg(id); return c.displayName || ACCOUNTS.find(a=>a.id===id).full;
+}
 /* Name für den Anmeldebildschirm: dort stehen bewusst nur die Initialen. */
 function loginName(id){ return ACCOUNTS.find(a=>a.id===id).name; }
 /* =====================================================================
@@ -2323,6 +2494,7 @@ let bellOpen = false;
 function defaultNav(){
   return [
     {id:'chats', icon:'💬', text:'Chats', drag:true},
+    {id:'erinnerungen', icon:'🗓️', text:'Erinnerungen', drag:true},
     {id:'email', icon:'✉️', text:'E-Mail', drag:true},
     {id:'labels', icon:'🏷️', text:'E-Mail Labels', drag:true},
     {id:'instagram', icon:'📸', text:'Instagram', drag:true},
@@ -2363,6 +2535,7 @@ function mergeNavWithDefaults(stored, defaults){
   list.forEach(n=>{
     if(!n || typeof n.id !== 'string' || !n.id) return;
     if(n.id === 'start') return; // „Startseite" ist fest oben verankert – NIE Teil der ziehbaren Liste, kein Punkt kann an ihre Stelle rutschen
+    if(n.id === 'feeds') return; // „Feeds" (1.10.0) ist ebenfalls fest verankert (direkt unter Startseite) – NIE Teil der ziehbaren Liste
     if(seen.has(n.id)) return;
     const d = defById[n.id];
     if(d){
@@ -2509,6 +2682,7 @@ function renderShell(){
       <div id="sideBrand"><img src="assets/logo.png" alt="BCF"><span>BCF-Home</span></div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
+        <div class="nav-item fixed ${currentView==='feeds'?'active':''}" data-nav="feeds"><span class="ic">📰</span><span class="tx">Feeds</span></div>
         <div id="navList"></div>
         <div id="ownBox"><h4>Eigene Punkte</h4>
           <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Eigene Bereiche anlegen – sie erscheinen oben in der Liste und lassen sich wie alles ziehen.</p>
@@ -2552,6 +2726,9 @@ function renderShell(){
   const tick = ()=>{ nowClock($('#sideClockT'), $('#sideClockD')); };
   tick(); clearInterval(window._bcfClock); window._bcfClock = setInterval(tick, 1000);
   document.querySelector('[data-nav="start"]').addEventListener('click', ()=>go('start'));
+  // Feeds (1.10.0): FEST verankert direkt unter der Startseite –
+  // wie sie nicht Teil der ziehbaren Liste, nie verschiebbar.
+  document.querySelector('[data-nav="feeds"]').addEventListener('click', ()=>go('feeds'));
   // Sidebar-Breite: gespeichert, mit der Maus ziehbar (230–380 px)
   const sbEl = $('#sidebar'); const savedSbW = uget('sidebarWidth', LS.get('sidebarWidth', 0));
   if(savedSbW) sbEl.style.width = savedSbW + 'px';
@@ -2677,6 +2854,8 @@ function go(view){
   $('#topSpacer').classList.toggle('hidden', showNews);
   const c = $('#content');
   if(view==='start') renderStart(c);
+  else if(view==='feeds') renderFeeds(c);
+  else if(view==='erinnerungen') renderErinnerungen(c);
   else if(view==='email'){ renderMail(c); gmailAutoLoadOnOpen(); }
   else if(view==='labels'){ renderLabels(c); gmailAutoLoadOnOpen(); }
   else if(view==='chats') renderChats(c);
@@ -3005,11 +3184,13 @@ function normalizeReleases(rels){
     .filter(r => r.version)
     .sort((a, b) => new Date(b.date) - new Date(a.date));
 }
-async function fetchReleases(){
+async function fetchReleases(force){
   const now = Date.now();
-  if(releasesCache && now - releasesCache.at < 10 * 60 * 1000) return releasesCache.list;
-  const cached = LS.get('releasesCache', null);
-  if(cached && Array.isArray(cached.list) && now - (cached.at || 0) < 10 * 60 * 1000){ releasesCache = cached; return cached.list; }
+  if(!force){
+    if(releasesCache && now - releasesCache.at < 10 * 60 * 1000) return releasesCache.list;
+    const cached = LS.get('releasesCache', null);
+    if(cached && Array.isArray(cached.list) && now - (cached.at || 0) < 10 * 60 * 1000){ releasesCache = cached; return cached.list; }
+  }
   const r = await fetch('https://api.github.com/repos/bielrgb/BCF-Home/releases?per_page=30', { cache: 'no-store' });
   if(!r.ok) throw new Error('GitHub HTTP ' + r.status);
   const list = normalizeReleases(await r.json());
@@ -3032,22 +3213,40 @@ function releaseNotesHTML(notes){
   if(inList) out += '</ul>';
   return out || '<p style="font-size:13px;color:var(--muted)">Keine Notizen zu dieser Version hinterlegt.</p>';
 }
+/* 1.10.0 (Punkt 6): Die Startseiten-Updates laden IMMER frisch von
+   GitHub (Cache wird hier bewusst umgangen), damit nach jedem
+   Release automatisch die neuesten echten Notes erscheinen –
+   neueste Version zuerst, mit Version + Datum. Ablauf: zuerst den
+   zuletzt bekannten Stand zeigen (nie leer), dann frisch abrufen
+   und ersetzen. Ist GitHub nicht erreichbar, bleibt der zuletzt
+   bekannte Stand stehen – ehrlich beschriftet mit „Stand vom …".
+   Erfunden wird nichts: ohne Notes steht da nur Version + Datum. */
 async function loadStartUpdates(){
   const box = document.getElementById('startUpdates');
   if(!box) return;
-  const render = (list) => {
+  const render = (list, staleNote) => {
     const el = document.getElementById('startUpdates');
     if(!el) return;
     if(!list || !list.length){ el.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">Noch keine Releases gefunden.</p>'; return; }
     const first = list[0], older = list.slice(1, 5);
     const head = `<div class="rowline"><span>🔢 Version ${esc(first.version)}${first.version === VERSION ? ' · Installiert ✅' : ''}</span><span>${first.date ? new Date(first.date).toLocaleDateString('de-DE') : ''}</span></div>`;
     el.innerHTML = head + releaseNotesHTML(first.notes)
-      + older.map(r => `<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:700">Version ${esc(r.version)}${r.date ? ' · ' + new Date(r.date).toLocaleDateString('de-DE') : ''}</summary><div style="margin-top:6px">${releaseNotesHTML(r.notes)}</div></details>`).join('');
+      + older.map(r => `<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:700">Version ${esc(r.version)}${r.date ? ' · ' + new Date(r.date).toLocaleDateString('de-DE') : ''}</summary><div style="margin-top:6px">${releaseNotesHTML(r.notes)}</div></details>`).join('')
+      + (staleNote ? `<p style="font-size:12.5px;color:var(--muted);margin-top:10px">⚠️ GitHub gerade nicht erreichbar – gezeigt wird der zuletzt bekannte Stand vom ${esc(staleNote)}.</p>` : '');
   };
   const cached = LS.get('releasesCache', null);
-  if(cached && Array.isArray(cached.list) && cached.list.length) render(cached.list);
-  try{ render(await fetchReleases()); }
-  catch(e){ if(!cached || !cached.list || !cached.list.length){ const el = document.getElementById('startUpdates'); if(el) el.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">⚠️ Release-Infos gerade nicht ladbar (' + esc(e.message || 'Fehler') + ').</p>'; } }
+  const hasCache = !!(cached && Array.isArray(cached.list) && cached.list.length);
+  if(hasCache) render(cached.list);
+  try{ render(await fetchReleases(true)); }
+  catch(e){
+    if(hasCache){
+      const when = cached.at ? new Date(cached.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : 'unbekannt';
+      render(cached.list, when);
+    } else {
+      const el = document.getElementById('startUpdates');
+      if(el) el.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">⚠️ Release-Infos gerade nicht ladbar (' + esc(e.message || 'Fehler') + ') – und es gibt noch keinen gespeicherten Stand. Sobald GitHub wieder erreichbar ist, erscheinen hier die echten Release-Notes.</p>';
+    }
+  }
 }
 function renderStart(c){
   const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
@@ -3265,6 +3464,515 @@ function filteredMails(){
   if(mailSearch){ const q = mailSearch.toLowerCase(); list = list.filter(m=>(m.from+' '+m.subject+' '+m.preview).toLowerCase().includes(q)); }
   return list;
 }
+/* =====================================================================
+   ERINNERUNGEN (1.10.0, Punkt 7) – ziehbare Sidebar-Kachel.
+   Aufbau nach Biels freigegebener Mischung: Hauptbereich wie
+   Variante 4 (Punkte-Kalender links + „Nächste Erinnerungen" rechts),
+   Tages-Editor wie Variante 3 (Tag anklicken → schwebende Tages-
+   Karte mit Einträgen + Neu-Formular + voller Options-Leiste),
+   Kalender-Detail wie Variante 2 (großzügig, Einträge sichtbar).
+   Eigene Ideen dazu (von Biel erlaubt): Heute-Knopf, Monatspfeile,
+   Mini-Suche, Farb-Legende, fällige Erinnerung als Hinweis-Leiste
+   im Launcher mit Schlummer-Knöpfen + Windows-Benachrichtigung.
+   Sichtbarkeit: PRIVAT sieht serverseitig nur der Besitzer (RLS),
+   GETEILT alle fünf (als geteilt markiert). Bis erinnerungen-
+   schema.sql läuft: ehrlich „noch nicht eingerichtet".
+   Zeitzone: Europe/Berlin (Gerätezeit des Nutzers).
+   ===================================================================== */
+const MEM_COLORS = [
+  { id: 'orange', hex: '#ff7a1a', name: 'Termin' },
+  { id: 'blue',   hex: '#4da3ff', name: 'Treffen' },
+  { id: 'green',  hex: '#3ecf6f', name: 'Geburtstag' },
+  { id: 'red',    hex: '#ff5252', name: 'Familie' },
+  { id: 'purple', hex: '#b78cff', name: 'Idee / Notiz' },
+  { id: 'yellow', hex: '#ffc93e', name: 'Feiertag' }
+];
+const MEM_REPEATS = [['none', 'Nie'], ['daily', 'Täglich'], ['weekly', 'Wöchentlich'], ['monthly', 'Monatlich'], ['yearly', 'Jährlich 🎂']];
+function memColorHex(id){ const c = MEM_COLORS.find(x=>x.id===id); return c ? c.hex : '#ff7a1a'; }
+function memDayKey(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function memParseDay(key){ const p = String(key || '').split('-').map(Number); return new Date(p[0] || 1970, (p[1] || 1) - 1, p[2] || 1); }
+function memTime5(t){ return t ? String(t).slice(0, 5) : ''; }
+function memOccursOn(m, dateObj){
+  const base = memParseDay(m.day);
+  const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+  if(d < base) return false;
+  const rule = m.repeat_rule || 'none';
+  if(rule === 'none') return memDayKey(d) === memDayKey(base);
+  if(rule === 'daily') return true;
+  if(rule === 'weekly') return Math.round((d - base) / 86400000) % 7 === 0;
+  if(rule === 'monthly') return d.getDate() === base.getDate();
+  if(rule === 'yearly') return d.getDate() === base.getDate() && d.getMonth() === base.getMonth();
+  return false;
+}
+function memNextOccurrence(m, fromDate){
+  const start = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+  for(let i = 0; i < 400; i++){
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    if(memOccursOn(m, d)) return d;
+    if((m.repeat_rule || 'none') === 'none' && d > memParseDay(m.day)) return null;
+  }
+  return null;
+}
+function memEntriesOn(dayKeyStr){
+  const d = memParseDay(dayKeyStr);
+  return (BE.memories || []).filter(m=>memOccursOn(m, d));
+}
+function applyMemoriesPull(r){
+  if(r.memoriesMissing !== undefined) BE.memoriesMissing = !!r.memoriesMissing;
+  if(Array.isArray(r.memories)){ BE.memoriesMissing = false; BE.memories = r.memories; }
+  if(currentView === 'erinnerungen') renderErinnerungen($('#content'));
+  memDueCheck();
+}
+let memViewYM = null;   // { y, m } angezeigter Monat
+let memSelDay = null;    // 'YYYY-MM-DD'
+let memSearch = '';
+let memEditId = null;    // gerade im Tages-Editor bearbeiteter Eintrag
+function memRepeatLabel(rule){ const f = MEM_REPEATS.find(x=>x[0]===rule); return f ? f[1] : 'Nie'; }
+function memEntryMeta(m, occDate){
+  const parts = [];
+  if(occDate) parts.push(occDate.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: 'short' }));
+  if(m.time_from) parts.push(memTime5(m.time_from) + (m.time_to ? ' – ' + memTime5(m.time_to) : '') + ' Uhr');
+  else parts.push('ganztägig');
+  if(m.remind) parts.push('⏰ ' + (memTime5(m.remind_time) || memTime5(m.time_from) || '09:00') + ' Uhr');
+  if((m.repeat_rule || 'none') !== 'none') parts.push('🔁 ' + memRepeatLabel(m.repeat_rule));
+  if(m.account_id !== currentUser) parts.push('von ' + displayName(m.account_id));
+  return parts.join(' · ');
+}
+function memTagsHTML(m){
+  return `<span class="tag">${m.shared ? '🌐 Geteilt' : '🔒 Privat'}</span>`
+    + ((m.repeat_rule || 'none') !== 'none' ? `<span class="tag">🔁 ${esc(memRepeatLabel(m.repeat_rule))}</span>` : '')
+    + (m.snooze_until && new Date(m.snooze_until) > new Date() ? '<span class="tag">😴 Schlummern an</span>' : '');
+}
+function renderErinnerungen(c){
+  document.title = 'BCF-Home · Erinnerungen';
+  if(BE.mode !== 'server'){
+    c.innerHTML = `<h2 class="page-title">🗓️ Erinnerungen</h2><div class="card"><b>🔌 Nur im verbundenen Modus</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Erinnerungen liegen auf dem BCF-Server, damit geteilte Einträge alle fünf Konten erreichen und private sicher getrennt bleiben. Melde dich mit Server-Verbindung an.</p></div>`;
+    return;
+  }
+  if(BE.memoriesMissing){
+    c.innerHTML = `<h2 class="page-title">🗓️ Erinnerungen</h2><div class="card"><b>🛠️ Erinnerungen sind auf dem Server noch nicht eingerichtet</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Dafür muss einmal die Datei <b>erinnerungen-schema.sql</b> im Supabase SQL-Editor ausgeführt werden (Tabelle memories mit Sichtbarkeits-Regeln: privat nur für dich, geteilt für alle). Bis dahin bleibt der Bereich ehrlich leer – nichts wird lokal vorgetäuscht.</p></div>`;
+    return;
+  }
+  const now = new Date();
+  if(!memViewYM) memViewYM = { y: now.getFullYear(), m: now.getMonth() };
+  if(!memSelDay) memSelDay = memDayKey(now);
+  const { y, m } = memViewYM;
+  const monthName = new Date(y, m, 1).toLocaleDateString('de-DE', { month: 'long' });
+  const first = new Date(y, m, 1);
+  const startOffset = (first.getDay() + 6) % 7; // Montag zuerst
+  const gridStart = new Date(y, m, 1 - startOffset);
+  const todayKey = memDayKey(now);
+  let cells = '';
+  for(let i = 0; i < 42; i++){
+    const d = new Date(gridStart); d.setDate(gridStart.getDate() + i);
+    const key = memDayKey(d);
+    const entries = (BE.memories || []).filter(mm=>memOccursOn(mm, d));
+    const shown = memSearch ? entries.filter(mm=>(mm.title || '').toLowerCase().includes(memSearch)) : entries;
+    const dots = [...new Set(entries.map(mm=>mm.color))].slice(0, 5).map(col=>`<i style="background:${memColorHex(col)}"></i>`).join('');
+    const minis = shown.slice(0, 2).map(mm=>`<div class="mem-mini" style="background:${memColorHex(mm.color)}">${esc(mm.title)}</div>`).join('')
+      + (shown.length > 2 ? `<div style="font-size:10.5px;color:var(--muted);font-weight:700">+ ${shown.length - 2} weitere</div>` : '');
+    cells += `<div class="mem-day${d.getMonth() !== m ? ' dim' : ''}${key === todayKey ? ' today' : ''}${key === memSelDay ? ' sel' : ''}" data-memday="${key}">
+      <span class="dn">${d.getDate()}</span>${minis}<div class="dots">${dots}</div></div>`;
+  }
+  const upcoming = [];
+  (BE.memories || []).forEach(mm=>{
+    const nx = memNextOccurrence(mm, now);
+    if(nx) upcoming.push({ m: mm, d: nx });
+  });
+  upcoming.sort((a, b)=> (a.d - b.d) || String(a.m.time_from || '').localeCompare(String(b.m.time_from || '')));
+  const upFiltered = memSearch ? upcoming.filter(u=>(u.m.title || '').toLowerCase().includes(memSearch)) : upcoming;
+  const upHTML = upFiltered.slice(0, 9).map(u=>`
+    <div class="mem-up" data-memday="${memDayKey(u.d)}">
+      <div class="datebox"><b>${u.d.getDate()}</b><span>${u.d.toLocaleDateString('de-DE', { month: 'short' }).replace('.', '')}</span></div>
+      <span class="cdot" style="background:${memColorHex(u.m.color)}"></span>
+      <div style="flex:1;min-width:0">
+        <div class="tt">${esc(u.m.title)}</div>
+        <div class="mt">${esc(memEntryMeta(u.m, u.d))}</div>
+        <div style="margin-top:5px">${memTagsHTML(u.m)}</div>
+      </div>
+      ${u.m.account_id === currentUser ? `<button class="btn ghost small" data-memedit="${u.m.id}" title="Bearbeiten">✏️</button>` : ''}
+    </div>`).join('') || '<p style="font-size:13.5px;color:var(--muted)">Keine kommenden Erinnerungen – tippe auf einen Tag, um eine anzulegen.</p>';
+  c.innerHTML = `<h2 class="page-title">🗓️ Erinnerungen</h2>
+  <div class="mem-wrap">
+    <div class="card mem-calwrap">
+      <div class="mem-calhead">
+        <button class="btn ghost small mem-nav" id="memPrev" title="Monat zurück">‹</button>
+        <button class="btn ghost small mem-nav" id="memNext" title="Monat weiter">›</button>
+        <span class="mon">${esc(monthName)} <span class="yr">${y}</span></span>
+        <span style="flex:1"></span>
+        <input class="inp" id="memSearch" placeholder="🔍 Suchen …" value="${esc(memSearch)}" style="width:170px;padding:7px 11px;font-size:13px">
+        <button class="btn small ghost" id="memToday">📍 Heute</button>
+      </div>
+      <div class="mem-wdrow"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span class="we">Sa</span><span class="we">So</span></div>
+      <div class="mem-calgrid">${cells}</div>
+      <div class="mem-legend">${MEM_COLORS.map(col=>`<span><i style="background:${col.hex}"></i>${esc(col.name)}</span>`).join('')}<span style="margin-left:auto">🔒 Privat = nur du · 🌐 Geteilt = alle fünf</span></div>
+    </div>
+    <div class="card mem-upcard">
+      <h4>🔔 Nächste Erinnerungen</h4>
+      <div style="overflow-y:auto;min-height:0">${upHTML}</div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">💡 Tag im Kalender anklicken → Einträge sehen, neue anlegen, eigene bearbeiten. Zeitzone: Europe/Berlin.</p>
+    </div>
+  </div>`;
+  const shiftMonth = (delta)=>{ const d = new Date(y, m + delta, 1); memViewYM = { y: d.getFullYear(), m: d.getMonth() }; renderErinnerungen(c); };
+  c.querySelector('#memPrev').addEventListener('click', ()=>shiftMonth(-1));
+  c.querySelector('#memNext').addEventListener('click', ()=>shiftMonth(1));
+  c.querySelector('#memToday').addEventListener('click', ()=>{ memViewYM = { y: now.getFullYear(), m: now.getMonth() }; memSelDay = todayKey; renderErinnerungen(c); });
+  const sInp = c.querySelector('#memSearch');
+  sInp.addEventListener('input', ()=>{ memSearch = sInp.value.trim().toLowerCase(); const pos = sInp.selectionStart; renderErinnerungen(c); const n = c.querySelector('#memSearch'); n.focus(); try{ n.selectionStart = n.selectionEnd = pos; }catch(e){} });
+  c.querySelectorAll('[data-memday]').forEach(el=>el.addEventListener('click', ()=>{
+    memSelDay = el.dataset.memday; memEditId = null;
+    renderErinnerungen(c); openMemDay(memSelDay);
+  }));
+  c.querySelectorAll('[data-memedit]').forEach(b=>b.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const entry = (BE.memories || []).find(mm=>mm.id === b.dataset.memedit);
+    if(entry){ memSelDay = memDayKey(memNextOccurrence(entry, now) || memParseDay(entry.day)); memEditId = entry.id; renderErinnerungen(c); openMemDay(memSelDay); }
+  }));
+}
+/* Tages-Karte (Variante 3): Einträge des Tages + Neu-/Bearbeiten-
+   Formular mit voller Options-Leiste (Farbe, Wiederholung,
+   Erinnerung, Sichtbarkeit). Schwebt über einem Abdunkel-Layer. */
+function openMemDay(dayKeyStr){
+  closeMemDay();
+  const d = memParseDay(dayKeyStr);
+  const entries = memEntriesOn(dayKeyStr);
+  const edit = memEditId ? (BE.memories || []).find(mm=>mm.id === memEditId && mm.account_id === currentUser) : null;
+  const f = edit || { title: '', body: '', time_from: '', time_to: '', color: 'orange', repeat_rule: 'none', remind: true, remind_time: '', shared: false };
+  const layer = document.createElement('div');
+  layer.id = 'memDayLayer';
+  layer.innerHTML = `<div class="mem-dim"></div>
+  <div class="card mem-pop">
+    <h3>🗓️ ${d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} <button class="btn ghost small" id="memDayX" style="float:right">✕</button></h3>
+    <div class="sub">${memDayKey(new Date()) === dayKeyStr ? 'Heute · ' : ''}Tag antippen, um Einträge zu sehen und neue anzulegen</div>
+    <div class="mem-entries">
+      ${entries.length ? entries.map(m=>`
+        <div class="mem-entry">
+          <span class="bar" style="background:${memColorHex(m.color)}"></span>
+          <div style="flex:1;min-width:0">
+            <div class="tt">${esc(m.title)}</div>
+            <div class="mt">${esc(memEntryMeta(m, d))}${m.body ? ' · ' + esc(m.body) : ''}</div>
+            <div style="margin-top:6px">${memTagsHTML(m)}</div>
+          </div>
+          ${m.account_id === currentUser ? `<button class="btn ghost small" data-memedit2="${m.id}">✏️</button><button class="btn ghost small" data-memdel="${m.id}">🗑️</button>` : `<span class="tag">von ${esc(displayName(m.account_id))}</span>`}
+        </div>`).join('') : '<p style="font-size:13.5px;color:var(--muted)">Für diesen Tag gibt es noch keine Einträge.</p>'}
+    </div>
+    <hr class="sep">
+    <b style="font-size:14.5px">${edit ? '✏️ Eintrag bearbeiten' : '➕ Neue Erinnerung'}</b>
+    <label class="fld" style="margin-top:10px"><span>Titel</span><input class="inp" id="memTitle" maxlength="140" placeholder="z. B. Geburtstag, Termin, Idee …" value="${esc(f.title || '')}"></label>
+    <div style="display:flex;gap:10px">
+      <label class="fld" style="flex:1"><span>Von</span><input class="inp" type="time" id="memFrom" value="${esc(memTime5(f.time_from))}"></label>
+      <label class="fld" style="flex:1"><span>Bis</span><input class="inp" type="time" id="memTo" value="${esc(memTime5(f.time_to))}"></label>
+      <label class="fld" style="flex:2"><span>Text</span><input class="inp" id="memBody" maxlength="2000" placeholder="Kurze Notiz …" value="${esc(f.body || '')}"></label>
+    </div>
+    <div class="mem-optrow"><span class="olbl">🎨 Farbe</span><span class="mem-cdots">${MEM_COLORS.map(col=>`<i data-memcolor="${col.id}" title="${esc(col.name)}" style="background:${col.hex}" class="${f.color === col.id ? 'on' : ''}"></i>`).join('')}</span><span style="font-size:12px;color:var(--muted)" id="memColorName">${esc((MEM_COLORS.find(x=>x.id===f.color) || {}).name || '')}</span></div>
+    <div class="mem-optrow"><span class="olbl">🔁 Wiederholung</span>${MEM_REPEATS.map(([v, lb])=>`<button class="chipopt${f.repeat_rule === v ? ' on' : ''}" data-memrepeat="${v}">${lb}</button>`).join('')}</div>
+    <div class="mem-optrow"><span class="olbl">⏰ Erinnerung</span><button class="chipopt${f.remind ? ' on' : ''}" id="memRemindTgl">${f.remind ? '🔔 An dem Tag erinnern' : '🔕 Nicht erinnern'}</button><input class="inp" type="time" id="memRemindTime" value="${esc(memTime5(f.remind_time))}" style="width:120px" title="Erinnerungs-Uhrzeit (leer = Startzeit oder 09:00)"><span style="font-size:12.5px;color:var(--muted)">Uhrzeit (leer = Startzeit / 09:00)</span></div>
+    <div class="mem-optrow"><span class="olbl">😴 Schlummern</span><span style="font-size:13px;color:var(--muted)">Geht, sobald die Erinnerung fällig wird: Hinweis im Launcher mit „Später erinnern" (10 Min. / 1 Std. / morgen).</span></div>
+    <div class="mem-optrow"><span class="olbl">👁️ Sichtbar</span><span class="mem-seg"><button data-memvis="priv" class="${!f.shared ? 'on' : ''}">🔒 Privat · nur ich</button><button data-memvis="shared" class="${f.shared ? 'on' : ''}">🌐 Geteilt · alle sehen es</button></span></div>
+    <div style="display:flex;gap:9px;margin-top:14px;align-items:center">
+      <button class="btn" id="memSave">${edit ? '💾 Änderungen speichern' : '💾 Speichern'}</button>
+      <button class="btn ghost" id="memCancel">Abbrechen</button>
+      ${edit ? '<button class="btn ghost" id="memDelete" style="margin-left:auto">🗑️ Löschen</button>' : ''}
+      <span style="margin-left:auto;font-size:12px;color:var(--muted)">Zeitzone: Europe/Berlin</span>
+    </div>
+    <div id="memMsg" style="font-size:13px;color:var(--muted);margin-top:8px"></div>
+  </div>`;
+  document.body.appendChild(layer);
+  const st = { color: f.color, repeat: f.repeat_rule || 'none', remind: f.remind !== false, shared: !!f.shared };
+  layer.querySelector('#memDayX').addEventListener('click', closeMemDay);
+  layer.querySelector('.mem-dim').addEventListener('click', closeMemDay);
+  layer.querySelectorAll('[data-memcolor]').forEach(el=>el.addEventListener('click', ()=>{
+    st.color = el.dataset.memcolor;
+    layer.querySelectorAll('[data-memcolor]').forEach(x=>x.classList.toggle('on', x.dataset.memcolor === st.color));
+    layer.querySelector('#memColorName').textContent = (MEM_COLORS.find(x=>x.id===st.color) || {}).name || '';
+  }));
+  layer.querySelectorAll('[data-memrepeat]').forEach(el=>el.addEventListener('click', ()=>{
+    st.repeat = el.dataset.memrepeat;
+    layer.querySelectorAll('[data-memrepeat]').forEach(x=>x.classList.toggle('on', x.dataset.memrepeat === st.repeat));
+  }));
+  layer.querySelector('#memRemindTgl').addEventListener('click', (e)=>{
+    st.remind = !st.remind;
+    e.target.classList.toggle('on', st.remind);
+    e.target.textContent = st.remind ? '🔔 An dem Tag erinnern' : '🔕 Nicht erinnern';
+  });
+  layer.querySelectorAll('[data-memvis]').forEach(el=>el.addEventListener('click', ()=>{
+    st.shared = el.dataset.memvis === 'shared';
+    layer.querySelectorAll('[data-memvis]').forEach(x=>x.classList.toggle('on', (x.dataset.memvis === 'shared') === st.shared));
+  }));
+  layer.querySelectorAll('[data-memedit2]').forEach(b=>b.addEventListener('click', ()=>{ memEditId = b.dataset.memedit2; openMemDay(dayKeyStr); }));
+  layer.querySelectorAll('[data-memdel]').forEach(b=>b.addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api) return;
+    const r = await api.memoryDelete(b.dataset.memdel);
+    if(r && r.ok){ toast('🗑️ Eintrag gelöscht'); closeMemDay(); await backendPollLight(); }
+    else toast('❌ Löschen fehlgeschlagen: ' + ((r && r.error) || 'unbekannt'));
+  }));
+  const delBtn = layer.querySelector('#memDelete');
+  if(delBtn) delBtn.addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api || !edit) return;
+    const r = await api.memoryDelete(edit.id);
+    if(r && r.ok){ toast('🗑️ Eintrag gelöscht'); memEditId = null; closeMemDay(); await backendPollLight(); }
+    else toast('❌ Löschen fehlgeschlagen');
+  });
+  layer.querySelector('#memCancel').addEventListener('click', closeMemDay);
+  layer.querySelector('#memSave').addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api) return;
+    const msg = layer.querySelector('#memMsg');
+    const entry = {
+      id: edit ? edit.id : undefined,
+      title: layer.querySelector('#memTitle').value,
+      body: layer.querySelector('#memBody').value,
+      day: dayKeyStr,
+      timeFrom: layer.querySelector('#memFrom').value || null,
+      timeTo: layer.querySelector('#memTo').value || null,
+      color: st.color, repeat: st.repeat, remind: st.remind,
+      remindTime: layer.querySelector('#memRemindTime').value || null,
+      shared: st.shared
+    };
+    if(!entry.title.trim()){ msg.textContent = '✍️ Bitte einen Titel eintragen.'; return; }
+    const r = await api.memorySave(entry);
+    if(r && r.missing){ msg.textContent = '⚠️ Erinnerungen sind auf dem Server noch nicht eingerichtet (erinnerungen-schema.sql fehlt).'; return; }
+    if(r && !r.ok){ msg.textContent = '⚠️ Speichern fehlgeschlagen: ' + (r.error || 'unbekannt'); return; }
+    toast(edit ? '💾 Eintrag gespeichert' : '🗓️ Erinnerung angelegt');
+    memEditId = null; closeMemDay();
+    await backendPollLight();
+  });
+  const tInp = layer.querySelector('#memTitle'); if(tInp) tInp.focus();
+}
+function closeMemDay(){ const l = document.getElementById('memDayLayer'); if(l) l.remove(); }
+/* Fällige Erinnerungen: Hinweis-Leiste im Launcher + Windows-
+   Benachrichtigung (bestehender app:notify-Weg). Nur EIGENE
+   Einträge mit remind=true. Pro Vorkommen + Schlummer-Stand wird
+   nur einmal erinnert (LS-Schlüssel memNotified). Schlummern
+   verschiebt serverseitig (snooze_until) und löscht die Marke,
+   damit es danach erneut klingelt. */
+function memDueCheck(){
+  if(BE.mode !== 'server' || !currentUser) return;
+  const now = new Date();
+  const notified = LS.get('memNotified', {}) || {};
+  const due = [];
+  (BE.memories || []).filter(m=>m.account_id === currentUser && m.remind).forEach(m=>{
+    // Vorkommen heute (oder ein überfälliges Schlummern von heute)
+    if(!memOccursOn(m, now) && !(m.snooze_until && memDayKey(new Date(m.snooze_until)) === memDayKey(now))) return;
+    let dueAt;
+    if(m.snooze_until && new Date(m.snooze_until) > memParseDay(memDayKey(now))){
+      dueAt = new Date(m.snooze_until);
+      if(dueAt.toDateString() !== now.toDateString() && dueAt > now) return;
+    } else {
+      const t = memTime5(m.remind_time) || memTime5(m.time_from) || '09:00';
+      dueAt = memParseDay(memDayKey(now)); dueAt.setHours(+t.slice(0, 2), +t.slice(3, 5), 0, 0);
+      if(m.snooze_until && new Date(m.snooze_until) > dueAt) dueAt = new Date(m.snooze_until);
+    }
+    if(now < dueAt) return;
+    const key = m.id + '|' + memDayKey(now) + '|' + (m.snooze_until || '');
+    if(notified[key]) return;
+    due.push({ m, key });
+  });
+  if(!due.length) return;
+  due.forEach(d=>{ notified[d.key] = 1; });
+  LS.set('memNotified', notified);
+  const first = due[0].m;
+  try{ const api = BAPI(); if(api && api.notify) api.notify('🗓️ Erinnerung: ' + first.title, memEntryMeta(first, now) + (due.length > 1 ? ' (+' + (due.length - 1) + ' weitere)' : '')); }catch(e){}
+  let bar = document.getElementById('memDueBar');
+  if(bar) bar.remove();
+  bar = document.createElement('div');
+  bar.id = 'memDueBar';
+  bar.innerHTML = `<span style="font-size:17px">🔔</span><div style="flex:1;min-width:0"><b>${esc(first.title)}</b><div style="font-size:12.5px;color:var(--muted)">${esc(memEntryMeta(first, now))}${due.length > 1 ? ' · +' + (due.length - 1) + ' weitere fällige Erinnerung' + (due.length > 2 ? 'en' : '') : ''}</div></div>
+    <button class="btn small ghost" data-snooze="10">😴 10 Min.</button>
+    <button class="btn small ghost" data-snooze="60">😴 1 Std.</button>
+    <button class="btn small ghost" data-snooze="tomorrow">😴 Morgen</button>
+    <button class="btn small" id="memDueOk">✔️ OK</button>`;
+  document.body.appendChild(bar);
+  bar.querySelector('#memDueOk').addEventListener('click', ()=>bar.remove());
+  bar.querySelectorAll('[data-snooze]').forEach(b=>b.addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api) return;
+    const mins = b.dataset.snooze === 'tomorrow' ? Math.max(1, Math.round((memParseDay(memDayKey(new Date(Date.now() + 86400000))) - Date.now()) / 60000) + 540) : +b.dataset.snooze;
+    for(const d of due){ await api.memorySnooze(d.m.id, mins); }
+    toast('😴 Später erinnern ist an');
+    bar.remove();
+    await backendPollLight();
+  }));
+}
+
+/* =====================================================================
+   FEEDS (1.10.0, Punkt 5) – fester Bereich direkt unter Startseite.
+   Wie Instagram: Bild- oder Text-Posts aller fünf Konten, neueste
+   oben. Andere können NUR reagieren (Emoji) und kommentieren – mehr
+   gibt es nicht. Eigene Posts/Kommentare löschbar; der Admin (b)
+   kann jeden Post moderieren (löschen). Daten kommen mit dem Pull
+   (BE.feed); bis feeds-schema.sql auf dem Server läuft, zeigt der
+   Bereich ehrlich „noch nicht eingerichtet". Bilder max. 10 MB
+   (wie Chat-Anhänge), privater Bucket feed-images.
+   ===================================================================== */
+function applyFeedPull(r){
+  if(r.feedsMissing !== undefined) BE.feedsMissing = !!r.feedsMissing;
+  if(r.feed){
+    BE.feedsMissing = false;
+    const comments = {}, reactions = {};
+    (r.feed.comments || []).forEach(cm=>{ (comments[cm.post_id] = comments[cm.post_id] || []).push(cm); });
+    (r.feed.reactions || []).forEach(rx=>{
+      const byPost = reactions[rx.post_id] = reactions[rx.post_id] || {};
+      const e = byPost[rx.emoji] = byPost[rx.emoji] || { count: 0, mine: false };
+      e.count++; if(rx.account_id === currentUser) e.mine = true;
+    });
+    BE.feed = { posts: r.feed.posts || [], comments, reactions };
+    if(currentView === 'feeds') renderFeeds($('#content'));
+  }
+}
+function feedTimeLabel(iso){
+  if(!iso) return '';
+  const d = new Date(iso), now = new Date();
+  const hm = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  if(d.toDateString() === now.toDateString()) return 'heute, ' + hm + ' Uhr';
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if(d.toDateString() === y.toDateString()) return 'gestern, ' + hm + ' Uhr';
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ', ' + hm + ' Uhr';
+}
+let feedPendingImage = null; // { name, base64, type } – vor dem Posten gewählt
+let feedOpenComments = {};   // postId -> true (aufgeklappt)
+function feedPostHTML(p){
+  const mine = p.account_id === currentUser;
+  const canDelete = mine || currentUser === 'b';
+  const reacts = (BE.feed.reactions || {})[p.id] || {};
+  const reactChips = REACT_EMOJIS.map(em=>{
+    const e = reacts[em];
+    return `<button class="pill ${e && e.mine ? '' : 'grau'}" data-freact="${esc(em)}" data-fpost="${p.id}" style="cursor:pointer;${e && e.mine ? 'border-color:var(--accent);color:var(--accent)' : ''}">${em}${e && e.count ? ' ' + e.count : ''}</button>`;
+  }).join('');
+  const comments = (BE.feed.comments || {})[p.id] || [];
+  const open = !!feedOpenComments[p.id];
+  const commentsHTML = comments.map(cm=>`
+    <div class="feed-comment">
+      <span style="flex:none">${avatarHTML(cm.account_id, 28)}</span>
+      <div class="fc-body"><b>${esc(displayName(cm.account_id))}</b> <span style="color:var(--muted);font-size:11.5px">${esc(feedTimeLabel(cm.created_at))}</span><br>${esc(cm.body || '')}
+      ${cm.account_id === currentUser || currentUser === 'b' ? `<button class="btn ghost small" data-fcdel="${cm.id}" style="float:right;padding:1px 7px">🗑️</button>` : ''}</div>
+    </div>`).join('');
+  return `<div class="card feed-post">
+    <div style="display:flex;gap:11px;align-items:center">
+      <span>${avatarHTML(p.account_id, 42)}</span>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><b>${esc(displayName(p.account_id))}</b>${rankBadgeHTML(p.account_id)}</div>
+        <div style="font-size:12px;color:var(--muted)">${esc(feedTimeLabel(p.created_at))}</div>
+      </div>
+      ${canDelete ? `<button class="btn ghost small" data-fdel="${p.id}" title="${mine ? 'Eigenen Post löschen' : 'Als Admin löschen (Moderation)'}">🗑️</button>` : ''}
+    </div>
+    ${p.body ? `<div style="margin-top:9px;font-size:14.5px;line-height:1.55;white-space:pre-wrap">${esc(p.body)}</div>` : ''}
+    ${p.image_url ? `<img class="feed-img" src="${esc(p.image_url)}" alt="Feed-Bild">` : ''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;align-items:center">${reactChips}
+      <button class="pill grau" data-fctoggle="${p.id}" style="cursor:pointer;margin-left:auto">💬 Kommentare (${comments.length}) ${open ? '▴' : '▾'}</button>
+    </div>
+    ${open ? `<div class="feed-comments">${commentsHTML || '<p style="font-size:13px;color:var(--muted)">Noch keine Kommentare – schreib den ersten.</p>'}
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <input class="inp" data-fcinp="${p.id}" placeholder="💬 Kommentar schreiben …" maxlength="1000" style="flex:1">
+        <button class="btn small" data-fcsend="${p.id}">Senden</button>
+      </div></div>` : ''}
+  </div>`;
+}
+function renderFeeds(c){
+  document.title = 'BCF-Home · Feeds';
+  if(BE.mode !== 'server'){
+    c.innerHTML = `<h2 class="page-title">📰 Feeds</h2><div class="card"><b>🔌 Nur im verbundenen Modus</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Der Feed läuft über den BCF-Server, damit alle fünf Konten dieselben Posts sehen. Melde dich mit Server-Verbindung an, dann erscheint hier der Feed.</p></div>`;
+    return;
+  }
+  if(BE.feedsMissing){
+    c.innerHTML = `<h2 class="page-title">📰 Feeds</h2><div class="card"><b>🛠️ Feeds sind auf dem Server noch nicht eingerichtet</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Dafür muss einmal die Datei <b>feeds-schema.sql</b> im Supabase SQL-Editor ausgeführt werden (Tabellen feed_posts, feed_comments, feed_reactions + Bild-Bucket). Bis dahin bleibt der Bereich ehrlich leer – es wird nichts vorgetäuscht und nichts lokal gespeichert.</p></div>`;
+    return;
+  }
+  const posts = BE.feed.posts || [];
+  c.innerHTML = `<h2 class="page-title">📰 Feeds</h2>
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;gap:11px;align-items:flex-start">
+      <span>${avatarHTML(currentUser, 42)}</span>
+      <div style="flex:1;min-width:0">
+        <textarea class="inp" id="feedText" rows="2" maxlength="2000" placeholder="✍️ Was gibt's Neues? Text posten …" style="width:100%;resize:vertical"></textarea>
+        <div id="feedImgChip" style="margin-top:8px"></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap">
+          <button class="btn ghost small" id="feedImgBtn">🖼️ Bild hinzufügen</button>
+          <input type="file" id="feedImgInp" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none">
+          <span style="font-size:12px;color:var(--muted)">Bilder bis 10 MB (PNG, JPG, GIF, WebP)</span>
+          <button class="btn" id="feedPostBtn" style="margin-left:auto">📣 Posten</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="feedList">${posts.length ? posts.map(feedPostHTML).join('') : '<div class="card"><b>🌱 Noch keine Posts</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px">Sei der Erste – poste oben einen Text oder ein Bild für alle fünf Konten.</p></div>'}</div>`;
+  const chip = c.querySelector('#feedImgChip');
+  const renderChip = ()=>{
+    chip.innerHTML = feedPendingImage ? `<span class="pill">🖼️ ${esc(feedPendingImage.name)} <button class="btn ghost small" id="feedImgX" style="padding:0 6px">✕</button></span>` : '';
+    const x = chip.querySelector('#feedImgX');
+    if(x) x.addEventListener('click', ()=>{ feedPendingImage = null; renderChip(); });
+  };
+  renderChip();
+  c.querySelector('#feedImgBtn').addEventListener('click', ()=>c.querySelector('#feedImgInp').click());
+  c.querySelector('#feedImgInp').addEventListener('change', async (e)=>{
+    const file = e.target.files && e.target.files[0]; e.target.value = '';
+    if(!file) return;
+    if(!/^image\/(png|jpeg|gif|webp)$/.test(file.type || '')){ toast('❌ Nur Bilder (PNG, JPG, GIF, WebP)'); return; }
+    if(file.size > 10 * 1024 * 1024){ toast('❌ Bild zu groß – max. 10 MB'); return; }
+    const dataUrl = await new Promise((res, rej)=>{ const rd = new FileReader(); rd.onload = ()=>res(String(rd.result || '')); rd.onerror = rej; rd.readAsDataURL(file); });
+    feedPendingImage = { name: file.name, base64: (dataUrl.split(',')[1] || ''), type: file.type };
+    renderChip();
+  });
+  c.querySelector('#feedPostBtn').addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api) return;
+    const text = c.querySelector('#feedText').value.trim();
+    if(!text && !feedPendingImage){ toast('✍️ Erst Text schreiben oder ein Bild wählen'); return; }
+    const btn = c.querySelector('#feedPostBtn'); btn.disabled = true; btn.textContent = '⏳ Lädt …';
+    try{
+      let imagePath = null;
+      if(feedPendingImage){
+        const up = await api.uploadFeedImage(feedPendingImage.name, feedPendingImage.base64, feedPendingImage.type);
+        if(up && up.missing){ toast('ℹ️ Feed-Bilder sind noch nicht eingerichtet (feeds-schema.sql fehlt)'); btn.disabled = false; btn.textContent = '📣 Posten'; return; }
+        if(!up || !up.ok){ toast('❌ Bild-Upload fehlgeschlagen: ' + ((up && up.error) || 'unbekannt')); btn.disabled = false; btn.textContent = '📣 Posten'; return; }
+        imagePath = up.path;
+      }
+      const r = await api.feedPost(text, imagePath);
+      if(r && r.missing){ toast('ℹ️ Feeds sind noch nicht eingerichtet (feeds-schema.sql fehlt)'); }
+      else if(r && r.ok){ feedPendingImage = null; toast('📣 Gepostet'); await backendPollLight(); }
+      else toast('❌ Posten fehlgeschlagen: ' + ((r && r.error) || 'unbekannt'));
+    }catch(err){ toast('❌ Fehler: ' + (err && err.message || err)); }
+    btn.disabled = false; btn.textContent = '📣 Posten';
+  });
+  c.querySelectorAll('[data-freact]').forEach(b=>b.addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api) return;
+    const postId = b.dataset.fpost, em = b.dataset.freact;
+    const mine = (((BE.feed.reactions || {})[postId] || {})[em] || {}).mine;
+    const r = mine ? await api.feedUnreact(postId, em) : await api.feedReact(postId, em);
+    if(r && r.missing) toast('ℹ️ Feeds sind noch nicht eingerichtet (feeds-schema.sql fehlt)');
+    else if(r && !r.ok) toast('❌ Reaktion fehlgeschlagen');
+    else await backendPollLight();
+  }));
+  c.querySelectorAll('[data-fctoggle]').forEach(b=>b.addEventListener('click', ()=>{
+    const id = b.dataset.fctoggle;
+    feedOpenComments[id] = !feedOpenComments[id];
+    renderFeeds(c);
+    const inp = c.querySelector(`[data-fcinp="${id}"]`); if(inp) inp.focus();
+  }));
+  const sendComment = async (postId)=>{
+    const api = BAPI(); if(!api) return;
+    const inp = c.querySelector(`[data-fcinp="${postId}"]`);
+    const text = inp ? inp.value.trim() : '';
+    if(!text) return;
+    const r = await api.feedComment(postId, text);
+    if(r && r.missing) toast('ℹ️ Feeds sind noch nicht eingerichtet (feeds-schema.sql fehlt)');
+    else if(r && !r.ok) toast('❌ Kommentar fehlgeschlagen');
+    else await backendPollLight();
+  };
+  c.querySelectorAll('[data-fcsend]').forEach(b=>b.addEventListener('click', ()=>sendComment(b.dataset.fcsend)));
+  c.querySelectorAll('[data-fcinp]').forEach(inp=>inp.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); sendComment(inp.dataset.fcinp); } }));
+  c.querySelectorAll('[data-fdel]').forEach(b=>b.addEventListener('click', async ()=>{
+    if(!confirm('Diesen Post wirklich löschen?')) return;
+    const api = BAPI(); if(!api) return;
+    const r = await api.feedDeletePost(b.dataset.fdel);
+    if(r && r.ok){ toast('🗑️ Post gelöscht'); await backendPollLight(); }
+    else toast('❌ Löschen fehlgeschlagen: ' + ((r && r.error) || 'unbekannt'));
+  }));
+  c.querySelectorAll('[data-fcdel]').forEach(b=>b.addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api) return;
+    const r = await api.feedDeleteComment(b.dataset.fcdel);
+    if(r && r.ok) await backendPollLight();
+    else toast('❌ Löschen fehlgeschlagen');
+  }));
+}
+
 function renderMail(c){
   const greet = greetingFor(displayName(currentUser));
   const mailEntry = activeMailEntry();
@@ -3908,9 +4616,78 @@ function openPartnerCard(id){
       <div style="font-size:13px">${statusLineHTML(id)}${typingActive(id) ? ' · <span style="color:var(--green)">✍️ schreibt gerade …</span>' : ''}</div>
       <hr class="sep">
       <div class="wz-hintbox" style="margin-top:0">👀 <b>Nur ansehen</b> – das ist das Profil von ${esc(displayName(id))}, ändern kannst du hier nichts.<br>ℹ️ <b>Ehrlich:</b> Gezeigt wird, was der Launcher wirklich mit allen teilt: <b>Name, Profilbild und Status</b>. Die Profil-Deko (Namensfarbe, Glow, Rahmen, Banner, Bio) liegt in den privaten Einstellungen des Partners und ist für andere nicht lesbar – dafür fehlt auf dem Server ein Feld.</div>
+      ${currentUser === 'b' ? `
+      <hr class="sep">
+      <div id="ptnAdmin">
+        <b style="font-size:14.5px">👑 Admin: Konto verwalten</b>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5">Nur du als Admin siehst das hier. Änderungen werden serverseitig gespeichert und ins Admin-Protokoll geschrieben.</p>
+        <label class="fld"><span>🏷️ Rang (wird überall angezeigt)</span>
+          <span style="display:flex;gap:8px">
+            <select class="inp" id="ptnRankSel" style="flex:1">
+              <option value="">⭐ Member (Standard)</option>
+              <option value="__mod">🛡️ Moderator</option>
+              <option value="__vip">🌟 VIP</option>
+              <option value="__custom">✏️ Eigener Text …</option>
+            </select>
+            <input class="inp" id="ptnRankTxt" maxlength="40" placeholder="Eigener Rang (max. 40 Zeichen)" style="flex:1;display:none">
+          </span>
+        </label>
+        <label class="fld"><span>🟢 Status setzen</span>
+          <select class="inp" id="ptnStatusSel">
+            ${STATUS_CHOICES.map(([v,ic,lb])=>`<option value="${v}">${ic} ${lb}</option>`).join('')}
+          </select>
+        </label>
+        <label class="fld"><span>✏️ Anzeigename</span>
+          <input class="inp" id="ptnNameInp" maxlength="60" value="${esc(accountInfo(id).name || displayName(id))}">
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn small" id="ptnAdminSave">💾 Speichern</button>
+          <span id="ptnAdminMsg" style="font-size:12.5px;color:var(--muted);align-self:center"></span>
+        </div>
+      </div>` : ''}
     </div>
   </div>`;
   document.body.appendChild(wrap);
+  if(currentUser === 'b'){
+    const rankSel = wrap.querySelector('#ptnRankSel'), rankTxt = wrap.querySelector('#ptnRankTxt');
+    const curRank = accountInfo(id).rank || '';
+    if(rankSel){
+      if(!curRank) rankSel.value = '';
+      else if(curRank === 'Moderator') rankSel.value = '__mod';
+      else if(curRank === 'VIP') rankSel.value = '__vip';
+      else { rankSel.value = '__custom'; rankTxt.style.display = ''; rankTxt.value = curRank; }
+      rankSel.addEventListener('change', ()=>{ rankTxt.style.display = rankSel.value === '__custom' ? '' : 'none'; });
+    }
+    const stSel = wrap.querySelector('#ptnStatusSel');
+    if(stSel){ const p = BE.presence[id]; stSel.value = (p && p.status) || 'online'; }
+    const saveBtn = wrap.querySelector('#ptnAdminSave');
+    if(saveBtn) saveBtn.addEventListener('click', async ()=>{
+      const msg = wrap.querySelector('#ptnAdminMsg');
+      const api = BAPI();
+      if(!api || BE.mode !== 'server'){ if(msg) msg.textContent = '⚠️ Nur im verbundenen Modus möglich.'; return; }
+      const newRank = rankSel.value === '__custom' ? rankTxt.value.trim().slice(0, 40)
+        : rankSel.value === '__mod' ? 'Moderator' : rankSel.value === '__vip' ? 'VIP' : '';
+      const newStatus = stSel.value;
+      const newName = wrap.querySelector('#ptnNameInp').value.trim();
+      saveBtn.disabled = true; if(msg) msg.textContent = '⏳ Speichern …';
+      const notes = [];
+      try{
+        const rRank = await api.adminSetRank(id, newRank);
+        if(rRank && rRank.missing) notes.push('Rang: noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)');
+        else if(rRank && !rRank.ok) notes.push('Rang: ' + (rRank.error || 'fehlgeschlagen'));
+        const rSt = await api.adminSetStatus(id, newStatus);
+        if(rSt && rSt.missing) notes.push('Status: noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)');
+        else if(rSt && !rSt.ok) notes.push('Status: ' + (rSt.error || 'fehlgeschlagen'));
+        if(newName && newName !== (accountInfo(id).name || '')){
+          const rNm = await api.adminSetName(id, newName);
+          if(rNm && !rNm.ok) notes.push('Name: ' + (rNm.error || 'fehlgeschlagen'));
+        }
+        if(msg) msg.textContent = notes.length ? '⚠️ ' + notes.join(' · ') : '✅ Gespeichert – wird beim nächsten Abgleich überall sichtbar.';
+        if(!notes.length){ setTimeout(()=>{ closeProfileCard(); openPartnerCard(id); }, 900); }
+      }catch(e){ if(msg) msg.textContent = '⚠️ Fehler: ' + (e && e.message || e); }
+      saveBtn.disabled = false;
+    });
+  }
   const bn = wrap.querySelector('#ptnBanner');
   if(bn) bn.style.background = pfBannerCss(JSON.parse(JSON.stringify(PROFILE_FX_DEFAULTS)));
   wrap.querySelector('#ptnClose').addEventListener('click', closeProfileCard);
@@ -4349,7 +5126,7 @@ function cleanupLegacyChatLayout(){
 function renderChats(c){
   cleanupLegacyChatLayout();
   const s = uget('settings', {});
-  const bg = BACKGROUNDS[s.chatBg||0] || BACKGROUNDS[0];
+  const bg = chatBgDef(s); // 1.10.0: Standard = WhatsApp-Muster, bis der Nutzer selbst einen Hintergrund wählt
   const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
   const isAdmin = currentUser==='b';
   const sugg = LS.get('suggestions', []);
@@ -4393,7 +5170,7 @@ function renderChats(c){
         ${chatTalkHTML(chatPartner)}
       </div>`;
     talkFoot = `<div class="chat-inputbar"><div class="drag-grip" title="Eingabefeld ziehen">⠿⠿⠿</div>${(chatQuote && chatQuote.partner===chatPartner)? `<div class="quote-bar"><span class="qb-ic">↩️</span><span class="qb-tx"><b>${esc(chatQuote.name)}</b><br><span>${esc(chatQuote.text)}</span></span><button class="qb-x" id="quoteCancel" title="Zitat entfernen">✕</button></div>` : ''}<div class="chat-inputrow">
-        <span class="chat-tools"><button class="tool-btn" id="chatEmojiBtn" title="Emoji einfügen">😊</button><button class="tool-btn" id="chatAttachBtn" title="Datei anhängen (max. 10 MB, keine .exe)">📎</button></span>
+        <span class="chat-tools"><button class="tool-btn" id="chatEmojiBtn" title="Emoji einfügen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.2 14.2c.9 1.3 2.2 2 3.8 2s2.9-.7 3.8-2"/><line x1="9" y1="9.4" x2="9.01" y2="9.4" stroke-width="2.6"/><line x1="15" y1="9.4" x2="15.01" y2="9.4" stroke-width="2.6"/></svg></button><button class="tool-btn" id="chatAttachBtn" title="Datei anhängen (max. 10 MB, keine .exe)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 12.6l-8.2 8.2a5.4 5.4 0 0 1-7.6 0 5.4 5.4 0 0 1 0-7.6L13 5a3.6 3.6 0 0 1 5.1 5.1l-8.2 8.2a1.8 1.8 0 0 1-2.5-2.5l7.4-7.4"/></svg></button></span>
         <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
         <input type="file" id="chatFileInp" class="hidden">
         <button class="send-btn" id="chatSend">➤</button>
@@ -4409,12 +5186,12 @@ function renderChats(c){
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="infoMuteBtn" style="flex:1">${mutedMap['chat_'+chatPartner]? '🔔 Stummschaltung aufheben' : '🔕 Stummschalten'}</button><button class="btn small ghost" id="infoRemindBtn" style="flex:1">⏰ Erinnerung</button></div>
       <h4 class="sub" style="margin-top:16px">🎨 Chat-Einstellungen</h4>
       <div class="chat-settings-grid">
-        <div class="cinfo-row"><span class="cinfo-ic">🖼️</span><span><b>Hintergrund</b><br><span style="color:var(--muted)">${esc((BACKGROUNDS[s.chatBg||0]||{}).name||'Standard')}</span></span></div>
+        <div class="cinfo-row"><span class="cinfo-ic">🖼️</span><span><b>Hintergrund</b><br><span style="color:var(--muted)">${esc(chatBgDef(s).name||'Standard')}</span></span></div>
         <div class="cinfo-row"><span class="cinfo-ic">🔤</span><span><b>Schriftart</b><br><span style="color:var(--muted)">${esc(s.chatFont||'Standard')}</span></span></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift ändern</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div>
-      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn small ghost" id="chatPosReset" style="flex:1">↩️ Karten-Positionen zurücksetzen</button></div>
-      <p style="font-size:12px;color:var(--muted);margin-top:6px">📌 Angepinnt, 📝 Notizen und das Eingabefeld kannst du an ihrer Überschrift bzw. am Griff oben ziehen – die Position gilt für alle Chats und bleibt gespeichert.</p>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn small ghost" id="chatPosReset" style="flex:1">↩️ Karten-Positionen & Größen zurücksetzen</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:6px">📌 Angepinnt, 📝 Notizen und das Eingabefeld kannst du an ihrer Überschrift bzw. am Griff oben ziehen und an den Rändern/Ecken größer oder kleiner ziehen – Position und Größe gelten für alle Chats und bleiben gespeichert.</p>
       <h4 class="sub" style="margin-top:16px">ℹ️ Rund um die Chats</h4>
       <div class="chat-settings-grid">
         <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Konten.</span></span></div>
@@ -4493,10 +5270,9 @@ function renderChats(c){
       e.stopPropagation();
       const bar = c.querySelector('.v6-floatin .chat-inputbar'); if(!bar) return;
       const old = bar.querySelector('.emoji-pop'); if(old){ old.remove(); return; }
-      const pop = document.createElement('div'); pop.className = 'emoji-pop';
-      pop.innerHTML = CHAT_EMOJIS.map(em=>`<button data-em="${em}">${em}</button>`).join('');
+      const pop = buildEmojiPop((em)=>{ insertAtCursor($('#chatInp'), em); emojiRemember(em); pop.remove(); });
       bar.appendChild(pop);
-      pop.querySelectorAll('[data-em]').forEach(b2=>b2.addEventListener('click', ()=>{ insertAtCursor($('#chatInp'), b2.dataset.em); pop.remove(); }));
+      const si = pop.querySelector('#epSearchInp'); if(si) si.focus();
     });
     const atBtn = c.querySelector('#chatAttachBtn'), fileInp = c.querySelector('#chatFileInp');
     if(atBtn && fileInp){
@@ -5259,7 +6035,7 @@ function themeTile(t, s){
    Server (dort gehasht). Lokal bleibt alles als Cache/Fallback erhalten:
    Server ist die Wahrheit, ohne Verbindung läuft der lokale Stand weiter.
    ===================================================================== */
-const BE = { mode:'local', online:false, account:null, presence:{}, chatIds:{}, suggestions:[], devices:[], security:null, myStatus:'online', ranks:null };
+const BE = { mode:'local', online:false, account:null, presence:{}, chatIds:{}, suggestions:[], devices:[], security:null, myStatus:'online', ranks:null, accountInfo:{}, feed:{ posts:[], comments:{}, reactions:{} }, feedsMissing:false, memories:[], memoriesMissing:false };
 function BAPI(){ return (window.bcfAPI && window.bcfAPI.backend) ? window.bcfAPI.backend : null; }
 /* Diagnose-Log (seit 1.1.1): kurze Schritt-Meldungen an den Main-Prozess,
    der sie nach %TEMP%\BCF-Home-Log.txt schreibt. NUR Schritte melden –
@@ -5329,6 +6105,8 @@ function backendOnEnter(){
     const api = BAPI(); if(api) api.heartbeat().catch(()=>{});
     setInterval(beHeartbeatTick, 25000);
     setInterval(bePollTick, 8000);
+    setInterval(()=>{ try{ memDueCheck(); }catch(e){} }, 30000); // 1.10.0: fällige Erinnerungen auch zwischen den Pulls prüfen
+    setTimeout(()=>{ try{ memDueCheck(); }catch(e){} }, 4000);
     setTimeout(()=>flushChatOutbox(), 1500);
     setTimeout(()=>flushOutboxes(), 2600);
   }
@@ -5338,7 +6116,7 @@ async function backendLogout(){
     const api = BAPI();
     if(api){ try{ await api.setPresence('offline'); }catch(e){} try{ await api.logout(); }catch(e){} }
   }
-  BE.mode = 'local'; BE.online = false; BE.account = null; BE.presence = {}; BE.security = null;
+  BE.mode = 'local'; BE.online = false; BE.account = null; BE.presence = {}; BE.security = null; BE.accountInfo = {}; BE.feed = { posts:[], comments:{}, reactions:{} }; BE.feedsMissing = false; BE.memories = []; BE.memoriesMissing = false;
   currentUser = null;
   showLogin();
 }
@@ -5383,6 +6161,8 @@ function applyPullData(r){
   if(r.security !== undefined) BE.security = r.security;
   if(r.devices) BE.devices = r.devices;
   if(r.chats) applyChatPull(r);
+  if(r.feed || r.feedsMissing !== undefined) applyFeedPull(r);
+  if(r.memories || r.memoriesMissing !== undefined) applyMemoriesPull(r);
   if(r.suggestions) applySuggestionPull(r.suggestions);
   if(r.settingsRow) applySettingsBlob(r.settingsRow);
   updateStatusUI();
@@ -5701,21 +6481,36 @@ function typingActive(id){
    weitere Raenge ergaenzt werden. */
 const RANK_DEFS = {
   admin:  { label:'Admin',  icon:'👑', cls:'rank-admin' },
-  member: { label:'Member', icon:'',   cls:'rank-member' }
+  member: { label:'Member', icon:'',   cls:'rank-member' },
+  custom: { label:'',       icon:'🏷️', cls:'rank-custom' }
 };
 function applyAccountRanks(accounts){
   if(!Array.isArray(accounts)) return;
-  const m = {};
-  accounts.forEach(a=>{ if(a && a.id) m[a.id] = !!a.is_admin; });
-  BE.ranks = m;
-  try{ LS.set('srvRanks', m); }catch(e){}
+  const m = {}; const info = {};
+  accounts.forEach(a=>{ if(a && a.id){ m[a.id] = !!a.is_admin; info[a.id] = { name: a.display_name || '', rank: a.rank_label || '' }; } });
+  BE.ranks = m; BE.accountInfo = info;
+  try{ LS.set('srvRanks', m); LS.set('srvAccountInfo', info); }catch(e){}
+}
+/* 1.10.0: Server-Anzeigename + individueller Rang eines Kontos
+   (live aus listAccounts, sonst zuletzt bekannter Cache). */
+function accountInfo(id){
+  if(BE.accountInfo && BE.accountInfo[id]) return BE.accountInfo[id];
+  const c = LS.get('srvAccountInfo', null);
+  return (c && c[id]) || { name: '', rank: '' };
 }
 function accountRankKey(id){
+  if(id === 'b') return 'admin'; // Rang von b ist geschuetzt: immer Admin
+  // 1.10.0: individueller Rang (serverseitig, Admin-vergeben) schlaegt den Standard-Rang
+  if(accountInfo(id).rank) return 'custom';
   const m = BE.ranks || LS.get('srvRanks', null);
   if(m && Object.prototype.hasOwnProperty.call(m, id)) return m[id] ? 'admin' : 'member';
-  return id === 'b' ? 'admin' : 'member';
+  return 'member';
 }
 function rankBadgeHTML(id){
+  if(accountRankKey(id) === 'custom'){
+    const lbl = accountInfo(id).rank;
+    return `<span class="rank-badge rank-custom" title="Rang: ${esc(lbl)}">🏷️ ${esc(lbl)}</span>`;
+  }
   const r = RANK_DEFS[accountRankKey(id)] || RANK_DEFS.member;
   return `<span class="rank-badge ${r.cls}" title="Rang: ${r.label}">${r.icon ? r.icon + ' ' : ''}${r.label}</span>`;
 }
@@ -6396,11 +7191,65 @@ function addrListHTML(){
       : st === 'mismatch' ? '<span class="pill orange">Gehört zu anderer Adresse ⚠️</span>'
       : '<span class="pill grau">Nur hinterlegt</span>';
     return `<div class="addr-row"><span style="flex:1;min-width:0">📧 <b>${esc(e.addr)}</b>${e.primary ? ' <span class="pill grau">Primär</span>' : ''} ${pill}${act && act.addr === e.addr ? ' <span class="pill orange">Aktiv</span>' : ''}</span>
+    <button class="btn small ghost" data-addr-edit="${esc(e.addr)}" title="Hinterlegte Adresse ändern">✏️ Ändern</button>
     ${act && act.addr !== e.addr ? `<button class="btn small ghost" data-addr-active="${esc(e.addr)}">Aktiv setzen</button>` : ''}
     ${!conn ? `<button class="btn small" data-addr-connect="${esc(e.addr)}">🔗 ${st==='expired' || st==='mismatch' ? 'Erneut mit Google verbinden' : 'Mit Google verbinden'}</button><button class="btn small ghost" data-addr-wizard="${esc(e.addr)}" title="Gmail Schritt für Schritt einrichten – für diese Adresse">🧭 Assistent</button>` : `<button class="btn small ghost" data-addr-disconnect="${esc(e.addr)}" style="color:var(--red)">Trennen</button>`}
     ${!e.primary ? `<button class="btn small ghost" data-addr-remove="${esc(e.addr)}">Entfernen</button>` : ''}
     </div>`;
   }).join('');
+}
+
+/* ---------- Hinterlegte E-Mail-Adresse ÄNDERN (1.10.0, Punkt 1) ----
+   Sauberer Ablauf: Die Adresse im Eintrag wird ersetzt, die neue
+   Adresse gilt sofort als „nur hinterlegt" (NICHT verbunden), bis
+   sie per Google-Anmeldung echt verbunden wird.
+   TOKEN-SICHERHEIT (verbindlich, auch Gegenprüfung): Die Google-
+   Tokens liegen im Main-Prozess STRIKT pro Adresse (Schlüssel =
+   Konto + Adresse). Der Token der ALTEN Adresse läuft für die neue
+   Adresse auf keinen Fall still weiter – er bleibt unter der alten
+   Adresse liegen. Auch der lokale Gmail-Zwischenspeicher wird NICHT
+   auf die neue Adresse umgebogen (er ist pro Adresse getrennt).
+   War die geänderte Adresse die aktive, wird die neue zur aktiven. */
+function changeMailAddress(oldAddr, newAddr){
+  newAddr = String(newAddr || '').trim();
+  if(!newAddr || !newAddr.includes('@') || !newAddr.includes('.')) return { ok:false, error:'Bitte eine gültige E-Mail-Adresse eingeben' };
+  const list = mailAddresses();
+  const ix = list.findIndex(e=>e.addr===oldAddr);
+  if(ix < 0) return { ok:false, error:'Adresse nicht gefunden' };
+  if(newAddr === oldAddr) return { ok:true, unchanged:true };
+  if(list.some(e=>e.addr===newAddr)) return { ok:false, error:'Diese Adresse ist schon hinterlegt' };
+  list[ix] = Object.assign({}, list[ix], { addr: newAddr, connected: false });
+  uset('mailAddresses', list);
+  if(uget('activeMail','')===oldAddr) uset('activeMail', newAddr);
+  scheduleSyncPush();
+  DLOG('Gmail-Adresse geändert: ' + oldAddr + ' → ' + newAddr + ' (neue Adresse startet ehrlich als „nur hinterlegt")');
+  return { ok:true };
+}
+function openAddrEditDialog(oldAddr){
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-wrap'; wrap.id = 'addrEditModal';
+  wrap.innerHTML = `<div class="card" style="max-width:440px;width:calc(100vw - 40px)">
+    <span class="badge">✏️ Adresse ändern</span>
+    <h3 style="margin:10px 0 4px">Hinterlegte E-Mail-Adresse ändern</h3>
+    <p style="font-size:13.5px;line-height:1.6;color:var(--muted)">Bisher: <b style="color:var(--text)">${esc(oldAddr)}</b><br>Die neue Adresse gilt danach als <b style="color:var(--text)">„nur hinterlegt"</b> – verbunden ist sie erst, wenn du sie per Google-Anmeldung verbindest. Die Google-Anmeldung der alten Adresse gilt für die neue <b style="color:var(--text)">nicht</b> weiter.</p>
+    <input class="inp" id="addrEditInp" type="email" value="${esc(oldAddr)}" style="width:100%;margin-top:10px" placeholder="Neue E-Mail-Adresse">
+    <div id="addrEditErr" style="font-size:13px;color:var(--red);margin-top:8px"></div>
+    <hr class="sep">
+    <div style="display:flex;gap:9px"><button class="btn ghost" id="addrEditCancel" style="flex:1">Abbrechen</button><button class="btn" id="addrEditSave" style="flex:1">💾 Adresse ändern</button></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const close = ()=>wrap.remove();
+  wrap.querySelector('#addrEditCancel').addEventListener('click', close);
+  wrap.querySelector('#addrEditSave').addEventListener('click', async ()=>{
+    const v = wrap.querySelector('#addrEditInp').value;
+    const r = changeMailAddress(oldAddr, v);
+    if(!r.ok){ wrap.querySelector('#addrEditErr').textContent = '❌ ' + r.error; return; }
+    close();
+    await refreshGmailStatus();
+    toast(r.unchanged ? 'ℹ️ Adresse unverändert' : '✏️ Adresse geändert – die neue Adresse ist „nur hinterlegt", bitte bei Bedarf verbinden');
+    if(currentView && currentView.startsWith('settings')) renderSettings($('#content'), 'accounts');
+  });
+  const inp = wrap.querySelector('#addrEditInp'); if(inp){ inp.focus(); inp.select(); }
 }
 
 /* ---------- Profil-Sicherung: Export / Import (ohne Passwort) ---------- */
@@ -6453,31 +7302,47 @@ window.addEventListener('offline', ()=>{ if(BE.mode === 'server'){ BE.online = f
 </script>
 
 <script>
+function bgCurIx(s){ return (s.chatBg === undefined || s.chatBg === null) ? -1 : s.chatBg; }
+function bgDefByIx(ix){ return ix === -1 ? chatBgDef({ chatBg: -1 }) : (BACKGROUNDS[ix] || BACKGROUNDS[0]); }
+function bgGridWithWa(list, s, withIx){
+  const cur = bgCurIx(s);
+  const entries = [{ ix: -1, name: 'WhatsApp-Muster (Standard)', css: chatBgDef({ chatBg: -1 }).css }]
+    .concat(list.map((x, i)=>({ ix: withIx ? x.ix : i, name: x.name, css: x.css })));
+  return `<div class="bg-grid">${entries.map(x=>`<div class="bg-tile ${cur===x.ix?'sel':''}" data-bg="${x.ix}" title="${esc(x.name)}" style="background:${x.css}"></div>`).join('')}</div>`;
+}
 function setChats(b, s){
   const cats = [...new Set(BACKGROUNDS.map(x=>x.cat))];
   b.innerHTML = `<h3>💬 Chats</h3>
   <h4 class="sub">🖼️ Chat-Hintergrund</h4>
-  <p style="font-size:13px;color:var(--muted)">Aktuell: <b>${esc((BACKGROUNDS[s.chatBg||0]||{}).name||'–')}</b> · Insgesamt ${BACKGROUNDS.length} Hintergründe in ${cats.length} Kategorien.</p>
+  <p style="font-size:13px;color:var(--muted)">Aktuell: <b>${esc(chatBgDef(s).name||'–')}</b> · Standard ist das WhatsApp-Muster – sobald du einen eigenen Hintergrund wählst, gilt deiner. Dazu ${BACKGROUNDS.length} Hintergründe in ${cats.length} Kategorien.</p>
   <button class="btn ghost" id="bgMore" style="margin:10px 0">🖼️ Mehr anzeigen (alle ${BACKGROUNDS.length})</button>
-  <div id="bgArea">${bgGridHTML(BACKGROUNDS.slice(0,12), s)}</div>
+  <div id="bgArea">${bgGridWithWa(BACKGROUNDS.slice(0,12), s)}</div>
+  <div class="card" style="margin-top:12px;padding:12px 14px">
+    <b style="font-size:13.5px">👀 Vorschau – so liest sich der Chat darauf</b>
+    <div id="bgPreview" style="margin-top:8px;border:1px solid var(--border);border-radius:14px;padding:14px;min-height:86px;background:${chatBgDef(s).css}">
+      <div class="bubble them" style="max-width:78%">Hallo! So sieht eine Nachricht auf diesem Hintergrund aus 👋</div>
+      <div class="bubble me" style="max-width:78%;margin-left:auto;margin-top:8px">Gut lesbar – der Text bleibt klar auf den Blasen.</div>
+    </div>
+  </div>
   <h4 class="sub">🔤 Chat-Schriftart</h4>
   <div>${FONTS.slice(0,14).map(f=>`<div class="font-row ${s.chatFont===f[0]?'sel':''}" data-cfont="${esc(f[0])}"><span style="font-family:${f[1]};font-size:15px">Hallo, wie geht's dir?</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
   <h4 class="sub">🧩 Chat-Aufbau</h4>
-  <p style="font-size:13px;color:var(--muted);line-height:1.55">Gespräch im Vollbild (Variante 6): Partner-Chip oben links, Kontakt-Blasen oben rechts, Eingabe unten mittig. Hintergrund und Schrift wirken <b>sofort</b> – kein Neustart. „Angepinnt", „Notizen" und das Eingabefeld kannst du im Chat an ihrer Überschrift bzw. am Griff ziehen; die Position gilt für alle Chats.</p>
-  <button class="btn ghost" id="chatPosResetSet">↩️ Karten-Positionen zurücksetzen</button>
+  <p style="font-size:13px;color:var(--muted);line-height:1.55">Gespräch im Vollbild (Variante 6): Partner-Chip oben links, Kontakt-Blasen oben rechts, Eingabe unten mittig. Hintergrund und Schrift wirken <b>sofort</b> – kein Neustart. „Angepinnt", „Notizen" und das Eingabefeld kannst du im Chat an ihrer Überschrift bzw. am Griff ziehen und an ihren Rändern/Ecken größer oder kleiner ziehen; Position und Größe gelten für alle Chats.</p>
+  <button class="btn ghost" id="chatPosResetSet">↩️ Karten-Positionen & Größen zurücksetzen</button>
   ${resetAreaHTML('Chats')}`;
-  const pend = { chatBg: s.chatBg||0, chatFont: s.chatFont };
+  const pend = { chatBg: bgCurIx(s), chatFont: s.chatFont };
   const wireBg = ()=>{
     b.querySelectorAll('[data-bg]').forEach(t=>t.addEventListener('click', ()=>{
       pend.chatBg = +t.dataset.bg;
       saveSettings({ chatBg: pend.chatBg }); // 1.9.0: sofort live, kein Neustart
       b.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('sel', +x.dataset.bg===pend.chatBg));
+      const pv = b.querySelector('#bgPreview'); if(pv) pv.style.background = bgDefByIx(pend.chatBg).css;
       toast('🖼️ Chat-Hintergrund sofort aktiv');
     }));
   };
   wireBg();
   b.querySelector('#bgMore').addEventListener('click', ()=>{
-    b.querySelector('#bgArea').innerHTML = cats.map(cat=>`<h4 class="sub">${esc(cat)}</h4>${bgGridHTML(BACKGROUNDS.map((x,i)=>({...x,ix:i})).filter(x=>x.cat===cat), s, true)}`).join('');
+    b.querySelector('#bgArea').innerHTML = bgGridWithWa([], s) + cats.map(cat=>`<h4 class="sub">${esc(cat)}</h4>${bgGridHTML(BACKGROUNDS.map((x,i)=>({...x,ix:i})).filter(x=>x.cat===cat), s, true)}`).join('');
     wireBg();
     b.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('sel', +x.dataset.bg===pend.chatBg));
   });
@@ -6491,7 +7356,8 @@ function setChats(b, s){
   wireResetArea(b, ['chatBg','chatFont'], 'chats', 'Chats');
 }
 function bgGridHTML(list, s, withIx){
-  return `<div class="bg-grid">${list.map((x,i)=>{ const ix = withIx? x.ix : i; return `<div class="bg-tile ${(s.chatBg||0)===ix?'sel':''}" data-bg="${ix}" title="${esc(x.name)}" style="background:${x.css}"></div>`; }).join('')}</div>`;
+  const cur = bgCurIx(s);
+  return `<div class="bg-grid">${list.map((x,i)=>{ const ix = withIx? x.ix : i; return `<div class="bg-tile ${cur===ix?'sel':''}" data-bg="${ix}" title="${esc(x.name)}" style="background:${x.css}"></div>`; }).join('')}</div>`;
 }
 function toneRows(title, names, key, current, playFn){
   return `<h4 class="sub">${title}</h4><div class="theme-grid">${names.map((n,i)=>`<div class="theme-tile ${current===i?'sel':''}" data-tone="${key}:${i}"><div class="tn">🔊 ${esc(n)}</div><div class="td">Ton ${i+1} · antippen zum Anhören</div></div>`).join('')}</div>`;
@@ -6585,6 +7451,9 @@ function setAccounts(b, s){
       uset('activeMail', btn.dataset.addrActive); scheduleSyncPush();
       toast('📧 Aktive Adresse: ' + btn.dataset.addrActive);
       renderSettings($('#content'), 'accounts');
+    }));
+    addrBox.querySelectorAll('[data-addr-edit]').forEach(btn=>btn.addEventListener('click', ()=>{
+      openAddrEditDialog(btn.dataset.addrEdit);
     }));
     addrBox.querySelectorAll('[data-addr-remove]').forEach(btn=>btn.addEventListener('click', ()=>{
       const list = mailAddresses().filter(e=>e.addr!==btn.dataset.addrRemove);
@@ -7127,25 +7996,114 @@ function applySettings190(){
 /* ---------- Punkt 11: Karten + Eingabe ziehbar (mit Grenzen) ------ */
 function getChatPos(){ return (uget('settings', {}) || {}).chatPos || {}; }
 function saveChatPos(p){ saveSettings({ chatPos: p }); }
+/* ---------- Bewegbare + SKALIERBARE Chat-Kästchen (1.10.0, Punkt 2) --
+   Erweitert das Ziehen aus 1.9.0: Jedes der drei Elemente (Angepinnt,
+   Notizen, Eingabefeld) lässt sich jetzt auch in der GRÖSSE ziehen –
+   an allen Kanten und Ecken (oben/unten/links/rechts). Gespeichert
+   wird { x, y, w, h } pro Konto im selben chatPos-Objekt (Settings-
+   Sync wie bisher), gültig für ALLE Chats. Der Reset (saveChatPos({}))
+   stellt Position UND Größe zurück. Grenzen pro Element (Mindest-/
+   Maximalgröße), und nichts lässt sich aus dem Chatbereich ziehen.
+   Ziehen/Größe ändern geht nur an Überschrift/Griff bzw. an den
+   Rand-Griffen – Tippen und Verlauf bleiben voll bedienbar. */
+const CHAT_BOX_LIMITS = {
+  pin:   { minW: 200, minH: 76,  maxW: 680, maxH: 600 },
+  note:  { minW: 220, minH: 120, maxW: 680, maxH: 600 },
+  input: { minW: 320, minH: 84,  maxW: 1600, maxH: 460 }
+};
+function chatBoxLimits(key){ return CHAT_BOX_LIMITS[key] || CHAT_BOX_LIMITS.note; }
+function clampChatBox(key, stage, x, y, w, h){
+  const L = chatBoxLimits(key);
+  const sw = stage ? stage.clientWidth : 0, sh = stage ? stage.clientHeight : 0;
+  w = Math.min(L.maxW, Math.max(L.minW, w || L.minW));
+  h = Math.min(L.maxH, Math.max(L.minH, h || L.minH));
+  if(sw) w = Math.min(w, sw);
+  if(sh) h = Math.min(h, sh);
+  x = Math.max(0, sw ? Math.min(x || 0, Math.max(0, sw - w)) : (x || 0));
+  y = Math.max(0, sh ? Math.min(y || 0, Math.max(0, sh - h)) : (y || 0));
+  return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+}
+function detachChatBox(el, stage){
+  if(el.dataset.detached === '1') return;
+  const sr = stage.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  el.dataset.detached = '1';
+  el.style.position = 'absolute';
+  el.style.left = (r.left - sr.left) + 'px';
+  el.style.top = (r.top - sr.top) + 'px';
+  el.style.bottom = 'auto'; el.style.right = 'auto';
+  el.style.transform = 'none'; el.style.margin = '0';
+  el.style.width = r.width + 'px'; el.style.height = r.height + 'px';
+  el.style.maxWidth = 'none'; el.style.zIndex = '30';
+  stage.appendChild(el);
+}
+function storeChatBox(el, key){
+  const p = getChatPos();
+  p[key] = {
+    x: parseInt(el.style.left, 10) || 0, y: parseInt(el.style.top, 10) || 0,
+    w: Math.round(el.getBoundingClientRect().width), h: Math.round(el.getBoundingClientRect().height)
+  };
+  saveChatPos(p);
+}
 function makeDraggable(el, handle, key, stage){
-  if(!el || !handle || !stage) return;
+  if(!el || !stage) return;
+  const L = chatBoxLimits(key);
+  // Größen-Griffe an allen Kanten + Ecken (erscheinen beim Darüberfahren).
+  if(!el.querySelector('.rsz')){
+    ['n','s','e','w','ne','nw','se','sw'].forEach(dir=>{
+      const g = document.createElement('div');
+      g.className = 'rsz rsz-' + dir; g.dataset.dir = dir;
+      g.title = 'Größe ändern';
+      el.appendChild(g);
+    });
+  }
+  el.querySelectorAll('.rsz').forEach(g=>{
+    g.addEventListener('mousedown', (e)=>{
+      if(e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      detachChatBox(el, stage);
+      const dir = g.dataset.dir;
+      const sr = stage.getBoundingClientRect();
+      const r0 = el.getBoundingClientRect();
+      const start = { x: r0.left - sr.left, y: r0.top - sr.top, w: r0.width, h: r0.height, mx: e.clientX, my: e.clientY };
+      document.body.classList.add('bcf-dragging');
+      const mv = (ev)=>{
+        const sr2 = stage.getBoundingClientRect();
+        let { x, y, w, h } = start;
+        const dx = ev.clientX - start.mx, dy = ev.clientY - start.my;
+        if(dir.includes('e')) w = start.w + dx;
+        if(dir.includes('s')) h = start.h + dy;
+        if(dir.includes('w')){ w = start.w - dx; x = start.x + (start.w - w); }
+        if(dir.includes('n')){ h = start.h - dy; y = start.y + (start.h - h); }
+        // Mindest-/Maximalgröße einhalten; hängt die West-/Nord-Kante
+        // an der Mindestgröße, bleibt die Gegenkante fix.
+        if(w < L.minW){ if(dir.includes('w')) x -= (L.minW - w); w = L.minW; }
+        if(w > L.maxW) w = L.maxW;
+        if(h < L.minH){ if(dir.includes('n')) y -= (L.minH - h); h = L.minH; }
+        if(h > L.maxH) h = L.maxH;
+        const c = clampChatBox(key, stage, x, y, w, h);
+        el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
+        el.style.width = c.w + 'px'; el.style.height = c.h + 'px';
+        void sr2;
+      };
+      const up = ()=>{
+        document.removeEventListener('mousemove', mv);
+        document.removeEventListener('mouseup', up);
+        document.body.classList.remove('bcf-dragging');
+        storeChatBox(el, key);
+      };
+      document.addEventListener('mousemove', mv);
+      document.addEventListener('mouseup', up);
+    });
+  });
+  if(!handle) return;
   handle.addEventListener('mousedown', (e)=>{
     if(e.button !== 0) return;
     if(e.target.closest('button, a, input, textarea, select')) return;
     e.preventDefault();
+    detachChatBox(el, stage);
     const sr = stage.getBoundingClientRect();
-    let r = el.getBoundingClientRect();
-    if(el.dataset.detached !== '1'){
-      el.dataset.detached = '1';
-      el.style.position = 'absolute';
-      el.style.left = (r.left - sr.left) + 'px';
-      el.style.top = (r.top - sr.top) + 'px';
-      el.style.bottom = 'auto'; el.style.right = 'auto';
-      el.style.transform = 'none'; el.style.margin = '0';
-      el.style.width = r.width + 'px'; el.style.zIndex = '30';
-      stage.appendChild(el);
-      r = el.getBoundingClientRect();
-    }
+    const r = el.getBoundingClientRect();
     const startX = e.clientX, startY = e.clientY;
     const startL = r.left - sr.left, startT = r.top - sr.top;
     document.body.classList.add('bcf-dragging');
@@ -7160,9 +8118,7 @@ function makeDraggable(el, handle, key, stage){
       document.removeEventListener('mousemove', mv);
       document.removeEventListener('mouseup', up);
       document.body.classList.remove('bcf-dragging');
-      const p = getChatPos();
-      p[key] = { x: parseInt(el.style.left, 10) || 0, y: parseInt(el.style.top, 10) || 0 };
-      saveChatPos(p);
+      storeChatBox(el, key);
     };
     document.addEventListener('mousemove', mv);
     document.addEventListener('mouseup', up);
@@ -7173,15 +8129,16 @@ function applyChatPos(scope){
   const pos = getChatPos();
   const place = (el, key)=>{
     if(!el || !pos[key]) return;
-    const sr = stage.getBoundingClientRect();
     const r = el.getBoundingClientRect();
+    const want = pos[key];
+    const c = clampChatBox(key, stage, want.x || 0, want.y || 0, want.w || r.width, want.h || r.height);
     el.dataset.detached = '1';
     el.style.position = 'absolute';
-    el.style.left = Math.min(Math.max(0, pos[key].x), Math.max(0, sr.width - r.width)) + 'px';
-    el.style.top = Math.min(Math.max(0, pos[key].y), Math.max(0, sr.height - r.height)) + 'px';
+    el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
+    el.style.width = c.w + 'px'; el.style.height = c.h + 'px';
     el.style.bottom = 'auto'; el.style.right = 'auto';
     el.style.transform = 'none'; el.style.margin = '0';
-    el.style.width = r.width + 'px'; el.style.zIndex = '30';
+    el.style.maxWidth = 'none'; el.style.zIndex = '30';
     stage.appendChild(el);
   };
   place(scope.querySelector('#v6PinCard'), 'pin');
@@ -7194,8 +8151,72 @@ function applyChatPos(scope){
 }
 
 /* ---------- Punkt 12: Emoji-Picker, Reaktionen, Anhaenge ---------- */
-const CHAT_EMOJIS = ['😀','😁','😂','🤣','😊','😍','😘','😎','🤔','😴','😢','😭','😡','👍','👎','👏','🙏','💪','🔥','❤️','💯','🎉','🎮','🚗','🍕','☕','⭐','✅','❌','⏰','📌','📝','🎵','⚽','🏠','💬','😅','🙈','👀','🤝','🥳'];
+/* ---------- Emoji-System (1.10.0, Punkt 3a) ----------
+   Mehrere hundert Emojis in Kategorien (eigene Zusammenstellung
+   der gaengigen Unicode-Emojis), dazu ein Suchfeld (deutsche
+   Stichwoerter fuer die haeufigsten + Kategorie-Namen) und eine
+   „Zuletzt verwendet"-Reihe (pro Konto in den Einstellungen
+   gespeichert, wandert per Settings-Sync mit). Der Picker ist
+   scrollbar und in Kategorien aufgeteilt. */
+const EMOJI_CATS = [
+  { id:'smileys', icon:'😀', name:'Smileys', emojis:'😀 😁 😂 🤣 😃 😄 😅 😆 😉 😊 😋 😎 😍 😘 🥰 😗 😙 😚 🙂 🤗 🤩 🤔 🤨 😐 😑 😶 🙄 😏 😣 😥 😮 🤐 😯 😪 😫 🥱 😴 😌 😛 😜 😝 🤪 🤤 😒 😓 😔 😕 🙃 🫠 😲 🤑 🤠 🥳 🥸 😈 👿 👹 👺 🤡 💩 👻 💀 ☠️ 👽 👾 🤖 🎃 😺 😸 😹 😻 😼 😽 🙀 😿 😾 😅 🙈 😡 😢 😭 😱 😳 🥺 🥹 😤 😠 🤯 🥴 🥵 🥶 😈'.split(' ') },
+  { id:'herzen', icon:'❤️', name:'Herzen & Gefühle', emojis:'❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💌 💋 💯 💢 💥 💫 💦 💨 💣 💬 💭 🗯️ 💤 🔥 ✨ ⭐ 🌟 🎉 🎊 💎 👑 💍'.split(' ') },
+  { id:'haende', icon:'👍', name:'Hände & Körper', emojis:'👍 👎 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 🖐️ ✋ 🤚 🖖 👋 🤲 🫲 🫳 🫴 🙏 ✍️ 💪 🦾 🦿 🦵 🦶 👂 🦻 👃 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👏 🤝 💅 🤳'.split(' ') },
+  { id:'tiere', icon:'🐶', name:'Tiere & Natur', emojis:'🐶 🐱 🐭 🐹 🐰 🦊 🦝 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐒 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🪰 🦟 🕷️ 🐢 🐍 🦎 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🐘 🦛 🦏 🐪 🦒 🦘 🐃 🐄 🐎 🐖 🐏 🐑 🐐 🦌 🐕 🐩 🐈 🐓 🦃 🦚 🦜 🦢 🕊️ 🐇 🦔 🌸 🌼 🌻 🌺 🌹 🌷 🌲 🌳 🌴 🌵 🌿 ☘️ 🍀 🍁 🍂 🍃 ☀️ 🌧️ ⛈️ 🌩️ 🌦️ 🌤️ ⛅ 🌨️ ❄️ ⛄ 🌊 🌈 🌙 ⚡ ☁️'.split(' ') },
+  { id:'essen', icon:'🍕', name:'Essen & Trinken', emojis:'🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥦 🥒 🌶️ 🌽 🥕 🧄 🧅 🥔 🥐 🥯 🍞 🥖 🥨 🧀 🥚 🍳 🥞 🧇 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🥙 🌮 🌯 🥗 🥘 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍥 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🌰 🥜 🍯 🥛 🫖 ☕ 🍵 🧃 🥤 🧋 🍶 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🍾 🧊'.split(' ') },
+  { id:'sport', icon:'⚽', name:'Sport & Spiele', emojis:'⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🎱 🏓 🏸 🏒 🥍 🏏 🥅 ⛳ 🎿 ⛷️ 🏂 🛹 🛼 🥊 🥋 🎽 🏆 🥇 🥈 🥉 🏅 🎖️ 🎪 🤹 🎭 🎨 🎬 🎤 🎧 🎼 🎵 🎶 🥁 🎷 🎺 🎸 🎻 🎲 🎯 🎳 🎮 🎰 🧩 🚗 🏎️ 🏍️ 🚲 ✈️ 🚀 ⛵ 🚢 🚁 🎡 🎢 🎠'.split(' ') },
+  { id:'objekte', icon:'💡', name:'Objekte & Symbole', emojis:'⌚ 📱 💻 ⌨️ 🖥️ 📷 📸 📹 🎥 📞 ⏰ 📺 📻 🎙️ 💡 🔦 🕯️ 💰 💳 💎 ⚖️ 🧰 🔧 🔨 ⚙️ 🧲 🔫 💣 🔪 🗡️ 🛡️ 🔮 📿 💈 🔭 🔬 💊 💉 🩸 🧬 🌡️ 🧹 🧺 🧻 🚿 🛁 🧼 🎁 🎈 🧧 🏠 🏢 🏥 🏦 🏫 🚪 🪑 🛏️ 🛋️ 🗝️ 🔑 🔒 🔓 📌 📎 ✂️ 📝 ✏️ 📚 📖 📒 📄 📊 📈 📉 🗂️ 📅 📆 🗑️ ✅ ❌ ⏰ ⬆️ ⬇️ ⬅️ ➡️ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ ♥️ ♠️ ♣️ ♦️ ♻️ ♾️ ✖️ ➕ ➖ ➗ 🟰 ❓ ❔ ❕ ❗ ‼️ ⁉️ 💤 💢'.split(' ') }
+];
+const EMOJI_KEYWORDS = {
+  '😀':'grinsen lachen froehlich', '😂':'lachen traenen witzig', '🤣':'lachen rollen', '😊':'laecheln froehlich', '😍':'verliebt herzen augen', '😘':'kuss', '😎':'cool sonnenbrille', '🤔':'nachdenken hmm', '😴':'schlafen muede', '😢':'traurig weinen', '😭':'weinen heulen', '😡':'wuetend sauer', '😱':'schock schreien angst', '🥳':'party feiern', '👍':'daumen hoch gut ok', '👎':'daumen runter schlecht', '👏':'klatschen applaus', '🙏':'bitte danke beten haende', '💪':'muskel stark kraft', '🤝':'handschlag deal', '👀':'augen schauen', '🔥':'feuer heiss', '❤️':'herz liebe rot', '💯':'hundert perfekt', '🎉':'party feiern konfetti', '🎮':'spielen controller gaming', '🚗':'auto fahren', '🍕':'pizza essen', '☕':'kaffee heiss', '⭐':'stern', '✅':'haken ok erledigt', '❌':'kreuz falsch nein', '⏰':'wecker zeit uhr', '📌':'pin angepinnt merken', '📝':'notiz schreiben zettel', '🎵':'musik note', '⚽':'fussball sport ball', '🏠':'haus zuhause', '💬':'chat nachricht sprechen', '🙈':'affe verstecken peinlich', '😅':'schweiss lachen peinlich', '🍺':'bier prost', '🍻':'bier anstossen prost', '☀️':'sonne wetter sommer', '🌧️':'regen wetter', '⛈️':'gewitter sturm', '❄️':'schnee winter kalt', '🐶':'hund tier', '🐱':'katze tier', '🦄':'einhorn', '🎂':'geburtstag kuchen', '🎁':'geschenk', '💰':'geld sack', '📱':'handy telefon smartphone', '💻':'laptop computer pc', '🔑':'schluessel', '🔒':'schloss sicher', '💡':'idee lampe licht', '🚀':'rakete start schnell', '✈️':'flugzeug urlaub reisen', '🏆':'pokal sieger gewinnen', '🥇':'gold erster platz', '⚽':'fussball', '🎯':'ziel darts treffen', '🍔':'burger essen', '🍟':'pommes essen', '🌮':'taco essen', '🍣':'sushi essen', '🍩':'donut suess', '🍪':'keks suess', '🥐':'croissant fruehstueck', '🧀':'kaese', '🍓':'erdbeere frucht', '🍉':'melone frucht sommer', '🥑':'avocado', '🌶️':'scharf chili', '🐝':'biene insekt', '🦋':'schmetterling', '🐢':'schildkroete langsam', '🐙':'oktopus', '🦈':'hai', '🐘':'elefant', '🦁':'loewe', '🐷':'schwein', '🐸':'frosch', '🎸':'gitarre musik', '🎤':'mikrofon singen karaoke', '🎧':'kopfhoerer musik', '📷':'kamera foto', '⏰':'uhr zeit wecker', '🛏️':'bett schlafen', '🚪':'tuer', '🔥':'feuer'
+};
+const CHAT_EMOJIS = EMOJI_CATS.reduce((a, c)=>a.concat(c.emojis), []);
 const REACT_EMOJIS = ['❤️','👍','😂','😮','😢','🔥'];
+function emojiRecent(){ const r = (uget('settings', {}) || {}).emojiRecent; return Array.isArray(r) ? r.slice(0, 18) : []; }
+function emojiRemember(em){
+  const r = emojiRecent().filter(x=>x !== em); r.unshift(em);
+  saveSettings({ emojiRecent: r.slice(0, 18) });
+}
+function emojiSearch(q){
+  q = String(q || '').trim().toLowerCase(); if(!q) return null;
+  const out = [];
+  EMOJI_CATS.forEach(cat=>{
+    const catHit = cat.name.toLowerCase().includes(q);
+    cat.emojis.forEach(em=>{
+      if(out.includes(em)) return;
+      if(catHit || (EMOJI_KEYWORDS[em] || '').includes(q) || em === q) out.push(em);
+    });
+  });
+  return out;
+}
+/* Emoji-Picker (1.10.0): Kategorien + Suche + Zuletzt-Reihe,
+   scrollbar. Ersetzt den einfachen 1.9.0-Picker. */
+function buildEmojiPop(onPick){
+  const pop = document.createElement('div'); pop.className = 'emoji-pop';
+  let catId = EMOJI_CATS[0].id, query = '';
+  const gridHTML = ()=>{
+    if(query){
+      const res = emojiSearch(query) || [];
+      return `<div class="ep-h">🔍 Suche: ${esc(query)}</div>` + (res.length ? res.map(em=>`<button data-em="${em}">${em}</button>`).join('') : '<div class="ep-none">Keine Emojis gefunden.</div>');
+    }
+    const cat = EMOJI_CATS.find(x=>x.id===catId) || EMOJI_CATS[0];
+    const rec = catId === EMOJI_CATS[0].id ? emojiRecent() : [];
+    return (rec.length ? `<div class="ep-h">🕐 Zuletzt verwendet</div>` + rec.map(em=>`<button data-em="${em}">${em}</button>`).join('') + `<div class="ep-h">${esc(cat.name)}</div>` : '')
+      + cat.emojis.map(em=>`<button data-em="${em}">${em}</button>`).join('');
+  };
+  const render = ()=>{
+    pop.innerHTML = `<div class="ep-search"><input class="inp" id="epSearchInp" placeholder="🔍 Emoji suchen (z. B. Herz, Hund, Essen) …" value="${esc(query)}"></div>
+      <div class="ep-cats">${EMOJI_CATS.map(cat=>`<button class="ep-cat${!query && cat.id===catId ? ' sel' : ''}" data-cat="${cat.id}" title="${esc(cat.name)}">${cat.icon}</button>`).join('')}</div>
+      <div class="ep-grid">${gridHTML()}</div>`;
+    const si = pop.querySelector('#epSearchInp');
+    si.addEventListener('input', ()=>{ query = si.value; const pos = si.selectionStart; render(); const nsi = pop.querySelector('#epSearchInp'); nsi.focus(); try{ nsi.selectionStart = nsi.selectionEnd = pos; }catch(e){} });
+    si.addEventListener('click', (e)=>e.stopPropagation());
+    pop.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation(); catId = b.dataset.cat; query = ''; render(); }));
+    pop.querySelectorAll('[data-em]').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation(); onPick(b.dataset.em); }));
+  };
+  render();
+  return pop;
+}
 let pendingAttachment = null;
 const ATT_MAX_BYTES = 10 * 1024 * 1024;
 const ATT_BLOCKED_EXT = ['exe','msi','bat','cmd','com','scr','ps1','vbs','js','jse','jar','sh','dll','sys','reg','apk','dmg','iso','img'];
