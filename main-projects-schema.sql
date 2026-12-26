@@ -168,7 +168,7 @@ values ('global', '{
   "creator": "BCF",
   "audience": "Nur für Freunde · Privat",
   "app_name": "BCF-Home",
-  "version_label": "1.4.0",
+  "version_label": "1.5.0",
   "first_version": "1.0.0",
   "created_label": "25. Dezember 2026",
   "design_label": "Offizielles BCF-Logo",
