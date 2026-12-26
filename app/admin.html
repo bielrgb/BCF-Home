@@ -5,8 +5,9 @@
 <title>BCF-Home · Admin Panel</title>
 <style>
   :root{
-    --bg:#16181a; --surface:#1f2225; --surface2:#282c30; --border:#3a3f45;
-    --text:#f0f1f2; --muted:#9aa1a8; --accent:#ff7a1a; --accent-text:#1c130a;
+    /* 1.12.0: Standard-Design „BCF Glas Dunkel" (wie die ganze App) */
+    --bg:#060a12; --surface:#0c1424; --surface2:#122036; --border:#263650;
+    --text:#eaf0fc; --muted:#8ea3c4; --accent:#ff7a1a; --accent-text:#1c130a;
     --green:#3ecf6f; --red:#ff5252; --yellow:#f5b301;
     --font:'Atkinson Hyperlegible','Segoe UI',Arial,sans-serif;
   }
@@ -170,7 +171,7 @@
     }
 
     // ---------- App-Infos (ab 1.4.0) ----------
-    const AI_DEFAULTS = { title:'BCF-Home — euer Launcher', tagline:'Ein privater Launcher nur für BCF', subtitle:'E-Mails, Labels, Parsberg-Wetter, Schnellstart, Projekte — alles an einem Ort.', creator:'BCF', audience:'Nur für Freunde · Privat', app_name:'BCF-Home', version_label:'', first_version:'1.0.0', created_label:'25. Dezember 2026', design_label:'Offizielles BCF-Logo', without_text:'', footer_text:'© 2026 BCF. Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.' };
+    const AI_DEFAULTS = { title:'BCF-Home — eure App', tagline:'Eure private App nur für BCF', subtitle:'E-Mails, Labels, Parsberg-Wetter, Schnellstart, Projekte — alles an einem Ort.', creator:'BCF', audience:'Nur für Freunde · Privat', app_name:'BCF-Home', version_label:'', first_version:'1.0.0', created_label:'25. Dezember 2026', design_label:'Offizielles BCF-Logo', without_text:'', footer_text:'© 2026 BCF. Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.' };
     if(r.appInfo && typeof r.appInfo === 'object'){
       const ai = Object.assign({}, AI_DEFAULTS, r.appInfo);
       const fld = (id, label, val, max)=>`<label class="lbl">${label}</label><input class="inp" id="${id}" maxlength="${max}" value="${esc(val)}">`;

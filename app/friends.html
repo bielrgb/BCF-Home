@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Freunde – BCF-Home</title>
+<style>
+  /* BCF-Standard-Design „BCF Glas Dunkel" (1.12.0, wie die ganze
+     App): tiefdunkles Blau, dunkle Karten, Orange als Akzent. */
+  :root{
+    --bg:#060a12; --surface:#0c1424; --surface2:#122036; --border:#263650;
+    --text:#eaf0fc; --muted:#8ea3c4; --accent:#ff7a1a; --accent-text:#1c130a;
+    --green:#3ecf6f; --font:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);display:flex;flex-direction:column;overflow:hidden}
+  /* Kopf: eigenes Profil wie bei Steam oben */
+  #me{padding:16px 16px 14px;background:linear-gradient(160deg,var(--surface2),var(--surface));border-bottom:2px solid var(--accent)}
+  #me .row{display:flex;align-items:center;gap:12px}
+  .avatar{position:relative;flex:none;display:flex}
+  .avatar img{border-radius:50%;object-fit:cover;display:block}
+  .avatar .fallback{border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--text)}
+  .avatar .dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:2px solid var(--bg)}
+  #meName{font-size:18px;font-weight:800;line-height:1.2}
+  #meStatus{font-size:13px;margin-top:2px}
+  #meText{font-size:12.5px;color:var(--muted);margin-top:2px}
+  /* Suche */
+  #searchWrap{padding:12px 14px 8px}
+  #search{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font);font-size:14px;padding:9px 12px;outline:none}
+  #search:focus{border-color:var(--accent)}
+  /* Liste */
+  #head{display:flex;align-items:center;gap:8px;padding:8px 16px 6px;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.08em}
+  #list{flex:1;overflow-y:auto;padding:0 8px 10px}
+  .friend{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+  .friend:hover{background:var(--surface)}
+  .friend.sel{background:var(--surface2);border-color:var(--accent)}
+  .friend .nm{font-size:15px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .friend .sub{font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .friend .grow{flex:1;min-width:0}
+  .unread{background:var(--accent);color:var(--accent-text);font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px;flex:none}
+  #empty{padding:18px 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
+  /* Fußzeile */
+  #foot{padding:9px 16px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;line-height:1.55}
+</style>
+</head>
+<body>
+  <div id="me"></div>
+  <div id="searchWrap"><input id="search" type="text" placeholder="🔍 Freunde suchen" autocomplete="off"></div>
+  <div id="head"><span>FREUNDE</span><span id="onlineCount"></span></div>
+  <div id="list"><div id="empty">⏳ Liste wird geladen …</div></div>
+  <div id="foot">💬 Klick = Person markieren · Doppelklick oder Enter = Chat in BCF-Home öffnen · ESC = Fenster schließen. Gezeigt wird der echte BCF-Status – „spielt gerade"-Angaben gibt es bei BCF nicht.</div>
+<script>
+'use strict';
+/* =====================================================================
+   FREUNDE-FENSTER (1.12.0-Vorbereitung) – Aufbau wie die Steam-
+   Freundesliste: eigenes Profil oben, darunter die Freunde mit
+   echtem Presence-Status. Die Daten kommen aus dem Hauptfenster
+   (friendsAPI) – hier wird NICHTS erfunden: Wer „unsichtbar" ist,
+   steht in den Daten bereits als offline (Regel des Hauptfensters),
+   dazu „Zuletzt online", wenn der Server es liefert.
+   Reine Funktionen (sortFriends/renderFriends) haengen an
+   window.FriendsUI, damit der jsdom-Test sie direkt pruefen kann.
+   ===================================================================== */
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+const STATUS_RANK = { online:0, away:1, busy:2, offline:3 };
+function sortFriends(list){
+  return (Array.isArray(list) ? list.slice() : []).sort((a, b) =>
+    ((STATUS_RANK[a.status] != null ? STATUS_RANK[a.status] : 3) - (STATUS_RANK[b.status] != null ? STATUS_RANK[b.status] : 3))
+    || String(a.name || '').localeCompare(String(b.name || '')));
+}
+let DATA = null;
+let selectedId = null;
+let query = '';
+
+function avatarHTML(f, size){
+  const img = f.avatar
+    ? '<img src="' + esc(f.avatar) + '" alt="" style="width:' + size + 'px;height:' + size + 'px">'
+    : '<span class="fallback" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.42) + 'px">' + esc(f.initial || '?') + '</span>';
+  return '<span class="avatar">' + img + '<span class="dot" style="background:' + esc(f.color || '#8d8172') + '"></span></span>';
+}
+function meHTML(me){
+  if(!me) return '';
+  return '<div class="row">' + avatarHTML(me, 48) + '<div style="min-width:0">'
+    + '<div id="meName">' + esc(me.name) + '</div>'
+    + '<div id="meStatus" style="color:' + esc(me.color || '#8d8172') + '">' + esc(me.statusLabel || '') + '</div>'
+    + (me.statusText ? '<div id="meText">' + esc(me.statusText) + '</div>' : '')
+    + '</div></div>';
+}
+function friendHTML(f){
+  const sub = f.status === 'offline'
+    ? '<span style="color:var(--muted)">' + (f.lastSeen ? 'Zuletzt online: ' + esc(f.lastSeen) : 'Offline') + '</span>'
+    : '<span style="color:' + esc(f.color || '#8d8172') + '">' + esc(f.statusLabel || '') + '</span>';
+  return '<div class="friend' + (f.id === selectedId ? ' sel' : '') + '" data-fid="' + esc(f.id) + '" tabindex="0">'
+    + avatarHTML(f, 40)
+    + '<div class="grow"><div class="nm">' + esc(f.name) + '</div><div class="sub">' + sub + '</div></div>'
+    + (f.unread > 0 ? '<span class="unread">' + f.unread + '</span>' : '')
+    + '</div>';
+}
+function renderFriends(data){
+  if(data) DATA = data;
+  if(!DATA) return;
+  document.getElementById('me').innerHTML = meHTML(DATA.me);
+  const all = sortFriends(DATA.friends || []);
+  const online = all.filter(f => f.status && f.status !== 'offline').length;
+  document.getElementById('onlineCount').textContent = '· ' + online + ' von ' + all.length + ' da';
+  const q = query.trim().toLowerCase();
+  const shown = q ? all.filter(f => String(f.name || '').toLowerCase().includes(q)) : all;
+  const list = document.getElementById('list');
+  list.innerHTML = shown.length
+    ? shown.map(friendHTML).join('')
+    : '<div id="empty">' + (all.length ? '🔍 Niemand mit diesem Namen in der Liste.' : 'Noch keine Freunde-Daten – bitte das Fenster aus BCF-Home neu öffnen.') + '</div>';
+  list.querySelectorAll('.friend').forEach(el => {
+    el.addEventListener('click', () => selectFriend(el.dataset.fid, false));
+    el.addEventListener('dblclick', () => openChatFor(el.dataset.fid));
+    el.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); openChatFor(el.dataset.fid); } });
+  });
+}
+function selectFriend(id, focusIt){
+  selectedId = id;
+  document.querySelectorAll('.friend').forEach(el => el.classList.toggle('sel', el.dataset.fid === id));
+  if(focusIt){
+    const el = document.querySelector('.friend[data-fid="' + id + '"]');
+    if(el) el.focus();
+  }
+}
+function openChatFor(id){
+  if(!id) return;
+  selectedId = id;
+  if(window.friendsAPI && window.friendsAPI.openChat) window.friendsAPI.openChat(id);
+}
+function closeWindow(){
+  if(window.friendsAPI && window.friendsAPI.close) window.friendsAPI.close();
+  else window.close();
+}
+
+document.getElementById('search').addEventListener('input', (e) => { query = e.target.value; renderFriends(); });
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape'){ e.preventDefault(); closeWindow(); }
+  else if(e.key === 'Enter' && selectedId && !/INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName || '')){
+    e.preventDefault(); openChatFor(selectedId);
+  }
+});
+
+/* Start: letzten Datenstand vom Main-Prozess holen + Updates abonnieren */
+if(window.friendsAPI){
+  if(window.friendsAPI.getData){
+    window.friendsAPI.getData().then(d => { if(d) renderFriends(d); }).catch(() => {});
+  }
+  if(window.friendsAPI.onData){
+    window.friendsAPI.onData(d => { if(d) renderFriends(d); });
+  }
+}
+
+window.FriendsUI = { sortFriends, renderFriends, selectFriend, openChatFor, closeWindow };
+</script>
+</body>
+</html>
