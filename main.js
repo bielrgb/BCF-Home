@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -654,10 +655,25 @@ ipcMain.handle('backend:heartbeat', async () => {
 
 ipcMain.handle('backend:setPresence', async (_e, args) => {
   const n = needLogin(); if (n) return n;
-  const status = ['online', 'away', 'busy', 'invisible'].includes(args && args.status) ? args.status : 'online';
+  const raw = args && args.status;
+  /* „Offline gehen" (Abmelden / App wird geschlossen): Das Presence-Enum
+     kennt keinen Wert 'offline' – stattdessen wird last_seen_at alt
+     gesetzt. Die Anzeige der anderen fällt damit sofort auf „Offline ·
+     Zuletzt online …" (Frische-Fenster in statusOf: 70 s), der gewählte
+     Dauer-Status (manual_status) bleibt unberührt. Bis 1.1.2 wurde ein
+     'offline'-Aufruf hier still auf 'online' umgebogen – gefixt. */
+  if (raw === 'offline') {
+    const r = await backend.upsertPresence(currentAccountId, {
+      last_seen_at: new Date(Date.now() - 10 * 60 * 1000).toISOString()
+    });
+    diagLog('PRESENCE', 'Auf Offline gesetzt (last_seen zurückdatiert): ' + (r.ok ? 'ok' : 'FEHLER – ' + diagErrorText(r)));
+    return r.ok ? { ok: true, status: 'offline' } : { ok: false, offline: !!r.offline, error: r.error };
+  }
+  const status = ['online', 'away', 'busy', 'invisible'].includes(raw) ? raw : 'online';
   const r = await backend.upsertPresence(currentAccountId, {
     manual_status: status, last_seen_at: new Date().toISOString()
   });
+  diagLog('PRESENCE', 'Status gesetzt: ' + status + ' – ' + (r.ok ? 'serverseitig gespeichert' : 'FEHLER – ' + diagErrorText(r)));
   return r.ok ? { ok: true, status } : { ok: false, offline: !!r.offline, error: r.error };
 });
 
@@ -964,6 +980,273 @@ ipcMain.handle('backend:setSuggestionState', async (_e, args) => {
 });
 
 
+/* =====================================================================
+   GMAIL-ANSCHLUSS (ab 1.1.3) – echter Abruf über die Gmail-API
+   ---------------------------------------------------------------------
+   - OAuth-2.0-Desktop-Ablauf: Die App startet einen lokalen
+     Loopback-Server (127.0.0.1, Zufalls-Port), öffnet den Google-
+     Zustimmungsbildschirm im Standardbrowser und tauscht den Code
+     gegen Tokens. Kein Passwort berührt je die App.
+   - Die Refresh-Tokens liegen pro BCF-Konto und Adresse in
+     bcf-gmail.bin – mit safeStorage VERSCHLÜSSELT (wie die Session).
+     Ist keine System-Verschlüsselung verfügbar, werden die Tokens
+     ehrlich NUR im Arbeitsspeicher gehalten (nicht auf Platte) und
+     das im Log vermerkt (offener Punkt, kein Klartext auf der Platte).
+   - Tokens werden NIEMALS geloggt. Ins Log kommen nur Adresse,
+     Zeitraum, Trefferzahlen und Fehlergründe von Google.
+   - Die Client-ID kommt aus gmail-config.json (siehe GOOGLE-SETUP.md).
+     Solange sie leer ist, meldet die App ehrlich „Gmail noch nicht
+     eingerichtet" – es wird nichts vorgetäuscht.
+   ===================================================================== */
+const gmailMod = require('./gmail.js');
+
+let gmailCfg = { clientId: '', clientSecret: '' };
+try {
+  const rawG = JSON.parse(fs.readFileSync(path.join(__dirname, 'gmail-config.json'), 'utf8'));
+  gmailCfg = { clientId: String(rawG.clientId || '').trim(), clientSecret: String(rawG.clientSecret || '').trim() };
+} catch (e) { /* ohne Config ehrlich „nicht eingerichtet" */ }
+
+const gmailClient = new gmailMod.GmailClient({});
+/* Token-Ablage: { [owner]: { [addrLower]: { refreshToken, email } } } */
+let gmailTokens = {};
+let gmailTokensLoaded = false;
+let gmailPersistEncrypted = true;
+function gmailTokenFile() { return userFile('bcf-gmail.bin'); }
+function loadGmailTokens() {
+  if (gmailTokensLoaded) return;
+  gmailTokensLoaded = true;
+  try {
+    const f = gmailTokenFile();
+    if (!fs.existsSync(f)) return;
+    const buf = fs.readFileSync(f);
+    let text = null;
+    if (safeStorage.isEncryptionAvailable()) {
+      try { text = safeStorage.decryptString(buf); } catch (e) { text = null; }
+    }
+    if (text == null) {
+      diagLog('GMAIL', 'Token-Datei vorhanden, aber nicht entschlüsselbar – Tokens werden ignoriert (bitte Adressen neu verbinden)');
+      return;
+    }
+    const parsed = JSON.parse(text);
+    if (parsed && typeof parsed === 'object') gmailTokens = parsed;
+  } catch (e) { /* kaputte Datei darf den Start nicht blockieren */ }
+}
+function saveGmailTokens() {
+  try {
+    if (!safeStorage.isEncryptionAvailable()) {
+      gmailPersistEncrypted = false;
+      diagLog('GMAIL', 'OFFENER PUNKT: safeStorage nicht verfügbar – Gmail-Tokens werden NICHT auf Platte gespeichert (nur Arbeitsspeicher, kein Klartext)');
+      return;
+    }
+    fs.writeFileSync(gmailTokenFile(), safeStorage.encryptString(JSON.stringify(gmailTokens)));
+  } catch (e) {
+    diagLog('GMAIL', 'Token-Speichern fehlgeschlagen: ' + (e && e.message ? e.message : e));
+  }
+}
+function gmailOwner(args) {
+  const o = args && args.owner;
+  return ACCOUNT_IDS.includes(o) ? o : (currentAccountId || 'local');
+}
+function gmailEntry(owner, addr) {
+  loadGmailTokens();
+  const byOwner = gmailTokens[owner] || {};
+  return byOwner[String(addr || '').toLowerCase()] || null;
+}
+function gmailSetEntry(owner, addr, entry) {
+  loadGmailTokens();
+  if (!gmailTokens[owner]) gmailTokens[owner] = {};
+  if (entry) gmailTokens[owner][String(addr || '').toLowerCase()] = entry;
+  else delete gmailTokens[owner][String(addr || '').toLowerCase()];
+  saveGmailTokens();
+}
+/* Access-Tokens nur im Arbeitsspeicher (kurzlebig, werden erneuert). */
+const gmailAccessCache = new Map(); // addrLower -> { token, expiresAt }
+async function gmailAccessToken(owner, addr) {
+  const key = String(addr || '').toLowerCase();
+  const cached = gmailAccessCache.get(key);
+  if (cached && cached.expiresAt - Date.now() > 60 * 1000) return cached.token;
+  const entry = gmailEntry(owner, addr);
+  if (!entry || !entry.refreshToken) return null;
+  const r = await gmailMod.refreshAccessToken(gmailClient, {
+    refreshToken: entry.refreshToken, clientId: gmailCfg.clientId, clientSecret: gmailCfg.clientSecret
+  });
+  const token = r && r.access_token;
+  if (!token) throw new gmailMod.GmailError('Google hat das Sitzungstoken nicht erneuert', 0, 'refresh');
+  gmailAccessCache.set(key, { token, expiresAt: Date.now() + (r.expires_in || 3600) * 1000 });
+  return token;
+}
+function gmailProgress(data) {
+  try { if (mainWindow && mainWindow.webContents) mainWindow.webContents.send('gmail:progress', data); } catch (e) {}
+}
+let gmailFetchCancel = false;
+
+ipcMain.handle('gmail:status', async (_e, args) => {
+  const owner = gmailOwner(args);
+  loadGmailTokens();
+  const byOwner = gmailTokens[owner] || {};
+  const connected = {};
+  Object.keys(byOwner).forEach((addr) => { connected[addr] = { email: byOwner[addr].email || addr }; });
+  return { ok: true, configured: !!gmailCfg.clientId, connected, persistEncrypted: gmailPersistEncrypted };
+});
+
+/* Verbindung herstellen: Browser-Zustimmung per Loopback-Ablauf. */
+ipcMain.handle('gmail:connect', async (_e, args) => {
+  const owner = gmailOwner(args);
+  const addr = String((args && args.addr) || '').trim();
+  if (!gmailCfg.clientId) {
+    diagLog('GMAIL', 'Verbinden abgelehnt: Keine Client-ID in gmail-config.json (Gmail noch nicht eingerichtet)');
+    return { ok: false, notConfigured: true, error: 'Gmail noch nicht eingerichtet – es fehlt die Google-Client-ID (siehe GOOGLE-SETUP.md)' };
+  }
+  if (!addr || !addr.includes('@')) return { ok: false, error: 'Keine gültige Adresse' };
+  diagLog('GMAIL', 'OAuth-Verbindung gestartet für Adresse ' + addr + ' (Konto ' + owner + ')');
+  let server = null;
+  try {
+    const code = await new Promise((resolve, reject) => {
+      const state = crypto.randomBytes(16).toString('hex');
+      let settled = false;
+      const done = (fn, val) => { if (!settled) { settled = true; try { server.close(); } catch (e) {} fn(val); } };
+      server = http.createServer((req, res) => {
+        try {
+          const u = new URL(req.url, 'http://127.0.0.1');
+          if (u.pathname !== '/oauth') { res.writeHead(404); res.end(); return; }
+          const gotState = u.searchParams.get('state');
+          const err = u.searchParams.get('error');
+          const gotCode = u.searchParams.get('code');
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end('<html><body style="font-family:sans-serif;background:#171310;color:#f3ece4;text-align:center;padding-top:60px"><h2>BCF-Home</h2><p>' +
+            (gotCode ? 'Verbunden ✅ Du kannst dieses Fenster schließen und zum Launcher zurückgehen.' : 'Nicht verbunden – du kannst dieses Fenster schließen und es im Launcher erneut versuchen.') +
+            '</p></body></html>');
+          if (gotState !== state) return done(reject, new Error('Sicherheitsprüfung fehlgeschlagen (state)'));
+          if (err) return done(reject, new Error('Google meldet: ' + err));
+          if (!gotCode) return done(reject, new Error('Kein Code von Google erhalten'));
+          done(resolve, gotCode);
+        } catch (e2) { done(reject, e2); }
+      });
+      server.on('error', (e) => done(reject, e));
+      server.listen(0, '127.0.0.1', () => {
+        const port = server.address().port;
+        const redirectUri = 'http://127.0.0.1:' + port + '/oauth';
+        server._bcfRedirect = redirectUri;
+        const url = gmailMod.buildAuthUrl({ clientId: gmailCfg.clientId, redirectUri, state, loginHint: addr });
+        shell.openExternal(url).catch(() => {});
+        diagLog('GMAIL', 'Zustimmungsbildschirm im Browser geöffnet (Loopback-Port ' + port + ')');
+      });
+      setTimeout(() => done(reject, new Error('Zeitüberschreitung – keine Rückmeldung aus dem Browser (5 Minuten)')), 5 * 60 * 1000);
+    });
+    const redirectUri = server && server._bcfRedirect;
+    const tok = await gmailMod.exchangeCode(gmailClient, {
+      code, clientId: gmailCfg.clientId, clientSecret: gmailCfg.clientSecret, redirectUri
+    });
+    if (!tok || !tok.refresh_token) {
+      diagLog('GMAIL', 'OAuth: Google hat KEIN Refresh-Token geliefert (Zustimmung evtl. schon erteilt – Zugriff in den Google-Kontoeinstellungen entziehen und neu verbinden)');
+      return { ok: false, error: 'Google hat kein dauerhaftes Token geliefert. Bitte im Google-Konto den Zugriff von BCF-Home einmal entziehen und dann neu verbinden.' };
+    }
+    // Access-Token sofort nutzbar machen und die echte Adresse prüfen.
+    gmailAccessCache.set(addr.toLowerCase(), {
+      token: tok.access_token, expiresAt: Date.now() + (tok.expires_in || 3600) * 1000
+    });
+    const profile = await gmailClient.getProfile(tok.access_token);
+    const realAddr = String((profile && profile.emailAddress) || '').toLowerCase();
+    if (realAddr && realAddr !== addr.toLowerCase()) {
+      gmailAccessCache.delete(addr.toLowerCase());
+      diagLog('GMAIL', 'OAuth: Verbundenes Google-Konto (' + realAddr + ') passt NICHT zur gewählten Adresse (' + addr + ') – Verbindung verworfen');
+      return { ok: false, error: 'Das verbundene Google-Konto ist ' + realAddr + ' – das passt nicht zur gewählten Adresse ' + addr + '. Verbindung wurde nicht gespeichert.' };
+    }
+    gmailSetEntry(owner, addr, { refreshToken: tok.refresh_token, email: realAddr || addr.toLowerCase() });
+    diagLog('GMAIL', 'OAuth: Adresse ' + addr + ' erfolgreich verbunden (Token verschlüsselt gespeichert: ' + gmailPersistEncrypted + ')');
+    return { ok: true, email: realAddr || addr };
+  } catch (e) {
+    try { if (server) server.close(); } catch (e2) {}
+    const msg = e && e.message ? e.message : String(e);
+    diagLog('GMAIL', 'OAuth-Verbindung fehlgeschlagen für ' + addr + ': ' + msg);
+    return { ok: false, error: msg };
+  }
+});
+
+ipcMain.handle('gmail:disconnect', async (_e, args) => {
+  const owner = gmailOwner(args);
+  const addr = String((args && args.addr) || '').trim();
+  const entry = gmailEntry(owner, addr);
+  if (entry && entry.refreshToken) {
+    await gmailMod.revokeToken(gmailClient, entry.refreshToken).catch(() => false);
+  }
+  gmailSetEntry(owner, addr, null);
+  gmailAccessCache.delete(addr.toLowerCase());
+  diagLog('GMAIL', 'Verbindung getrennt: ' + addr + ' (Konto ' + owner + ')');
+  return { ok: true };
+});
+
+/* Eine Seite Mails abrufen (max. 50) – mit Fortschritt + Abbruch.
+   Dubletten-Schutz: Die Oberfläche führt die Mails über ihre feste
+   Gmail-ID zusammen ('g:' + ID), hier kommen nur Roh-Treffer der Seite. */
+ipcMain.handle('gmail:fetchPage', async (_e, args) => {
+  const owner = gmailOwner(args);
+  const addr = String((args && args.addr) || '').trim();
+  const period = ['d10', 'd30', 'y1', 'all'].includes(args && args.period) ? args.period : 'd30';
+  const pageToken = (args && args.pageToken) || null;
+  gmailFetchCancel = false;
+  const t0 = Date.now();
+  try {
+    const token = await gmailAccessToken(owner, addr);
+    if (!token) return { ok: false, error: 'Diese Adresse ist nicht mit Gmail verbunden' };
+    const labelNames = await gmailClient.listLabels(token);
+    const query = gmailMod.buildQuery(period, gmailClient.correctedNowMs());
+    const page = await gmailClient.listMessageIds(token, query, pageToken, 50);
+    diagLog('GMAIL', 'Abruf: Adresse ' + addr + ' · Zeitraum ' + gmailMod.periodLabel(period) +
+      ' (' + period + ') · Treffer dieser Seite: ' + page.ids.length + ' · geschätzt gesamt: ' + page.resultSizeEstimate +
+      ' · App-Zeit ' + new Date().toISOString() + ' · Gmail-Server-Zeit ' + (gmailClient.serverTimeMs ? new Date(gmailClient.serverTimeMs).toISOString() : 'unbekannt') +
+      ' · Zeit-Abweichung ' + Math.round(gmailClient.timeSkewMs() / 1000) + ' s');
+    const mails = [];
+    let done = 0;
+    // In kleinen Gruppen parallel laden (schont das Rate-Limit).
+    const GROUP = 5;
+    for (let i = 0; i < page.ids.length; i += GROUP) {
+      if (gmailFetchCancel) {
+        diagLog('GMAIL', 'Abruf abgebrochen durch Nutzer: ' + addr + ' · ' + mails.length + ' von ' + page.ids.length + ' Mails dieser Seite übernommen');
+        return { ok: true, cancelled: true, mails, nextPageToken: pageToken, resultSizeEstimate: page.resultSizeEstimate, period };
+      }
+      const slice = page.ids.slice(i, i + GROUP);
+      const metas = await Promise.all(slice.map((id) => gmailClient.getMessageMeta(token, id)));
+      metas.forEach((meta) => { if (meta && meta.id) mails.push(gmailMod.mapMessage(meta, labelNames)); });
+      done += slice.length;
+      gmailProgress({ addr, done, total: page.ids.length, phase: 'Mails werden geladen' });
+    }
+    mails.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    diagLog('GMAIL', 'Abruf fertig: ' + addr + ' · ' + mails.length + ' Mails geladen in ' + (Date.now() - t0) + ' ms' +
+      (page.nextPageToken ? ' · weitere Seiten vorhanden' : ' · keine weiteren Seiten'));
+    return { ok: true, mails, nextPageToken: page.nextPageToken, resultSizeEstimate: page.resultSizeEstimate, period };
+  } catch (e) {
+    const msg = e && e.message ? e.message : String(e);
+    diagLog('GMAIL', 'Abruf FEHLER: ' + addr + ' · Zeitraum ' + period + ' · Grund: ' + msg + (e && e.status ? ' (HTTP ' + e.status + ')' : ''));
+    return { ok: false, error: msg, status: e && e.status ? e.status : 0 };
+  }
+});
+
+ipcMain.handle('gmail:cancelFetch', async () => {
+  gmailFetchCancel = true;
+  diagLog('GMAIL', 'Abbruch des laufenden Abrufs angefordert');
+  return { ok: true };
+});
+
+/* Volltext einer geöffneten Mail nachladen (Bodies werden nicht in der
+   Liste mitgeschleppt – das hält den Abruf schnell). */
+ipcMain.handle('gmail:getBody', async (_e, args) => {
+  const owner = gmailOwner(args);
+  const addr = String((args && args.addr) || '').trim();
+  const gid = String((args && args.gid) || '');
+  try {
+    const token = await gmailAccessToken(owner, addr);
+    if (!token) return { ok: false, error: 'Nicht verbunden' };
+    const full = await gmailClient.getMessageFull(token, gid);
+    return { ok: true, body: gmailMod.mapBody(full) };
+  } catch (e) {
+    const msg = e && e.message ? e.message : String(e);
+    diagLog('GMAIL', 'Mail-Text laden FEHLER: ' + addr + ' · Grund: ' + msg);
+    return { ok: false, error: msg };
+  }
+});
+
+
 // --- App-Start -----------------------------------------------------------
 
 app.whenReady().then(() => {
@@ -981,6 +1264,26 @@ app.whenReady().then(() => {
   // Zusätzlich alle 60 Sekunden im Hintergrund prüfen, damit ein neu
   // veröffentlichtes Update auch bei laufender App praktisch sofort aufploppt.
   setInterval(checkForUpdates, 60 * 1000);
+});
+
+/* Beim Schließen der App den Status ehrlich auf „Offline" fallen lassen:
+   last_seen_at wird (wie beim Abmelden) zurückdatiert, damit die anderen
+   sofort „Offline · Zuletzt online …" sehen statt eines veralteten
+   „Online". Das ist ein Best-Effort-Versuch ohne Warten – selbst wenn der
+   Aufruf das Beenden nicht mehr schafft, greift die Absicherung in der
+   Anzeige: Eine Presence-Zeile gilt nur 70 s als „frisch" (statusOf),
+   danach zeigt sie ohnehin Offline + zuletzt online. */
+let quitPresenceSent = false;
+app.on('before-quit', () => {
+  if (quitPresenceSent) return;
+  quitPresenceSent = true;
+  if (backend.loggedIn && currentAccountId) {
+    diagLog('PRESENCE', 'App wird geschlossen – Status wird auf Offline gesetzt (last_seen zurückdatiert)');
+    backend.upsertPresence(currentAccountId, {
+      last_seen_at: new Date(Date.now() - 10 * 60 * 1000).toISOString()
+    }).then((r) => diagLog('PRESENCE', 'Offline-Setzen beim Schließen: ' + (r && r.ok ? 'ok' : 'nicht durchgekommen – Anzeige fällt per 70-s-Frische-Regel auf Offline')))
+      .catch(() => diagLog('PRESENCE', 'Offline-Setzen beim Schließen fehlgeschlagen – Anzeige fällt per 70-s-Frische-Regel auf Offline'));
+  }
 });
 
 app.on('window-all-closed', () => {

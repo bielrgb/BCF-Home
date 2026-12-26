@@ -30,6 +30,19 @@ contextBridge.exposeInMainWorld('bcfAPI', {
   sendTheme: (theme) => ipcRenderer.send('ui-theme', theme),
   onUpdateReady: (callback) => ipcRenderer.on('update-ready', (_event, data) => callback(data)),
   installUpdate: () => ipcRenderer.send('install-update'),
+  // Gmail-Anschluss (ab 1.1.3): echter Abruf über die Gmail-API.
+  // Die Oberfläche bekommt KEINE Tokens zu sehen – OAuth, Token-Ablage
+  // (safeStorage-verschlüsselt) und alle Google-Aufrufe laufen im
+  // Main-Prozess. Hier gibt es nur diese festen Aufrufe + Fortschritt.
+  gmail: {
+    status: (owner) => ipcRenderer.invoke('gmail:status', { owner }),
+    connect: (owner, addr) => ipcRenderer.invoke('gmail:connect', { owner, addr }),
+    disconnect: (owner, addr) => ipcRenderer.invoke('gmail:disconnect', { owner, addr }),
+    fetchPage: (args) => ipcRenderer.invoke('gmail:fetchPage', args || {}),
+    getBody: (owner, addr, gid) => ipcRenderer.invoke('gmail:getBody', { owner, addr, gid }),
+    cancelFetch: () => ipcRenderer.invoke('gmail:cancelFetch'),
+    onProgress: (callback) => ipcRenderer.on('gmail:progress', (_event, data) => callback(data))
+  },
   backend: {
     ping: () => ipcRenderer.invoke('backend:ping'),
     login: (username, password, remember) => ipcRenderer.invoke('backend:login', { username, password, remember }),

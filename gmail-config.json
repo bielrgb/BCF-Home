@@ -1,0 +1,1 @@
+{"_hinweis":"Google-OAuth-Zugang für den echten Gmail-Abruf (ab 1.1.3). clientId hier eintragen – Anleitung in GOOGLE-SETUP.md. clientSecret ist bei Desktop-Apps optional und kann leer bleiben. Diese Datei enthält KEINE Passwörter und KEINE Tokens; die Zugangstokens der Nutzer speichert die App verschlüsselt auf dem jeweiligen PC.","clientId":"","clientSecret":""}
