@@ -11,10 +11,13 @@
   /* 1.12.0: DAS Standard-Design (Biel-Entscheidung 26.12.) –
      tiefdunkles Blau fast Schwarz, Glas-Karten, Orange als einzige
      Akzentfarbe. Gilt fuer den kompletten Launcher, keine Farbwahl
-     mehr. Werte = STD_THEME unten im Skript (beide gleich halten). */
-  --bg:#060a12; --surface:#0c1424; --surface2:#122036; --border:#263650;
+     mehr. Werte = STD_THEME unten im Skript (beide gleich halten).
+     1.12.1 (Design-Fix): Kanten sind jetzt die feine helle Linie der
+     freigegebenen Vorlage (weiss ~10 %), Radius 20 – keine dunkle
+     Blaukante mehr, keine orangen Rahmen. */
+  --bg:#060a12; --surface:#101827; --surface2:#1a2438; --border:rgba(255,255,255,.10);
   --text:#eaf0fc; --muted:#8ea3c4; --accent:#ff7a1a; --accent-text:#1c130a;
-  --green:#3ecf6f; --red:#ff5252; --blue:#4da3ff; --radius:14px;
+  --green:#3ecf6f; --red:#ff5252; --blue:#4da3ff; --radius:20px;
   --font:'Atkinson Hyperlegible','Segoe UI',Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -30,7 +33,7 @@ input,select,textarea{font-family:var(--font)}
 .sep{border:0;border-top:1px solid var(--border);margin:12px 0}
 .mini-line{position:fixed;left:14px;bottom:10px;font-size:10px;color:var(--muted);letter-spacing:.04em;z-index:60;pointer-events:none}
 /* ---------- Karten ---------- */
-.card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);padding:18px 20px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
 .badge{display:inline-block;background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:999px;text-transform:uppercase}
 .btn{background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px}
 .btn:hover{filter:brightness(1.1)}
@@ -88,24 +91,28 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .login-wrap{max-width:1020px;width:100%;text-align:center}
 .login-wrap .willkommen{font-size:17px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
 .login-wrap .bigbrand{font-size:52px;font-weight:800;margin:2px 0 6px}
-.login-wrap .tagline{color:#d8cbbd;font-size:15px;margin-bottom:26px}
+.login-wrap .tagline{color:var(--muted);font-size:15px;margin-bottom:26px}
 .acct-cards{display:flex;gap:16px;justify-content:center;margin-bottom:20px;flex-wrap:nowrap}
-.acct-card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);padding:15px 10px;width:158px;flex:0 1 158px;min-width:0;cursor:pointer;transition:.15s}
-.acct-card:hover{transform:translateY(-3px);border-color:var(--accent)}
-.acct-card.sel{outline:2px solid var(--accent)}
+.acct-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px 10px;width:158px;flex:0 1 158px;min-width:0;cursor:pointer;transition:.15s}
+.acct-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.28)}
+.acct-card.sel{border-color:rgba(255,255,255,.45);box-shadow:0 0 0 1px rgba(255,255,255,.22),0 14px 34px rgba(0,0,0,.4)}
 .acct-card img,.acct-card .avatar-fallback{width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:25px;font-weight:800;color:var(--accent)}
 .acct-card .nm{font-weight:700;font-size:16px}
 .acct-card .un{color:var(--muted);font-size:12px}
 .login-form{max-width:340px;margin:0 auto;text-align:left}
 /* ---------- Hauptlayout ---------- */
-#appShell{display:flex;align-items:stretch;height:var(--winH,100vh);min-height:var(--winH,100vh)}
+/* 1.12.1 (Design-Fix, Biels Vorlage): Die Shell ist ein schwebendes
+   Karten-Layout – Sidebar, Top-Leiste und Inhalts-Karte sind drei
+   Glas-Karten mit feiner heller Kante auf dem Glas-Hintergrund,
+   genau wie in der freigegebenen Vorschau. */
+#appShell{display:flex;align-items:stretch;height:var(--winH,100vh);min-height:var(--winH,100vh);padding:18px;gap:18px;box-sizing:border-box}
 /* 1.12.0: Sidebar sitzt buendig an der Fenster-Unterkante –
    align-self:stretch + height:100%, der freie Raum gehoert allein
    der Nav-Liste (#navScroll, flex:1 + min-height:0), die festen
    Bloecke darunter (Profil, unterer Bereich, Fusszeile) sind
    flex:none und koennen weder schrumpfen noch eine Luecke unter
    der Fusszeile lassen. */
-#sidebar{width:290px;flex:none;align-self:stretch;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%;min-height:var(--winH,100vh);position:relative}
+#sidebar{width:290px;flex:none;align-self:stretch;background:var(--surface);border:1px solid var(--border);border-radius:26px;box-shadow:0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);display:flex;flex-direction:column;height:100%;min-height:0;position:relative;overflow:hidden}
 #sidebarResizer{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:ew-resize;z-index:40}
 /* 1.7.0: Kein dicker oranger Hover-Balken mehr – nur eine duenne
    orange Linie (wie die Trennlinie ueber der Sidebar-Uhr), beim
@@ -119,7 +126,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 #navScroll{flex:1;min-height:0;overflow-y:auto;padding:6px 12px 12px}
 .nav-item{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;cursor:pointer;font-size:14.5px;position:relative;margin-bottom:3px;transition:background .15s;border:1px solid transparent}
 .nav-item:hover{background:var(--surface2)}
-.nav-item.active{background:var(--surface2);outline:2px solid var(--accent);outline-offset:-2px}
+.nav-item.active{background:var(--surface2);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .nav-item .ic{width:24px;text-align:center;flex:none;font-size:17px}
 .nav-item .ic svg{width:21px;height:21px;display:block;margin:0 auto}
 .vt-ic{display:inline-flex;vertical-align:-5px;margin-right:8px}
@@ -154,12 +161,12 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .led-block.drag-over{outline:2px dashed var(--accent);outline-offset:-2px}
 #ownBox{margin:10px 12px 14px;background:var(--bg);border:1px dashed var(--border);border-radius:12px;padding:12px}
 #ownBox h4{font-size:12px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
-#sidebarFooter{flex:none;border-top:1px solid var(--border);padding:10px 16px;background:var(--surface)}
+#sidebarFooter{flex:none;border-top:1px solid var(--border);padding:10px 16px;background:transparent}
 #sidebarFooter .mini{font-size:10px;color:var(--muted);margin-top:6px}
 .foot-btns{display:flex;gap:8px}
 .foot-btns button{flex:1}
-#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
-#topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--surface)}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;gap:18px}
+#topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;min-height:74px;border:1px solid var(--border);border-radius:26px;background:var(--surface);box-shadow:0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
 #newsCarousel{flex:1;min-width:0;height:64px;display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:7px 12px;cursor:pointer;overflow:hidden;position:relative}
 #newsCarousel img{width:52px;height:38px;object-fit:cover;border-radius:8px;flex:none;background:var(--surface2)}
 #newsCarousel .nt{min-width:0}
@@ -180,7 +187,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .grid.c2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .grid.c3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 /* Glocke */
-#bellPanel{position:fixed;left:302px;bottom:96px;width:360px;max-height:76vh;overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);z-index:90;box-shadow:0 18px 44px rgba(0,0,0,.5);padding:14px 16px}
+#bellPanel{position:fixed;left:302px;bottom:96px;width:360px;max-height:76vh;overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);z-index:90;box-shadow:0 18px 44px rgba(0,0,0,.5);padding:14px 16px}
 #bellPanel h3{font-size:15px;display:flex;align-items:center;gap:8px;cursor:move;user-select:none}
 #bellPanel .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:16px}
 .bell-entry{padding:10px 8px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13.5px;border-radius:8px}
@@ -198,7 +205,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .mail-list{width:340px;flex:none;display:flex;flex-direction:column;gap:8px;max-height:calc(var(--winH,100vh) - 210px);overflow-y:auto;padding-right:4px}
 .mail-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;cursor:pointer;text-align:left;color:var(--text);width:100%}
 .mail-item:hover{border-color:var(--accent)}
-.mail-item.sel{outline:2px solid var(--accent)}
+.mail-item.sel{border-color:rgba(255,255,255,.35);background:var(--surface2)}
 .mail-item .mh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
 .mail-item .ms{font-weight:700;font-size:14px;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mail-item .mp{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -213,7 +220,7 @@ select.inp{width:auto}
 /* Labels */
 .label-item{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 13px 11px 6px;cursor:pointer;margin-bottom:8px;font-size:14px}
 .label-item:hover{border-color:var(--accent)}
-.label-item.sel{outline:2px solid var(--accent)}
+.label-item.sel{border-color:rgba(255,255,255,.35);background:var(--surface2)}
 .label-item .grip{color:var(--muted);font-size:11px;letter-spacing:-2px;flex:none;opacity:.75}
 .label-item .ic{width:22px;text-align:center;flex:none}
 .label-item .tx{flex:1}
@@ -223,7 +230,7 @@ select.inp{width:auto}
 .chat-layout{display:flex;gap:22px;align-items:stretch}
 .chat-list{width:308px;flex:none;display:flex;flex-direction:column}
 .chat-partner{display:flex;gap:13px;align-items:center;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:15px 16px;cursor:pointer;color:var(--text);text-align:left;margin-bottom:11px}
-.chat-partner.sel{outline:2px solid var(--accent)}
+.chat-partner.sel{border-color:rgba(255,255,255,.3);background:var(--surface2)}
 .chat-partner img,.chat-partner .avatar-fallback{width:48px;height:48px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:19px;flex:none}
 .chat-window{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;min-height:560px}
 .chat-head{display:flex;gap:13px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
@@ -235,7 +242,7 @@ select.inp{width:auto}
 .bubble .ticks{font-size:11px;opacity:.75;margin-left:8px;float:right;margin-top:4px}
 .chat-inputbar{padding:16px 18px 20px;background:var(--surface2);border-top:1px solid var(--border)}
 .chat-inputrow{display:flex;gap:11px;align-items:center}
-.chat-inputrow .inp{border-radius:999px;padding:14px 20px;font-size:15px;border:2px solid var(--accent);background:var(--bg)}
+.chat-inputrow .inp{border-radius:999px;padding:14px 20px;font-size:15px;border:1px solid transparent;background:var(--bg)}
 .chat-inputrow .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,122,26,.25)}
 .send-btn{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-text);border:0;font-size:19px;flex:none;cursor:pointer}
 /* Einstellungen */
@@ -249,12 +256,12 @@ select.inp{width:auto}
 .set-body h4.sub{font-size:15px;margin:20px 0 8px}
 .theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .theme-tile{border:1px solid var(--border);border-radius:12px;padding:10px;cursor:pointer;background:var(--bg)}
-.theme-tile.sel{outline:2px solid var(--accent)}
+.theme-tile.sel{outline:1px solid rgba(255,255,255,.35)}
 .theme-tile .sw{height:44px;border-radius:8px;margin-bottom:8px;border-top:4px solid}
 .theme-tile .tn{font-size:13px;font-weight:700}
 .theme-tile .td{font-size:11px;color:var(--muted)}
 .font-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:7px;cursor:pointer;background:var(--surface)}
-.font-row.sel{outline:2px solid var(--accent)}
+.font-row.sel{outline:1px solid rgba(255,255,255,.35)}
 /* Versions-Verlauf (Einstellungen → Updates, ab 1.12.0): jede
    Version eine aufklappbare Karte – Kopf = die bisherige Zeile,
    darunter die echten GitHub-Release-Notes genau dieser Version. */
@@ -265,7 +272,7 @@ select.inp{width:auto}
 .ver-chev{color:var(--accent);font-weight:800;font-size:15px;transition:transform .18s ease}
 .ver-card.open .ver-chev{transform:rotate(180deg)}
 .ver-notes{border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;background:var(--surface);padding:10px 14px 12px}
-.apply-bar{position:sticky;bottom:0;margin-top:18px;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;font-size:14px}
+.apply-bar{position:sticky;bottom:0;margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;font-size:14px}
 .bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
 .bg-tile{height:74px;border-radius:10px;cursor:pointer;border:1px solid var(--border)}
 .bg-tile.sel{outline:3px solid var(--accent)}
@@ -273,13 +280,13 @@ select.inp{width:auto}
 .cat-chips button{background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:99px;padding:6px 14px;font-size:13px}
 .cat-chips button.sel{background:var(--accent);color:var(--accent-text);font-weight:700;border-color:var(--accent)}
 /* Kontextmenü */
-#ctxMenu{position:fixed;z-index:200;background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:12px;padding:6px;min-width:230px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+#ctxMenu{position:fixed;z-index:200;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;min-width:230px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
 #ctxMenu button{display:block;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:9px 11px;border-radius:8px;font-size:13.5px}
 #ctxMenu button:hover{background:var(--surface2)}
 /* Projekte */
 .proj-card .status-sel{margin-top:10px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);color:var(--text);border-radius:12px;padding:11px 18px;z-index:300;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
-.kachel{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);padding:16px;cursor:pointer;text-align:left;color:var(--text);width:100%}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 18px;z-index:300;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.kachel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;text-align:left;color:var(--text);width:100%}
 .kachel:hover{border-color:var(--accent)}
 .kachel .kt{font-weight:700;font-size:15px;margin:6px 0 3px}
 .kachel .kd{color:var(--muted);font-size:12.5px}
@@ -336,7 +343,7 @@ select.inp{width:auto}
 .chat-list{width:338px;flex:none;display:flex;flex-direction:column}
 .chat-partner{display:flex;gap:15px;align-items:center;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;cursor:pointer;color:var(--text);text-align:left;margin-bottom:13px;transition:border-color .15s,transform .15s}
 .chat-partner:hover{border-color:var(--accent);transform:translateY(-1px)}
-.chat-partner.sel{outline:2px solid var(--accent)}
+.chat-partner.sel{border-color:rgba(255,255,255,.3);background:var(--surface2)}
 .chat-partner img,.chat-partner .avatar-fallback{width:56px;height:56px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:22px;flex:none}
 .chat-partner .pname{font-weight:700;font-size:16.5px;display:block}
 .chat-partner .pprev{color:var(--muted);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
@@ -356,7 +363,7 @@ select.inp{width:auto}
 .chat-empty{margin:auto;text-align:center;color:var(--muted);font-size:14.5px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:30px 34px;max-width:380px;line-height:1.6}
 .chat-inputbar{padding:18px 22px 22px;background:var(--surface2);border-top:1px solid var(--border)}
 .chat-inputrow{display:flex;gap:12px;align-items:center}
-.chat-inputrow .inp{border-radius:999px;padding:16px 22px;font-size:15.5px;border:2px solid var(--accent);background:var(--bg)}
+.chat-inputrow .inp{border-radius:999px;padding:16px 22px;font-size:15.5px;border:1px solid transparent;background:var(--bg)}
 .chat-inputrow .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,122,26,.25)}
 .send-btn{width:54px;height:54px;border-radius:50%;background:var(--accent);color:var(--accent-text);border:0;font-size:21px;flex:none;cursor:pointer}
 /* Labels – lockerer */
@@ -371,7 +378,7 @@ select.inp{width:auto}
 /* Startseite – ausgewogenes Dashboard */
 .home-sec{font-size:16.5px;margin:26px 0 12px}
 .home-sec:first-of-type{margin-top:8px}
-.news-hero{display:flex;gap:0;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);overflow:hidden;cursor:pointer;text-align:left;color:var(--text);width:100%;padding:0}
+.news-hero{display:flex;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;text-align:left;color:var(--text);width:100%;padding:0}
 .news-hero img{width:250px;min-height:150px;object-fit:cover;flex:none;background:var(--surface2)}
 .news-hero .hb{padding:18px 20px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .news-hero .ht{font-weight:800;font-size:18px;line-height:1.4}
@@ -441,21 +448,23 @@ select.inp{width:auto}
 
 /* =====================================================================
    1.1.0 – Verbundene Version: Feinschliff, Abstände, volle Rahmen
-   ===================================================================== */
-/* Volle Rahmen in der aktiven Themen-/Akzentfarbe (alle vier Seiten) */
-.card{border:2px solid var(--accent)}
-.kachel{border:2px solid var(--accent)}
-#bellPanel{border:2px solid var(--accent)}
-.apply-bar{border:2px solid var(--accent)}
-.toast{border:2px solid var(--accent)}
-#ctxMenu{border:2px solid var(--accent)}
-.news-hero{border:2px solid var(--accent)}
+   1.12.1 (Design-Fix, Biels Vorlage): KEINE orangen Vollrahmen mehr –
+   Karten tragen die feine helle Kante der Vorlage (1 px, weiss ~10 %).
+   Orange bleibt Akzent (Badges, aktive Zustaende, Punkte, Pillen). */
+/* Feine helle Kanten statt oranger Rahmen */
+.card{border:1px solid var(--border)}
+.kachel{border:1px solid var(--border)}
+#bellPanel{border:1px solid var(--border)}
+.apply-bar{border:1px solid var(--border)}
+.toast{border:1px solid var(--border)}
+#ctxMenu{border:1px solid var(--border)}
+.news-hero{border:1px solid var(--border)}
 .wstat,.hour-chip{border:1px solid var(--border)}
-.mail-item.unread{border:1px solid var(--accent)}
-/* Ausgewählte Elemente: komplette Umrandung statt Seitenstreifen */
-.nav-item.active{box-shadow:none;outline:2px solid var(--accent);outline-offset:-2px}
-.set-rail button.sel{box-shadow:none;outline:2px solid var(--accent);outline-offset:-2px}
-.acct-card.sel,.mail-item.sel,.label-item.sel,.theme-tile.sel,.font-row.sel{outline:2px solid var(--accent);outline-offset:-1px}
+.mail-item.unread{border-color:rgba(255,255,255,.22);box-shadow:inset 3px 0 0 var(--accent)}
+/* Ausgewählte Elemente: helle Glas-Pille / helle Kante statt Orange-Rahmen */
+.nav-item.active{box-shadow:inset 0 1px 0 rgba(255,255,255,.08);outline:none;border-color:rgba(255,255,255,.14)}
+.set-rail button.sel{box-shadow:none;outline:1px solid rgba(255,255,255,.3);outline-offset:-1px}
+.acct-card.sel,.mail-item.sel,.label-item.sel,.theme-tile.sel,.font-row.sel{outline:1px solid rgba(255,255,255,.35);outline-offset:-1px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Mehr Luft überall */
 #content{padding:30px 32px 56px;scroll-padding-bottom:56px}
@@ -486,7 +495,7 @@ label.lbl{margin:16px 0 7px}
 .chat-layout{gap:26px}
 .chat-list{width:348px}
 .chat-partner{border-radius:18px;padding:16px 18px;box-shadow:0 6px 18px rgba(0,0,0,.25);margin-bottom:13px}
-.chat-partner.sel{outline:2px solid var(--accent);outline-offset:-1px;background:var(--surface2)}
+.chat-partner.sel{border-color:rgba(255,255,255,.3);background:var(--surface2)}
 .pavatar{position:relative;flex:none;display:inline-flex}
 .pdot{position:absolute;right:-1px;bottom:-1px;width:15px;height:15px;border-radius:50%;border:3px solid var(--surface);z-index:2}
 .chat-window{border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.35);min-height:660px}
@@ -505,7 +514,7 @@ label.lbl{margin:16px 0 7px}
 .status-btn{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--text);cursor:pointer;padding:2px 0;font:inherit}
 .status-btn .st{font-size:12.5px;font-weight:600}
 .sdot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
-.status-menu{position:absolute;top:calc(100% - 4px);left:14px;background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:6px;z-index:150;min-width:216px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.status-menu{position:absolute;top:calc(100% - 4px);left:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;z-index:150;min-width:216px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
 .status-menu button{display:flex;width:100%;gap:9px;align-items:center;background:none;border:0;color:var(--text);padding:9px 11px;border-radius:8px;font-size:13.5px;cursor:pointer;text-align:left;font-family:var(--font)}
 .status-menu button:hover{background:var(--surface2)}
 /* ---------- Startseite: News-Kästchen mit eigener Scroll-Fläche ---------- */
@@ -519,7 +528,7 @@ label.lbl{margin:16px 0 7px}
 .addr-wrap{position:relative;display:inline-block}
 .addr-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:99px;padding:5px 13px;font-size:12.5px;cursor:pointer;font-family:var(--font)}
 .addr-btn:hover{border-color:var(--accent)}
-.addr-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:6px;z-index:160;min-width:270px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.addr-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;z-index:160;min-width:270px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
 .addr-menu button{display:block;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:9px 11px;border-radius:8px;font-size:13.5px;cursor:pointer;font-family:var(--font)}
 .addr-menu button:hover{background:var(--surface2)}
 /* ---------- PIN-Tor ---------- */
@@ -647,7 +656,7 @@ label.lbl{margin:16px 0 7px}
   .chat-stage{grid-template-columns:300px minmax(0,1fr)}
 }
 .cpanel{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden;min-width:0;min-height:0}
-.cpanel::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),rgba(255,122,26,0));z-index:5;pointer-events:none}
+.cpanel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:rgba(255,255,255,.14);z-index:5;pointer-events:none}
 .cpanel-head{display:flex;align-items:center;gap:10px;padding:13px 16px;background:var(--surface2);border-bottom:1px solid var(--border);flex:none;min-width:0}
 .cpanel-title{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpanel-body{flex:1;overflow-y:auto;padding:14px;min-height:0}
@@ -902,7 +911,7 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 .chat-deck .chat-partner .dc-name .pname{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-deck .chat-partner .dc-row3{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .chat-deck .chat-partner .dc-row3 .pstat{margin-top:0}
-.chat-deck .chat-partner.sel{border:2px solid var(--accent);background:var(--surface2);padding:14px 15px}
+.chat-deck .chat-partner.sel{border:1px solid rgba(255,255,255,.3);background:var(--surface2);padding:14px 15px}
 .chat-talk{flex:1;min-height:0;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden}
 .talk-head{display:flex;gap:13px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface2);flex:none;min-width:0}
 .talk-head .hname{font-weight:700;font-size:17.5px;display:flex;align-items:center;gap:9px;min-width:0}
@@ -1075,7 +1084,7 @@ body.glass-on .v6-pchip,body.glass-on .v6-bubbles,body.glass-on .v6-extras .extr
 /* Lautstaerke-Panel (1.12.0): kleines Panel direkt unter dem
    Lautsprecher-Knopf – waagerechter Slider im BCF-Design. */
 #volPanel{position:fixed;z-index:200;width:284px;background:var(--surface);border:1px solid var(--border);
-  border-top:3px solid var(--accent);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);padding:12px 14px}
+  border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.5);padding:12px 14px}
 #volPanel .vol-row{display:flex;align-items:center;gap:10px}
 #volPanel input[type=range]{flex:1;accent-color:var(--accent);cursor:pointer}
 #volPanel #volPct{font-size:12.5px;font-weight:800;min-width:44px;text-align:right;color:var(--text)}
@@ -1119,7 +1128,7 @@ body.glass-on .card.browser-card{-webkit-backdrop-filter:none;backdrop-filter:no
   background:color-mix(in srgb,var(--surface) 88%,transparent);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   box-shadow:var(--sh-card)}
-.login-wrap .acct-card.sel{border-color:var(--accent);box-shadow:var(--sh-accent)}
+.login-wrap .acct-card.sel{border-color:rgba(255,255,255,.45);box-shadow:0 0 0 1px rgba(255,255,255,.22),0 14px 34px rgba(0,0,0,.4)}
 .login-wrap .login-form{background:color-mix(in srgb,var(--surface) 88%,transparent);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   border:1px solid var(--border);border-radius:20px;box-shadow:var(--sh-card);padding:18px}
@@ -1338,7 +1347,7 @@ body.chat-locked .drag-grip{cursor:default;opacity:.45}
 .mem-seg{display:flex;border:1px solid var(--border);border-radius:99px;overflow:hidden}
 .mem-seg button{border:0;background:transparent;color:var(--muted);padding:6px 13px;font-size:13px;cursor:pointer}
 .mem-seg button.on{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);font-weight:700}
-#memDueBar{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:130;display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:14px;padding:12px 16px;box-shadow:0 18px 44px rgba(0,0,0,.5);max-width:min(680px,calc(100vw - 40px))}
+#memDueBar{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:130;display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px;box-shadow:0 18px 44px rgba(0,0,0,.5);max-width:min(680px,calc(100vw - 40px))}
 @media (max-width:1180px){ .mem-wrap{flex-direction:column} .mem-day{min-height:88px} }
 /* Punkt 5: Feeds */
 .feed-img{width:100%;max-height:430px;object-fit:cover;border-radius:14px;border:1px solid var(--border);display:block;margin-top:8px}
@@ -1565,6 +1574,187 @@ body.gfx-icons-gross .v6-bubble img,body.gfx-icons-gross .v6-bubble .avatar-fall
 @media (max-height:820px){
   .chat-v6{min-height:0;height:calc(var(--winH,100vh) - 224px)}
 }
+/* =====================================================================
+   1.12.1 – DESIGN-FIX (Biels freigegebene Vorlage, 1:1):
+   Schwebende Glas-Top-Leiste (Titel + Datum links, Suche mittig,
+   Wetter + Glocke rechts – KEINE Pille, KEIN News-Ticker), Start-
+   seite in drei Zeilen wie die Vorlage, Sidebar unten nur Profil-
+   Karte + Fusszeile (keine Uhr, keine Extra-Buttons), Inhalts-
+   Bereich als grosse Glas-Karte.
+   ===================================================================== */
+#content{background:var(--surface);border:1px solid var(--border);border-radius:26px;box-shadow:0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
+body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%)}
+/* Sidebar-Kopf: Logo-Kachel + Name + Untertitel wie in der Vorlage */
+#sideBrand{display:flex;align-items:center;gap:12px;padding:18px 18px 12px;flex:none}
+#sideBrand img{width:46px;height:46px;border-radius:14px;border:1px solid var(--border);background:var(--surface2);flex:none}
+#sideBrand .sb-t{font-size:17px;font-weight:800;line-height:1.15}
+#sideBrand .sb-s{font-size:12px;color:var(--muted);margin-top:2px}
+/* Kurze orange Linie unter der festen Gruppe (Startseite/Feeds/Chats) */
+.nav-sep{height:2px;width:44px;background:var(--accent);border-radius:2px;margin:10px 12px 4px;opacity:.85}
+/* Top-Leiste: Titel/Datum, Suche, Wetter, Glocke */
+#topTitleBox{min-width:0;flex:none}
+#topTitle{font-size:19px;font-weight:800;line-height:1.15;white-space:nowrap}
+#topSub{font-size:12.5px;color:var(--muted);white-space:nowrap;margin-top:2px}
+#topSearch{flex:1;max-width:520px;margin:0 auto;position:relative;min-width:120px}
+#topSearch input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:999px;color:var(--text);font-family:var(--font);font-size:14px;padding:10px 16px 10px 40px;outline:none}
+#topSearch input:focus{border-color:rgba(255,255,255,.3)}
+#topSearch .ts-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.75;pointer-events:none}
+.top-icbtn{position:relative;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:12px;width:42px;height:42px;font-size:17px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--font)}
+.top-icbtn:hover{border-color:rgba(255,255,255,.3)}
+.top-icbtn .bell-dot{position:absolute;top:-5px;right:-5px;background:var(--accent);color:var(--accent-text);font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 6px}
+/* Profil-Karte unten in der Sidebar (Vorlage): Avatar-Kreis mit
+   Initial, Name, Online in Gruen, Zahnrad rechts. Support + Abmelden
+   sitzen im Profil-Menue (Klick auf die Karte). */
+#profileArea{margin:10px 12px 4px;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+#profileArea .avatar-fallback{background:var(--accent);color:var(--accent-text)}
+#profileArea .st{color:var(--green)}
+#btnSettings.gear{background:none;border:0;color:var(--muted);font-size:19px;cursor:pointer;padding:6px;border-radius:10px;flex:none;font-family:var(--font)}
+#btnSettings.gear:hover{color:var(--text);background:rgba(255,255,255,.06)}
+/* ---------- Startseite wie die Vorlage ---------- */
+.home-rows{display:flex;flex-direction:column;gap:18px}
+.home-row{display:grid;gap:18px}
+.home-row.r1{grid-template-columns:2fr 1fr}
+.home-row.r2{grid-template-columns:2fr 1fr}
+.hero-card{display:flex;flex-direction:column;gap:12px}
+.hero-hi{font-size:27px;font-weight:800;line-height:1.2}
+.hero-status{font-size:14.5px;color:var(--muted);line-height:1.5}
+.hero-pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.wpill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:700;border:1px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;font-family:var(--font);text-align:left}
+.wpill:hover{border-color:rgba(255,255,255,.3)}
+.wpill.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.wpill.static{cursor:default}
+.wcard-head{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:800;margin-bottom:6px}
+.wcard-head .all-link{margin-left:auto;background:none;border:0;color:var(--accent);font-size:13.5px;font-weight:700;cursor:pointer;font-family:var(--font);padding:2px 0}
+.wx-now{display:flex;align-items:center;gap:14px}
+.wx-ic{font-size:44px;line-height:1}
+.wx-temp{font-size:42px;font-weight:800;line-height:1}
+.wx-cond{font-size:14px;color:var(--muted);margin-top:3px}
+.wx-days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:1px solid var(--border);padding-top:12px;margin-top:12px;text-align:center}
+.wx-day .wd{font-size:11.5px;color:var(--muted);font-weight:700}
+.wx-day .wi{font-size:19px;margin:3px 0}
+.wx-day .wt{font-size:12.5px;font-weight:700}
+.wx-day .wt span{color:var(--muted);font-weight:600}
+.tn-row{display:flex;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--border);cursor:pointer;background:none;border-top:0;border-left:0;border-right:0;width:100%;text-align:left;color:var(--text);font-family:var(--font)}
+.tn-row:last-child{border-bottom:0}
+.tn-row:hover .tn-t{text-decoration:underline}
+.tn-ic{width:42px;height:42px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;overflow:hidden}
+.tn-ic img{width:100%;height:100%;object-fit:cover}
+.tn-t{font-size:14.5px;font-weight:700;line-height:1.35;flex:1;min-width:0}
+.tn-m{font-size:12px;color:var(--muted);white-space:nowrap;flex:none}
+.wn-row{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--border)}
+.wn-row:last-child{border-bottom:0}
+.wn-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;margin-top:6px}
+.wn-t{font-size:14px;font-weight:700;line-height:1.35}
+.wn-s{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:1px}
+.qs-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.qs-tile{display:flex;flex-direction:column;align-items:flex-start;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:16px;cursor:pointer;color:var(--text);font-family:var(--font);text-align:left;min-width:0}
+.qs-tile:hover{border-color:rgba(255,255,255,.3);transform:translateY(-2px)}
+.qs-tile .qi{font-size:26px;line-height:1;display:flex}
+.qs-tile .qi svg{width:28px;height:28px;display:block}
+.qs-tile .qn{font-size:15px;font-weight:800}
+.qs-tile .qs{font-size:12px;color:var(--muted);line-height:1.35}
+/* Anmeldung: zentrierte Glas-Karte wie die Vorlage */
+.login-logo{width:92px;height:92px;border-radius:22px;margin-bottom:14px}
+.login-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;width:100%;margin:auto}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:26px;box-shadow:0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);padding:34px 40px 30px;max-width:1060px;width:100%;text-align:center}
+body.glass-on .login-card{background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%)}
+@media (max-width:1240px){
+  .home-row.r1,.home-row.r2{grid-template-columns:1fr}
+  .qs-grid{grid-template-columns:repeat(3,1fr)}
+  #topTitle{font-size:16px}
+  #topSub{font-size:11.5px}
+  .hero-hi{font-size:23px}
+}
+@media (max-width:1500px){
+  .qs-grid{gap:10px}
+  .qs-tile{padding:13px}
+}
+@media (max-height:820px){
+  .hero-hi{font-size:23px}
+  #sideBrand{padding-top:12px}
+  /* Anmeldung kompakt, damit die Glas-Karte bei 1366x768 (und
+     1280x720) komplett ohne Scrollen passt */
+  .login-logo{width:58px;height:58px;border-radius:16px;margin-bottom:8px}
+  .login-card{padding:20px 30px 16px}
+  .login-wrap .bigbrand{font-size:38px}
+  .login-wrap .tagline{margin-bottom:12px}
+  .login-wrap .acct-cards{margin-bottom:12px}
+  .login-wrap .acct-card{padding:10px 6px}
+  .login-wrap .acct-card img,.login-wrap .acct-card .avatar-fallback{width:44px;height:44px;font-size:19px}
+}
+/* =====================================================================
+   1.13.0 – ECHTES GLAS (Biels freigegebene Design-Vorschau, 1:1):
+   Ein echtes Hintergrund-FOTO (Stadt-Bokeh) liegt hinter der ganzen
+   App und scheint durch ALLE Glasflaechen durch: dunkles Rauchglas,
+   starke Unschärfe, helle Glas-Kante oben, Orange nur als Akzent.
+   Das Glas-Design selbst ist fest – nur das Bild dahinter ist in
+   Einstellungen → Hintergrund wechselbar (settings.bgImage).
+   Icons sitzen UEBERALL ohne Kasten/Umrandung (nur das Symbol).
+   ===================================================================== */
+#bgPhoto{position:fixed;inset:0;z-index:-2;background-color:#04060c;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none}
+/* Glasflaechen: Sidebar, Top-Leiste, Inhalts-Karte, Karten, Panels,
+   Menues – durchscheinendes Rauchglas mit Blur ueber dem Foto. */
+body.glass-on #sidebar,body.glass-on #topbar,body.glass-on #bellPanel,body.glass-on #ctxMenu,body.glass-on .modal-wrap .card{
+  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 58%,transparent);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  box-shadow:0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.13)}
+body.glass-on .card,body.glass-on .mail-item,body.glass-on .label-item,body.glass-on .qs-tile,body.glass-on #ownBox,body.glass-on .led-box{
+  background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 55%,rgba(255,255,255,.028)),color-mix(in srgb,var(--surface) 52%,transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);
+  box-shadow:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.11)}
+body.glass-on #profileArea{background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),color-mix(in srgb,var(--surface2) 55%,transparent);-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%)}
+/* Browser-Karte behaelt die 1.12.0-Ausnahme: KEIN Blur ueber der
+   nativen Web-Ansicht (Maus-/Scroll-Ruckler), dafuer deckend. */
+body.glass-on .browser-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--surface)}
+/* Icons OHNE Kasten/Umrandung – im ganzen Design nur das Symbol */
+.tn-ic{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.qs-tile .qi,.tn-ic,.label-item .ic,.nav-item .ic{background-color:transparent;border:0;box-shadow:none}
+/* ---------- 1.13.0: Serverstatus als sauberes 3-Spalten-Raster
+   (Punkt · Name · Status, alles gerade untereinander) ---------- */
+.ss-grid{display:flex;flex-direction:column}
+.ss-row{display:grid;grid-template-columns:16px 1fr auto;align-items:center;gap:12px;padding:11px 6px;border-bottom:1px solid var(--border)}
+.ss-row:last-child{border-bottom:0}
+.ss-dot{width:11px;height:11px;border-radius:50%;background:#5b6b8c;flex:none}
+.ss-dot.ok{background:var(--green);box-shadow:0 0 9px rgba(62,207,111,.75)}
+.ss-dot.err{background:var(--red);box-shadow:0 0 9px rgba(229,72,77,.6)}
+.ss-dot.muted{background:#5b6b8c}
+.ss-name{font-size:14.5px;font-weight:600;min-width:0}
+.ss-state{font-size:13.5px;font-weight:700;text-align:right;color:var(--text)}
+/* ---------- 1.13.0: Globale Suche (Top-Leiste) – Treffer mit
+   Bereichs-Markierung, Klick springt zum Treffer ---------- */
+#topSearchResults{position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:260;border:1px solid var(--border);border-radius:18px;padding:6px;max-height:430px;overflow-y:auto;background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%);box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.gsr-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:9px 11px;cursor:pointer;color:var(--text);font-family:var(--font)}
+.gsr-item:hover,.gsr-item.sel{background:var(--surface2)}
+.gsr-chip{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-text);background:var(--accent);border-radius:99px;padding:2px 8px}
+.gsr-chip.alt{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.gsr-t{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsr-t small{display:block;font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsr-none{padding:12px 13px;font-size:13.5px;color:var(--muted)}
+/* ---------- 1.13.0: Hover-Tooltips an reinen Icon-Knoepfen
+   (data-tip; erscheint nach kurzem Verweilen, keine feste
+   Beschriftung neben den Icons noetig) ---------- */
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%) translateY(3px);background:rgba(8,12,22,.94);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:12px;font-weight:600;line-height:1.3;padding:5px 10px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .16s ease .45s,transform .16s ease .45s;z-index:3200;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+[data-tip]:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
+[data-tip-pos="bottom"]::after{bottom:auto;top:calc(100% + 9px)}
+/* ---------- 1.13.0: Einstellungen → Hintergrund (Bild-Auswahl) --- */
+details.bg-group{border:1px solid var(--border);border-radius:16px;margin-bottom:12px;background:color-mix(in srgb,var(--surface2) 40%,transparent)}
+details.bg-group summary{cursor:pointer;padding:13px 16px;font-weight:800;font-size:14.5px;list-style:none;display:flex;align-items:center;gap:8px}
+details.bg-group summary::-webkit-details-marker{display:none}
+details.bg-group summary::after{content:'▾';margin-left:auto;color:var(--muted);transition:transform .15s}
+details.bg-group:not([open ]) summary::after{transform:rotate(-90deg)}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;padding:2px 14px 16px}
+.bg-tile{background:none;border:1px solid var(--border);border-radius:14px;padding:7px;cursor:pointer;color:var(--text);font-family:var(--font);text-align:left;height:auto;overflow:hidden}
+.bg-tile img{width:100%;height:86px;object-fit:cover;border-radius:9px;display:block}
+.bg-tile span{display:block;font-size:13px;font-weight:700;margin-top:7px}
+.bg-tile em{display:block;font-style:normal;font-size:11.5px;color:var(--accent);font-weight:800;margin-top:1px}
+.bg-tile:hover{border-color:rgba(255,255,255,.3)}
+.bg-tile.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+/* ---------- 1.13.0: Sidebar-Ziehen NUR innerhalb der Gruppe ----- */
+.nav-item[data-dragblock]{cursor:grab}
+.nav-item.drag-src{opacity:.4}
+.nav-item.drag-over-top{box-shadow:inset 0 2px 0 var(--accent)}
+.nav-item.drag-over-bot{box-shadow:inset 0 -2px 0 var(--accent)}
 </style>
 </head>
 <body>
@@ -1576,8 +1766,9 @@ body.gfx-icons-gross .v6-bubble img,body.gfx-icons-gross .v6-bubble .avatar-fall
   </div>
 </div>
 <div id="root"></div>
+<div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.12.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.13.0</div>
 <script>
 
 /* =====================================================================
@@ -1789,7 +1980,7 @@ body.gfx-icons-gross .v6-bubble img,body.gfx-icons-gross .v6-bubble .avatar-fall
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.12.0';
+const VERSION = '1.13.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -1832,8 +2023,12 @@ function uset(k, v){ LS.set(U()+k, v); }
    stehen (ohne Funktion) – angewendet wird ausschliesslich
    STD_THEME + STD_GLASS_CSS. Schrift, Cursor, UI-Skalierung,
    Display-Anpassung und Layout-Editor bleiben wie bisher. */
-const STD_THEME = { name:'BCF Glas Dunkel', bg:'#060a12', surface:'#0c1424', surface2:'#122036', border:'#263650', text:'#eaf0fc', muted:'#8ea3c4', accent:'#ff7a1a' };
-const STD_GLASS_CSS = 'radial-gradient(1100px 750px at 12% -10%, rgba(255,122,26,.16) 0%, transparent 60%),radial-gradient(1000px 750px at 88% 108%, rgba(38,80,180,.38) 0%, transparent 64%),radial-gradient(700px 550px at 55% 45%, rgba(56,120,255,.12) 0%, transparent 66%),linear-gradient(150deg,#0a1120 0%,#060a12 52%,#04060c 100%)';
+const STD_THEME = { name:'BCF Glas Dunkel', bg:'#060a12', surface:'#101827', surface2:'#1a2438', border:'rgba(255,255,255,.10)', text:'#eaf0fc', muted:'#8ea3c4', accent:'#ff7a1a' };
+const STD_GLASS_CSS = 'radial-gradient(1100px 750px at 88% -6%, rgba(255,122,26,.20) 0%, transparent 60%),radial-gradient(1000px 750px at 5% 106%, rgba(38,80,180,.42) 0%, transparent 64%),radial-gradient(700px 550px at 55% 45%, rgba(120,90,255,.14) 0%, transparent 66%),linear-gradient(150deg,#0a0f18 0%,#060a12 52%,#04060c 100%)';
+/* 1.13.0: Toennung ueber dem Hintergrund-Foto (#bgPhoto) – gleiche
+   Farb-Glows wie STD_GLASS_CSS, aber die Grundflaeche ist nur leicht
+   abgedunkelt statt deckend, damit das Foto durchscheint. */
+const PHOTO_TINT_CSS = 'radial-gradient(1100px 750px at 88% -6%, rgba(255,122,26,.16) 0%, transparent 60%),radial-gradient(1000px 750px at 5% 106%, rgba(38,80,180,.30) 0%, transparent 64%),linear-gradient(150deg,rgba(4,6,12,.30) 0%,rgba(4,6,12,.42) 52%,rgba(4,6,12,.50) 100%)';
 const DESIGN_DEAD_KEYS = ['theme','themeMode','accent','effect','effectClass','glassBg','lastDarkTheme','lastLightTheme'];
 function migrateDesignSettings(){
   if(!currentUser) return;
@@ -2406,6 +2601,37 @@ function avatarHTML(id, size){
   if(c.avatar) return `<img class="${fxCls}" src="${c.avatar}" alt="" style="width:${size}px;height:${size}px">`;
   return `<span class="avatar-fallback ${fxCls}" style="width:${size}px;height:${size}px">${a.initial}</span>`;
 }
+/* =====================================================================
+   1.13.0: Hintergrund-Bilder (Einstellungen → Hintergrund). Das
+   Glas-Design ist FEST – wechselbar ist nur das Foto hinter dem
+   Glas (pro Konto, settings.bgImage). Die fuenf Bilder liegen in
+   app/assets/bg/ und werden auch im Screenshot-/Vorschau-Modus
+   relativ geladen. */
+const BG_IMAGES = [
+  { id:'stadt-bokeh', name:'Stadt-Bokeh',        file:'bg-stadt-bokeh.jpg', group:'Stadt & Nacht' },
+  { id:'neon-regen',  name:'Neon-Regen',         file:'bg-neon-regen.jpg',  group:'Stadt & Nacht' },
+  { id:'skyline',     name:'Skyline Dämmerung',  file:'bg-skyline.jpg',     group:'Stadt & Nacht' },
+  { id:'meer',        name:'Meer & Sonne',       file:'bg-meer.jpg',        group:'Natur & Meer' },
+  { id:'berge',       name:'Berge im Nebel',     file:'bg-berge.jpg',       group:'Natur & Meer' }
+];
+function bgImageById(id){ return BG_IMAGES.find(x=>x.id===id) || BG_IMAGES[0]; }
+function applyBgImage(s){
+  const el = document.getElementById('bgPhoto'); if(!el) return;
+  const st = s || (currentUser ? uget('settings', {}) : (LS.get('u_' + LS.get('lastUser','b') + '_settings', {}) || {}));
+  const bg = bgImageById(st && st.bgImage);
+  el.style.backgroundImage = 'url("assets/bg/' + bg.file + '")';
+}
+/* 1.13.0: Hover-Tooltips – vorhandene title-Texte reiner Icon-
+   Knoepfe werden in data-tip uebernommen (eigenes Glas-Tooltip
+   statt des langsamen System-Tooltips; das title-Attribut wird
+   entfernt, damit nicht beides erscheint). Laeuft nach jedem
+   Rendern (renderShell + go). */
+function applyTips(root){
+  (root || document).querySelectorAll('button[title], .top-icbtn[title], .icon-btn[title]').forEach(el=>{
+    if(!el.dataset.tip) el.dataset.tip = el.getAttribute('title');
+    el.removeAttribute('title');
+  });
+}
 function applyThemeFont(){
   // 1.12.0: Alte Farb-/Theme-Werte einmalig aus den Einstellungen
   // raeumen (wirkungslos ab jetzt) – danach gilt nur STD_THEME.
@@ -2422,11 +2648,15 @@ function applyThemeFont(){
   // Effekte sind entfernt: alte fx-Klassen vom body nehmen (alle
   // anderen Klassen wie glass-on/gfx/chat-locked bleiben bestehen).
   document.body.className = document.body.className.split(/\s+/).filter(c=>c && c.indexOf('fx-') !== 0).join(' ');
-  // Das Standard-Design IST der Glas-Look: immer an, immer dieselbe
-  // tiefdunkle Blau-Flaeche hinter der App (STD_GLASS_CSS).
+  // Das Standard-Design IST der Glas-Look: immer an. Hinter der App
+  // liegt seit 1.13.0 das gewaehlte Hintergrund-Foto (#bgPhoto); die
+  // #glassBg-Flaeche darueber ist nur noch eine durchscheinende
+  // Toennung (Farb-Glows + leichte Abdunklung), damit das Foto durch
+  // alle Glasflaechen durchscheint wie in der freigegebenen Vorschau.
   const glEl = document.getElementById('glassBg');
   document.body.classList.add('glass-on');
-  if(glEl) glEl.style.background = STD_GLASS_CSS;
+  if(glEl) glEl.style.background = PHOTO_TINT_CSS;
+  applyBgImage(s);
   // Aktives Design an die App-Shell melden, damit das Update-Fenster
   // im gleichen Design (Farben + Schrift) erscheint.
   if(window.bcfAPI && window.bcfAPI.sendTheme){
@@ -2475,7 +2705,7 @@ document.head.appendChild(fxStyle);
    ===================================================================== */
 const root = document.getElementById('root');
 function layer(html){ root.innerHTML = `<div class="layer">${html}</div>`; $('#globalMini').classList.remove('hidden'); }
-function brandTop(){ return `<div class="brand-topleft"><img src="assets/logo.png" alt="">BCF-Home · ${VERSION}</div><div class="clockbox"><div class="t" id="layerClock">--:--:--</div><div id="layerDate"></div></div>`; }
+function brandTop(){ return `<div class="brand-topleft"><img src="assets/logo.png" alt="">BCF-Home · ${VERSION}</div>`; }
 let layerClockTimer = null;
 function startLayerClock(){
   clearInterval(layerClockTimer);
@@ -2611,7 +2841,8 @@ function showLogin(){
   const remembered = LS.get('remember_'+last, '');
   layer(`${brandTop()}
   <div class="login-wrap">
-    <img src="assets/logo.png" alt="BCF" style="width:92px;height:92px;border-radius:22px;margin-bottom:14px">
+   <div class="login-card">
+    <img class="login-logo" src="assets/logo.png" alt="BCF">
     <div class="willkommen">Willkommen bei</div>
     <div class="bigbrand">BCF-Home</div>
     <div class="tagline">Eure News, Wetter und Projekte. Alles an einem Ort.</div>
@@ -2639,6 +2870,7 @@ function showLogin(){
       </div>
       <p style="color:var(--muted);font-size:12px;margin-top:8px;text-align:center">🛟 <b>Lokal weiter</b> = Notfall-Einstieg: nur Daten auf diesem Gerät, kein Server-Abgleich.</p>
     </div>
+   </div>
   </div>`);
   startLayerClock();
   // Server-Gesundheits-Check (1.1.1): ehrliche kleine Zeile mit
@@ -3212,11 +3444,12 @@ function renderShell(){
   root.innerHTML = `
   <div id="appShell">
     <aside id="sidebar">
-      <div id="sideBrand"><img src="assets/logo.png" alt="BCF"><span>BCF-Home</span></div>
+      <div id="sideBrand"><img src="assets/logo.png" alt="BCF"><div><div class="sb-t">BCF-Home</div><div class="sb-s">Alles an einem Ort</div></div></div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
         <div class="nav-item fixed ${currentView==='feeds'?'active':''}" data-nav="feeds"><span class="ic">📰</span><span class="tx">Feeds</span><span class="cnt hidden" id="feedBadge">0</span></div>
         <div class="nav-item fixed ${currentView==='chats'?'active':''}" data-nav="chats"><span class="ic">💬</span><span class="tx">Chats</span><span class="cnt hidden" id="chatBadge">0</span></div>
+        <div class="nav-sep"></div>
         <div id="navList"></div>
         <div id="ownBox"><h4>Eigene Punkte</h4>
           <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Eigene Bereiche anlegen – sie erscheinen oben in der Liste und lassen sich wie alles ziehen.</p>
@@ -3224,30 +3457,19 @@ function renderShell(){
           <button class="btn small" id="ownAdd" style="width:100%">+ Eigenen Punkt hinzufügen</button>
         </div>
       </div>
-      <div id="profileGrip"></div>
-      <div id="profileArea"><span id="profileAvatarBtn" title="Profil öffnen">${avatarHTML(currentUser,40)}</span><div class="pinfo"><div class="nm" id="profileNameBtn" title="Profil öffnen">${fxNameHTML(currentUser)}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button>${profileFx().statusText ? `<div class="pstat-text">${esc(profileFx().statusText)}</div>` : ''}</div><button id="profileCardBtn" title="Profil öffnen">🎨</button><div id="statusMenu" class="status-menu hidden"></div></div>
-      <div id="sideBottom">
-      <div id="sideClock"><div class="t" id="sideClockT">--:--:--</div><div class="d" id="sideClockD"></div></div>
-      <div style="padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px">
-        <button class="foot-row" id="bellBtn" style="display:flex;align-items:center;gap:9px"><span>🔔</span><span style="flex:1;text-align:left">Benachrichtigungen</span><span id="bellBadge" class="hidden">0</span></button>
-        <button class="foot-row" id="btnSettings">⚙️ Einstellungen</button>
-        <button class="foot-row" id="btnSupport">🆘 Support</button>
-        <button class="foot-row" id="btnLogout">🚪 Abmelden</button>
-      </div>
-      </div>
+      <div id="profileArea"><span id="profileAvatarBtn" title="Profil öffnen">${avatarHTML(currentUser,40)}</span><div class="pinfo"><div class="nm" id="profileNameBtn" title="Profil öffnen">${fxNameHTML(currentUser)}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button>${profileFx().statusText ? `<div class="pstat-text">${esc(profileFx().statusText)}</div>` : ''}</div><button id="profileCardBtn" title="Profil öffnen">🎨</button><button id="btnSettings" class="gear" title="Einstellungen">⚙️</button><div id="statusMenu" class="status-menu hidden"></div></div>
       <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span><span id="connChip"></span><span id="updateHint" class="hidden">⬆️ Update bereit – bitte neu starten</span><button id="updateRestartBtn" class="hidden" title="Update installieren und neu starten">🔄 Jetzt neu starten<span class="upd-badge" aria-hidden="true">!</span></button></div>
       <div id="sidebarResizer" title="Sidebar-Breite ziehen"></div>
     </aside>
     <main id="main">
       <div id="topbar">
-        <div id="newsCarousel" class="hidden"><img id="ncImg" alt=""><div class="nt"><div class="nh" id="ncHead">News werden geladen …</div><div class="nm2" id="ncMeta"></div></div><button class="btn small ghost" id="ncRefresh" title="Aktualisieren">🔄</button></div>
-        <div style="flex:1" id="topSpacer"></div>
+        <div id="topTitleBox"><div id="topTitle">Startseite</div><div id="topSub"></div></div>
+        <div id="topSearch"><span class="ts-ic">🔍</span><input id="topSearchInp" type="text" placeholder="Suchen …" autocomplete="off"><div id="topSearchResults" class="hidden"></div></div>
         <button type="button" id="adblockBtn" title="AdBlocker: Aktiv" aria-label="AdBlocker an oder aus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 8.8-4.1-1.4-7-4.4-7-8.8V5.8z"/><path d="M9 11.6l2.1 2.1 4-4.2"/></svg><span class="ab-n" id="adblockN">0</span></button>
         <button type="button" id="volBtn" title="Lautstärke im Browser: 100 %" aria-label="Lautstärke im Browser einstellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg></button>
-        <img id="logoFixed" src="assets/logo.png" alt="BCF">
         <div id="weatherChip" title="Wetter aktualisieren"><span style="font-size:20px" id="wcIcon">🌦️</span><div><div class="wt" id="wcTemp">–° · Parsberg</div><div class="wd" id="wcDesc">Parsberg lädt …</div></div><span style="color:var(--muted);font-size:14px">🔄</span></div>
+        <button type="button" id="bellBtn" class="top-icbtn" title="Benachrichtigungen">🔔<span id="bellBadge" class="bell-dot hidden">0</span></button>
       </div>
-      <div id="topbarResizer" title="Höhe der oberen Leiste ziehen"></div>
       <div id="content"></div>
     </main>
   </div>
@@ -3257,10 +3479,9 @@ function renderShell(){
   <div id="appVersionTag">Version ${VERSION}</div>`;
   renderNav();
   updateBellBadge();
-  // 1.7.0: Die Uhr oben im Balken ist entfernt – getickt wird nur
-  // noch die Uhr unten links in der Sidebar.
-  const tick = ()=>{ nowClock($('#sideClockT'), $('#sideClockD')); };
-  tick(); clearInterval(window._bcfClock); window._bcfClock = setInterval(tick, 1000);
+  // 1.12.1 (Design-Fix): Die Sidebar-Uhr ist nach der Vorlage entfernt –
+  // Datum + Uhrzeit stehen in der Top-Leiste (Titel-Unterzeile der
+  // Startseite) und auf der Startseite selbst. Kein Ticker mehr noetig.
   document.querySelector('[data-nav="start"]').addEventListener('click', ()=>go('start'));
   // Feeds (1.10.0): FEST verankert direkt unter der Startseite –
   // wie sie nicht Teil der ziehbaren Liste, nie verschiebbar.
@@ -3341,11 +3562,9 @@ function renderShell(){
     });
   }
   $('#btnSettings').addEventListener('click', ()=>go('settings'));
-  $('#btnSupport').addEventListener('click', ()=>openSupportModal(false));
   wireStatusButton();
   updateConnChip();
   updateStatusUI();
-  $('#btnLogout').addEventListener('click', ()=>{ backendLogout(); });
   const updBtn = $('#updateRestartBtn');
   if(updBtn){
     if(updateReadyVersion){ showUpdateRestart(updateReadyVersion); }
@@ -3356,8 +3575,79 @@ function renderShell(){
   }
   $('#bellBtn').addEventListener('click', (e)=>{ e.stopPropagation(); toggleBell(); });
   $('#weatherChip').addEventListener('click', ()=>loadWeather(true));
-  $('#ncRefresh').addEventListener('click', (e)=>{ e.stopPropagation(); nextNews(true); });
-  $('#newsCarousel').addEventListener('click', ()=>{ const it = NEWS_ITEMS[NEWS_IDX]; if(it && it.link) window.open(it.link, '_blank'); });
+  /* 1.13.0: GLOBALE Suche in der Top-Leiste (Biel, aus der
+     freigegebenen Vorschau): durchsucht den kompletten Launcher –
+     Bereiche, Einstellungen, Chats, E-Mails, Erinnerungen und
+     Feed-Posts. Jeder Treffer traegt seine Bereichs-Markierung;
+     Klick (oder Enter = erster Treffer) springt dorthin und
+     oeffnet den Treffer direkt. Beispiel „AOK": die AOK-Mail
+     erscheint als Treffer mit der Markierung „E-Mail". */
+  const tsInp = $('#topSearchInp');
+  const tsBox = $('#topSearchResults');
+  let tsHits = [];
+  function globalSearchHits(q){
+    q = (q || '').trim().toLowerCase();
+    if(q.length < 2) return [];
+    const hits = [];
+    const meta = navMetaById();
+    Object.keys(meta).forEach(id=>{
+      const m = meta[id];
+      if(m && m.text && m.text.toLowerCase().includes(q)) hits.push({ chip:'Bereich', alt:false, title:m.text, sub:'Direkt zum Bereich', act:()=>go(id) });
+    });
+    settingsSearchHits(q).forEach(([tab, label])=>hits.push({ chip:'Einstellungen', alt:true, title:String(label).replace(/^\S+\s+/, ''), sub:'Einstellung öffnen', act:()=>go('settings-' + tab) }));
+    const chats = uget('chats', {});
+    Object.keys(chats).forEach(pid=>{
+      const msgs = chats[pid] || [];
+      const last = msgs.length ? msgs[msgs.length - 1] : null;
+      const name = displayName(pid);
+      const inName = name.toLowerCase().includes(q);
+      const inMsg = last && String(last.text || '').toLowerCase().includes(q);
+      if(inName || inMsg) hits.push({ chip:'Chats', alt:false, title:name, sub: last ? String(last.text || '').slice(0, 60) : 'Chat öffnen', act:()=>{ chatPartner = pid; chatSettingsOpen = false; go('chats'); } });
+    });
+    myMails().forEach(m=>{
+      const hay = ((m.subject || '') + ' ' + (m.from || '')).toLowerCase();
+      if(hay.includes(q)) hits.push({ chip:'E-Mail', alt:false, title:m.subject || '(ohne Betreff)', sub:String(m.from || ''), act:()=>{ go('email'); setTimeout(()=>openMail(m.id), 80); } });
+    });
+    ((window.BE && BE.memories) || []).forEach(mem=>{
+      if(String(mem.title || '').toLowerCase().includes(q)) hits.push({ chip:'Erinnerungen', alt:true, title:String(mem.title), sub:'Erinnerung öffnen', act:()=>go('erinnerungen') });
+    });
+    ((((window.BE && BE.feed) || {}).posts) || []).forEach(p=>{
+      if(String(p.text || '').toLowerCase().includes(q)) hits.push({ chip:'Feeds', alt:true, title:String(p.text || '').slice(0, 70), sub:'Feed-Post öffnen', act:()=>go('feeds') });
+    });
+    return hits.slice(0, 9);
+  }
+  function renderTsHits(){
+    if(!tsBox) return;
+    if(!tsHits.length){
+      tsBox.innerHTML = '<div class="gsr-none">Keine Treffer in BCF-Home.</div>';
+      tsBox.classList.remove('hidden'); return;
+    }
+    tsBox.innerHTML = tsHits.map((h, i)=>`<button class="gsr-item ${i===0 ? 'sel' : ''}" data-gsr="${i}"><span class="gsr-chip ${h.alt ? 'alt' : ''}">${esc(h.chip)}</span><span class="gsr-t">${esc(h.title)}<small>${esc(h.sub || '')}</small></span></button>`).join('');
+    tsBox.classList.remove('hidden');
+    tsBox.querySelectorAll('[data-gsr]').forEach(b=>b.addEventListener('click', ()=>{
+      const h = tsHits[Number(b.dataset.gsr)];
+      tsBox.classList.add('hidden'); tsInp.value = ''; tsHits = [];
+      if(h) h.act();
+    }));
+  }
+  function hideTsHits(){ if(tsBox) tsBox.classList.add('hidden'); }
+  if(tsInp){
+    tsInp.addEventListener('input', ()=>{
+      const q = tsInp.value.trim();
+      if(q.length < 2){ tsHits = []; hideTsHits(); return; }
+      tsHits = globalSearchHits(q);
+      renderTsHits();
+    });
+    tsInp.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){ tsInp.value = ''; tsHits = []; hideTsHits(); tsInp.blur(); return; }
+      if(e.key !== 'Enter') return;
+      const q = tsInp.value.trim(); if(!q) return;
+      if(tsHits.length){ const h = tsHits[0]; hideTsHits(); tsInp.value = ''; tsHits = []; h.act(); return; }
+      go('settings-suche');
+      setTimeout(()=>{ const si = $('#setSearch'); if(si){ si.value = q; si.dispatchEvent(new Event('input')); si.focus(); } }, 60);
+    });
+    document.addEventListener('click', (e)=>{ if(!e.target.closest('#topSearch')) hideTsHits(); });
+  }
   $('#ownAdd').addEventListener('click', ()=>{
     const name = $('#ownName').value.trim(); if(!name) return;
     const own = uget('ownPoints', []); own.push({id:'own_'+Date.now(), name});
@@ -3371,15 +3661,28 @@ function renderShell(){
     if(bellOpen && !e.target.closest('#bellPanel') && !e.target.closest('#bellBtn')) toggleBell(false);
     if(!e.target.closest('#ctxMenu')) hideCtx();
   });
+  // 1.13.0: Tooltips laufend nachziehen – neu gerenderte Icon-
+  // Knoepfe bekommen ihr data-tip automatisch (Observer, billig,
+  // weil umgewandelte Knoepfe kein title mehr tragen).
+  if(!window.__tipObs){
+    window.__tipObs = true;
+    let tipQueued = false;
+    new MutationObserver(()=>{
+      if(tipQueued) return; tipQueued = true;
+      requestAnimationFrame(()=>{ tipQueued = false; applyTips(document); });
+    }).observe(document.body, { childList:true, subtree:true });
+  }
   go(currentView || 'start');
 }
 function renderNav(){
-  // Anzeige-Wahrheit (1.12.0): Die Leiste zeigt das Layout-Modell
-  // (Gruppen + Reihenfolge aus den Konto-Einstellungen). Geaendert
-  // wird nur noch im Layout-Editor (Einstellungen → Grafik) – hier
-  // gibt es bewusst KEIN Ziehen mehr, damit nichts versehentlich
-  // verstellt wird. Die Heilung (mergeNavWithDefaults/healNavLayout)
-  // stellt weiter sicher, dass kein Punkt verschwinden kann.
+  // Anzeige-Wahrheit: Die Leiste zeigt das Layout-Modell (Gruppen +
+  // Reihenfolge aus den Konto-Einstellungen). Seit 1.13.0 darf in
+  // den Gruppen E-Mail/Werkzeuge/Social Media wieder direkt in der
+  // Leiste gezogen werden – aber nur innerhalb der eigenen Gruppe
+  // (Biels Vorgabe aus der Design-Vorschau); der Layout-Editor in
+  // den Grafik-Einstellungen bleibt fuer alles andere. Die Heilung
+  // (mergeNavWithDefaults/healNavLayout) stellt weiter sicher,
+  // dass kein Punkt verschwinden kann.
   const layout = navLayoutNow();
   const meta = navMetaById();
   const chats = uget('chats', {});
@@ -3389,17 +3692,19 @@ function renderNav(){
   // Ungelesen-Zaehler am FESTEN Chats-Eintrag oben (#chatBadge).
   const cb = $('#chatBadge');
   if(cb){ cb.textContent = unreadChats; cb.classList.toggle('hidden', unreadChats === 0); }
-  const itemHTML = (id)=>{
+  const DRAG_BLOCKS = ['mail','werkzeuge','social']; // 1.13.0: Ziehen nur in diesen Gruppen
+  const itemHTML = (id, blockId)=>{
     const item = meta[id]; if(!item) return '';
     let cnt = '';
     if(id === 'email' && unreadMails > 0) cnt = `<span class="cnt">${unreadMails}</span>`;
     const muteIc = muted[id] && id !== 'schnellstart' ? '<span class="mute-ic">🔕</span>' : '';
     // „E-Mail Labels" ist der eingerueckte Unterpunkt von „E-Mail".
     const sub = id === 'labels' ? ' sub' : '';
-    return `<div class="nav-item${sub} ${currentView===id?'active':''}" data-nav="${id}"><span class="ic">${item.icon}</span><span class="tx">${esc(item.text)}</span>${muteIc}${cnt}</div>`;
+    const drag = DRAG_BLOCKS.includes(blockId) ? ` draggable="true" data-dragblock="${blockId}"` : '';
+    return `<div class="nav-item${sub} ${currentView===id?'active':''}" data-nav="${id}"${drag}><span class="ic">${item.icon}</span><span class="tx">${esc(item.text)}</span>${muteIc}${cnt}</div>`;
   };
   $('#navList').innerHTML = layout.map(b=>{
-    const items = (b.items || []).map(itemHTML).join('');
+    const items = (b.items || []).map(id=>itemHTML(id, b.id)).join('');
     if(!items) return '';
     return (b.name ? `<div class="nav-group-h">${esc(b.name)}</div>` : '') + items;
   }).join('');
@@ -3407,13 +3712,98 @@ function renderNav(){
     el.addEventListener('click', ()=>go(el.dataset.nav));
     el.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'nav', el.dataset.nav); });
   });
+  /* 1.13.0 (Biel, aus der freigegebenen Vorschau): Eintraege in den
+     Gruppen E-Mail, Werkzeuge und Social Media lassen sich direkt
+     in der Leiste per Ziehen sortieren – aber NUR innerhalb ihrer
+     eigenen Gruppe. Startseite/Feeds/Chats sind fest und stehen
+     gar nicht im Modell. Gespeichert wird ins selbe Layout-Modell
+     (settings.navLayout) wie im Layout-Editor. */
+  let navDrag = null;
+  document.querySelectorAll('#navList .nav-item[data-dragblock]').forEach(el=>{
+    el.addEventListener('dragstart', (e)=>{
+      navDrag = { id: el.dataset.nav, block: el.dataset.dragblock };
+      el.classList.add('drag-src');
+      try{ e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', el.dataset.nav); }catch(_e){}
+    });
+    el.addEventListener('dragend', ()=>{
+      navDrag = null;
+      document.querySelectorAll('#navList .drag-src,#navList .drag-over-top,#navList .drag-over-bot').forEach(x=>x.classList.remove('drag-src','drag-over-top','drag-over-bot'));
+    });
+    el.addEventListener('dragover', (e)=>{
+      if(!navDrag || navDrag.block !== el.dataset.dragblock || navDrag.id === el.dataset.nav) return;
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      const top = (e.clientY - r.top) < r.height / 2;
+      el.classList.toggle('drag-over-top', top);
+      el.classList.toggle('drag-over-bot', !top);
+      el.dataset.dropPos = top ? 'before' : 'after';
+    });
+    el.addEventListener('dragleave', ()=>{ el.classList.remove('drag-over-top','drag-over-bot'); });
+    el.addEventListener('drop', (e)=>{
+      if(!navDrag || navDrag.block !== el.dataset.dragblock) return;
+      e.preventDefault();
+      const dragId = navDrag.id, blockId = navDrag.block, targetId = el.dataset.nav;
+      const pos = el.dataset.dropPos || 'before';
+      navDrag = null;
+      if(dragId === targetId) { renderNav(); return; }
+      const lay = navLayoutNow();
+      const blk = lay.find(x=>x.id === blockId); if(!blk) return;
+      let beforeId = null;
+      if(pos === 'before') beforeId = targetId;
+      else { const i = blk.items.indexOf(targetId); beforeId = (i >= 0 && i + 1 < blk.items.length) ? blk.items[i + 1] : null; }
+      if(beforeId === dragId){ // direkt dahinter fallen lassen = keine Aenderung
+        const i2 = blk.items.indexOf(dragId), j2 = blk.items.indexOf(targetId);
+        if(i2 === j2 + 1) { renderNav(); return; }
+      }
+      saveNavLayout(ledMoveItemIn(lay, dragId, blockId, beforeId));
+      renderNav();
+    });
+  });
+}
+/* 1.12.1 (Design-Fix): Titel + Unterzeile der Glas-Top-Leiste.
+   Startseite zeigt das lange Datum wie in der Vorlage; Chats die
+   echte Ungelesen-Zahl; alle anderen Bereiche eine feste, ehrliche
+   Unterzeile. Wetter steht rechts in der Leiste (weatherChip). */
+const VIEW_TITLES = {
+  start:['Startseite',''], feeds:['Feeds','Neuigkeiten von euch allen'],
+  email:['E-Mail','Alle Postfächer an einem Ort'], labels:['Labels','Deine Gmail-Labels'],
+  chats:['Chats',''], erinnerungen:['Erinnerungen','Termine, Geburtstage & Co.'],
+  browser:['Browser','Surfen direkt in BCF-Home'], projekte:['Projekte','Deine Projekte im Überblick'],
+  wetter:['Wetter','Wetter für deinen Ort'], schnellstart:['Schnellstart','Deine wichtigsten Bereiche'],
+  instagram:['Instagram','News & dein Profil'], steam:['Steam','News & dein Konto'],
+  xbox:['Xbox','News & dein Konto'], spotify:['Spotify','News & deine Musik']
+};
+function updateTopTitle(view){
+  const tEl = $('#topTitle'), sEl = $('#topSub'); if(!tEl || !sEl) return;
+  let base = view, tab = '';
+  if(view && view.startsWith('settings')){ base = 'settings'; tab = view.replace('settings-','').replace('settings',''); }
+  let title, sub;
+  if(base === 'start'){
+    title = 'Startseite';
+    sub = new Date().toLocaleDateString('de-DE', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  } else if(base === 'settings'){
+    const st = SET_TABS.find(x=>x[0]===tab);
+    title = 'Einstellungen'; sub = st ? st[1] : 'Alles pro Konto gespeichert';
+  } else if(base === 'chats'){
+    title = 'Chats';
+    const ch = uget('chats', {});
+    const un = Object.keys(ch).reduce((s2,k)=> s2 + chatUnreadFor(k, ch[k]), 0);
+    sub = un > 0 ? (un + ' ungelesene Nachricht' + (un===1?'':'en')) : 'Alle Chats gelesen';
+  } else if(VIEW_TITLES[base]){
+    title = VIEW_TITLES[base][0]; sub = VIEW_TITLES[base][1];
+  } else if(base && base.startsWith('own_')){
+    const p = (uget('ownPoints',[]) || []).find(x=>x.id===base || 'own_'+x.id===base);
+    title = p ? p.name : 'Eigener Punkt'; sub = 'Dein eigener Bereich';
+  } else { title = 'BCF-Home'; sub = ''; }
+  tEl.textContent = title; sEl.textContent = sub;
 }
 function go(view){
   currentView = view;
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.nav===view));
-  const showNews = newsVisibleIn(view);
-  $('#newsCarousel').classList.toggle('hidden', !showNews);
-  $('#topSpacer').classList.toggle('hidden', showNews);
+  // 1.12.1 (Design-Fix): Top-Leiste wie die Vorlage – links Seiten-
+  // titel + Unterzeile (Startseite: langes Datum), KEIN News-Ticker,
+  // KEINE Pille mehr. Titel-Mapping unten (updateTopTitle).
+  updateTopTitle(view);
   // 1.12.0 (Biel-Wunsch): Der AdBlocker-Knopf oben wird NUR im
   // Browser-Bereich gezeigt – in allen anderen Bereichen ausgeblendet.
   // Zustand/Zaehler bleiben unberuehrt (nur Sichtbarkeit).
@@ -3441,6 +3831,7 @@ function go(view){
   else if(view.startsWith('own_')) { c.innerHTML = `<h2 class="vt">⭐ ${esc((uget('ownPoints',[]).find(p=>p.id===view||'own_'+p.id===view)||{}).name || 'Eigener Punkt')}</h2><p class="vsub">Dein eigener Bereich – hier kannst du später Inhalte ablegen.</p><div class="card"><p>📝 Noch leer. Dieser Punkt gehört dir – du hast ihn selbst angelegt.</p></div>`; }
   else renderStart(c);
   wireAddrSwitcher(c);
+  applyTips(c);
   playClick(uget('settings',{}).clickTone||0);
 }
 /* ---------- Glocke ---------- */
@@ -3457,23 +3848,20 @@ function toggleBell(force){
   const p = $('#bellPanel');
   p.classList.toggle('hidden', !bellOpen);
   if(!bellOpen) return;
-  // Position: Die zuletzt gewählte Position ist pro Konto gespeichert
-  // und gilt auch nach einem Neustart. Nur beim allerersten Öffnen
-  // startet das Fenster unten links direkt rechts neben der Sidebar
-  // (bei der Glocke über „Einstellungen").
+  // Position: Die zuletzt gewaehlte Position ist pro Konto gespeichert
+  // und gilt auch nach einem Neustart. Nur beim allerersten Oeffnen
+  // startet das Fenster oben rechts direkt unter der Glocke in der
+  // Top-Leiste (1.12.1, Design-Fix – die Glocke sitzt jetzt dort).
   const savedPos = uget('bellPos', null);
   p.style.right = 'auto'; p.style.bottom = 'auto';
   if(savedPos && savedPos.left != null){
     p.style.left = savedPos.left + 'px'; p.style.top = savedPos.top + 'px';
   } else {
-    const sbEl = $('#sidebar');
-    p.style.left = ((sbEl ? sbEl.offsetWidth : 290) + 12) + 'px';
-    p.style.top = Math.max(70, innerHeight - 480) + 'px';
+    p.style.left = Math.max(8, innerWidth - 384) + 'px';
+    p.style.top = '96px';
   }
   requestAnimationFrame(()=>{
     let r = p.getBoundingClientRect();
-    if(!savedPos) p.style.top = Math.max(70, innerHeight - r.height - 100) + 'px';
-    r = p.getBoundingClientRect();
     if(r.bottom > innerHeight - 8) p.style.top = Math.max(8, innerHeight - r.height - 8) + 'px';
     if(r.right > innerWidth - 8) p.style.left = Math.max(8, innerWidth - r.width - 8) + 'px';
     const bl = p.querySelector('#bellList');
@@ -3552,10 +3940,14 @@ function showCtx(x, y, kind, id, extra){
   }
   if(kind==='profile'){
     // Kleines Menü an der Profil-Leiste unten links (1.3.0).
+    // 1.12.1 (Design-Fix): Support + Abmelden sind hierher gewandert –
+    // die Sidebar zeigt unten nur noch die Profil-Karte (Vorlage).
     items.push(['👤 Profil öffnen', ()=>openProfileCard()]);
     items.push(['👥 Freunde', ()=>openFriendsWindow()]);
     items.push(['🎨 Status ändern', ()=>{ if(typeof openStatusMenu === 'function') openStatusMenu(); }]);
     items.push(['⚙️ Konto & Profil (Einstellungen)', ()=>go('settings-konto')]);
+    items.push(['🆘 Support', ()=>openSupportModal(false)]);
+    items.push(['🚪 Abmelden', ()=>{ backendLogout(); }]);
   }
   if(kind==='partner'){
     // Kleines Menü am Kopf des offenen Gesprächs (1.7.0, Punkt 3):
@@ -3723,8 +4115,11 @@ async function loadNews(){
   }
   NEWS_IDX = 0;
   showNewsItem();
+  // 1.12.1 (Design-Fix): Kein News-Ticker mehr in der Top-Leiste –
+  // die News stehen als Top-News-Karte auf der Startseite. Darum
+  // auch kein Wechsel-Timer mehr (showNewsItem bleibt als sicherer
+  // No-op ohne Ticker-Elemente bestehen).
   clearInterval(newsTimer);
-  newsTimer = setInterval(()=>{ if(newsVisibleIn(currentView)) nextNews(false); }, 6000);
 }
 function showNewsItem(){
   const it = NEWS_ITEMS[NEWS_IDX]; if(!it) return;
@@ -3799,18 +4194,21 @@ function releaseNotesHTML(notes, maxLines){
    und ersetzen. Ist GitHub nicht erreichbar, bleibt der zuletzt
    bekannte Stand stehen – ehrlich beschriftet mit „Stand vom …".
    Erfunden wird nichts: ohne Notes steht da nur Version + Datum. */
+/* 1.12.1 (Design-Fix): „Was ist neu" zeigt die 3 neuesten echten
+   Releases (Version + Datum + erste Notes-Zeile) – gleiche Daten-
+   quelle wie bisher (fetchReleases, Cache in LS „releasesCache"),
+   nichts erfunden. Ablauf wie bisher: erst Cache, dann frisch. */
 async function loadStartUpdates(){
-  const box = document.getElementById('startUpdates');
+  const box = document.getElementById('startWhatsNew');
   if(!box) return;
   const render = (list, staleNote) => {
-    const el = document.getElementById('startUpdates');
+    const el = document.getElementById('startWhatsNew');
     if(!el) return;
     if(!list || !list.length){ el.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">Noch keine Releases gefunden.</p>'; return; }
-    const first = list[0], older = list.slice(1, 5);
-    const head = `<div class="rowline"><span>🔢 Version ${esc(first.version)}${first.version === VERSION ? ' · Installiert ✅' : ''}</span><span>${first.date ? new Date(first.date).toLocaleDateString('de-DE') : ''}</span></div>`;
-    el.innerHTML = head + releaseNotesHTML(first.notes)
-      + older.map(r => `<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:700">Version ${esc(r.version)}${r.date ? ' · ' + new Date(r.date).toLocaleDateString('de-DE') : ''}</summary><div style="margin-top:6px">${releaseNotesHTML(r.notes)}</div></details>`).join('')
-      + (staleNote ? `<p style="font-size:12.5px;color:var(--muted);margin-top:10px">⚠️ GitHub gerade nicht erreichbar – gezeigt wird der zuletzt bekannte Stand vom ${esc(staleNote)}.</p>` : '');
+    el.innerHTML = list.slice(0, 3).map(r => {
+      const firstLine = String(r.notes || '').split(/\r?\n/).map(x=>x.replace(/^[-*•#\s]+/, '').trim()).find(x=>x) || '';
+      return `<div class="wn-row"><span class="wn-dot"></span><div style="min-width:0"><div class="wn-t">Version ${esc(r.version)}${r.version === VERSION ? ' · Installiert ✅' : ''}${r.date ? ' · ' + new Date(r.date).toLocaleDateString('de-DE') : ''}</div>${firstLine ? `<div class="wn-s">${esc(firstLine)}</div>` : ''}</div></div>`;
+    }).join('') + (staleNote ? `<p style="font-size:12.5px;color:var(--muted);margin-top:8px">⚠️ GitHub gerade nicht erreichbar – Stand vom ${esc(staleNote)}.</p>` : '');
   };
   const cached = LS.get('releasesCache', null);
   const hasCache = !!(cached && Array.isArray(cached.list) && cached.list.length);
@@ -3821,62 +4219,94 @@ async function loadStartUpdates(){
       const when = cached.at ? new Date(cached.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : 'unbekannt';
       render(cached.list, when);
     } else {
-      const el = document.getElementById('startUpdates');
-      if(el) el.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">⚠️ Release-Infos gerade nicht ladbar (' + esc(e.message || 'Fehler') + ') – und es gibt noch keinen gespeicherten Stand. Sobald GitHub wieder erreichbar ist, erscheinen hier die echten Release-Notes.</p>';
+      const el = document.getElementById('startWhatsNew');
+      if(el) el.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">⚠️ Release-Infos gerade nicht ladbar – sobald GitHub wieder erreichbar ist, erscheinen hier die echten Neuigkeiten.</p>';
     }
   }
 }
+/* 1.12.1 (Design-Fix): Startseite EXAKT wie Biels freigegebene
+   Vorlage – Zeile 1: Begruessungs-Karte (2/3) + Wetter-Karte (1/3),
+   Zeile 2: Top-News (2/3) + „Was ist neu" (1/3), Zeile 3: Schnell-
+   start-Karte mit 5 Kacheln. Alle Inhalte sind die echten Daten
+   (News/Wetter/Releases/Ungelesen-Zaehler wie bisher verdrahtet).
+   Die frueheren Startseiten-Bloecke (E-Mail-Ueberblick, „Wer ist
+   gerade da", Projekte) sind ueber Sidebar bzw. Freunde-Fenster
+   erreichbar – nichts ist verloren (s. Uebergabe-Datei). */
+let homeNewsOpen = false;
 function renderStart(c){
-  const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
-  const newsItemHTML = (n)=>`<button class="news-small" data-link="${esc(n.link||'')}">${n.img?`<img src="${esc(n.img)}" alt="">`:''}<span style="flex:1;min-width:0"><span class="st2">${esc(n.title)}</span><span class="sm2">${esc(n.src||'News')}${n.date?' · '+new Date(n.date).toLocaleString('de-DE'):''}</span></span></button>`;
+  const chats = uget('chats', {});
+  const unreadChats = Object.keys(chats).reduce((s,k)=> s + chatUnreadFor(k, chats[k]), 0);
+  const unreadMails = myMails().filter(m=>{ const st = uget('mailState',{})[m.id]||{}; return m.unread && !st.read; }).length;
+  const updV = (typeof updateReadyVersion !== 'undefined' && updateReadyVersion) ? updateReadyVersion : null;
+  // Naechste Erinnerung (echt aus den Server-Erinnerungen, wenn da)
+  let memNext = null;
+  try{
+    const mems = (window.BE && BE.memories) || [];
+    const today = new Date();
+    memNext = mems.find(m=>memOccursOn(m, today)) || mems.find(m=>{ const t = new Date(today); for(let i=1;i<=30;i++){ t.setDate(today.getDate()+i); if(memOccursOn(m, t)) return true; } return false; }) || null;
+  }catch(e){}
+  const statusParts = [];
+  if(unreadMails) statusParts.push(unreadMails + ' neue E-Mail' + (unreadMails===1?'':'s'));
+  if(unreadChats) statusParts.push(unreadChats + ' ungelesene' + (unreadChats===1?'r Chat':' Chats'));
+  if(updV) statusParts.push('ein Update steht bereit');
+  const statusLine = statusParts.length
+    ? ('Du hast ' + statusParts.join(', ').replace(/, ([^,]*)$/, ' und $1') + '.')
+    : 'Alles erledigt – keine neuen E-Mails, keine ungelesenen Chats, kein Update offen. 🎉';
+  const pills = [];
+  if(updV) pills.push(`<button class="wpill primary" id="heroUpdatePill">⬆️ Update ${esc(updV)} bereit</button>`);
+  if(unreadChats) pills.push(`<button class="wpill" data-hero-go="chats">💬 ${unreadChats} neue Nachricht${unreadChats===1?'':'en'}</button>`);
+  if(memNext) pills.push(`<button class="wpill" data-hero-go="erinnerungen">🔔 Erinnerung: ${esc(memNext.title || memNext.name || 'Erinnerung')}</button>`);
+  if(!pills.length) pills.push('<span class="wpill static">✅ Alles auf dem neuesten Stand</span>');
+  const wxDays = WEATHER && WEATHER.daily && WEATHER.daily.length
+    ? (WEATHER.daily.length > 4 ? WEATHER.daily.slice(1, 5) : WEATHER.daily.slice(0, 4)) : [];
+  const newsShown = homeNewsOpen ? NEWS_ITEMS : NEWS_ITEMS.slice(0, 3);
+  const tnRow = (n)=>`<button class="tn-row" data-link="${esc(n.link||'')}"><span class="tn-ic">${n.img?`<img src="${esc(n.img)}" alt="">`:'📰'}</span><span class="tn-t">${esc(n.title)}</span><span class="tn-m">${esc(n.src||'News')}${n.date?' · '+new Date(n.date).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):''}</span></button>`;
   c.innerHTML = `
-  <h2 class="vt">🏠 Startseite</h2>
-  <p class="vsub">Alles auf einen Blick, ${esc(displayName(currentUser))} 👋</p>
-  <div class="card" style="padding:16px 18px">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="badge">📰 News</span><b style="font-size:16.5px">Neueste Nachrichten</b><span style="flex:1"></span><span style="color:var(--muted);font-size:12.5px">${NEWS_ITEMS.length} Meldungen · Liste scrollt innen</span><button class="btn small ghost" id="startNewsRefresh">🔄 Aktualisieren</button></div>
-    <div class="news-scroll">${NEWS_ITEMS.length? NEWS_ITEMS.map(newsItemHTML).join('') : '<p style="color:var(--muted);font-size:13.5px">📰 News werden geladen …</p>'}</div>
-  </div>
-  <h4 class="home-sec">⬆️ Updates · Was ist neu</h4>
-  <div class="card"><span class="badge">⬆️ Updates</span>
-    <div id="startUpdates" style="margin-top:10px"><p style="font-size:13.5px;color:var(--muted)">⏳ Release-Infos werden geladen …</p></div>
-    <hr class="sep"><button class="btn small ghost" onclick="go('settings-updates')">Alle Versionen & Wechsel ➡️</button>
-  </div>
-  <h4 class="home-sec">✉️ Dein Überblick</h4>
-  <div class="grid c2">
-    <div class="card"><span class="badge">✉️ E-Mail</span><h3 style="margin:10px 0 6px;font-size:18px">Posteingang</h3>
-      ${myMails().length? myMails().map(m=>`<div class="mail-row2"><span class="mf2">${esc(m.from)}</span><span class="ms2">${esc(m.subject)}</span></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px">📭 Noch keine E-Mails hier. Verbinde dein Gmail in den Einstellungen – dann laden deine E-Mails automatisch hier rein.</p>'}
-      <hr class="sep"><button class="btn" onclick="go('email')">Zu den E-Mails ➡️</button></div>
-    <div class="card"><span class="badge">💬 Chats</span><h3 style="margin:10px 0 6px;font-size:18px">Deine Chats</h3>
-      <div class="home-partners">${partners.map(p=>`<span class="home-partner"><span class="pavatar">${avatarHTML(p.id,52)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span>${esc(displayName(p.id))}</span></span>`).join('')}</div>
-      <p style="color:var(--muted);font-size:13.5px;margin-top:6px">Mit ${partners.map(p=>esc(displayName(p.id))).join(', ')} schreiben – direkt hier in BCF-Home.</p>
-      <hr class="sep"><button class="btn" onclick="go('chats')">Zu den Chats ➡️</button></div>
-    <div class="card wetter"><span class="badge">🌦️ Wetter</span>
-      <div style="display:flex;align-items:center;gap:16px;margin-top:10px"><span style="font-size:46px">${WEATHER? WEATHER.icon : '🌦️'}</span>
-      <div><div style="font-size:30px;font-weight:800">${WEATHER? WEATHER.temp+' °C' : '–'}</div><div style="color:var(--muted);font-size:13.5px">Parsberg · ${WEATHER? esc(WEATHER.desc) : 'lädt …'}</div></div></div>
-      <div class="rowline" style="margin-top:8px"><span>💧 Luftfeuchtigkeit</span><span>${WEATHER? WEATHER.hum+' %' : '–'}</span></div>
-      <div class="rowline"><span>💨 Wind</span><span>${WEATHER? WEATHER.windDir+' '+WEATHER.wind+' km/h' : '–'}</span></div>
-      ${WEATHER && WEATHER.hourly && WEATHER.hourly.length? `<div class="rowline"><span>🕐 Verlauf</span><span>${WEATHER.hourly.slice(0,4).map(h=>h.time+' Uhr · '+h.temp+'°').join('  ')}</span></div>` : ''}
-      <div class="rowline"><span>🕐 Stand</span><span>${WEATHER? esc(WEATHER.stand)+(WEATHER.live?' (live)':'') : '–'}</span></div>
-      <hr class="sep"><button class="btn" onclick="go('wetter')">Wetter ansehen ➡️</button></div>
-    <div class="card"><span class="badge">📂 Projekte</span><h3 style="margin:10px 0 6px;font-size:18px">Aktueller Stand</h3>
-      ${effectiveProjects().map(p=>`<div class="mail-row2"><span class="mf2" style="width:auto">${p.id==='bcv1'?'🎮':p.id==='bcf'?'🏠':'📂'} ${esc(p.name)}</span><span class="ms2" style="text-align:right"><span style="color:${PROJ_COLORS[p.status]||'var(--muted)'}">●</span> ${esc(p.status)}</span></div>`).join('')}
-      <hr class="sep"><button class="btn" onclick="go('projekte')">Zu den Projekten ➡️</button></div>
-  </div>
-  <h4 class="home-sec">🟢 Wer ist gerade da?</h4>
-  <div class="card">
-    ${partners.map(p=>`<div class="mail-row2" style="align-items:center"><span style="display:flex;align-items:center;gap:11px;min-width:0"><span class="pavatar">${avatarHTML(p.id,40)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="font-weight:700">${esc(displayName(p.id))}</span><span style="font-size:13px">${statusLineHTML(p.id)}</span></span><button class="btn small ghost" data-goto-chat="${p.id}">💬 Schreiben</button></div>`).join('')}
-    <p style="color:var(--muted);font-size:12.5px;margin-top:10px">Status und „Zuletzt gesehen" kommen live von eurem Server. Deinen eigenen Status stellst du unten links an deiner Profil-Leiste ein. 🟢🟡🔴⚪</p>
-  </div>
-  <h4 class="home-sec">⚡ Schnellstart</h4>
-  <div class="grid c3">${schnellstartTiles()}</div>
-  <h4 class="home-sec">📂 Projekte</h4>
-  <div class="grid c2">${effectiveProjects().map(p=>projCardHTML(p)).join('')}</div>`;
+  <div class="home-rows">
+    <div class="home-row r1">
+      <div class="card hero-card">
+        <div class="hero-hi">${esc(greetingFor(displayName(currentUser)))}</div>
+        <div class="hero-status">${esc(statusLine)}</div>
+        <div class="hero-pills">${pills.join('')}</div>
+      </div>
+      <div class="card">
+        <div class="wcard-head">⛅ Wetter Parsberg</div>
+        <div class="wx-now"><span class="wx-ic">${WEATHER? WEATHER.icon : '🌦️'}</span><div><div class="wx-temp">${WEATHER? WEATHER.temp+'°C' : '–'}</div><div class="wx-cond">${WEATHER? esc(WEATHER.desc)+' · gefühlt '+(WEATHER.feels!=null? WEATHER.feels+'°C' : '–') : 'lädt …'}</div></div></div>
+        ${wxDays.length? `<div class="wx-days">${wxDays.map(d=>`<div class="wx-day"><div class="wd">${esc(String(d.day).split(' ')[0] || d.day)}</div><div class="wi">${d.icon}</div><div class="wt">${d.max}° <span>${d.min}°</span></div></div>`).join('')}</div>` : ''}
+      </div>
+    </div>
+    <div class="home-row r2">
+      <div class="card">
+        <div class="wcard-head">📰 Top-News <button class="all-link" id="homeNewsAll">${homeNewsOpen? 'Weniger anzeigen' : 'Alle ansehen'}</button><button class="all-link" id="startNewsRefresh" title="News aktualisieren">🔄</button></div>
+        <div id="homeNewsList">${NEWS_ITEMS.length? newsShown.map(tnRow).join('') : '<p style="color:var(--muted);font-size:13.5px;padding:8px 0">📰 News werden geladen …</p>'}</div>
+      </div>
+      <div class="card">
+        <div class="wcard-head">✨ Was ist neu</div>
+        <div id="startWhatsNew"><p style="font-size:13.5px;color:var(--muted)">⏳ Release-Infos werden geladen …</p></div>
+        <button class="btn small ghost" style="margin-top:10px" onclick="go('settings-updates')">Alle Versionen & Verlauf ➡️</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="wcard-head">⚡ Schnellstart</div>
+      <div class="qs-grid">
+        <button class="qs-tile" data-hero-go="spotify"><span class="qi">${ICON_SPOTIFY}</span><span class="qn">Spotify</span><span class="qs">Musik & News</span></button>
+        <button class="qs-tile" data-hero-go="steam"><span class="qi">${ICON_STEAM}</span><span class="qn">Steam</span><span class="qs">Spiele & News</span></button>
+        <button class="qs-tile" data-hero-go="xbox"><span class="qi">${ICON_XBOX}</span><span class="qn">Xbox</span><span class="qs">Spiele & News</span></button>
+        <button class="qs-tile" data-hero-go="browser"><span class="qi">🌐</span><span class="qn">Browser</span><span class="qs">Im Launcher surfen</span></button>
+        <button class="qs-tile" data-hero-go="instagram"><span class="qi">📸</span><span class="qn">Instagram</span><span class="qs">Profil & News</span></button>
+      </div>
+    </div>
+  </div>`;
   c.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.link) window.open(b.dataset.link,'_blank'); }));
-  c.querySelectorAll('[data-proj-status]').forEach(sel=>sel.addEventListener('change', ()=>{ setProjStatus(sel.dataset.projStatus, sel.value); }));
-  c.querySelectorAll('[data-proj-edit]').forEach(b=>b.addEventListener('click', ()=>editProject(b.dataset.projEdit)));
-  c.querySelectorAll('[data-proj-del]').forEach(b=>b.addEventListener('click', ()=>deleteProject(b.dataset.projDel, b)));
-  const snr = c.querySelector('#startNewsRefresh'); if(snr) snr.addEventListener('click', ()=>{ loadNews(); toast('🔄 News werden aktualisiert …'); });
-  c.querySelectorAll('[data-goto-chat]').forEach(b=>b.addEventListener('click', ()=>{ chatPartner = b.dataset.gotoChat; go('chats'); }));
+  c.querySelectorAll('[data-hero-go]').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.heroGo)));
+  const hup = c.querySelector('#heroUpdatePill');
+  if(hup) hup.addEventListener('click', ()=>{
+    if(window.bcfAPI && window.bcfAPI.installUpdate){ window.bcfAPI.installUpdate(); toast('🔄 Update wird installiert – BCF-Home startet neu …'); }
+    else toast('ℹ️ Das Update wird in der installierten Windows-App per Button installiert.');
+  });
+  const hna = c.querySelector('#homeNewsAll');
+  if(hna) hna.addEventListener('click', ()=>{ homeNewsOpen = !homeNewsOpen; renderStart(c); });
+  const snr = c.querySelector('#startNewsRefresh'); if(snr) snr.addEventListener('click', ()=>{ loadNews(); toast('🔄 News werden aktualisiert …'); setTimeout(()=>{ if(currentView==='start') renderStart($('#content')); }, 900); });
   loadStartUpdates();
 }
 function schnellstartTiles(){
@@ -6940,7 +7370,7 @@ function renderChats(c){
         <span class="chat-tools"><button class="tool-btn" id="chatEmojiBtn" title="Emoji einfügen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.2 14.2c.9 1.3 2.2 2 3.8 2s2.9-.7 3.8-2"/><line x1="9" y1="9.4" x2="9.01" y2="9.4" stroke-width="2.6"/><line x1="15" y1="9.4" x2="15.01" y2="9.4" stroke-width="2.6"/></svg></button><button class="tool-btn" id="chatAttachBtn" title="Datei anhängen (max. 10 MB, keine .exe)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 12.6l-8.2 8.2a5.4 5.4 0 0 1-7.6 0 5.4 5.4 0 0 1 0-7.6L13 5a3.6 3.6 0 0 1 5.1 5.1l-8.2 8.2a1.8 1.8 0 0 1-2.5-2.5l7.4-7.4"/></svg></button></span>
         <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
         <input type="file" id="chatFileInp" class="hidden">
-        <button class="send-btn" id="chatSend">➤</button>
+        <button class="send-btn" id="chatSend" title="Nachricht senden">➤</button>
       </div><div id="attChip" style="margin-top:6px"></div><div class="up-progress hidden" id="attProgress"><i id="attProgressFill"></i></div><div class="chat-hint" id="attLabel"></div><div class="chat-hint">⏎ Enter zum Senden · ✓ gesendet · ✓✓ zugestellt · <span style="color:#53bdeb">✓✓</span> gelesen · 🕐 wartet auf Verbindung</div></div>`;
     const pMsgs = chats[chatPartner]||[];
     const pUnread = chatUnreadFor(chatPartner, pMsgs);
@@ -7500,7 +7930,7 @@ function editProject(id){
    EINSTELLUNGEN
    ===================================================================== */
 const SET_TABS = [
-  ['allgemein','Allgemein'],['darstellung','Darstellung'],['grafik','Grafik'],['chats','Chats'],['toene','Töne'],
+  ['allgemein','Allgemein'],['darstellung','Darstellung'],['grafik','Grafik'],['hintergrund','Hintergrund'],['chats','Chats'],['toene','Töne'],
   ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['serverstatus','Serverstatus'],['konto','Konto & Profil'],['geraete','Geräte'],['info','Info']
 ];
 let pendingSettings = null;
@@ -7512,6 +7942,7 @@ const SETTINGS_INDEX = [
   ['allgemein','🛠️ Allgemein','support hilfe vorschlag admin-info neuigkeiten'],
   ['darstellung','🎨 Darstellung','schriftart schrift cursor mauszeiger skalierung zoom groesse fenster design'],
   ['grafik','🖥️ Grafik','qualitaet blur unschaerfe animationen icons symbole seitenleiste anordnen layout vorschau'],
+  ['hintergrund','🖼️ Hintergrund','hintergrund bild wallpaper glas bokeh foto stadt natur meer berge'],
   ['chats','💬 Chats','hintergrund muster schrift whatsapp aufbau'],
   ['toene','🔊 Töne','klicktoene tipptoene klickton tippton klick ton chat-ton lautstaerke stumm'],
   ['benachrichtigungen','🔔 Benachrichtigungen','popup windows feed e-mail chat badge benachrichtigung'],
@@ -7550,6 +7981,7 @@ function renderSettings(c, tab){
   if(tab==='allgemein') setAllgemein(body, s);
   else if(tab==='darstellung') setDarstellung(body, s);
   else if(tab==='grafik') setGrafik(body, s);
+  else if(tab==='hintergrund') setHintergrund(body, s);
   else if(tab==='chats') setChats(body, s);
   else if(tab==='toene') setToene(body, s);
   else if(tab==='benachrichtigungen') setNotif(body, s);
@@ -7604,7 +8036,7 @@ function saveSettings(patch){
   return s;
 }
 /* ---------- Zurücksetzen (Standardwerte) ---------- */
-const DEFAULT_SETTINGS = { font:'Atkinson Hyperlegible', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, clickSounds:true, typeSounds:false, notifDesktop:true, notifMail:true, notifChat:true, notifFeed:true, notifPrio:false, notifBadges:true, feedBadge:true, chatBg:-1, chatFont:'Atkinson Hyperlegible', gfxQuality:'hd', gfxFx:'hoch', gfxBlur:22, gfxAnim:'an', gfxIcons:'normal', chatWa:true, chatLock:false, adblock:true, browserPopoutLinks:false, browserVolume:100, browserBookmarks:[] };
+const DEFAULT_SETTINGS = { font:'Atkinson Hyperlegible', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, clickSounds:true, typeSounds:false, notifDesktop:true, notifMail:true, notifChat:true, notifFeed:true, notifPrio:false, notifBadges:true, feedBadge:true, chatBg:-1, chatFont:'Atkinson Hyperlegible', gfxQuality:'hd', gfxFx:'hoch', gfxBlur:22, gfxAnim:'an', gfxIcons:'normal', chatWa:true, chatLock:false, adblock:true, browserPopoutLinks:false, browserVolume:100, browserBookmarks:[], bgImage:'stadt-bokeh' };
 function confirmReset(title, text, onOk){
   const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
   wrap.innerHTML = `<div class="card"><b style="font-size:16px">${title}</b><hr class="sep"><p style="font-size:14px;color:var(--muted)">${text}</p><hr class="sep"><div style="display:flex;gap:9px"><button class="btn ghost" id="crCancel" style="flex:1">Abbrechen</button><button class="btn" id="crOk" style="flex:1">↩️ Ja, zurücksetzen</button></div></div>`;
@@ -9726,6 +10158,27 @@ async function setUpdates(b, s){
     list.innerHTML = `<div class="card"><b>ℹ️ Releases gerade nicht ladbar</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">Alle Versionen (1.0.0 bis ${VERSION}) liegen als Release auf GitHub. Öffne sie direkt:</p><p style="font-size:12px;color:var(--muted);margin-top:4px">Fehler: ${esc((e && e.message) || 'Unbekannt')}</p><hr class="sep"><button class="btn small" onclick="window.open('https://github.com/bielrgb/BCF-Home/releases','_blank')">🔗 GitHub Releases öffnen</button></div>`;
   }
 }
+/* ---------- Einstellungen → Hintergrund (1.13.0, Biel) ----------
+   Das Glas-Design ist fest und NICHT aenderbar – wechselbar ist
+   nur das Bild hinter dem Glas. Auswahl in zwei aufklappbaren
+   Gruppen (wie in der freigegebenen Vorschau); Klick wechselt
+   sofort (applyBgImage), gespeichert pro Konto (bgImage). */
+function setHintergrund(b, s){
+  const cur = bgImageById(s && s.bgImage).id;
+  const groups = [...new Set(BG_IMAGES.map(x=>x.group))];
+  b.innerHTML = `<h3>🖼️ Hintergrund</h3>
+  <p style="font-size:13.5px;color:var(--muted);line-height:1.6">Das Glas-Design bleibt immer gleich – nur das <b style="color:var(--text)">Bild hinter dem Glas</b> kannst du wechseln. Es scheint durch alle Glasflächen durch. Die Auswahl gilt nur für dein Konto und ist sofort aktiv.</p>
+  ${groups.map(g=>`<details class="bg-group" ${BG_IMAGES.find(x=>x.id===cur).group===g ? 'open' : ''}>
+    <summary>${g==='Stadt & Nacht' ? '🌃' : '🌅'} ${esc(g)}</summary>
+    <div class="bg-grid">${BG_IMAGES.filter(x=>x.group===g).map(x=>`<button class="bg-tile ${x.id===cur ? 'sel' : ''}" data-bg="${x.id}"><img src="assets/bg/${x.file}" alt=""><span>${esc(x.name)}</span>${x.id===cur ? '<em>● Aktiv</em>' : ''}</button>`).join('')}</div>
+  </details>`).join('')}`;
+  b.querySelectorAll('[data-bg]').forEach(btn=>btn.addEventListener('click', ()=>{
+    saveSettings({ bgImage: btn.dataset.bg });
+    applyBgImage();
+    toast('🖼️ Hintergrund gewechselt: ' + bgImageById(btn.dataset.bg).name);
+    renderSettings($('#content'), 'hintergrund');
+  }));
+}
 /* ---------- Einstellungen → Serverstatus (ab 1.8.0) ----------
    Eigener Menüpunkt (Biels Wunsch): eine Liste wie bei
    „Ersteller / Made by", die alles auflistet, was mit dem
@@ -9744,24 +10197,26 @@ async function setUpdates(b, s){
 function setServerstatus(b, s){
   const addrList = mailAddresses().filter(e=>e && e.addr);
   const gmailRows = addrList.length
-    ? addrList.map((e,i)=>`<div class="rowline"><span>📧 Gmail · ${esc(e.addr)}</span><span class="ss-state" id="ssGmail${i}">⏳ prüft …</span></div>`).join('')
-    : '<div class="rowline"><span>📧 Gmail</span><span class="ss-state"><span class="ampel"></span>Keine E-Mail-Adresse hinterlegt</span></div>';
+    ? addrList.map((e,i)=>`<div class="ss-row"><span class="ss-dot" id="ssGmail${i}Dot"></span><span class="ss-name">📧 Gmail · ${esc(e.addr)}</span><span class="ss-state" id="ssGmail${i}">⏳ prüft …</span></div>`).join('')
+    : '<div class="ss-row"><span class="ss-dot muted"></span><span class="ss-name">📧 Gmail</span><span class="ss-state">Keine E-Mail-Adresse hinterlegt</span></div>';
   b.innerHTML = `<h3>🖥️ Serverstatus</h3>
   <p style="font-size:13.5px;color:var(--muted);line-height:1.6">Alles, was mit BCF-Home verbunden ist und eine Verbindung braucht – mit dem echten Zustand von gerade eben. Geprüft wird wirklich: Server-Ping, Gmail-Token bei Google, neueste Version auf GitHub, Live-Wetter und Live-News.</p>
-  <div class="rowline"><span>🖥️ Server (Supabase)</span><span class="ss-state" id="ssServer">⏳ prüft …</span></div>
-  <div class="rowline"><span>📺 Display (Auto-Erkennung)</span><span class="ss-state" id="ssDisplay">${DISPLAY_INFO ? esc(DISPLAY_INFO.width + ' × ' + DISPLAY_INFO.height + ' · ' + (DISPLAY_INFO.kind === 'laptop' ? 'Laptop' : DISPLAY_INFO.kind === 'pc' ? 'PC/Monitor' : 'unbekannt') + ' · Stufe ' + String(document.body.dataset.display || '?').toUpperCase() + ' · Zoom ' + Math.round(((settingsNow() || {}).uiScale || 1) * 100) + ' %') : 'wird erkannt …'}</span></div>
+  <div class="ss-grid">
+  <div class="ss-row"><span class="ss-dot" id="ssServerDot"></span><span class="ss-name">🖥️ Server (Supabase)</span><span class="ss-state" id="ssServer">⏳ prüft …</span></div>
+  <div class="ss-row"><span class="ss-dot muted"></span><span class="ss-name">📺 Display (Auto-Erkennung)</span><span class="ss-state">${DISPLAY_INFO ? esc(DISPLAY_INFO.width + ' × ' + DISPLAY_INFO.height + ' · ' + (DISPLAY_INFO.kind === 'laptop' ? 'Laptop' : DISPLAY_INFO.kind === 'pc' ? 'PC/Monitor' : 'unbekannt') + ' · Stufe ' + String(document.body.dataset.display || '?').toUpperCase() + ' · Zoom ' + Math.round(((settingsNow() || {}).uiScale || 1) * 100) + ' %') : 'wird erkannt …'}</span></div>
   ${gmailRows}
-  <div class="rowline"><span>⬇️ Updates (GitHub)</span><span class="ss-state" id="ssUpdate">⏳ prüft …</span></div>
-  <div class="rowline"><span>🌦️ Wetter (Open-Meteo)</span><span class="ss-state" id="ssWeather">⏳ prüft …</span></div>
-  <div class="rowline"><span>📰 News (RSS-Feeds)</span><span class="ss-state" id="ssNews">⏳ prüft …</span></div>
+  <div class="ss-row"><span class="ss-dot" id="ssUpdateDot"></span><span class="ss-name">⬇️ Updates (GitHub)</span><span class="ss-state" id="ssUpdate">⏳ prüft …</span></div>
+  <div class="ss-row"><span class="ss-dot" id="ssWeatherDot"></span><span class="ss-name">🌦️ Wetter (Open-Meteo)</span><span class="ss-state" id="ssWeather">⏳ prüft …</span></div>
+  <div class="ss-row"><span class="ss-dot" id="ssNewsDot"></span><span class="ss-name">📰 News (RSS-Feeds)</span><span class="ss-state" id="ssNews">⏳ prüft …</span></div>
+  </div>
   <div style="display:flex;gap:9px;align-items:center;margin-top:14px;flex-wrap:wrap"><button class="btn" id="ssRefresh">🔄 Aktualisieren</button><span id="ssWhen" style="font-size:12.5px;color:var(--muted)"></span></div>`;
   const rb = b.querySelector('#ssRefresh');
   if(rb) rb.addEventListener('click', ()=>runServerChecks(b));
   runServerChecks(b);
 }
 function ssSet(b, id, cls, text){
-  const el = b.querySelector('#' + id); if(!el) return;
-  el.innerHTML = '<span class="ampel ' + cls + '"></span>' + esc(text);
+  const el = b.querySelector('#' + id); if(el) el.textContent = text;
+  const dot = b.querySelector('#' + id + 'Dot'); if(dot) dot.className = 'ss-dot ' + cls;
 }
 async function runServerChecks(b){
   // 1) Server (Supabase) – echter Ping über den Main-Prozess.
@@ -9988,6 +10443,9 @@ function showUpdateRestart(v){
   if(btn){ btn.classList.remove('hidden'); btn.title = 'Update auf Version '+v+' installieren und neu starten'; }
   const hint = document.getElementById('updateHint');
   if(hint){ hint.textContent = '⬆️ Update ' + v + ' bereit – bitte neu starten'; hint.classList.remove('hidden'); }
+  // 1.12.1: Die orange Update-Pille der Startseiten-Begruessungs-Karte
+  // (Vorlage) nachziehen, falls die Startseite gerade offen ist.
+  if(currentView === 'start'){ const cc = document.getElementById('content'); if(cc) renderStart(cc); }
 }
 if(window.bcfAPI && window.bcfAPI.onUpdateReady){
   window.bcfAPI.onUpdateReady((data)=>{
