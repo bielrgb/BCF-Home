@@ -317,7 +317,7 @@ select.inp{width:auto}
 .news-hero .hb{padding:18px 20px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .news-hero .ht{font-weight:800;font-size:18px;line-height:1.4}
 .news-hero .hm{color:var(--muted);font-size:12.5px;margin-top:8px}
-.news-small{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;cursor:pointer;text-align:left;color:var(--text);width:100%}
+.news-small{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;cursor:pointer;text-align:left;color:var(--text);width:100%}
 .news-small:hover{border-color:var(--accent)}
 .news-small .st2{font-weight:700;font-size:14.5px;line-height:1.45}
 .news-small .sm2{color:var(--muted);font-size:12px;margin-top:7px}
@@ -445,7 +445,9 @@ label.lbl{margin:16px 0 7px}
 .status-menu button{display:flex;width:100%;gap:9px;align-items:center;background:none;border:0;color:var(--text);padding:9px 11px;border-radius:8px;font-size:13.5px;cursor:pointer;text-align:left;font-family:var(--font)}
 .status-menu button:hover{background:var(--surface2)}
 /* ---------- Startseite: News-Kästchen mit eigener Scroll-Fläche ---------- */
-.news-scroll{max-height:450px;overflow-y:auto;display:grid;gap:12px;padding:2px 6px 2px 0;margin-top:14px}
+/* 1.5.0: News-Kasten deutlich kompakter – rund 3 Meldungen sichtbar,
+   der Rest scrollt innen (eigene Scrollflaeche im Kasten). */
+.news-scroll{max-height:272px;overflow-y:auto;display:grid;gap:8px;padding:2px 6px 2px 0;margin-top:12px;align-content:start}
 .news-small{display:flex;gap:13px;align-items:center}
 .news-small img{width:92px;height:66px;object-fit:cover;border-radius:10px;flex:none;background:var(--surface2)}
 .news-small .st2{flex:1;min-width:0}
@@ -811,11 +813,20 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 <body>
 <div id="root"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.4.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.5.0</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.4.0 – Verbundene App (Windows)
+   BCF-Home 1.5.0 – Verbundene App (Windows)
+   1.5.0: STARTSEITE UEBERARBEITET. (1) News-Kasten deutlich
+   kompakter: keine Riesen-Schlagzeile mehr, alle Meldungen als
+   kompakte Zeilen in EINER inneren Scroll-Fläche (~3 sichtbar, der
+   Rest scrollt im Kasten; News-Quelle/Aktualisierung/Oeffnen
+   unveraendert). (2) Neuer Bereich „Updates · Was ist neu" direkt
+   unter den News: zeigt die ECHTEN Release-Notizen von GitHub
+   (neueste Version offen, aeltere eingeklappt; ohne hinterlegte
+   Notizen ehrlich nur Version + Datum). (3) Startseite insgesamt
+   aufgeraeumt (Abstaende), sonst nichts veraendert.
    1.4.0: HAUPTPROJEKTE + ADMIN-AUSBAU + APP-INFOS. Hauptprojekte
    stehen bei JEDEM Nutzer in der Liste (gemeinsame Server-Tabelle
    main_projects, Migration main-projects-schema.sql): Alle lesen,
@@ -953,7 +964,7 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2579,21 +2590,77 @@ function nextNews(manual){
 /* =====================================================================
    ANSICHTEN
    ===================================================================== */
+/* ---------- Release-Infos fuer die Startseite (ab 1.5.0) ----------
+   Der Bereich „Updates · Was ist neu" zeigt die ECHTEN Release-
+   Notizen von GitHub (gleiche Quelle wie die Versionsliste in den
+   Einstellungen). Keine Notizen hinterlegt -> ehrlich nur Version
+   + Datum, nichts wird erfunden. Zwischenspeicher 10 Minuten. */
+let releasesCache = null;
+function normalizeReleases(rels){
+  return (Array.isArray(rels) ? rels : [])
+    .filter(r => r && !r.draft && r.tag_name)
+    .map(r => ({ version: String(r.tag_name).replace(/^v/, ''), date: r.published_at || r.created_at || '', notes: String(r.body || '').trim() }))
+    .filter(r => r.version)
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+}
+async function fetchReleases(){
+  const now = Date.now();
+  if(releasesCache && now - releasesCache.at < 10 * 60 * 1000) return releasesCache.list;
+  const cached = LS.get('releasesCache', null);
+  if(cached && Array.isArray(cached.list) && now - (cached.at || 0) < 10 * 60 * 1000){ releasesCache = cached; return cached.list; }
+  const r = await fetch('https://api.github.com/repos/bielrgb/BCF-Home/releases?per_page=30', { cache: 'no-store' });
+  if(!r.ok) throw new Error('GitHub HTTP ' + r.status);
+  const list = normalizeReleases(await r.json());
+  releasesCache = { at: now, list };
+  LS.set('releasesCache', releasesCache);
+  return list;
+}
+/* Release-Notizen sicher als einfache Liste/Absaetze rendern
+   (alles wird escaped – kein HTML aus den Notizen wird ausgefuehrt). */
+function releaseNotesHTML(notes){
+  if(!notes) return '<p style="font-size:13px;color:var(--muted)">Keine Notizen zu dieser Version hinterlegt.</p>';
+  const lines = String(notes).split(/\r?\n/).map(x => x.trim()).filter(Boolean).slice(0, 14);
+  let out = '', inList = false;
+  for(const ln of lines){
+    const isItem = /^[-*•]\s+/.test(ln);
+    const clean = esc(ln.replace(/^[-*•]\s+/, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/`(.+?)`/g, '$1').replace(/^#+\s+/, ''));
+    if(isItem){ if(!inList){ out += '<ul style="margin:4px 0 4px 18px;font-size:13.5px;line-height:1.55">'; inList = true; } out += '<li>' + clean + '</li>'; }
+    else { if(inList){ out += '</ul>'; inList = false; } out += '<p style="font-size:13.5px;line-height:1.55;margin:3px 0">' + clean + '</p>'; }
+  }
+  if(inList) out += '</ul>';
+  return out || '<p style="font-size:13px;color:var(--muted)">Keine Notizen zu dieser Version hinterlegt.</p>';
+}
+async function loadStartUpdates(){
+  const box = document.getElementById('startUpdates');
+  if(!box) return;
+  const render = (list) => {
+    const el = document.getElementById('startUpdates');
+    if(!el) return;
+    if(!list || !list.length){ el.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">Noch keine Releases gefunden.</p>'; return; }
+    const first = list[0], older = list.slice(1, 5);
+    const head = `<div class="rowline"><span>🔢 Version ${esc(first.version)}${first.version === VERSION ? ' · Installiert ✅' : ''}</span><span>${first.date ? new Date(first.date).toLocaleDateString('de-DE') : ''}</span></div>`;
+    el.innerHTML = head + releaseNotesHTML(first.notes)
+      + older.map(r => `<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13.5px;color:var(--accent);font-weight:700">Version ${esc(r.version)}${r.date ? ' · ' + new Date(r.date).toLocaleDateString('de-DE') : ''}</summary><div style="margin-top:6px">${releaseNotesHTML(r.notes)}</div></details>`).join('');
+  };
+  const cached = LS.get('releasesCache', null);
+  if(cached && Array.isArray(cached.list) && cached.list.length) render(cached.list);
+  try{ render(await fetchReleases()); }
+  catch(e){ if(!cached || !cached.list || !cached.list.length){ const el = document.getElementById('startUpdates'); if(el) el.innerHTML = '<p style="font-size:13.5px;color:var(--muted)">⚠️ Release-Infos gerade nicht ladbar (' + esc(e.message || 'Fehler') + ').</p>'; } }
+}
 function renderStart(c){
   const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
-  const hero = NEWS_ITEMS[0];
-  const restNews = NEWS_ITEMS.slice(1);
   const newsItemHTML = (n)=>`<button class="news-small" data-link="${esc(n.link||'')}">${n.img?`<img src="${esc(n.img)}" alt="">`:''}<span style="flex:1;min-width:0"><span class="st2">${esc(n.title)}</span><span class="sm2">${esc(n.src||'News')}${n.date?' · '+new Date(n.date).toLocaleString('de-DE'):''}</span></span></button>`;
-  const heroHTML = hero? `<button class="news-hero" data-link="${esc(hero.link||'')}">
-      ${hero.img?`<img src="${esc(hero.img)}" alt="">`:''}<span class="hb"><span class="ht">${esc(hero.title)}</span><span class="hm">${esc(hero.src||'News')}${hero.date?' · '+new Date(hero.date).toLocaleString('de-DE'):''}</span></span></button>`
-    : '<div class="card"><p>📰 News werden geladen …</p></div>';
   c.innerHTML = `
   <h2 class="vt">🏠 Startseite</h2>
   <p class="vsub">Alles auf einen Blick, ${esc(displayName(currentUser))} 👋</p>
-  <div class="card" style="padding:20px 22px">
+  <div class="card" style="padding:16px 18px">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="badge">📰 News</span><b style="font-size:16.5px">Neueste Nachrichten</b><span style="flex:1"></span><span style="color:var(--muted);font-size:12.5px">${NEWS_ITEMS.length} Meldungen · Liste scrollt innen</span><button class="btn small ghost" id="startNewsRefresh">🔄 Aktualisieren</button></div>
-    <div style="margin-top:14px">${heroHTML}</div>
-    <div class="news-scroll">${restNews.length? restNews.map(newsItemHTML).join('') : '<p style="color:var(--muted);font-size:13.5px">Weitere Meldungen laden …</p>'}</div>
+    <div class="news-scroll">${NEWS_ITEMS.length? NEWS_ITEMS.map(newsItemHTML).join('') : '<p style="color:var(--muted);font-size:13.5px">📰 News werden geladen …</p>'}</div>
+  </div>
+  <h4 class="home-sec">⬆️ Updates · Was ist neu</h4>
+  <div class="card"><span class="badge">⬆️ Updates</span>
+    <div id="startUpdates" style="margin-top:10px"><p style="font-size:13.5px;color:var(--muted)">⏳ Release-Infos werden geladen …</p></div>
+    <hr class="sep"><button class="btn small ghost" onclick="go('settings-updates')">Alle Versionen & Wechsel ➡️</button>
   </div>
   <h4 class="home-sec">✉️ Dein Überblick</h4>
   <div class="grid c2">
@@ -2619,7 +2686,7 @@ function renderStart(c){
   <h4 class="home-sec">🟢 Wer ist gerade da?</h4>
   <div class="card">
     ${partners.map(p=>`<div class="mail-row2" style="align-items:center"><span style="display:flex;align-items:center;gap:11px;min-width:0"><span class="pavatar">${avatarHTML(p.id,40)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="font-weight:700">${esc(displayName(p.id))}</span><span style="font-size:13px">${statusLineHTML(p.id)}</span></span><button class="btn small ghost" data-goto-chat="${p.id}">💬 Schreiben</button></div>`).join('')}
-    <p style="color:var(--muted);font-size:12.5px;margin-top:10px">Status und „Zuletzt gesehen" kommen live von eurem Server. Deinen eigenen Status stellst du oben links an deinem Profil ein. 🟢🟡🔴⚪</p>
+    <p style="color:var(--muted);font-size:12.5px;margin-top:10px">Status und „Zuletzt gesehen" kommen live von eurem Server. Deinen eigenen Status stellst du unten links an deiner Profil-Leiste ein. 🟢🟡🔴⚪</p>
   </div>
   <h4 class="home-sec">⚡ Schnellstart</h4>
   <div class="grid c3">${schnellstartTiles()}</div>
@@ -2631,6 +2698,7 @@ function renderStart(c){
   c.querySelectorAll('[data-proj-del]').forEach(b=>b.addEventListener('click', ()=>deleteProject(b.dataset.projDel, b)));
   const snr = c.querySelector('#startNewsRefresh'); if(snr) snr.addEventListener('click', ()=>{ loadNews(); toast('🔄 News werden aktualisiert …'); });
   c.querySelectorAll('[data-goto-chat]').forEach(b=>b.addEventListener('click', ()=>{ chatPartner = b.dataset.gotoChat; go('chats'); }));
+  loadStartUpdates();
 }
 function schnellstartTiles(){
   const tiles = [
