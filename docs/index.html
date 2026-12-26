@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BCF-Home – Download</title>
+<meta name="description" content="BCF-Home: News, Wetter, E-Mails, Chats und Projekte – alles an einem Ort. Hier lädst du immer die neueste Version herunter.">
+<style>
+  :root{
+    --bg:#17171b;
+    --bg2:#1e1e24;
+    --card:#232329;
+    --card2:#2a2a31;
+    --border:#34343d;
+    --text:#f2f2f4;
+    --muted:#a7a7b3;
+    --accent:#ff7a1a;
+    --accent2:#ff8f3d;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%, #26262e 0%, var(--bg) 55%);
+    color:var(--text);
+    min-height:100vh;
+  }
+  .topbar{height:5px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 64px}
+
+  header{display:flex;align-items:center;gap:16px;padding:10px 0 8px}
+  .logo{
+    width:64px;height:64px;border-radius:18px;flex:0 0 auto;
+    background:linear-gradient(160deg,#2c2c33,#1b1b20);
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:24px;letter-spacing:1px;color:#fff;
+    box-shadow:0 8px 24px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,122,26,.85), inset 0 -2px 0 rgba(255,122,26,.85);
+  }
+  .logo .dot{color:var(--accent)}
+  header .brand{font-size:15px;color:var(--muted)}
+  header .brand strong{display:block;font-size:22px;color:var(--text);letter-spacing:.3px}
+
+  .hero{
+    margin-top:22px;background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--border);border-radius:22px;
+    padding:44px 34px 38px;text-align:center;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+    position:relative;overflow:hidden;
+  }
+  .hero::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .hero h1{font-size:40px;line-height:1.15;font-weight:800}
+  .hero h1 .accent{color:var(--accent)}
+  .hero p.lead{margin:16px auto 0;max-width:560px;color:var(--muted);font-size:17px;line-height:1.55}
+
+  .dl{margin-top:30px}
+  .btn{
+    display:inline-flex;align-items:center;gap:12px;
+    background:linear-gradient(180deg,var(--accent2),var(--accent));
+    color:#fff;text-decoration:none;font-weight:800;font-size:20px;
+    padding:18px 42px;border-radius:16px;border:0;cursor:pointer;
+    box-shadow:0 12px 30px rgba(255,122,26,.35), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 16px 36px rgba(255,122,26,.45), inset 0 1px 0 rgba(255,255,255,.35)}
+  .btn:active{transform:translateY(0)}
+  .btn svg{width:24px;height:24px;flex:0 0 auto}
+  .version{margin-top:16px;color:var(--muted);font-size:14px}
+  .version strong{color:var(--text)}
+  .hint{margin-top:6px;color:var(--muted);font-size:13px}
+  .hint a{color:var(--accent2);text-decoration:none}
+  .hint a:hover{text-decoration:underline}
+  .sysreq{margin-top:20px;font-size:13px;color:var(--muted)}
+  .sysreq span{background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:5px 12px;margin:0 3px;display:inline-block}
+
+  h2.section{margin:44px 0 16px;font-size:24px;font-weight:800}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:18px;
+    padding:22px 20px;box-shadow:0 8px 22px rgba(0,0,0,.3);
+  }
+  .card .ico{font-size:26px}
+  .card h3{margin:10px 0 6px;font-size:17px}
+  .card p{color:var(--muted);font-size:14.5px;line-height:1.55}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .step{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px}
+  .step .num{
+    width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;
+  }
+  .step h3{margin:12px 0 6px;font-size:16px}
+  .step p{color:var(--muted);font-size:14.5px;line-height:1.55}
+
+  footer{margin-top:52px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+  footer .mini{letter-spacing:.4px}
+  footer a{color:var(--accent2);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  @media (max-width:560px){
+    .hero{padding:34px 20px 30px}
+    .hero h1{font-size:31px}
+    .btn{font-size:18px;padding:16px 30px;width:100%;justify-content:center}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+
+  <header>
+    <div class="logo">BCF<span class="dot">.</span></div>
+    <div class="brand"><strong>BCF-Home</strong>Dein Launcher für Windows</div>
+  </header>
+
+  <section class="hero">
+    <h1>🏠 Alles an einem Ort.<br><span class="accent">BCF-Home</span> herunterladen</h1>
+    <p class="lead">News, Wetter, E-Mails, Chats und Projekte – übersichtlich in einem Launcher. Ein Klick, und du hast immer die aktuellste Version auf deinem PC.</p>
+
+    <div class="dl">
+      <a class="btn" id="downloadBtn" href="https://github.com/bielrgb/BCF-Home/releases/latest" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 21h16"/></svg>
+        <span id="downloadLabel">BCF-Home herunterladen</span>
+      </a>
+      <div class="version" id="versionLine">Aktuellste Version wird geladen …</div>
+      <div class="hint">🔄 Immer die neueste Version von <a href="https://github.com/bielrgb/BCF-Home/releases/latest" rel="noopener">GitHub</a> – Updates danach direkt in der App.</div>
+      <div class="sysreq"><span>🖥️ Windows</span><span>⚙️ Keine Admin-Rechte nötig</span><span>🚀 Installation mit wenigen Klicks</span></div>
+    </div>
+  </section>
+
+  <h2 class="section">✨ Das kann BCF-Home</h2>
+  <div class="grid">
+    <div class="card"><div class="ico">📰</div><h3>News auf einen Blick</h3><p>Die neuesten Nachrichten laufen oben durch – antippen und direkt den Artikel lesen.</p></div>
+    <div class="card"><div class="ico">🌦️</div><h3>Wetter immer dabei</h3><p>Aktuelles Wetter mit Stundenverlauf und 7-Tage-Vorschau, direkt im Launcher.</p></div>
+    <div class="card"><div class="ico">✉️</div><h3>E-Mails lesen & sortieren</h3><p>Posteingang, Labels und Ordner übersichtlich an einem Ort – mit „Das Wichtigste" zu jeder Mail.</p></div>
+    <div class="card"><div class="ico">💬</div><h3>Chats mit Status</h3><p>Schreiben, Online-Anzeige und zuletzt online – wie man es von WhatsApp kennt.</p></div>
+    <div class="card"><div class="ico">📁</div><h3>Projekte im Blick</h3><p>Eigene Projekte mit Status und Verlauf, alles sauber sortiert.</p></div>
+    <div class="card"><div class="ico">🎨</div><h3>Dein Design</h3><p>Viele Themen, Schriften und Effekte – jeder stellt sich den Launcher so ein, wie er ihm gefällt.</p></div>
+  </div>
+
+  <h2 class="section">🚀 So einfach geht's</h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><h3>Herunterladen</h3><p>Auf den Button oben klicken – es lädt automatisch die neueste Version.</p></div>
+    <div class="step"><div class="num">2</div><h3>Installieren</h3><p>Die Datei öffnen und der Installation folgen. Keine Admin-Rechte nötig.</p></div>
+    <div class="step"><div class="num">3</div><h3>Loslegen</h3><p>Mit dem eigenen Konto anmelden – Updates kommen ab dann direkt in der App.</p></div>
+  </div>
+
+  <footer>
+    <div class="mini">BCF-Home · <span id="footerVersion">neueste Version</span></div>
+    <div>Updates laufen über <a href="https://github.com/bielrgb/BCF-Home/releases" rel="noopener">GitHub Releases</a> · Made by BCF</div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var API = "https://api.github.com/repos/bielrgb/BCF-Home/releases/latest";
+  var FALLBACK = "https://github.com/bielrgb/BCF-Home/releases/latest";
+  var btn = document.getElementById("downloadBtn");
+  var label = document.getElementById("downloadLabel");
+  var versionLine = document.getElementById("versionLine");
+  var footerVersion = document.getElementById("footerVersion");
+
+  fetch(API, { headers: { "Accept": "application/vnd.github+json" } })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (rel) {
+      var tag = rel.tag_name || "";
+      var version = tag.replace(/^v/, "");
+      var exe = null;
+      (rel.assets || []).forEach(function (a) {
+        if (!exe && /\.exe$/i.test(a.name)) exe = a;
+      });
+      if (exe && exe.browser_download_url) {
+        btn.href = exe.browser_download_url;
+      }
+      if (version) {
+        label.textContent = "BCF-Home " + version + " herunterladen";
+        versionLine.innerHTML = "🏷️ Aktuellste Version: <strong>" + version + "</strong>";
+        footerVersion.textContent = "Version " + version;
+      } else {
+        versionLine.textContent = "🏷️ Immer die aktuellste Version von GitHub";
+      }
+    })
+    .catch(function () {
+      btn.href = FALLBACK;
+      versionLine.textContent = "🏷️ Immer die aktuellste Version von GitHub";
+    });
+})();
+</script>
+</body>
+</html>
