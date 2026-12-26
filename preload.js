@@ -88,6 +88,16 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     adminUpsertMainProject: (row) => ipcRenderer.invoke('backend:adminUpsertMainProject', { row }),
     adminDeleteMainProject: (id) => ipcRenderer.invoke('backend:adminDeleteMainProject', { id }),
     adminSaveAppInfo: (data) => ipcRenderer.invoke('backend:adminSaveAppInfo', { data }),
-    adminSendBroadcast: (body) => ipcRenderer.invoke('backend:adminSendBroadcast', { body })
+    adminSendBroadcast: (body) => ipcRenderer.invoke('backend:adminSendBroadcast', { body }),
+    adminDeleteBroadcast: (id) => ipcRenderer.invoke('backend:adminDeleteBroadcast', { id }),
+    loginGateCreate: () => ipcRenderer.invoke('backend:loginGateCreate'),
+    loginGateStatus: (id) => ipcRenderer.invoke('backend:loginGateStatus', { id }),
+    loginGatePending: () => ipcRenderer.invoke('backend:loginGatePending'),
+    loginGateDecide: (id, allow) => ipcRenderer.invoke('backend:loginGateDecide', { id, allow }),
+    react: (chatId, messageId, emoji) => ipcRenderer.invoke('backend:react', { chatId, messageId, emoji }),
+    unreact: (chatId, messageId, emoji) => ipcRenderer.invoke('backend:unreact', { chatId, messageId, emoji }),
+    uploadChatFile: (chatId, fileName, base64, contentType) => ipcRenderer.invoke('backend:uploadChatFile', { chatId, fileName, base64, contentType }),
+    attachFile: (chatId, messageId, att) => ipcRenderer.invoke('backend:attachFile', { chatId, messageId, att }),
+    chatFileUrl: (path) => ipcRenderer.invoke('backend:chatFileUrl', { path })
   }
 });

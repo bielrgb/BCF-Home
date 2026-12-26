@@ -426,6 +426,10 @@ class Backend {
     return this.rest('/broadcasts' + this._q({ select: '*', order: 'created_at.desc', limit: '50' }));
   }
 
+  async deleteBroadcast(id) {
+    return this.rest('/broadcasts' + this._q({ id: 'eq.' + id }), { method: 'DELETE' });
+  }
+
   async insertBroadcast(body) {
     return this.rest('/broadcasts', {
       method: 'POST', body: { body, created_by: 'b' },
@@ -434,6 +438,90 @@ class Backend {
   }
 
   /* ---------------- Storage (private Buckets, signierte URLs) ---------------- */
+
+  /* ---------- 1.9.0: Login-Freigabe (login_requests) ----------
+     Fehlt die Tabelle (SQL nicht ausgefuehrt), melden die Methoden
+     ehrlich { ok:false, missing:true } – die App degradiert dann
+     sichtbar statt so zu tun, als gaebe es die Freigabe. */
+  _missingTable(r) {
+    return !!r && (r.status === 404 || /PGRST205|schema cache|does not exist|relation .* does not exist/i.test(String(r.error || '')));
+  }
+
+  async insertLoginRequest(row) {
+    const r = await this.rest('/login_requests', {
+      method: 'POST', body: row, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async getLoginRequest(id) {
+    const r = await this.rest('/login_requests' + this._q({ select: '*', id: 'eq.' + id }));
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    if (!r.ok) return r;
+    const row = Array.isArray(r.data) ? r.data[0] : null;
+    return { ok: true, data: row };
+  }
+
+  async listPendingLoginRequests(accountId) {
+    const r = await this.rest('/login_requests' + this._q({
+      select: '*', account_id: 'eq.' + accountId, status: 'eq.pending',
+      order: 'created_at.asc', limit: '5'
+    }));
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async decideLoginRequest(id, status) {
+    const r = await this.rest('/login_requests' + this._q({ id: 'eq.' + id, status: 'eq.pending' }), {
+      method: 'PATCH', body: { status, decided_at: new Date().toISOString() },
+      headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  /* ---------- 1.9.0: Chat-Extras (Reaktionen + Anhaenge) ---------- */
+  async listReactions(chatId) {
+    const r = await this.rest('/message_reactions' + this._q({
+      select: '*', chat_id: 'eq.' + chatId, order: 'created_at.asc', limit: '500'
+    }));
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async insertReaction(row) {
+    const r = await this.rest('/message_reactions', {
+      method: 'POST', body: row, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async deleteReaction(chatId, messageId, accountId, emoji) {
+    const r = await this.rest('/message_reactions' + this._q({
+      chat_id: 'eq.' + chatId, message_id: 'eq.' + messageId,
+      account_id: 'eq.' + accountId, emoji: 'eq.' + emoji
+    }), { method: 'DELETE' });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async listAttachments(chatId) {
+    const r = await this.rest('/message_attachments' + this._q({
+      select: '*', chat_id: 'eq.' + chatId, order: 'created_at.asc', limit: '500'
+    }));
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async insertAttachment(row) {
+    const r = await this.rest('/message_attachments', {
+      method: 'POST', body: row, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
 
   async storageUpload(bucket, pathName, base64, contentType) {
     if (!(await this.ensureToken())) return { ok: false, error: 'Nicht angemeldet' };

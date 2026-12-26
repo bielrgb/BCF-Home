@@ -174,8 +174,8 @@ function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
-    minWidth: 1024,
-    minHeight: 640,
+    minWidth: 960,
+    minHeight: 600,
     backgroundColor: '#171310',
     autoHideMenuBar: true,
     icon: appIcon(),
@@ -297,6 +297,29 @@ function openUpdateWindow(version) {
   });
 }
 
+/* Release-Notes der neuen Version von GitHub holen (fuer das
+   Changelog im Update-Fenster). Gleiche Quelle wie der „Was ist
+   neu"-Bereich der Startseite. Keine Notes -> ehrlich leer. */
+let releaseNotesCache = { at: 0, map: {} };
+async function fetchReleaseNotes(version) {
+  try {
+    if (Date.now() - releaseNotesCache.at > 10 * 60 * 1000) {
+      const res = await fetch('https://api.github.com/repos/bielrgb/BCF-Home/releases?per_page=30', {
+        headers: { 'User-Agent': 'BCF-Home' }
+      });
+      if (!res.ok) return '';
+      const rels = await res.json();
+      const map = {};
+      (Array.isArray(rels) ? rels : []).forEach(r => {
+        if (r && r.tag_name) map[String(r.tag_name).replace(/^v/, '')] = { notes: String(r.body || '').trim(), date: r.published_at || r.created_at || '' };
+      });
+      releaseNotesCache = { at: Date.now(), map };
+    }
+    const hit = releaseNotesCache.map[String(version || '').replace(/^v/, '')];
+    return hit || '';
+  } catch (e) { return ''; }
+}
+
 function sendUpdateStatus(payload) {
   if (updateWindow && !updateWindow.isDestroyed()) {
     updateWindow.webContents.send('update-status', payload);
@@ -334,6 +357,15 @@ autoUpdater.on('download-progress', (progress) => {
   sendUpdateStatus({ state: 'downloading', percent: p });
 });
 
+autoUpdater.on('update-available', (info) => {
+  // Changelog im Update-Fenster: echte Release-Notes zur Version
+  // nachreichen, sobald sie von GitHub da sind (Fenster bleibt offen).
+  if (info && info.version) {
+    fetchReleaseNotes(info.version).then(hit => {
+      if (hit) sendUpdateStatus({ state: 'notes', version: info.version, notes: hit.notes || '', date: hit.date || '' });
+    });
+  }
+});
 autoUpdater.on('update-downloaded', (info) => {
   if (info && info.version) updateWindowVersion = String(info.version);
   diagLog('UPDATE', 'Update ' + (info && info.version) + ' fertig heruntergeladen – wartet auf „Jetzt neu starten"');
@@ -624,6 +656,19 @@ async function buildPull(light) {
   // Chats + Nachrichten; Zustellung für an mich gerichtete vermerken.
   const chatsR = await loggedStep('Pull: listChats', backend.listChats());
   out.chats = chatsR.ok ? chatsR.data : [];
+  // Chat-Extras (1.9.0): Reaktionen + Anhaenge je Chat mitliefern.
+  // Fehlen die Tabellen (chat-extras-schema.sql nicht ausgefuehrt),
+  // meldet der Pull ehrlich chatExtrasMissing statt still zu tun.
+  out.reactions = {};
+  out.attachments = {};
+  for (const ch of out.chats) {
+    const rr = await backend.listReactions(ch.id);
+    if (rr.missing) { out.chatExtrasMissing = true; break; }
+    if (rr.ok) out.reactions[ch.id] = rr.data || [];
+    const ar = await backend.listAttachments(ch.id);
+    if (ar.missing) { out.chatExtrasMissing = true; break; }
+    if (ar.ok) out.attachments[ch.id] = ar.data || [];
+  }
   out.messages = {};
   for (const ch of out.chats) {
     const mr = await loggedStep('Pull: listMessages (Chat ' + ch.id + ')', backend.listMessages(ch.id, 300));
@@ -740,10 +785,23 @@ ipcMain.handle('backend:login', async (_e, args) => {
     let device = null;
     try { device = await loggedStep('registerDevice', registerDevice(me.data.id)); }
     catch (e) { diagLog('LOGIN', 'registerDevice fehlgeschlagen (nicht kritisch): ' + (e && e.message ? e.message : e)); }
+    // Login-Freigabe (1.9.0): Ist dasselbe Konto auf einem ANDEREN
+    // Geraet gerade aktiv (last_seen < 90 s, nicht widerrufen), muss
+    // die aktive Sitzung den neuen Login erst erlauben. Die
+    // Oberflaeche startet dafuer die Warteschleife (loginGateWait).
+    let needsGate = false;
+    try {
+      const devs = await backend.listDevices(me.data.id);
+      if (devs.ok && Array.isArray(devs.data)) {
+        const myKey = deviceIdentity().deviceKey;
+        needsGate = devs.data.some(d => d.device_key !== myKey && !d.revoked && d.last_seen_at && (Date.now() - new Date(d.last_seen_at).getTime() < 90000));
+      }
+    } catch (e) { diagLog('LOGIN', 'Gate-Pruefung fehlgeschlagen (nicht kritisch): ' + (e && e.message ? e.message : e)); }
+    if (needsGate) diagLog('LOGIN', 'Login-Freigabe noetig: anderes Geraet desselben Kontos ist aktiv');
     try { await loggedStep('upsertPresence (Login)', backend.upsertPresence(me.data.id, { last_seen_at: new Date().toISOString() })); }
     catch (e) { diagLog('LOGIN', 'upsertPresence fehlgeschlagen (nicht kritisch): ' + (e && e.message ? e.message : e)); }
     diagLog('LOGIN', 'Login erfolgreich nach ' + (Date.now() - loginT0) + ' ms');
-    return { ok: true, account: me.data, device };
+    return { ok: true, account: me.data, device, needsGate };
   } catch (e) {
     diagLog('LOGIN', 'AUSNAHME im Login-Ablauf nach ' + (Date.now() - loginT0) + ' ms: ' + (e && e.message ? e.message : e));
     return { ok: false, error: 'Unerwarteter Fehler bei der Anmeldung' };
@@ -772,6 +830,105 @@ ipcMain.handle('backend:restore', async () => {
     diagLog('LOGIN', 'Restore AUSNAHME: ' + (e && e.message ? e.message : e));
     return { ok: false, error: 'Sitzung konnte nicht wiederhergestellt werden' };
   }
+});
+
+/* ---------- 1.9.0: Login-Freigabe (IPC) ---------- */
+ipcMain.handle('backend:loginGateCreate', async () => {
+  const n = needLogin(); if (n) return n;
+  const dev = deviceIdentity();
+  const r = await backend.insertLoginRequest({
+    account_id: currentAccountId, device_key: dev.deviceKey, device_name: dev.deviceName
+  });
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  const row = Array.isArray(r.data) ? r.data[0] : null;
+  if (!row) return { ok: false, error: 'Anfrage konnte nicht angelegt werden' };
+  diagLog('LOGIN', 'Login-Freigabe angefragt (Geraet ' + dev.deviceName + ')');
+  return { ok: true, id: row.id };
+});
+
+ipcMain.handle('backend:loginGateStatus', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.getLoginRequest(String((args && args.id) || ''));
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  if (!r.data) return { ok: false, error: 'Anfrage nicht gefunden' };
+  let status = r.data.status;
+  if (status === 'pending' && r.data.expires_at && new Date(r.data.expires_at).getTime() < Date.now()) status = 'expired';
+  return { ok: true, status };
+});
+
+ipcMain.handle('backend:loginGatePending', async () => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.listPendingLoginRequests(currentAccountId);
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  const myKey = deviceIdentity().deviceKey;
+  const now = Date.now();
+  const list = (r.data || []).filter(x => x.device_key !== myKey && (!x.expires_at || new Date(x.expires_at).getTime() > now));
+  return { ok: true, requests: list };
+});
+
+ipcMain.handle('backend:loginGateDecide', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.decideLoginRequest(String((args && args.id) || ''), args && args.allow ? 'approved' : 'denied');
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  diagLog('LOGIN', 'Login-Freigabe entschieden: ' + (args && args.allow ? 'ERLAUBT' : 'ABGELEHNT'));
+  return { ok: true };
+});
+
+/* ---------- 1.9.0: Chat-Extras (IPC) ---------- */
+ipcMain.handle('backend:react', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.insertReaction({
+    chat_id: args.chatId, message_id: args.messageId,
+    account_id: currentAccountId, emoji: String(args.emoji || '').slice(0, 16)
+  });
+  if (!r.ok && r.status === 409) return { ok: true, duplicate: true }; // schon reagiert
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  return { ok: true };
+});
+
+ipcMain.handle('backend:unreact', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.deleteReaction(args.chatId, args.messageId, currentAccountId, String(args.emoji || '').slice(0, 16));
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  return { ok: true };
+});
+
+const ATT_BLOCKED_EXT_MAIN = ['exe','msi','bat','cmd','com','scr','ps1','vbs','js','jse','jar','sh','dll','sys','reg','apk','dmg','iso','img'];
+ipcMain.handle('backend:uploadChatFile', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const name = String((args && args.fileName) || 'datei').replace(/[\\/:*?"<>|]/g, '_').slice(0, 120);
+  const ext = (name.toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
+  if (ATT_BLOCKED_EXT_MAIN.includes(ext)) return { ok: false, error: 'Dateityp aus Sicherheitsgründen gesperrt' };
+  const buf = Buffer.from(String((args && args.base64) || ''), 'base64');
+  if (buf.length > 10 * 1024 * 1024) return { ok: false, error: 'Datei zu groß (max. 10 MB)' };
+  if (!buf.length) return { ok: false, error: 'Datei ist leer' };
+  const pathName = String(args.chatId) + '/' + currentAccountId + '/' + Date.now() + '-' + name;
+  const r = await backend.storageUpload('chat-files', pathName, String(args.base64 || ''), String(args.contentType || 'application/octet-stream'));
+  if (!r.ok) {
+    const missing = /bucket not found/i.test(String(r.error || ''));
+    return { ok: false, missing, error: r.error };
+  }
+  diagLog('CHAT', 'Anhang hochgeladen: ' + name + ' (' + buf.length + ' Bytes)');
+  return { ok: true, path: pathName };
+});
+
+ipcMain.handle('backend:attachFile', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const a = (args && args.att) || {};
+  const r = await backend.insertAttachment({
+    chat_id: args.chatId, message_id: args.messageId, sender_account_id: currentAccountId,
+    file_name: String(a.name || 'datei').slice(0, 200), file_size: a.size || 0,
+    content_type: String(a.type || ''), storage_path: String(a.path || '')
+  });
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  return { ok: true };
+});
+
+ipcMain.handle('backend:chatFileUrl', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.storageSignedUrl('chat-files', String((args && args.path) || ''), 3600);
+  if (!r.ok) return { ok: false, error: r.error };
+  return { ok: true, url: r.data && r.data.url };
 });
 
 ipcMain.handle('backend:logout', async () => {
@@ -1130,6 +1287,22 @@ ipcMain.handle('backend:adminSendBroadcast', async (_e, args) => {
   const r = await backend.insertBroadcast(body);
   if (r.ok) await backend.logAdminAction(currentAccountId, 'broadcast_send', null, 'Rundnachricht an alle: „' + body.slice(0, 80) + '"').catch(() => {});
   return r.ok ? { ok: true, data: r.data } : { ok: false, error: r.error };
+});
+
+/* Rundnachricht loeschen (1.9.0, Admin-Wunsch): serverseitig echt –
+   die Zeile wird geloescht, der naechste Pull liefert sie an kein
+   Konto mehr aus, also poppt sie auch bei den ersten drei Starts
+   nicht mehr auf. RLS (broadcasts_delete_admin) laesst nur den
+   Admin loeschen; needAdmin ist die zweite Schranke in der App. */
+ipcMain.handle('backend:adminDeleteBroadcast', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const id = String((args && args.id) || '');
+  if (!id) return { ok: false, error: 'Keine Nachricht gewählt' };
+  const r = await backend.deleteBroadcast(id);
+  if (!r.ok) return { ok: false, error: r.error || 'Löschen fehlgeschlagen' };
+  await backend.logAdminAction(currentAccountId, 'broadcast_delete', null, 'Rundnachricht gelöscht (ID ' + id.slice(0, 8) + '…)').catch(() => {});
+  diagLog('ADMIN', 'Rundnachricht geloescht: ' + id);
+  return { ok: true };
 });
 
 /* App-Info-Texte sauber begrenzen (Whitelist der Anzeige-Felder).
