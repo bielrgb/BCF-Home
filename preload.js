@@ -83,6 +83,9 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     adminRevoke: (target) => ipcRenderer.invoke('backend:adminRevoke', { target }),
     adminResetSettings: (target) => ipcRenderer.invoke('backend:adminResetSettings', { target }),
     adminResetPin: (target) => ipcRenderer.invoke('backend:adminResetPin', { target }),
-    setSuggestionState: (id, state) => ipcRenderer.invoke('backend:setSuggestionState', { id, state })
+    setSuggestionState: (id, state) => ipcRenderer.invoke('backend:setSuggestionState', { id, state }),
+    adminUpsertMainProject: (row) => ipcRenderer.invoke('backend:adminUpsertMainProject', { row }),
+    adminDeleteMainProject: (id) => ipcRenderer.invoke('backend:adminDeleteMainProject', { id }),
+    adminSaveAppInfo: (data) => ipcRenderer.invoke('backend:adminSaveAppInfo', { data })
   }
 });

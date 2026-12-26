@@ -598,6 +598,17 @@ async function buildPull(light) {
   ]);
   out.accounts = accounts.ok ? accounts.data : [];
   out.presence = presence.ok ? presence.data : [];
+  // Hauptprojekte (ab 1.4.0): gemeinsame Liste fuer alle Konten.
+  // Fehlt die Tabelle noch (SQL nicht ausgefuehrt), kommt hier null
+  // + mainProjectsMissing=true zurueck – die App laeuft dann ehrlich
+  // im bisherigen lokalen Stand weiter.
+  const mp = await loggedStep('Pull: listMainProjects', backend.listMainProjects());
+  out.mainProjects = mp.ok ? mp.data : null;
+  out.mainProjectsMissing = !mp.ok && (mp.status === 404 || /PGRST205|schema cache|does not exist/i.test(String(mp.error || '') + ' ' + JSON.stringify(mp.data || '')));
+  // App-Infos (ab 1.4.0): zentrale Anzeige-Texte fuer den Info-Bereich.
+  const ai = await loggedStep('Pull: getAppInfo', backend.getAppInfo());
+  out.appInfo = ai.ok ? (ai.data ? ai.data.data : null) : null;
+  out.appInfoMissing = !ai.ok && (ai.status === 404 || /PGRST205|schema cache|does not exist/i.test(String(ai.error || '') + ' ' + JSON.stringify(ai.data || '')));
   // Signierte Avatar-URLs für alle Konten mit Server-Profilbild.
   out.avatars = {};
   for (const a of out.accounts) {
@@ -1060,10 +1071,11 @@ ipcMain.handle('backend:openAdmin', async () => {
 
 ipcMain.handle('backend:adminData', async () => {
   const n = needAdmin(); if (n) return n;
-  const [accounts, presence, devices, settingsRows, suggestions, actions] = await Promise.all([
+  const [accounts, presence, devices, settingsRows, suggestions, actions, mainProjectsR, appInfoR] = await Promise.all([
     backend.listAccounts(), backend.listPresence(), backend.listDevices(null),
     backend.rest('/account_settings?select=account_id,version,updated_at'),
-    backend.listSuggestions(), backend.listAdminActions(100)
+    backend.listSuggestions(), backend.listAdminActions(100),
+    backend.listMainProjects(), backend.getAppInfo()
   ]);
   const suggData = suggestions.ok ? suggestions.data : [];
   for (const s of suggData) {
@@ -1083,8 +1095,82 @@ ipcMain.handle('backend:adminData', async () => {
     devices: devices.ok ? devices.data : [],
     settingsMeta: settingsRows.ok ? settingsRows.data : [],
     suggestions: suggData,
-    actions: actions.ok ? actions.data : []
+    actions: actions.ok ? actions.data : [],
+    mainProjects: mainProjectsR.ok ? mainProjectsR.data : null,
+    appInfo: appInfoR.ok && appInfoR.data ? appInfoR.data.data : null
   };
+});
+
+/* App-Info-Texte sauber begrenzen (Whitelist der Anzeige-Felder).
+   version_label ist reiner Anzeigetext – der Updater liest ihn nie. */
+function sanitizeAppInfo(data) {
+  if (!data || typeof data !== 'object') return null;
+  const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+  return {
+    title: str(data.title, 120),
+    tagline: str(data.tagline, 160),
+    subtitle: str(data.subtitle, 240),
+    creator: str(data.creator, 60),
+    audience: str(data.audience, 80),
+    app_name: str(data.app_name, 60),
+    version_label: str(data.version_label, 24),
+    first_version: str(data.first_version, 24),
+    created_label: str(data.created_label, 60),
+    design_label: str(data.design_label, 80),
+    without_text: str(data.without_text, 1200),
+    footer_text: str(data.footer_text, 240)
+  };
+}
+
+ipcMain.handle('backend:adminSaveAppInfo', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const data = sanitizeAppInfo(args && args.data);
+  if (!data) return { ok: false, error: 'Ungültige Info-Daten' };
+  const r = await backend.upsertAppInfo(data);
+  if (r.ok) await backend.logAdminAction(currentAccountId, 'app_info_save', null, 'App-Infos bearbeitet (gelten für alle Konten)').catch(() => {});
+  return r.ok ? { ok: true } : { ok: false, error: r.error };
+});
+
+/* Hauptprojekt-Daten sauber begrenzen (Whitelist). Die eigentliche
+   Schreib-Sperre erzwingt der Server per RLS (nur Admin) – hier geht
+   es nur um saubere Daten. */
+function sanitizeMainProject(row) {
+  if (!row || typeof row !== 'object') return null;
+  const id = String(row.id || '');
+  if (!/^[a-zA-Z0-9_-]{1,60}$/.test(id)) return null;
+  const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+  const history = Array.isArray(row.history)
+    ? row.history.slice(0, 60).map(h => [str(Array.isArray(h) ? h[0] : '', 20), str(Array.isArray(h) ? h[1] : '', 300)])
+    : [];
+  return {
+    id,
+    name: str(row.name, 120) || 'Projekt',
+    folder: str(row.folder, 60) || 'Sonstiges',
+    status: str(row.status, 40) || 'in Arbeit',
+    partner: str(row.partner, 60),
+    feature: str(row.feature, 400),
+    history,
+    sort: Number.isFinite(+row.sort) ? +row.sort : 0,
+    created_by: 'b'
+  };
+}
+
+ipcMain.handle('backend:adminUpsertMainProject', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const row = sanitizeMainProject(args && args.row);
+  if (!row) return { ok: false, error: 'Ungültige Projekt-Daten' };
+  const r = await backend.upsertMainProject(row);
+  if (r.ok) await backend.logAdminAction(currentAccountId, 'main_project_save', null, 'Hauptprojekt „' + row.name + '" gespeichert').catch(() => {});
+  return r.ok ? { ok: true, data: r.data } : { ok: false, error: r.error };
+});
+
+ipcMain.handle('backend:adminDeleteMainProject', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const id = String((args && args.id) || '');
+  if (!/^[a-zA-Z0-9_-]{1,60}$/.test(id)) return { ok: false, error: 'Ungültige Projekt-ID' };
+  const r = await backend.deleteMainProject(id);
+  if (r.ok) await backend.logAdminAction(currentAccountId, 'main_project_delete', null, 'Hauptprojekt ' + id + ' gelöscht').catch(() => {});
+  return r.ok ? { ok: true } : { ok: false, error: r.error };
 });
 
 ipcMain.handle('backend:adminResetPassword', async (_e, args) => {

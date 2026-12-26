@@ -379,6 +379,47 @@ class Backend {
     return this._rest('/rpc/' + name, { method: 'POST', body: args || {} });
   }
 
+  /* ---------------- Hauptprojekte (ab 1.4.0) ----------------
+     Gemeinsame Projektliste in public.main_projects. RLS auf dem
+     Server: alle angemeldeten Konten duerfen LESEN, schreiben
+     (insert/update/delete) darf NUR der Admin (public.is_admin()).
+     Die Sperre ist also serverseitig echt – die App blendet fuer
+     Nicht-Admins nur zusaetzlich die Bedienelemente aus.
+     Braucht die Migration main-projects-schema.sql; solange die
+     Tabelle fehlt, meldet listMainProjects einen 404-Fehler und die
+     App laeuft ehrlich im bisherigen lokalen Stand weiter. */
+  async listMainProjects() {
+    return this.rest('/main_projects' + this._q({ select: '*', order: 'sort.asc,created_at.asc' }));
+  }
+
+  async upsertMainProject(row) {
+    return this.rest('/main_projects' + this._q({ on_conflict: 'id' }), {
+      method: 'POST', body: row,
+      headersExtra: { Prefer: 'resolution=merge-duplicates,return=representation' }
+    });
+  }
+
+  async deleteMainProject(id) {
+    return this.rest('/main_projects' + this._q({ id: 'eq.' + id }), { method: 'DELETE' });
+  }
+
+  /* App-Infos (ab 1.4.0, gleiche Migration): EINE Zeile (id='global')
+     mit allen Anzeige-Texten des Info-Bereichs als JSONB. Alle lesen,
+     nur der Admin schreibt (RLS). Das Feld version_label ist reiner
+     Anzeigetext – die Update-Pruefung nutzt es NIRGENDS. */
+  async getAppInfo() {
+    const r = await this.rest('/app_info' + this._q({ select: '*', id: 'eq.global' }));
+    if (!r.ok) return r;
+    return { ok: true, data: Array.isArray(r.data) ? (r.data[0] || null) : null };
+  }
+
+  async upsertAppInfo(data) {
+    return this.rest('/app_info' + this._q({ on_conflict: 'id' }), {
+      method: 'POST', body: { id: 'global', data },
+      headersExtra: { Prefer: 'resolution=merge-duplicates,return=representation' }
+    });
+  }
+
   /* ---------------- Storage (private Buckets, signierte URLs) ---------------- */
 
   async storageUpload(bucket, pathName, base64, contentType) {
