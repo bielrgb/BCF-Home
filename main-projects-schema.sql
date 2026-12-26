@@ -168,7 +168,7 @@ values ('global', '{
   "creator": "BCF",
   "audience": "Nur für Freunde · Privat",
   "app_name": "BCF-Home",
-  "version_label": "1.5.0",
+  "version_label": "1.6.0",
   "first_version": "1.0.0",
   "created_label": "25. Dezember 2026",
   "design_label": "Offizielles BCF-Logo",
@@ -181,6 +181,48 @@ grant select, insert, update, delete on public.app_info to authenticated;
 grant all on public.app_info to service_role;
 
 -- =====================================================================
+-- ERGAENZUNG 2 (gleiche Datei): ADMIN-RUNDNACHRICHTEN
+-- Tabelle public.broadcasts: Der Admin schickt eine Nachricht an
+-- ALLE Konten (auch an sich selbst). Alle lesen, senden/loeschen
+-- darf nur der Admin (RLS wie ueberall hier). Die App zeigt jede
+-- Rundnachricht als Pop-up bei den ersten drei App-Starts nach dem
+-- Senden (Zaehler lokal pro Konto gespeichert) plus eine Windows-
+-- Benachrichtigung bei Live-Ankunft.
+-- =====================================================================
+create table if not exists public.broadcasts (
+  id uuid primary key default gen_random_uuid(),
+  body text not null check (char_length(body) between 1 and 1000),
+  created_by text not null default 'b',
+  created_at timestamptz not null default now()
+);
+
+alter table public.broadcasts enable row level security;
+
+drop policy if exists "broadcasts_select_all" on public.broadcasts;
+drop policy if exists "broadcasts_insert_admin" on public.broadcasts;
+drop policy if exists "broadcasts_delete_admin" on public.broadcasts;
+
+create policy "broadcasts_select_all"
+  on public.broadcasts for select to authenticated
+  using (true);
+
+create policy "broadcasts_insert_admin"
+  on public.broadcasts for insert to authenticated
+  with check (public.is_admin());
+
+create policy "broadcasts_delete_admin"
+  on public.broadcasts for delete to authenticated
+  using (public.is_admin());
+
+do $$ begin
+  alter publication supabase_realtime add table public.broadcasts;
+exception when duplicate_object then null; end $$;
+
+grant select, insert, update, delete on public.broadcasts to authenticated;
+grant all on public.broadcasts to service_role;
+
+-- =====================================================================
 -- Fertig. Pruefbar im Dashboard: Table Editor -> main_projects
--- (2 Zeilen: bcv1 + bcf) und app_info (1 Zeile: global).
+-- (2 Zeilen: bcv1 + bcf), app_info (1 Zeile: global), broadcasts
+-- (noch leer – fuellt sich mit der ersten Rundnachricht).
 -- =====================================================================

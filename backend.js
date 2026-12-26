@@ -420,6 +420,19 @@ class Backend {
     });
   }
 
+  /* Admin-Rundnachrichten (ab 1.6.0, gleiche Migration): Alle lesen,
+     senden darf nur der Admin (RLS erzwingt). */
+  async listBroadcasts() {
+    return this.rest('/broadcasts' + this._q({ select: '*', order: 'created_at.desc', limit: '50' }));
+  }
+
+  async insertBroadcast(body) {
+    return this.rest('/broadcasts', {
+      method: 'POST', body: { body, created_by: 'b' },
+      headersExtra: { Prefer: 'return=representation' }
+    });
+  }
+
   /* ---------------- Storage (private Buckets, signierte URLs) ---------------- */
 
   async storageUpload(bucket, pathName, base64, contentType) {

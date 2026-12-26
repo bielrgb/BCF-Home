@@ -33,6 +33,7 @@ contextBridge.exposeInMainWorld('bcfAPI', {
   // Anhaengen an eine Support-Nachricht bzw. zum Vormerken ohne Login).
   getLogTail: (maxLines) => ipcRenderer.invoke('diag:logTail', { maxLines: maxLines || 500 }),
   checkForUpdates: () => ipcRenderer.send('check-for-updates'),
+  notify: (title, body) => ipcRenderer.invoke('app:notify', { title, body }),
   relaunch: () => ipcRenderer.send('app-relaunch'),
   sendTheme: (theme) => ipcRenderer.send('ui-theme', theme),
   onUpdateReady: (callback) => ipcRenderer.on('update-ready', (_event, data) => callback(data)),
@@ -86,6 +87,7 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     setSuggestionState: (id, state) => ipcRenderer.invoke('backend:setSuggestionState', { id, state }),
     adminUpsertMainProject: (row) => ipcRenderer.invoke('backend:adminUpsertMainProject', { row }),
     adminDeleteMainProject: (id) => ipcRenderer.invoke('backend:adminDeleteMainProject', { id }),
-    adminSaveAppInfo: (data) => ipcRenderer.invoke('backend:adminSaveAppInfo', { data })
+    adminSaveAppInfo: (data) => ipcRenderer.invoke('backend:adminSaveAppInfo', { data }),
+    adminSendBroadcast: (body) => ipcRenderer.invoke('backend:adminSendBroadcast', { body })
   }
 });

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, screen, Notification } = require('electron');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -609,6 +609,10 @@ async function buildPull(light) {
   const ai = await loggedStep('Pull: getAppInfo', backend.getAppInfo());
   out.appInfo = ai.ok ? (ai.data ? ai.data.data : null) : null;
   out.appInfoMissing = !ai.ok && (ai.status === 404 || /PGRST205|schema cache|does not exist/i.test(String(ai.error || '') + ' ' + JSON.stringify(ai.data || '')));
+  // Admin-Rundnachrichten (ab 1.6.0): kommen mit jedem Pull mit.
+  const bc = await loggedStep('Pull: listBroadcasts', backend.listBroadcasts());
+  out.broadcasts = bc.ok ? bc.data : null;
+  out.broadcastsMissing = !bc.ok && (bc.status === 404 || /PGRST205|schema cache|does not exist/i.test(String(bc.error || '') + ' ' + JSON.stringify(bc.data || '')));
   // Signierte Avatar-URLs für alle Konten mit Server-Profilbild.
   out.avatars = {};
   for (const a of out.accounts) {
@@ -665,6 +669,23 @@ function needAdmin() {
   if (n) return n;
   return currentAccountId === 'b' ? null : { ok: false, error: 'Nur für den Administrator' };
 }
+
+/* Windows-Benachrichtigung (ab 1.6.0, fuer Admin-Rundnachrichten):
+   Der Renderer meldet eine NEU angekommene Rundnachricht, der
+   Main-Prozess zeigt die echte Electron-Notification. */
+ipcMain.handle('app:notify', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  try {
+    if (Notification && Notification.isSupported()) {
+      new Notification({
+        title: String((args && args.title) || 'BCF-Home').slice(0, 80),
+        body: String((args && args.body) || '').slice(0, 220)
+      }).show();
+      return { ok: true };
+    }
+  } catch (e) { /* Benachrichtigung ist Zusatz – nie die App stoeren */ }
+  return { ok: false, error: 'Benachrichtigungen nicht verfügbar' };
+});
 
 /* ---------------- IPC: Backend ---------------- */
 
@@ -1071,11 +1092,11 @@ ipcMain.handle('backend:openAdmin', async () => {
 
 ipcMain.handle('backend:adminData', async () => {
   const n = needAdmin(); if (n) return n;
-  const [accounts, presence, devices, settingsRows, suggestions, actions, mainProjectsR, appInfoR] = await Promise.all([
+  const [accounts, presence, devices, settingsRows, suggestions, actions, mainProjectsR, appInfoR, broadcastsR] = await Promise.all([
     backend.listAccounts(), backend.listPresence(), backend.listDevices(null),
     backend.rest('/account_settings?select=account_id,version,updated_at'),
     backend.listSuggestions(), backend.listAdminActions(100),
-    backend.listMainProjects(), backend.getAppInfo()
+    backend.listMainProjects(), backend.getAppInfo(), backend.listBroadcasts()
   ]);
   const suggData = suggestions.ok ? suggestions.data : [];
   for (const s of suggData) {
@@ -1097,8 +1118,18 @@ ipcMain.handle('backend:adminData', async () => {
     suggestions: suggData,
     actions: actions.ok ? actions.data : [],
     mainProjects: mainProjectsR.ok ? mainProjectsR.data : null,
-    appInfo: appInfoR.ok && appInfoR.data ? appInfoR.data.data : null
+    appInfo: appInfoR.ok && appInfoR.data ? appInfoR.data.data : null,
+    broadcasts: broadcastsR.ok ? broadcastsR.data : null
   };
+});
+
+ipcMain.handle('backend:adminSendBroadcast', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const body = String((args && args.body) || '').trim().slice(0, 1000);
+  if (!body) return { ok: false, error: 'Leere Nachricht' };
+  const r = await backend.insertBroadcast(body);
+  if (r.ok) await backend.logAdminAction(currentAccountId, 'broadcast_send', null, 'Rundnachricht an alle: „' + body.slice(0, 80) + '"').catch(() => {});
+  return r.ok ? { ok: true, data: r.data } : { ok: false, error: r.error };
 });
 
 /* App-Info-Texte sauber begrenzen (Whitelist der Anzeige-Felder).

@@ -295,7 +295,8 @@ async function load(){
     rest('/suggestions' + q({ select:'*', order:'created_at.desc', limit:'200' })),
     rest('/admin_actions' + q({ select:'*', order:'created_at.desc', limit:'100' })),
     rest('/main_projects' + q({ select:'*', order:'sort.asc,created_at.asc' })),
-    rest('/app_info' + q({ select:'*', id:'eq.global' }))
+    rest('/app_info' + q({ select:'*', id:'eq.global' })),
+    rest('/broadcasts' + q({ select:'*', order:'created_at.desc', limit:'50' }))
   ]);
   const accountsR = results[0];
   if(!accountsR.ok){
@@ -310,6 +311,7 @@ async function load(){
   const acts      = results[5].ok ? (results[5].data || []) : [];
   const mainProjs = results[6].ok ? (results[6].data || []) : null;
   const appInfo   = results[7].ok && results[7].data && results[7].data[0] ? results[7].data[0].data : null;
+  const bcasts    = results[8].ok ? (results[8].data || []) : null;
 
   for(const s of sugg){
     if(s.kind === 'voice' && s.audio_path){
@@ -407,7 +409,20 @@ async function load(){
     html += '<div class="card"><h3>ℹ️ App-Infos</h3><p style="font-size:13.5px;color:var(--muted)">⚠️ Die Server-Tabelle <b>app_info</b> fehlt noch (gleiche SQL-Datei: <b>main-projects-schema.sql</b>).</p></div>';
   }
 
-  const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet' };
+  // ---------- Rundnachrichten (ab 1.6.0) ----------
+  if(bcasts){
+    html += '<div class="card"><h3>📣 Rundnachrichten (' + bcasts.length + ')</h3>'
+      + '<p style="font-size:13px;color:var(--muted)">Eine Nachricht an ALLE Konten (auch an dich selbst). Sie erscheint bei jedem als Pop-up bei den ersten drei App-Starts nach dem Senden – live, wenn die App gerade läuft, plus Windows-Benachrichtigung. Senden darf nur der Admin (Server-RLS).</p>'
+      + '<label class="lbl">✉️ Neue Rundnachricht</label>'
+      + '<textarea class="inp" id="bcText" rows="3" maxlength="1000" placeholder="Deine Nachricht an alle …"></textarea>'
+      + '<div class="actions"><button class="btn small" id="bcSend">📣 An alle senden</button></div>'
+      + (bcasts.length ? bcasts.map(bc=>'<div class="sugg"><div class="meta">🕐 ' + new Date(bc.created_at).toLocaleString('de-DE') + '</div><div style="white-space:pre-wrap">' + esc(bc.body) + '</div></div>').join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Rundnachrichten gesendet.</p>')
+      + '</div>';
+  } else {
+    html += '<div class="card"><h3>📣 Rundnachrichten</h3><p style="font-size:13.5px;color:var(--muted)">⚠️ Die Server-Tabelle <b>broadcasts</b> fehlt noch (gleiche SQL-Datei: <b>main-projects-schema.sql</b>).</p></div>';
+  }
+
+  const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet' };
   html += '<div class="card"><h3>📜 Admin-Protokoll (' + acts.length + ')</h3>'
     + '<p style="font-size:13px;color:var(--muted)">Jede Admin-Aktion wird hier festgehalten – wer sie gemacht hat, was passiert ist und wann. Aktionen aus diesem Panel und aus der App stehen gemeinsam hier. 🔒</p>'
     + (acts.length ? acts.map(a2=>'<div class="sugg"><div class="meta">🕐 ' + new Date(a2.created_at).toLocaleString('de-DE') + ' · 👤 Admin: ' + esc(NAMES[a2.admin_id] || a2.admin_id) + (a2.target ? ' · 🎯 Konto: ' + esc(NAMES[a2.target] || a2.target) : '') + '</div><div>' + esc(ACT_LABELS[a2.action] || a2.action) + (a2.detail ? ' – ' + esc(a2.detail) : '') + '</div></div>').join('')
@@ -451,6 +466,15 @@ async function load(){
     const r = await rest('/main_projects' + q({ on_conflict: 'id' }), { method: 'POST', body: row, headersExtra: { Prefer: 'resolution=merge-duplicates,return=representation' } });
     if(r.ok) await logAdminAction('main_project_save', null, 'Hauptprojekt „' + name + '" über externes Panel angelegt').catch(()=>{});
     toast(r.ok ? '👑 Hauptprojekt angelegt' : '❌ ' + (r.error || 'Fehler'));
+    if(r.ok) load();
+  });
+  const bcSend = box.querySelector('#bcSend');
+  if(bcSend) bcSend.addEventListener('click', async ()=>{
+    const body = box.querySelector('#bcText').value.trim();
+    if(!body){ toast('Bitte eine Nachricht eingeben'); return; }
+    const r = await rest('/broadcasts', { method: 'POST', body: { body, created_by: 'b' }, headersExtra: { Prefer: 'return=representation' } });
+    if(r.ok) await logAdminAction('broadcast_send', null, 'Rundnachricht über externes Panel: „' + body.slice(0, 80) + '"').catch(()=>{});
+    toast(r.ok ? '📣 Rundnachricht an alle gesendet' : '❌ ' + (r.error || 'Fehler'));
     if(r.ok) load();
   });
   const aiSave = box.querySelector('#aiSave');
