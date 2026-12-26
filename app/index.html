@@ -42,7 +42,13 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .rowline span:first-child{color:var(--muted)}
 .rowline span:last-child{font-weight:600;text-align:right}
 /* ---------- Vollbild-Schichten (Geburtstag, Assistent, Login) ---------- */
-.layer{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.layer{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;padding:24px;overflow:auto}
+/* 1.11.0, Punkt 11: margin:auto statt align/justify-center – bei
+   Inhalt, der hoeher als das Fenster ist (kleine Laptop-Displays),
+   schnitt die alte Zentrierung den Anfang oben ab („WILLKOMMEN BEI"
+   halb unter der Fensterkante, Biels Foto). margin:auto zentriert
+   bei Platz und laesst sonst sauber von oben scrollen. */
+.layer>*{margin:auto}
 .layer .card{max-width:560px;width:100%}
 .layer h1{font-size:26px;margin:12px 0 8px}
 .layer p{color:#d8cbbd;line-height:1.6;font-size:14px}
@@ -72,21 +78,24 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .steps span{flex:1;height:5px;border-radius:99px;background:var(--surface2)}
 .steps span.on{background:var(--accent)}
 /* Login */
-.login-wrap{max-width:760px;width:100%;text-align:center}
+/* 1.11.0, Punkt 11: Login breiter, damit alle fuenf Profil-Karten
+   (M/B/C/F/E) in EINER Reihe stehen – kleiner und besser verteilt
+   statt 3+2-umbrochen wie auf Biels Foto. */
+.login-wrap{max-width:1020px;width:100%;text-align:center}
 .login-wrap .willkommen{font-size:17px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
 .login-wrap .bigbrand{font-size:52px;font-weight:800;margin:2px 0 6px}
 .login-wrap .tagline{color:#d8cbbd;font-size:15px;margin-bottom:26px}
-.acct-cards{display:flex;gap:16px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
-.acct-card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);padding:18px 16px;width:180px;cursor:pointer;transition:.15s}
+.acct-cards{display:flex;gap:16px;justify-content:center;margin-bottom:20px;flex-wrap:nowrap}
+.acct-card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);padding:15px 10px;width:158px;flex:0 1 158px;min-width:0;cursor:pointer;transition:.15s}
 .acct-card:hover{transform:translateY(-3px);border-color:var(--accent)}
 .acct-card.sel{outline:2px solid var(--accent)}
-.acct-card img,.acct-card .avatar-fallback{width:74px;height:74px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:30px;font-weight:800;color:var(--accent)}
+.acct-card img,.acct-card .avatar-fallback{width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:25px;font-weight:800;color:var(--accent)}
 .acct-card .nm{font-weight:700;font-size:16px}
 .acct-card .un{color:var(--muted);font-size:12px}
 .login-form{max-width:340px;margin:0 auto;text-align:left}
 /* ---------- Hauptlayout ---------- */
-#appShell{display:flex;height:100vh}
-#sidebar{width:290px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:relative}
+#appShell{display:flex;height:var(--winH,100vh)}
+#sidebar{width:290px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100%;position:relative}
 #sidebarResizer{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:ew-resize;z-index:40}
 /* 1.7.0: Kein dicker oranger Hover-Balken mehr – nur eine duenne
    orange Linie (wie die Trennlinie ueber der Sidebar-Uhr), beim
@@ -112,7 +121,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 #sidebarFooter .mini{font-size:10px;color:var(--muted);margin-top:6px}
 .foot-btns{display:flex;gap:8px}
 .foot-btns button{flex:1}
-#main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
 #topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--surface)}
 #newsCarousel{flex:1;min-width:0;height:64px;display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:7px 12px;cursor:pointer;overflow:hidden;position:relative}
 #newsCarousel img{width:52px;height:38px;object-fit:cover;border-radius:8px;flex:none;background:var(--surface2)}
@@ -127,7 +136,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 #weatherChip .wt{font-weight:800;font-size:16px}
 #weatherChip .wd{font-size:11px;color:var(--muted);line-height:1.25}
 #logoFixed{width:40px;height:40px;border-radius:10px;flex:none}
-#content{flex:1;overflow-y:auto;padding:20px 22px}
+#content{flex:1;overflow-y:auto;padding:20px 22px;min-height:0}
 .view h2.vt{font-size:22px;margin-bottom:4px}
 .view .vsub{color:var(--muted);font-size:13px;margin-bottom:16px}
 .grid{display:grid;gap:16px}
@@ -149,7 +158,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .modal-wrap .card.wide{max-width:820px}
 /* Mail */
 .mail-layout{display:flex;gap:16px;align-items:flex-start}
-.mail-list{width:340px;flex:none;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 210px);overflow-y:auto;padding-right:4px}
+.mail-list{width:340px;flex:none;display:flex;flex-direction:column;gap:8px;max-height:calc(var(--winH,100vh) - 210px);overflow-y:auto;padding-right:4px}
 .mail-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;cursor:pointer;text-align:left;color:var(--text);width:100%}
 .mail-item:hover{border-color:var(--accent)}
 .mail-item.sel{outline:2px solid var(--accent)}
@@ -375,7 +384,12 @@ select.inp{width:auto}
   .mini-line{left:10px;bottom:6px;font-size:9px;max-width:60vw}
   .bday-inputs{flex-wrap:wrap}
   .login-wrap .bigbrand{font-size:38px}
-  .acct-card{width:calc(50% - 10px);min-width:130px}
+  /* 1.11.0, Punkt 11: auch auf kleinen Displays ALLE Karten in
+     EINER Reihe (Biels Vorgabe) – Karten schrumpfen gleichmäßig,
+     statt auf 2 pro Reihe umzubrechen. */
+  .acct-cards{gap:8px}
+  .acct-card{flex:1 1 0;width:auto;min-width:0;padding:12px 4px}
+  .acct-card .un{display:none}
 }
 
 /* =====================================================================
@@ -397,7 +411,7 @@ select.inp{width:auto}
 .acct-card.sel,.mail-item.sel,.label-item.sel,.theme-tile.sel,.font-row.sel{outline:2px solid var(--accent);outline-offset:-1px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Mehr Luft überall */
-#content{padding:30px 32px}
+#content{padding:30px 32px 56px;scroll-padding-bottom:56px}
 h2.vt{font-size:24px;margin-bottom:8px}
 .vsub{margin-bottom:28px;font-size:14px;line-height:1.55}
 .grid{gap:20px}
@@ -581,7 +595,7 @@ label.lbl{margin:16px 0 7px}
    positioniert, nichts schwebt, keine Fenster-Positionen werden
    gespeichert. Volle Designsprache: dunkle Verlauf-Karten, orange
    Akzent-Linie oben, Themen-Umrandungen, Pills/Badges, runde Ecken. */
-.chat-stage{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;height:calc(100vh - 250px);min-height:560px}
+.chat-stage{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;height:calc(var(--winH,100vh) - 250px);min-height:560px}
 @media (max-width:1180px){
   .chat-stage{grid-template-columns:300px minmax(0,1fr)}
 }
@@ -802,6 +816,12 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 #profileCard{position:fixed;top:74px;right:18px;z-index:230;width:min(430px,calc(100vw - 36px));max-height:calc(100vh - 96px);overflow-y:auto}
 #profileCard .pf-banner{height:96px;border-radius:14px 14px 0 0;background-size:cover;background-position:center;position:relative}
 #profileCard .pf-ava{margin:-34px 0 0 18px;position:relative;display:inline-block}
+/* 1.11.0, Punkt 10: Upload-Knöpfe direkt an Banner und Profilbild
+   der Karte – nicht erst über die Einstellungen. */
+.pf-upbtn{position:absolute;z-index:4;width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--text);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-soft)}
+.pf-upbtn:hover{border-color:var(--accent);transform:scale(1.07)}
+#pfBannerQuick{right:52px;top:10px}
+#pfAvatarQuick{left:82px;top:114px}
 #profileCard .pf-ava img,#profileCard .pf-ava .avatar-fallback{border:4px solid var(--surface);box-sizing:content-box}
 .pf-swatches{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .pf-sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);cursor:pointer;padding:0}
@@ -824,7 +844,7 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
 .rank-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:2px 9px;white-space:nowrap;flex:none;vertical-align:middle;line-height:1.5}
 .rank-admin{background:linear-gradient(180deg,#ffe9a8,#f5b301);color:#4a3200;border:1px solid #c98f04;box-shadow:0 2px 8px rgba(245,179,1,.35)}
 .rank-member{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
-.chat-shell{display:flex;flex-direction:column;gap:16px;height:calc(100vh - 250px);min-height:600px}
+.chat-shell{display:flex;flex-direction:column;gap:16px;height:calc(var(--winH,100vh) - 250px);min-height:600px}
 .chat-deck{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;flex:none;scrollbar-width:thin}
 .chat-deck::-webkit-scrollbar{height:8px}
 .chat-deck::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
@@ -932,7 +952,7 @@ body.glass-on .talk-head{
    ein schwebendes Panel unter dem Chip. Alle Flächen halb-
    transparent mit Blur, damit sie auf jedem Chat-Hintergrund
    (BACKGROUNDS) lesbar bleiben. */
-.chat-v6{position:relative;display:flex;flex-direction:column;height:calc(100vh - 250px);min-height:600px;border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--sh-card)}
+.chat-v6{position:relative;display:flex;flex-direction:column;height:calc(var(--winH,100vh) - 250px);min-height:600px;border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--sh-card)}
 .v6-msgs{flex:1;min-height:0;padding:96px 110px 190px;background:transparent}
 .v6-pchip{position:absolute;top:16px;left:16px;z-index:30;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:999px;padding:7px 9px 7px 8px;box-shadow:var(--sh-pop);max-width:calc(100% - 340px)}
 .v6-pchip .th-profile{padding:0;margin:0;border-radius:999px}
@@ -1139,13 +1159,17 @@ body.bcf-dragging, body.bcf-dragging *{cursor:grabbing !important;user-select:no
   .v6-msgs{padding-top:86px;padding-bottom:160px}
 }
 @media (max-height:700px){
-  .chat-v6{min-height:380px;height:calc(100vh - 205px)}
+  .chat-v6{min-height:380px;height:calc(var(--winH,100vh) - 205px)}
   .v6-msgs{padding-top:80px;padding-bottom:140px}
   .v6-extras{gap:8px}
 }
 /* Punkt 2b: Größen-Griffe an den bewegbaren Kästchen – dünne Zonen
    an allen Kanten + Ecken, erscheinen beim Darüberfahren. */
 .rsz{position:absolute;z-index:35;opacity:0;transition:opacity .15s;touch-action:none}
+/* 1.11.0, Punkt 8: Kästchen gelockt – keine Griffe, kein Zieh-Cursor */
+body.chat-locked .rsz{display:none!important}
+body.chat-locked .v6-extras .extra-card h4{cursor:default}
+body.chat-locked .drag-grip{cursor:default;opacity:.45}
 .extra-card:hover .rsz,.v6-floatin:hover .rsz{opacity:1}
 .rsz-n{top:-4px;left:14px;right:14px;height:9px;cursor:ns-resize}
 .rsz-s{bottom:-4px;left:14px;right:14px;height:9px;cursor:ns-resize}
@@ -1242,12 +1266,153 @@ body.bcf-dragging, body.bcf-dragging *{cursor:grabbing !important;user-select:no
 .feed-comments{margin-top:10px;border-top:1px solid var(--border);padding-top:10px}
 .feed-comment{display:flex;gap:9px;margin-bottom:8px;font-size:13.5px}
 .feed-comment .fc-body{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:7px 11px}
+
+/* =====================================================================
+   1.11.0 – Feeds-Umbau, Broadcast-Design, Display-Stufen, Hoehen-Fix
+   ===================================================================== */
+/* Punkt 14: Scroll-Ende-Garantie – das letzte Element jeder Ansicht
+   laesst sich immer komplett ins Bild scrollen (Abstand unten). */
+#content::after{content:"";display:block;height:14px}
+/* Punkt 1: Reichere Feed-Karten */
+.feed-post{padding:20px 22px;margin-bottom:20px;border-radius:18px;box-shadow:var(--sh-card)}
+.feed-post .fp-head{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.feed-post .fp-body{margin-top:12px;font-size:14.5px;line-height:1.6;white-space:pre-wrap}
+.feed-post .fp-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.feed-post.pinned{border-color:var(--accent);box-shadow:var(--sh-card),0 0 0 1px var(--accent)}
+.feed-pin-pill{background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px}
+.feed-post.news{border-left:4px solid var(--blue)}
+.feed-news-tag{background:var(--blue);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px}
+.feed-src{font-size:12px;color:var(--muted)}
+.feed-link{display:inline-block;margin-top:10px;color:var(--accent);font-weight:700;font-size:13.5px;text-decoration:none}
+.feed-link:hover{text-decoration:underline}
+.feed-edited{font-size:11.5px;color:var(--muted)}
+/* Punkt 4: Composer klar von der Liste getrennt */
+.feed-composer{margin-bottom:30px;box-shadow:var(--sh-card)}
+.feed-list-head{display:flex;align-items:center;gap:10px;margin:0 2px 14px}
+.feed-empty{text-align:center;padding:38px 24px}
+.feed-empty .big{font-size:40px;margin-bottom:10px}
+/* =====================================================================
+   1.11.0 – Feed im Muse-Stil (SWARM-Umbau): ruhiger Karten-Strom in
+   einer zentrierten Spalte wie der Feed-Tab der Muse-App. Kopf mit
+   Avatar/Name/Zeit, Text, Aktionsleiste unten (Reagieren + Kommen-
+   tieren mit Zähler), Kommentar-Bereich klappt unter dem Post auf.
+   ===================================================================== */
+.feed-wrap{max-width:730px;margin:0 auto}
+.mf-post{padding:0;margin-bottom:18px;border-radius:18px;box-shadow:var(--sh-card);overflow:hidden}
+.mf-post.pinned{border-color:var(--accent);box-shadow:var(--sh-card),0 0 0 1px var(--accent)}
+.mf-post.news{border-left:4px solid var(--blue)}
+.mf-head{display:flex;gap:11px;align-items:flex-start;padding:16px 20px 0}
+.mf-head .mf-meta{flex:1;min-width:0}
+.mf-name{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:15px}
+.mf-time{font-size:12.5px;color:var(--muted);margin-top:1px}
+.mf-tools{display:flex;gap:2px;flex:none}
+.mf-tools .btn{padding:4px 8px;font-size:14px}
+.mf-body{padding:10px 20px 0;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:break-word}
+.mf-img{margin:12px 20px 0;width:calc(100% - 40px)}
+.mf-link{margin:10px 20px 0}
+.mf-edit{padding:12px 20px 4px}
+.mf-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding:10px 14px 12px;border-top:1px solid var(--border)}
+.mf-act{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;border-radius:99px;padding:6px 12px;cursor:pointer}
+.mf-act:hover{background:var(--surface2);color:var(--text)}
+.mf-act.on{color:var(--accent)}
+.mf-rchip{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font:inherit;font-size:13.5px;border-radius:99px;padding:4px 10px;cursor:pointer}
+.mf-rchip:hover{border-color:var(--accent)}
+.mf-rchip.mine{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.mf-palette{display:flex;gap:4px;flex-wrap:wrap;padding:0 20px 12px}
+.mf-palette button{background:var(--surface2);border:1px solid var(--border);border-radius:99px;font-size:19px;line-height:1;padding:7px 11px;cursor:pointer;transition:transform .12s}
+.mf-palette button:hover{transform:scale(1.12);border-color:var(--accent)}
+.mf-comments{border-top:1px solid var(--border);padding:12px 20px 16px;background:color-mix(in srgb,var(--surface2) 45%,transparent)}
+.mf-comment{display:flex;gap:9px;margin-bottom:10px}
+.mf-comment .mc-main{flex:1;min-width:0}
+.mf-comment .mc-head{font-size:13px}
+.mf-comment .mc-head .mc-time{color:var(--muted);font-size:11.5px}
+.mf-comment .mc-text{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:break-word}
+.mf-cform{display:flex;gap:8px;align-items:center;margin-top:6px}
+
+/* Punkt 12: Admin-Rundnachricht – komplett neues, eigenes Design
+   (Glas + Schatten im BCF-Stil, frische Karte statt altem Pop-up).
+   Schliessen NUR ueber den Bestaetigen-Button: kein X, kein
+   Backdrop-Klick, kein ESC (dafuer gibt es bewusst keine Handler). */
+.bc-wrap{position:fixed;inset:0;z-index:140;background:rgba(8,6,4,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:22px;animation:bcFade .18s ease}
+.bc-card{width:min(520px,calc(100vw - 44px));max-height:88vh;overflow-y:auto;border-radius:22px;background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--border));box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 42px color-mix(in srgb,var(--accent) 22%,transparent);animation:bcIn .24s cubic-bezier(.2,.9,.3,1.15)}
+body.glass-on .bc-card{background:color-mix(in srgb,var(--surface) 80%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.bc-head{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 88%,#000 0%),color-mix(in srgb,var(--accent) 55%,var(--surface)));color:#fff;padding:18px 22px;display:flex;gap:14px;align-items:center}
+.bc-head img{width:44px;height:44px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.bc-head .bc-kicker{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.bc-head h3{margin:2px 0 0;font-size:19px}
+.bc-body{padding:18px 22px 6px}
+.bc-msg{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.65;white-space:pre-wrap;box-shadow:var(--sh-soft)}
+.bc-time{font-size:12px;color:var(--muted);margin-top:10px}
+.bc-foot{padding:14px 22px 20px}
+.bc-ack{width:100%;font-size:15.5px;padding:13px;border-radius:14px;box-shadow:var(--sh-accent)}
+.bc-hint{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+@keyframes bcIn{from{transform:scale(.92) translateY(14px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes bcFade{from{opacity:0}to{opacity:1}}
+/* Punkt 13: Display-Stufen (Auto-Erkennung) – Basis-Anpassung je
+   Bildschirm; der manuelle Zoom (UI-Skalierung) wirkt zusaetzlich. */
+body[data-display="s"] #content{padding:18px 16px 52px}
+body[data-display="s"] .card{padding:16px 18px}
+body[data-display="s"] .v6-extras{width:262px}
+body[data-display="m"] #content{padding:24px 24px 56px}
+body[data-display="xl"] #content{padding:36px 42px 64px}
+/* =====================================================================
+   1.11.0, Punkt 7: GRAFIK-Einstellungen – echte Wirkung ueber
+   Body-Klassen (applyGfx). Keine Fake-Schalter: jede Option aendert
+   sichtbar, wie der Launcher zeichnet.
+   ===================================================================== */
+/* Effekt-Qualitaet: reduziert = flachere Schatten, aus = keine */
+body.gfx-fx-reduced{--sh-soft:0 2px 8px rgba(0,0,0,.16);--sh-card:0 4px 14px rgba(0,0,0,.20);--sh-pop:0 8px 20px rgba(0,0,0,.26);--sh-accent:0 4px 12px rgba(0,0,0,.22)}
+body.gfx-fx-off{--sh-soft:none;--sh-card:none;--sh-pop:none;--sh-accent:none}
+body.gfx-fx-off .card,body.gfx-fx-off .acct-card,body.gfx-fx-off .bc-card{box-shadow:none}
+/* Renderqualitaet „Schnell": kein Backdrop-Blur (groesster
+   Performance-Fresser auf schwachen Geraeten/Laptops) */
+body.gfx-fast .chat-v6,body.gfx-fast .v6-pchip,body.gfx-fast .v6-bubbles,body.gfx-fast .v6-extras .extra-card,body.gfx-fast .v6-floatin .chat-inputbar,body.gfx-fast .v6-drawer,body.gfx-fast .bc-card,body.gfx-fast .login-wrap .acct-card,body.gfx-fast .login-wrap .login-form{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Glas-Unschärfe-Stärke (Regler): ueberschreibt die Standard-Blur
+   der wichtigsten Glas-Flächen mit dem gewaehlten Wert */
+body.glass-on.gfx-blur-set .chat-v6,body.glass-on.gfx-blur-set .v6-pchip,body.glass-on.gfx-blur-set .v6-bubbles,body.glass-on.gfx-blur-set .v6-extras .extra-card,body.glass-on.gfx-blur-set .v6-floatin .chat-inputbar,body.glass-on.gfx-blur-set .v6-drawer,body.glass-on.gfx-blur-set .bc-card{-webkit-backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important;backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important}
+/* Animationen reduziert/aus */
+body.gfx-anim-reduced *{transition-duration:.01s!important;animation-duration:.01s!important}
+body.gfx-anim-off *{animation:none!important;transition:none!important}
+/* Icon-Größe: Sidebar-Symbole + Chat-Blasen */
+body.gfx-icons-small .nav-item .ic{font-size:14px}
+body.gfx-icons-gross .nav-item .ic{font-size:21px}
+body.gfx-icons-small .v6-bubble img,body.gfx-icons-small .v6-bubble .avatar-fallback{width:36px;height:36px}
+body.gfx-icons-gross .v6-bubble img,body.gfx-icons-gross .v6-bubble .avatar-fallback{width:48px;height:48px}
+/* ---------- Start-Animation / Splash (ab 1.11.0) ----------
+   Laeuft beim App-Start VOR der Anmeldung: Die freigestellte Logo-
+   Kachel (assets/logo-tile.png, transparente Ecken – kein schwarzer
+   Kasten) wischt mit weicher Maske von links ein, darunter waechst
+   die orange Linie, darunter blendet die echte App-Version ein,
+   danach blendet alles langsam aus und der normale Boot laeuft
+   weiter. Der Wisch sitzt als Maske direkt auf dem Logo-Element
+   (eine einzige Ebene) – kein separates Kaestchen, das flackern
+   oder abreissen koennte. Zeiten wie im freigegebenen GIF
+   (gesamt ca. 2,3 s): Wisch 0,16–1,01 s, Linie 0,68–1,10 s,
+   Version 1,02–1,47 s, Halten bis 1,78 s, Ausblenden bis 2,33 s. */
+#splash{position:fixed;inset:0;z-index:2000;background:#0c0c11;display:flex;align-items:center;justify-content:center;animation:splashOut .55s ease 1.78s forwards}
+#splash.splash-done{display:none}
+.splash-inner{display:flex;flex-direction:column;align-items:center}
+.splash-logo{width:min(184px,36vw);line-height:0;-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 55%);mask-image:linear-gradient(90deg,#000 45%,transparent 55%);-webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-position:100% 0;mask-position:100% 0;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:splashWipe .85s cubic-bezier(.22,.61,.36,1) .16s forwards}
+.splash-logo img{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,.5))}
+.splash-line{width:86%;height:4px;border-radius:99px;background:#e8560a;margin-top:30px;transform:scaleX(0);transform-origin:left center;animation:splashLine .42s ease-out .68s forwards}
+.splash-ver{margin-top:18px;font-size:14px;font-weight:600;letter-spacing:.1em;color:#9aa1a8;opacity:0;animation:splashVer .45s ease 1.02s forwards}
+@keyframes splashWipe{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0% 0;mask-position:0% 0}}
+@keyframes splashLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes splashVer{from{opacity:0}to{opacity:1}}
+@keyframes splashOut{from{opacity:1}to{opacity:0;visibility:hidden}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <div class="splash-logo"><img src="assets/logo-tile.png" alt="BCF"></div>
+    <div class="splash-line"></div>
+    <div class="splash-ver" id="splashVer">v…</div>
+  </div>
+</div>
 <div id="root"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.10.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.11.0</div>
 <script>
 
 /* =====================================================================
@@ -1459,7 +1624,7 @@ body.bcf-dragging, body.bcf-dragging *{cursor:grabbing !important;user-select:no
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -1654,11 +1819,28 @@ function waPatternSVG(stroke){
 }
 function chatBgDef(s){
   s = s || (currentUser ? uget('settings', {}) : {});
-  const ix = (s.chatBg === undefined || s.chatBg === null) ? -1 : s.chatBg;
+  /* 1.11.0, Punkt 8 – eigentliche Ursache fuer „WhatsApp-Hintergrund
+     greift nicht": Die Konto-Einstellungen werden mit chatBg:0
+     vorbelegt (Seed + DEFAULT_SETTINGS). Damit galt fuer JEDES
+     Konto der generierte Hintergrund Nr. 0 statt des Standards –
+     das Muster kam nie zum Zug und der Chat sah nur dunkel aus.
+     Ab jetzt zaehlt eine eigene Wahl nur, wenn sie der Nutzer im
+     Hintergrund-Bereich wirklich angeklickt hat (chatBgSet); alles
+     andere ist der Standard unten. */
+  const ix = (s.chatBgSet === true && s.chatBg !== undefined && s.chatBg !== null) ? s.chatBg : -1;
   if(ix === -1){
     const light = themeIsLight();
+    /* 1.11.0, Punkt 8: WhatsApp-Muster per Schalter in den Chats
+       an/aus (Einstellung chatWa, Standard AN). Biel meldete zur
+       1.10.0 „ist nur dunkel" – das Muster war mit 0.14 Deckkraft
+       praktisch unsichtbar; Striche jetzt klarer (0.19/0.24), und
+       der Schalter macht den Zustand fuer jeden sichtbar/steuerbar.
+       Aus = ruhige Standard-Fläche ohne Muster. */
+    if(s.chatWa === false){
+      return { name: 'Standard (ohne Muster)', wa: false, css: light ? '#e7dfd3' : '#101418' };
+    }
     const base = light ? '#ece5dd' : '#0b141a';
-    const stroke = light ? 'rgba(60,50,40,0.20)' : 'rgba(255,255,255,0.14)';
+    const stroke = light ? 'rgba(60,50,40,0.24)' : 'rgba(255,255,255,0.19)';
     return { name: 'WhatsApp-Muster (Standard)', wa: true, css: base + ' url("' + waPatternSVG(stroke) + '") repeat' };
   }
   return BACKGROUNDS[ix] || BACKGROUNDS[0];
@@ -2251,7 +2433,7 @@ function showLogin(){
     <p style="color:var(--muted);font-size:13px;margin-bottom:10px">👤 Wähle dein Konto</p>
     <div class="acct-cards">
       ${order.map(a=>`<div class="acct-card ${a.id===loginSel?'sel':''}" data-acct="${a.id}">
-          ${avatarHTML(a.id, 74)}
+          ${avatarHTML(a.id, 60)}
           <div class="nm">${esc(loginName(a.id))}</div>
           <div class="un">@${esc(acctCfg(a.id).username)}</div>
         </div>`).join('')}
@@ -2500,7 +2682,8 @@ function defaultNav(){
     {id:'instagram', icon:'📸', text:'Instagram', drag:true},
     {id:'schnellstart', icon:'⚡', text:'Schnellstart', drag:true},
     {id:'wetter', icon:'🌦️', text:'Wetter', drag:true},
-    {id:'projekte', icon:'📂', text:'Projekte', drag:true}
+    {id:'projekte', icon:'📂', text:'Projekte', drag:true},
+    {id:'browser', icon:'🌐', text:'Browser', drag:true}
   ];
 }
 /* =====================================================================
@@ -2575,7 +2758,7 @@ function enterApp(userId){
   currentUser = userId || currentUser;
   DLOG('enterApp erreicht (Konto ' + currentUser + ')');
   clearInterval(layerClockTimer);
-  if(!uget('settings', null)) uset('settings', { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:0, chatFont:'Atkinson Hyperlegible' });
+  if(!uget('settings', null)) uset('settings', { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:-1, chatFont:'Atkinson Hyperlegible' });
   if(LS.get('navVersion', 1) < 2){
     const nn = defaultNav();
     uget('ownPoints', []).forEach(p=>{ if(!nn.some(n=>n.id===p.id)) nn.push({id:p.id, icon:'⭐', text:p.name, drag:true, own:true}); });
@@ -2675,6 +2858,8 @@ function showWhatsNew(){
 }
 /* ---------- Shell ---------- */
 function renderShell(){
+  fitViewport();
+  detectDisplay();
   $('#globalMini').classList.add('hidden');
   root.innerHTML = `
   <div id="appShell">
@@ -2682,7 +2867,7 @@ function renderShell(){
       <div id="sideBrand"><img src="assets/logo.png" alt="BCF"><span>BCF-Home</span></div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
-        <div class="nav-item fixed ${currentView==='feeds'?'active':''}" data-nav="feeds"><span class="ic">📰</span><span class="tx">Feeds</span></div>
+        <div class="nav-item fixed ${currentView==='feeds'?'active':''}" data-nav="feeds"><span class="ic">📰</span><span class="tx">Feeds</span><span class="cnt hidden" id="feedBadge">0</span></div>
         <div id="navList"></div>
         <div id="ownBox"><h4>Eigene Punkte</h4>
           <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Eigene Bereiche anlegen – sie erscheinen oben in der Liste und lassen sich wie alles ziehen.</p>
@@ -2858,9 +3043,10 @@ function go(view){
   else if(view==='erinnerungen') renderErinnerungen(c);
   else if(view==='email'){ renderMail(c); gmailAutoLoadOnOpen(); }
   else if(view==='labels'){ renderLabels(c); gmailAutoLoadOnOpen(); }
-  else if(view==='chats') renderChats(c);
+  else if(view==='chats'){ renderChats(c); backendPollLight(); }
   else if(view==='instagram') renderInstagram(c);
   else if(view==='schnellstart') renderSchnellstart(c);
+  else if(view==='browser') renderBrowser(c);
   else if(view==='projekte') renderProjekte(c);
   else if(view==='wetter') renderWetter(c);
   else if(view.startsWith('settings')) renderSettings(c, view.replace('settings-','').replace('settings','allgemein') || 'allgemein');
@@ -3309,6 +3495,102 @@ function schnellstartTiles(){
     ['⚙️','Einstellungen','Themen, Töne, Effekte und mehr','settings'],['⬇️','Updates','Version prüfen und wechseln','settings-updates']
   ];
   return tiles.map(t=>`<button class="kachel big" onclick="go('${t[3]}')"><div class="ki">${t[0]}</div><div class="kt">${t[1]}</div><div class="kd">${t[2]}</div></button>`).join('');
+}
+/* =====================================================================
+   BROWSER (1.11.0, Punkt 9) – eingebettete Web-Ansicht im Launcher
+   Von Biel bestellt: schnell etwas nachschauen, ohne den Launcher
+   zu verlassen. Tabs oben (neuer Tab startet auf Google), Adress-
+   zeile, Zurück/Vorwärts/Neu laden. Die Seiten laufen in einer
+   abgegrenzten <webview> (kein Node-Zugriff, kein Zugriff auf App-
+   Daten); Links, die ein neues Fenster wollen, öffnet der Main-
+   Prozess im echten Browser. Tabs leben, solange der Bereich
+   offen ist – beim Wegwechseln startet der Bereich frisch.
+   ===================================================================== */
+let browserTabs = null; // [{id, url, title}]
+let browserActive = 0;
+let browserSeq = 0;
+function renderBrowser(c){
+  if(!browserTabs){ browserTabs = [{ id: ++browserSeq, url: 'https://www.google.com', title: 'Google' }]; browserActive = 0; }
+  c.innerHTML = `
+  <h2 class="vt">🌐 Browser</h2>
+  <p class="vsub">Schnell etwas nachschauen, ohne den Launcher zu verlassen. Neuer Tab startet auf Google.</p>
+  <div class="card" style="padding:12px 14px">
+    <div id="bTabs" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px"></div>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px">
+      <button class="btn small ghost" id="bBack" title="Zurück">⬅️</button>
+      <button class="btn small ghost" id="bFwd" title="Vorwärts">➡️</button>
+      <button class="btn small ghost" id="bReload" title="Neu laden">🔄</button>
+      <button class="btn small ghost" id="bHome" title="Google Startseite">🏠</button>
+      <input class="inp" id="bUrl" style="flex:1" placeholder="Adresse oder Suche – z. B. google.com oder „Wetter Parsberg"">
+      <button class="btn small" id="bGo">Los ➡️</button>
+      <button class="btn small ghost" id="bExt" title="Im echten Browser öffnen">↗️ Browser</button>
+    </div>
+    <div id="bHost" style="height:calc(var(--winH,100vh) - 320px);min-height:340px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#fff"></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">🔒 Die Web-Ansicht ist vom Rest der App getrennt: keine Passwörter, keine App-Daten. Anmeldungen auf Webseiten bleiben nur in dieser Ansicht.</p>
+  </div>`;
+  const host = c.querySelector('#bHost');
+  const urlInp = c.querySelector('#bUrl');
+  const tabsBar = c.querySelector('#bTabs');
+  const wvOf = (tab)=>host.querySelector('webview[data-tab="' + tab.id + '"]');
+  function drawTabs(){
+    tabsBar.innerHTML = browserTabs.map((t, i)=>`<button class="btn small ${i===browserActive?'':'ghost'}" data-btab="${i}" style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title || 'Tab')} ${browserTabs.length > 1 ? `<span data-bclose="${i}" title="Tab schließen">✕</span>` : ''}</button>`).join('')
+      + `<button class="btn small ghost" id="bNewTab" title="Neuer Tab (Google)">➕ Neuer Tab</button>`;
+    tabsBar.querySelectorAll('[data-btab]').forEach(btn=>btn.addEventListener('click', (e)=>{
+      const closeIx = e.target && e.target.dataset ? e.target.dataset.bclose : undefined;
+      if(closeIx !== undefined){ closeTab(+closeIx); return; }
+      activateTab(+btn.dataset.btab);
+    }));
+    const nt = tabsBar.querySelector('#bNewTab');
+    if(nt) nt.addEventListener('click', ()=>{
+      if(browserTabs.length >= 6){ toast('ℹ️ Maximal 6 Tabs gleichzeitig'); return; }
+      browserTabs.push({ id: ++browserSeq, url: 'https://www.google.com', title: 'Google' });
+      buildWebview(browserTabs[browserTabs.length - 1]);
+      activateTab(browserTabs.length - 1);
+    });
+  }
+  function buildWebview(tab){
+    const wv = document.createElement('webview');
+    wv.setAttribute('src', tab.url);
+    wv.setAttribute('data-tab', tab.id);
+    wv.setAttribute('webpreferences', 'contextIsolation=yes, nodeintegration=no, javascript=yes');
+    wv.style.width = '100%'; wv.style.height = '100%'; wv.style.display = 'flex';
+    wv.addEventListener('did-navigate', (e)=>{ tab.url = e.url; if(browserTabs[browserActive] === tab) urlInp.value = e.url; });
+    wv.addEventListener('did-navigate-in-page', (e)=>{ if(e.isMainFrame){ tab.url = e.url; if(browserTabs[browserActive] === tab) urlInp.value = e.url; } });
+    wv.addEventListener('page-title-updated', (e)=>{ tab.title = e.title || tab.title; drawTabs(); });
+    host.appendChild(wv);
+    return wv;
+  }
+  function activateTab(i){
+    browserActive = Math.max(0, Math.min(i, browserTabs.length - 1));
+    browserTabs.forEach((t, j)=>{ const wv = wvOf(t); if(wv) wv.style.display = j === browserActive ? 'flex' : 'none'; });
+    urlInp.value = browserTabs[browserActive].url || '';
+    drawTabs();
+  }
+  function closeTab(i){
+    const t = browserTabs[i]; if(!t) return;
+    const wv = wvOf(t); if(wv) wv.remove();
+    browserTabs.splice(i, 1);
+    if(!browserTabs.length){ browserTabs = [{ id: ++browserSeq, url: 'https://www.google.com', title: 'Google' }]; buildWebview(browserTabs[0]); }
+    activateTab(Math.min(i, browserTabs.length - 1));
+  }
+  browserTabs.forEach(buildWebview);
+  activateTab(browserActive);
+  const activeWv = ()=>wvOf(browserTabs[browserActive]);
+  const goTo = (raw)=>{
+    let u = String(raw || '').trim(); if(!u) return;
+    if(!/^https?:\/\//i.test(u)){
+      if(/^[^\s]+\.[a-z]{2,}([/?#].*)?$/i.test(u)) u = 'https://' + u;
+      else u = 'https://www.google.com/search?q=' + encodeURIComponent(u);
+    }
+    const wv = activeWv(); if(wv) wv.loadURL(u);
+  };
+  c.querySelector('#bGo').addEventListener('click', ()=>goTo(urlInp.value));
+  urlInp.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') goTo(urlInp.value); });
+  c.querySelector('#bBack').addEventListener('click', ()=>{ const wv = activeWv(); if(wv && wv.canGoBack()) wv.goBack(); });
+  c.querySelector('#bFwd').addEventListener('click', ()=>{ const wv = activeWv(); if(wv && wv.canGoForward()) wv.goForward(); });
+  c.querySelector('#bReload').addEventListener('click', ()=>{ const wv = activeWv(); if(wv) wv.reload(); });
+  c.querySelector('#bHome').addEventListener('click', ()=>goTo('https://www.google.com'));
+  c.querySelector('#bExt').addEventListener('click', ()=>{ const u = (browserTabs[browserActive] || {}).url || 'https://www.google.com'; window.open(u, '_blank'); });
 }
 function renderSchnellstart(c){
   const comm = [
@@ -3794,17 +4076,23 @@ function memDueCheck(){
 }
 
 /* =====================================================================
-   FEEDS (1.10.0, Punkt 5) – fester Bereich direkt unter Startseite.
-   Wie Instagram: Bild- oder Text-Posts aller fünf Konten, neueste
-   oben. Andere können NUR reagieren (Emoji) und kommentieren – mehr
-   gibt es nicht. Eigene Posts/Kommentare löschbar; der Admin (b)
-   kann jeden Post moderieren (löschen). Daten kommen mit dem Pull
-   (BE.feed); bis feeds-schema.sql auf dem Server läuft, zeigt der
-   Bereich ehrlich „noch nicht eingerichtet". Bilder max. 10 MB
-   (wie Chat-Anhänge), privater Bucket feed-images.
+   FEEDS (1.10.0, Punkt 5 · Umbau 1.11.0) – fester Bereich direkt
+   unter Startseite. Wie Instagram: Bild- oder Text-Posts aller fünf
+   Konten, angepinnte oben, sonst neueste zuerst. Reagieren (Emoji)
+   und Kommentieren für alle; eigene Posts bearbeiten, anpinnen und
+   löschen, der Admin (b) löscht jeden Post und kann den Feed ganz
+   leeren. Dazu: Badge/Hinweis bei neuen Posts, Emoji-Picker im
+   Composer, Kommentar-Spam-Schutz, 30-Tage-Auto-Löschen (angepinnte
+   ausgenommen) und ab und zu ein klar markierter News-Post aus dem
+   News-Bereich. Daten kommen mit dem Pull (BE.feed); bis
+   feeds-schema.sql auf dem Server läuft, zeigt der Bereich ehrlich
+   „noch nicht eingerichtet", Anpinnen/Bearbeiten/News brauchen
+   zusätzlich feeds-update-schema.sql (BE.feedUpdateMissing).
+   Bilder max. 10 MB (wie Chat-Anhänge), privater Bucket feed-images.
    ===================================================================== */
 function applyFeedPull(r){
   if(r.feedsMissing !== undefined) BE.feedsMissing = !!r.feedsMissing;
+  if(r.feedUpdateMissing !== undefined) BE.feedUpdateMissing = !!r.feedUpdateMissing;
   if(r.feed){
     BE.feedsMissing = false;
     const comments = {}, reactions = {};
@@ -3814,9 +4102,91 @@ function applyFeedPull(r){
       const e = byPost[rx.emoji] = byPost[rx.emoji] || { count: 0, mine: false };
       e.count++; if(rx.account_id === currentUser) e.mine = true;
     });
+    const prevIds = new Set((BE.feed.posts || []).map(p=>p.id));
     BE.feed = { posts: r.feed.posts || [], comments, reactions };
+    feedBadgeOnPull(prevIds);
     if(currentView === 'feeds') renderFeeds($('#content'));
   }
+}
+/* ---------- 1.11.0, Punkt 2: Badge + Hinweis bei neuen Posts ----------
+   Gezaehlt werden nur NUTZER-Posts (News-Posts zaehlen NICHT mit),
+   nie die eigenen, und nur neuere als der zuletzt gesehene Stand
+   (feedSeenAt, pro Konto gespeichert). Der Hinweis landet als
+   Eintrag in der Glocke. Abschaltbar pro Konto in den Einstellungen
+   (Allgemein: feedBadge, Standard an). */
+let feedBadgePrimed = false;
+function feedNotifyOn(){ return (settingsNow() || {}).feedBadge !== false; }
+function feedSeenAt(){ return uget('feedSeenAt', 0) || 0; }
+function feedIsUserPost(p){ return !!p && p.kind !== 'news'; }
+function feedUnseenCount(){
+  const seen = feedSeenAt();
+  return (BE.feed.posts || []).filter(p => feedIsUserPost(p) && p.account_id !== currentUser && new Date(p.created_at).getTime() > seen).length;
+}
+function updateFeedBadge(){
+  const b = $('#feedBadge'); if(!b) return;
+  const n = feedNotifyOn() ? feedUnseenCount() : 0;
+  b.textContent = String(n);
+  b.classList.toggle('hidden', n <= 0);
+}
+function markFeedsSeen(){ uset('feedSeenAt', Date.now()); updateFeedBadge(); }
+function feedBadgeOnPull(prevIds){
+  const fresh = (BE.feed.posts || []).filter(p => feedIsUserPost(p) && p.account_id !== currentUser && !prevIds.has(p.id));
+  if(feedBadgePrimed && fresh.length && feedNotifyOn() && currentView !== 'feeds'){
+    fresh.slice(0, 3).forEach(p=>{
+      const ns = uget('notifs', []);
+      ns.unshift({ id: 'feed_' + p.id, icon: '📰', title: 'Neuer Feed-Post', text: displayName(p.account_id) + ': ' + String(feedPostText(p) || '📷 Bild-Post').slice(0, 90), time: 'Jetzt', view: 'feeds', read: false, prio: false });
+      uset('notifs', ns);
+    });
+    updateBellBadge();
+  }
+  feedBadgePrimed = true;
+  if(currentView === 'feeds') uset('feedSeenAt', Date.now());
+  updateFeedBadge();
+}
+/* ---------- 1.11.0: Sortierung, Ablauf, Spam-Schutz, News ---------- */
+function sortedFeedPosts(){
+  return (BE.feed.posts || []).slice().sort((a, b)=>{
+    if(!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1; // Angepinnte immer oben
+    return new Date(b.created_at) - new Date(a.created_at);
+  });
+}
+const FEED_MAX_AGE_MS_CLIENT = 30 * 24 * 3600 * 1000;
+function feedPostExpired(p, now){
+  if(!p || p.pinned) return false; // Angepinnte sind ausgenommen
+  return ((now || Date.now()) - new Date(p.created_at).getTime()) > FEED_MAX_AGE_MS_CLIENT;
+}
+let feedLastComment = { at: 0, key: '' };
+function feedSpamCheck(postId, text){
+  const key = postId + '|' + String(text || '').trim();
+  const now = Date.now();
+  if(feedLastComment.key === key && now - feedLastComment.at < 60000) return '⚠️ Denselben Kommentar hast du gerade schon geschickt (Spam-Schutz)';
+  if(now - feedLastComment.at < 5000) return '⏳ Bitte kurz warten, bevor du wieder kommentierst (Spam-Schutz)';
+  return '';
+}
+function feedSpamMark(postId, text){ feedLastComment = { at: Date.now(), key: postId + '|' + String(text || '').trim() }; }
+/* News-Posts (Punkt 8): Ab und zu (hoechstens einer pro Tag) wird die
+   aktuellste Meldung aus dem News-Bereich als echter Feed-Post mit
+   klarem „News"-Label angelegt – serverseitig gespeichert, damit
+   alle darauf reagieren und kommentieren koennen. Der Unique-Index
+   auf dem Artikel-Link verhindert Doppelgaenger. */
+let feedNewsSeeded = false;
+function feedNewsCandidate(){
+  const posts = BE.feed.posts || [];
+  const today = new Date().toDateString();
+  if(posts.some(p => p.kind === 'news' && new Date(p.created_at).toDateString() === today)) return null;
+  const links = new Set(posts.filter(p => p.kind === 'news').map(p => p.link));
+  return (NEWS_ITEMS || []).find(it => it && it.link && it.title && !links.has(it.link)) || null;
+}
+async function maybeSeedNewsPost(){
+  if(feedNewsSeeded || BE.mode !== 'server' || BE.feedUpdateMissing || BE.feedsMissing) return;
+  const api = BAPI(); if(!api || !api.feedNewsPost) return;
+  const cand = feedNewsCandidate();
+  if(!cand) return;
+  feedNewsSeeded = true;
+  try{
+    const r = await api.feedNewsPost({ title: cand.title, source: cand.src || 'News', link: cand.link, img: cand.img || '' });
+    if(r && r.ok && !r.duplicate) await backendPollLight();
+  }catch(e){}
 }
 function feedTimeLabel(iso){
   if(!iso) return '';
@@ -3829,38 +4199,73 @@ function feedTimeLabel(iso){
 }
 let feedPendingImage = null; // { name, base64, type } – vor dem Posten gewählt
 let feedOpenComments = {};   // postId -> true (aufgeklappt)
+let feedReactOpen = {};      // postId -> true (Emoji-Palette offen)
+let feedEditingId = null;    // postId, die gerade bearbeitet wird
+/* Server-Spalte heisst „text" (feeds-schema.sql); „body" bleibt als
+   Fallback fuer alte Stub-/Cache-Daten lesbar. */
+function feedPostText(p){ return (p && (p.text || p.body)) || ''; }
+function feedCommentText(cm){ return (cm && (cm.text || cm.body)) || ''; }
 function feedPostHTML(p){
   const mine = p.account_id === currentUser;
+  const isNews = p.kind === 'news';
   const canDelete = mine || currentUser === 'b';
+  const canPin = !BE.feedUpdateMissing && (mine || currentUser === 'b');
+  const canEdit = !BE.feedUpdateMissing && mine && !isNews;
   const reacts = (BE.feed.reactions || {})[p.id] || {};
-  const reactChips = REACT_EMOJIS.map(em=>{
+  /* Muse-Stil: In der Aktionsleiste stehen nur die Reaktionen als
+     Chips, die es wirklich gibt (mit Zähler, eigene markiert). Die
+     volle Emoji-Auswahl klappt per „Reagieren"-Knopf als Palette auf. */
+  const usedEmojis = REACT_EMOJIS.filter(em => reacts[em] && reacts[em].count > 0);
+  const totalReacts = usedEmojis.reduce((s, em)=>s + reacts[em].count, 0);
+  const reactChips = usedEmojis.map(em=>{
     const e = reacts[em];
-    return `<button class="pill ${e && e.mine ? '' : 'grau'}" data-freact="${esc(em)}" data-fpost="${p.id}" style="cursor:pointer;${e && e.mine ? 'border-color:var(--accent);color:var(--accent)' : ''}">${em}${e && e.count ? ' ' + e.count : ''}</button>`;
+    return `<button class="mf-rchip ${e.mine ? 'mine' : ''}" data-freact="${esc(em)}" data-fpost="${p.id}" title="${e.mine ? 'Deine Reaktion – klicken zum Zurücknehmen' : 'Auch mit ' + esc(em) + ' reagieren'}">${em} ${e.count}</button>`;
   }).join('');
+  const paletteOpen = !!feedReactOpen[p.id];
+  const palette = paletteOpen ? `<div class="mf-palette">${REACT_EMOJIS.map(em=>`<button data-freact="${esc(em)}" data-fpost="${p.id}" title="Mit ${esc(em)} reagieren">${em}</button>`).join('')}</div>` : '';
   const comments = (BE.feed.comments || {})[p.id] || [];
   const open = !!feedOpenComments[p.id];
   const commentsHTML = comments.map(cm=>`
-    <div class="feed-comment">
-      <span style="flex:none">${avatarHTML(cm.account_id, 28)}</span>
-      <div class="fc-body"><b>${esc(displayName(cm.account_id))}</b> <span style="color:var(--muted);font-size:11.5px">${esc(feedTimeLabel(cm.created_at))}</span><br>${esc(cm.body || '')}
-      ${cm.account_id === currentUser || currentUser === 'b' ? `<button class="btn ghost small" data-fcdel="${cm.id}" style="float:right;padding:1px 7px">🗑️</button>` : ''}</div>
-    </div>`).join('');
-  return `<div class="card feed-post">
-    <div style="display:flex;gap:11px;align-items:center">
-      <span>${avatarHTML(p.account_id, 42)}</span>
-      <div style="flex:1;min-width:0">
-        <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><b>${esc(displayName(p.account_id))}</b>${rankBadgeHTML(p.account_id)}</div>
-        <div style="font-size:12px;color:var(--muted)">${esc(feedTimeLabel(p.created_at))}</div>
+    <div class="mf-comment">
+      <span style="flex:none">${avatarHTML(cm.account_id, 30)}</span>
+      <div class="mc-main">
+        <div class="mc-head"><b>${esc(displayName(cm.account_id))}</b> <span class="mc-time">${esc(feedTimeLabel(cm.created_at))}</span>${cm.account_id === currentUser || currentUser === 'b' ? `<button class="btn ghost small" data-fcdel="${cm.id}" title="Kommentar löschen" style="float:right;padding:0 6px">✕</button>` : ''}</div>
+        <div class="mc-text">${esc(feedCommentText(cm))}</div>
       </div>
-      ${canDelete ? `<button class="btn ghost small" data-fdel="${p.id}" title="${mine ? 'Eigenen Post löschen' : 'Als Admin löschen (Moderation)'}">🗑️</button>` : ''}
+    </div>`).join('');
+  const editing = feedEditingId === p.id;
+  const head = isNews ? `
+      <span style="font-size:30px;line-height:1">📰</span>
+      <div class="mf-meta">
+        <div class="mf-name"><span class="feed-news-tag">📰 News</span><b>${esc(p.source || 'News')}</b>${p.pinned ? '<span class="feed-pin-pill">📌 Angepinnt</span>' : ''}</div>
+        <div class="mf-time">${esc(feedTimeLabel(p.created_at))} · automatisch aus dem News-Bereich</div>
+      </div>` : `
+      <span>${avatarHTML(p.account_id, 42)}</span>
+      <div class="mf-meta">
+        <div class="mf-name"><b>${esc(displayName(p.account_id))}</b>${rankBadgeHTML(p.account_id)}${p.pinned ? '<span class="feed-pin-pill">📌 Angepinnt</span>' : ''}</div>
+        <div class="mf-time">${esc(feedTimeLabel(p.created_at))}${p.edited_at ? ' · <span class="feed-edited">✏️ bearbeitet</span>' : ''}</div>
+      </div>`;
+  return `<div class="card mf-post${p.pinned ? ' pinned' : ''}${isNews ? ' news' : ''}">
+    <div class="mf-head">${head}
+      <div class="mf-tools">
+        ${canPin ? `<button class="btn ghost small" data-fpin="${p.id}" title="${p.pinned ? 'Anpinnen lösen – der Post fällt dann wieder unter die 30-Tage-Regel' : 'Post anpinnen – bleibt oben stehen und wird NICHT nach 30 Tagen gelöscht'}"${p.pinned ? ' style="color:var(--accent)"' : ''}>📌</button>` : ''}
+        ${canEdit && !editing ? `<button class="btn ghost small" data-fedit="${p.id}" title="Post bearbeiten">✏️</button>` : ''}
+        ${canDelete ? `<button class="btn ghost small" data-fdel="${p.id}" title="${mine ? 'Eigenen Post löschen' : 'Als Admin löschen (Moderation)'}">🗑️</button>` : ''}
+      </div>
     </div>
-    ${p.body ? `<div style="margin-top:9px;font-size:14.5px;line-height:1.55;white-space:pre-wrap">${esc(p.body)}</div>` : ''}
-    ${p.image_url ? `<img class="feed-img" src="${esc(p.image_url)}" alt="Feed-Bild">` : ''}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;align-items:center">${reactChips}
-      <button class="pill grau" data-fctoggle="${p.id}" style="cursor:pointer;margin-left:auto">💬 Kommentare (${comments.length}) ${open ? '▴' : '▾'}</button>
+    ${editing ? `<div class="mf-edit"><textarea class="inp" data-feditinp="${p.id}" rows="3" maxlength="2000" style="width:100%;resize:vertical">${esc(feedPostText(p))}</textarea>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" data-fesave="${p.id}">💾 Speichern</button><button class="btn small ghost" data-fecancel="1">Abbrechen</button></div></div>`
+    : `${feedPostText(p) ? `<div class="mf-body">${esc(feedPostText(p))}</div>` : ''}
+    ${p.image_url ? `<img class="feed-img mf-img" src="${esc(p.image_url)}" alt="${isNews ? 'News-Bild' : 'Feed-Bild'}">` : ''}
+    ${isNews && p.link ? `<a class="feed-link mf-link" href="${esc(p.link)}" target="_blank" rel="noopener">🔗 Artikel bei ${esc(p.source || 'der Quelle')} lesen</a>` : ''}`}
+    <div class="mf-actions">${reactChips}
+      <button class="mf-act ${paletteOpen ? 'on' : ''}" data-frtoggle="${p.id}" title="Mit einem Emoji auf diesen Post reagieren">😊 Reagieren${totalReacts ? ' · ' + totalReacts : ''}</button>
+      <button class="mf-act ${open ? 'on' : ''}" data-fctoggle="${p.id}" style="margin-left:auto" title="Kommentare anzeigen oder schreiben">💬 ${comments.length ? comments.length + ' ' : ''}Kommentare ${open ? '▴' : '▾'}</button>
     </div>
-    ${open ? `<div class="feed-comments">${commentsHTML || '<p style="font-size:13px;color:var(--muted)">Noch keine Kommentare – schreib den ersten.</p>'}
-      <div style="display:flex;gap:8px;margin-top:4px">
+    ${palette}
+    ${open ? `<div class="mf-comments">${commentsHTML || '<p style="font-size:13px;color:var(--muted)">Noch keine Kommentare – schreib den ersten.</p>'}
+      <div class="mf-cform">
+        <span style="flex:none">${avatarHTML(currentUser, 30)}</span>
         <input class="inp" data-fcinp="${p.id}" placeholder="💬 Kommentar schreiben …" maxlength="1000" style="flex:1">
         <button class="btn small" data-fcsend="${p.id}">Senden</button>
       </div></div>` : ''}
@@ -3876,15 +4281,25 @@ function renderFeeds(c){
     c.innerHTML = `<h2 class="page-title">📰 Feeds</h2><div class="card"><b>🛠️ Feeds sind auf dem Server noch nicht eingerichtet</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Dafür muss einmal die Datei <b>feeds-schema.sql</b> im Supabase SQL-Editor ausgeführt werden (Tabellen feed_posts, feed_comments, feed_reactions + Bild-Bucket). Bis dahin bleibt der Bereich ehrlich leer – es wird nichts vorgetäuscht und nichts lokal gespeichert.</p></div>`;
     return;
   }
-  const posts = BE.feed.posts || [];
+  markFeedsSeen();
+  const posts = sortedFeedPosts();
+  const isAdmin = currentUser === 'b';
   c.innerHTML = `<h2 class="page-title">📰 Feeds</h2>
-  <div class="card" style="margin-bottom:14px">
+  <div class="feed-wrap">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <span style="font-size:13px;color:var(--muted)">🧹 Posts werden nach <b>30 Tagen</b> automatisch gelöscht – 📌 angepinnte Posts bleiben erhalten.</span>
+    <span style="flex:1"></span>
+    ${isAdmin ? '<button class="btn ghost small" id="feedClearBtn">🗑️ Feeds leeren (Admin)</button>' : ''}
+  </div>
+  ${BE.feedUpdateMissing ? '<div class="card" style="margin-bottom:14px"><b>🛠️ Feed-Erweiterung noch nicht aktiv</b><p style="font-size:13px;color:var(--muted);margin-top:4px;line-height:1.55">Anpinnen, Bearbeiten und News-Posts brauchen einmal die Datei <b>feeds-update-schema.sql</b> im Supabase SQL-Editor. Posten, Reagieren, Kommentieren und Löschen laufen schon wie bisher.</p></div>' : ''}
+  <div class="card feed-composer">
     <div style="display:flex;gap:11px;align-items:flex-start">
       <span>${avatarHTML(currentUser, 42)}</span>
       <div style="flex:1;min-width:0">
         <textarea class="inp" id="feedText" rows="2" maxlength="2000" placeholder="✍️ Was gibt's Neues? Text posten …" style="width:100%;resize:vertical"></textarea>
         <div id="feedImgChip" style="margin-top:8px"></div>
         <div style="display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap">
+          <span style="position:relative;display:inline-flex"><button class="btn ghost small" id="feedEmojiBtn" title="Emoji einfügen – mit Kategorien, Suche und Zuletzt verwendet">😀 Emoji</button><span id="feedEmojiSlot"></span></span>
           <button class="btn ghost small" id="feedImgBtn">🖼️ Bild hinzufügen</button>
           <input type="file" id="feedImgInp" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none">
           <span style="font-size:12px;color:var(--muted)">Bilder bis 10 MB (PNG, JPG, GIF, WebP)</span>
@@ -3893,7 +4308,8 @@ function renderFeeds(c){
       </div>
     </div>
   </div>
-  <div id="feedList">${posts.length ? posts.map(feedPostHTML).join('') : '<div class="card"><b>🌱 Noch keine Posts</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px">Sei der Erste – poste oben einen Text oder ein Bild für alle fünf Konten.</p></div>'}</div>`;
+  <div class="feed-list-head"><b style="font-size:16.5px">📜 Aktuelle Posts</b><span style="font-size:12.5px;color:var(--muted)">${posts.length} ${posts.length === 1 ? 'Beitrag' : 'Beiträge'}</span></div>
+  <div id="feedList">${posts.length ? posts.map(feedPostHTML).join('') : `<div class="card feed-empty"><div class="big">🌱</div><b style="font-size:16.5px">Noch keine Posts</b><p style="font-size:13.5px;color:var(--muted);margin:6px auto 14px;max-width:430px;line-height:1.6">Hier ist noch nichts los – poste oben den ersten Text oder ein Bild für alle fünf Konten.</p><button class="btn" id="feedFirstBtn">✍️ Ersten Post schreiben</button></div>`}</div></div>`;
   const chip = c.querySelector('#feedImgChip');
   const renderChip = ()=>{
     chip.innerHTML = feedPendingImage ? `<span class="pill">🖼️ ${esc(feedPendingImage.name)} <button class="btn ghost small" id="feedImgX" style="padding:0 6px">✕</button></span>` : '';
@@ -3901,6 +4317,23 @@ function renderFeeds(c){
     if(x) x.addEventListener('click', ()=>{ feedPendingImage = null; renderChip(); });
   };
   renderChip();
+  const firstBtn = c.querySelector('#feedFirstBtn');
+  if(firstBtn) firstBtn.addEventListener('click', ()=>{ const t = c.querySelector('#feedText'); if(t){ t.focus(); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
+  const clearBtn = c.querySelector('#feedClearBtn');
+  if(clearBtn) clearBtn.addEventListener('click', ()=>feedClearDialog());
+  /* Emoji-Auswahl im Composer (Punkt 3): derselbe Picker wie in den
+     Chats – Kategorien, Suche, Zuletzt verwendet. */
+  const emojiBtn = c.querySelector('#feedEmojiBtn'), emojiSlot = c.querySelector('#feedEmojiSlot');
+  if(emojiBtn && emojiSlot) emojiBtn.addEventListener('click', ()=>{
+    if(emojiSlot.firstChild){ emojiSlot.innerHTML = ''; return; }
+    const pop = buildEmojiPop((em)=>{
+      const ta = c.querySelector('#feedText');
+      insertAtCursor(ta, em); emojiRemember(em);
+      emojiSlot.innerHTML = ''; if(ta) ta.focus();
+    });
+    pop.style.left = '0'; pop.style.bottom = 'calc(100% + 8px)';
+    emojiSlot.appendChild(pop);
+  });
   c.querySelector('#feedImgBtn').addEventListener('click', ()=>c.querySelector('#feedImgInp').click());
   c.querySelector('#feedImgInp').addEventListener('change', async (e)=>{
     const file = e.target.files && e.target.files[0]; e.target.value = '';
@@ -3935,10 +4368,16 @@ function renderFeeds(c){
     const api = BAPI(); if(!api) return;
     const postId = b.dataset.fpost, em = b.dataset.freact;
     const mine = (((BE.feed.reactions || {})[postId] || {})[em] || {}).mine;
+    feedReactOpen[postId] = false;
     const r = mine ? await api.feedUnreact(postId, em) : await api.feedReact(postId, em);
     if(r && r.missing) toast('ℹ️ Feeds sind noch nicht eingerichtet (feeds-schema.sql fehlt)');
     else if(r && !r.ok) toast('❌ Reaktion fehlgeschlagen');
-    else await backendPollLight();
+    else { renderFeeds(c); await backendPollLight(); }
+  }));
+  c.querySelectorAll('[data-frtoggle]').forEach(b=>b.addEventListener('click', ()=>{
+    const id = b.dataset.frtoggle;
+    feedReactOpen[id] = !feedReactOpen[id];
+    renderFeeds(c);
   }));
   c.querySelectorAll('[data-fctoggle]').forEach(b=>b.addEventListener('click', ()=>{
     const id = b.dataset.fctoggle;
@@ -3951,10 +4390,12 @@ function renderFeeds(c){
     const inp = c.querySelector(`[data-fcinp="${postId}"]`);
     const text = inp ? inp.value.trim() : '';
     if(!text) return;
+    const spam = feedSpamCheck(postId, text);
+    if(spam){ toast(spam); return; }
     const r = await api.feedComment(postId, text);
     if(r && r.missing) toast('ℹ️ Feeds sind noch nicht eingerichtet (feeds-schema.sql fehlt)');
-    else if(r && !r.ok) toast('❌ Kommentar fehlgeschlagen');
-    else await backendPollLight();
+    else if(r && !r.ok) toast('❌ ' + ((r && r.error) || 'Kommentar fehlgeschlagen'));
+    else { feedSpamMark(postId, text); await backendPollLight(); }
   };
   c.querySelectorAll('[data-fcsend]').forEach(b=>b.addEventListener('click', ()=>sendComment(b.dataset.fcsend)));
   c.querySelectorAll('[data-fcinp]').forEach(inp=>inp.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); sendComment(inp.dataset.fcinp); } }));
@@ -3971,8 +4412,61 @@ function renderFeeds(c){
     if(r && r.ok) await backendPollLight();
     else toast('❌ Löschen fehlgeschlagen');
   }));
+  /* Anpinnen / Bearbeiten (Punkt 5) */
+  c.querySelectorAll('[data-fpin]').forEach(b=>b.addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api || !api.feedUpdatePost) return;
+    const p = (BE.feed.posts || []).find(x=>x.id === b.dataset.fpin); if(!p) return;
+    const r = await api.feedUpdatePost(p.id, { pinned: !p.pinned });
+    if(r && r.updateMissing) toast('ℹ️ Anpinnen braucht erst feeds-update-schema.sql auf dem Server');
+    else if(r && r.ok){ toast(p.pinned ? '📌 Anpinnen gelöst' : '📌 Post angepinnt – bleibt oben und wird nicht auto-gelöscht'); await backendPollLight(); }
+    else toast('❌ Anpinnen fehlgeschlagen: ' + ((r && r.error) || 'unbekannt'));
+  }));
+  c.querySelectorAll('[data-fedit]').forEach(b=>b.addEventListener('click', ()=>{
+    feedEditingId = b.dataset.fedit;
+    renderFeeds(c);
+    const inp = c.querySelector(`[data-feditinp="${feedEditingId}"]`); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }));
+  c.querySelectorAll('[data-fecancel]').forEach(b=>b.addEventListener('click', ()=>{ feedEditingId = null; renderFeeds(c); }));
+  c.querySelectorAll('[data-fesave]').forEach(b=>b.addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api || !api.feedUpdatePost) return;
+    const id = b.dataset.fesave;
+    const inp = c.querySelector(`[data-feditinp="${id}"]`);
+    const text = inp ? inp.value.trim() : '';
+    const p = (BE.feed.posts || []).find(x=>x.id === id);
+    if(!text && !(p && p.image_path)){ toast('✍️ Der Post darf nicht leer sein'); return; }
+    const r = await api.feedUpdatePost(id, { text });
+    if(r && r.updateMissing) toast('ℹ️ Bearbeiten braucht erst feeds-update-schema.sql auf dem Server');
+    else if(r && r.ok){ feedEditingId = null; toast('✏️ Post bearbeitet'); await backendPollLight(); }
+    else toast('❌ Bearbeiten fehlgeschlagen: ' + ((r && r.error) || 'unbekannt'));
+  }));
+  maybeSeedNewsPost();
 }
-
+/* Admin „Feeds leeren" (Punkt 7): nur Konto b, mit ausdruecklicher
+   Bestaetigung. Loescht serverseitig ALLE Posts (Kommentare und
+   Reaktionen fallen per CASCADE weg, Bilder raeumt der Main mit
+   weg) und schreibt einen Eintrag ins Admin-Protokoll. */
+function feedClearDialog(){
+  if(currentUser !== 'b') return;
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-wrap'; wrap.id = 'feedClearModal';
+  wrap.innerHTML = `<div class="card" style="max-width:460px;width:calc(100vw - 40px)">
+    <span class="badge">🗑️ Feeds leeren</span>
+    <h3 style="margin:10px 0 4px">Wirklich den kompletten Feed leeren?</h3>
+    <p style="font-size:14px;line-height:1.6;color:var(--muted)">Alle Posts aller Konten werden auf dem Server gelöscht – inklusive Kommentaren, Reaktionen und Bildern. Das kann <b>nicht</b> rückgängig gemacht werden. Die Aktion wird im Admin-Protokoll vermerkt.</p>
+    <hr class="sep">
+    <div style="display:flex;gap:9px"><button class="btn ghost" id="fcCancel" style="flex:1">Abbrechen</button><button class="btn" id="fcOk" style="flex:1">🗑️ Ja, Feed leeren</button></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#fcCancel').addEventListener('click', ()=>wrap.remove());
+  wrap.querySelector('#fcOk').addEventListener('click', async ()=>{
+    const api = BAPI(); if(!api || !api.feedClear){ wrap.remove(); return; }
+    const btn = wrap.querySelector('#fcOk'); btn.disabled = true; btn.textContent = '⏳ Leert …';
+    const r = await api.feedClear();
+    wrap.remove();
+    if(r && r.ok){ toast('🗑️ Feed geleert – ' + (r.count || 0) + ' Posts gelöscht'); await backendPollLight(); }
+    else toast('❌ Feeds leeren fehlgeschlagen: ' + ((r && r.error) || 'unbekannt'));
+  });
+}
 function renderMail(c){
   const greet = greetingFor(displayName(currentUser));
   const mailEntry = activeMailEntry();
@@ -4435,14 +4929,16 @@ function renderProfileCard(){
   const acct = ACCOUNTS.find(a=>a.id===currentUser);
   const roleBadge = currentUser === 'b' ? '<span class="pill orange">👑 Admin</span>' : '<span class="pill grau">Mitglied</span>';
   wrap.innerHTML = `<div class="card" style="padding:0;overflow:hidden;position:relative">
-    <div class="pf-banner" id="pfPrevBanner"></div>
-    <span class="pf-ava" id="pfPrevAvatar"></span>
+    <div class="pf-banner" id="pfPrevBanner"><button class="pf-upbtn" id="pfBannerQuick" title="Banner-Bild hochladen">📷</button></div>
+    <span class="pf-ava" id="pfPrevAvatar"></span><button class="pf-upbtn" id="pfAvatarQuick" title="Profilbild hochladen">📷</button>
+    <input type="file" id="pfAvatarFile" accept="image/*" class="hidden">
     <button class="btn ghost small" id="pfClose" style="position:absolute;top:10px;right:10px;z-index:3">✕</button>
     <div style="padding:4px 18px 18px">
       <div id="pfPrevName" style="font-size:21px;font-weight:800;line-height:1.25"></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:7px 0">${roleBadge}<span class="pill grau">@${esc(acct.username)}</span><span class="pill grau">BCF</span></div>
       <div id="pfPrevStatus" style="font-size:13px"></div>
       <p id="pfPrevBio" style="font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px"></p>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:4px">🟢 Status: ${esc(statusLabel(currentUser))} · 📷 Profilbild und 🌅 Banner lädst du direkt hier an der Karte hoch – beides wird mit deinen anderen Geräten synchronisiert.</p>
       <hr class="sep">
       <label class="lbl">🏷️ Anzeigename</label>
       <input class="inp" id="pfName" maxlength="40" value="${esc(pfDraft.displayName)}">
@@ -4549,6 +5045,23 @@ function pfWireCard(wrap){
   if(grads) grads.querySelectorAll('[data-banner]').forEach(b=>b.addEventListener('click', ()=>{ pfDraft.bannerId = b.dataset.banner; pfDraft.bannerType = 'gradient'; renderProfileCard(); }));
   const pick = q('#pfBannerPick'), fileInp = q('#pfBannerFile');
   if(pick && fileInp){ pick.addEventListener('click', ()=>fileInp.click()); fileInp.addEventListener('change', ()=>{ if(fileInp.files && fileInp.files[0]) pfHandleBannerFile(fileInp.files[0]); }); }
+  /* 1.11.0, Punkt 10: Direkt-Upload an der Karte. Banner-Knopf nutzt
+     denselben Datei-Weg wie unten (Zuschnitt inklusive); Profilbild-
+     Knopf nutzt denselben Weg wie in den Einstellungen (lokal
+     speichern + Server-Upload, damit es überall synchron ist). */
+  const bq = q('#pfBannerQuick');
+  if(bq && fileInp) bq.addEventListener('click', ()=>fileInp.click());
+  const aq = q('#pfAvatarQuick'), aFile = q('#pfAvatarFile');
+  if(aq && aFile){
+    aq.addEventListener('click', ()=>aFile.click());
+    aFile.addEventListener('change', ()=>{
+      const f = aFile.files && aFile.files[0]; if(!f) return;
+      const rd = new FileReader();
+      rd.onload = ()=>{ const all = accountSettings(); const entry = all[currentUser] || acctCfg(currentUser); entry.avatar = rd.result; all[currentUser] = entry; saveAccountSettings(all); backendUploadAvatar(rd.result); toast('🖼️ Profilbild aktualisiert – synchron auf allen Geräten'); renderShell(); renderProfileCard(); };
+      rd.readAsDataURL(f);
+      aFile.value = '';
+    });
+  }
   const pos = q('#pfBannerPos');
   if(pos) pos.addEventListener('input', (e)=>{ pfDraft.bannerPos = +e.target.value; if(pfBannerImgObj){ pfDraft.bannerImg = pfCropBanner(pfBannerImgObj, pfDraft.bannerPos / 100); pfApplyPreview(); } });
   const rem = q('#pfBannerRemove');
@@ -5191,7 +5704,8 @@ function renderChats(c){
       </div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift ändern</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn small ghost" id="chatPosReset" style="flex:1">↩️ Karten-Positionen & Größen zurücksetzen</button></div>
-      <p style="font-size:12px;color:var(--muted);margin-top:6px">📌 Angepinnt, 📝 Notizen und das Eingabefeld kannst du an ihrer Überschrift bzw. am Griff oben ziehen und an den Rändern/Ecken größer oder kleiner ziehen – Position und Größe gelten für alle Chats und bleiben gespeichert.</p>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn small ghost" id="chatWaToggle" style="flex:1">${s.chatWa === false ? '🖼️ WhatsApp-Hintergrund: Aus' : '🖼️ WhatsApp-Hintergrund: An'}</button><button class="btn small ghost" id="chatLockToggle" style="flex:1">${s.chatLock ? '🔒 Kästchen gelockt' : '🔓 Kästchen frei beweglich'}</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:6px">📌 Angepinnt, 📝 Notizen und das Eingabefeld kannst du an ihrer Überschrift bzw. am Griff oben ziehen und an den Rändern/Ecken größer oder kleiner ziehen – Position und Größe gelten für alle Chats und bleiben gespeichert. Mit „Kästchen gelockt" bleiben sie fest an ihrem Platz. Der WhatsApp-Hintergrund ist der Standard in allen Chats und lässt sich hier an- und ausschalten (wirkt, solange kein eigener Hintergrund gewählt ist).</p>
       <h4 class="sub" style="margin-top:16px">ℹ️ Rund um die Chats</h4>
       <div class="chat-settings-grid">
         <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Konten.</span></span></div>
@@ -5263,6 +5777,9 @@ function renderChats(c){
   applyChatPos(c);
   wireAttachmentMedia(c);
   const prBtn = c.querySelector('#chatPosReset'); if(prBtn) prBtn.addEventListener('click', ()=>{ saveChatPos({}); toast('↩️ Karten-Positionen zurückgesetzt'); renderChats(c); });
+  // 1.11.0, Punkt 8: WhatsApp-Hintergrund an/aus + Kästchen sperren/frei.
+  const waBtn = c.querySelector('#chatWaToggle'); if(waBtn) waBtn.addEventListener('click', ()=>{ const cur = (uget('settings', {}) || {}).chatWa !== false; saveSettings({ chatWa: !cur }); toast(!cur ? '🖼️ WhatsApp-Hintergrund an' : '🖼️ WhatsApp-Hintergrund aus'); renderChats(c); });
+  const lkBtn = c.querySelector('#chatLockToggle'); if(lkBtn) lkBtn.addEventListener('click', ()=>{ const cur = !!((uget('settings', {}) || {}).chatLock); saveSettings({ chatLock: !cur }); toast(!cur ? '🔒 Kästchen gelockt – sie bleiben fest an ihrem Platz' : '🔓 Kästchen frei beweglich'); renderChats(c); });
   c.querySelectorAll('[data-react]').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation(); toggleReaction(chatPartner, b.dataset.rkey, b.dataset.react); }));
   if(!panel){
     const emBtn = c.querySelector('#chatEmojiBtn');
@@ -5467,33 +5984,48 @@ function applyAppInfo(data){
   return changed;
 }
 /* =====================================================================
-   ADMIN-RUNDNACHRICHTEN (ab 1.6.0) – Nachricht des Admins an ALLE
-   Konten (auch an ihn selbst). Zentral auf dem Server (Tabelle
-   broadcasts, gleiche Migration): Alle lesen, senden darf nur der
-   Admin (RLS). Anzeige als festes Pop-up im BCF-Design (kein
-   Drag-Fenster, kein Wegklicken – Schliessen NUR ueber den Button
-   „Verstanden").
-   Regeln (Biel): Das Pop-up erscheint bei den ersten DREI
-   App-Starts nach dem Senden, danach nie wieder; pro Start hoech-
-   stens einmal je Nachricht. Wer online ist, bekommt sie live
-   (zaehlt als eine Anzeige) + eine echte Windows-Benachrichtigung.
-   Der Zaehler liegt lokal pro Konto (broadcastSeen im Konto-
-   Speicher): { shows, notified }. Nachrichten aelter als 14 Tage
-   poppen nicht mehr auf (Verlauf bleibt im Admin-Panel).
+   ADMIN-RUNDNACHRICHTEN (ab 1.6.0, NEUE REGELN ab 1.11.0) – Nachricht
+   des Admins an ALLE Konten (auch an ihn selbst). Zentral auf dem
+   Server (Tabelle broadcasts): Alle lesen, senden darf nur der
+   Admin (RLS).
+   Regeln (Biel, 1.11.0 – ersetzen die alte 3-Start-Regel KOMPLETT):
+   - Jede Nachricht wird jedem Konto genau EINMAL gezeigt: Sobald
+     sie per Button bestaetigt wurde, erscheint sie nie wieder.
+     Stand pro Konto lokal in broadcastSeen: { acked, ackedAt,
+     notified }.
+   - Altbestand-Migration: Eintraege aus der 3-Start-Aera mit
+     shows >= 1 gelten als bestaetigt (auch das alte Fenster liess
+     sich nur per Button schliessen) und poppen NICHT erneut auf.
+   - Anzeige sofort im Launcher; wer online ist, bekommt sie live
+     + eine echte Windows-Benachrichtigung.
+   - Schliessen AUSSCHLIESSLICH ueber den „Bestaetigen"-Button:
+     kein X, kein Klick daneben (Backdrop), kein ESC – an diesem
+     Fenster gibt es bewusst KEINE anderen Schliess-Handler.
+   - Nachrichten aelter als 14 Tage poppen nicht mehr auf (der
+     Verlauf bleibt im Admin-Panel sichtbar).
+   - Aussehen: komplett eigenes, frisches Design (bc-* Klassen,
+     Glas + Schatten im BCF-Stil) statt des alten Standard-Pop-ups.
    ===================================================================== */
-const BROADCAST_MAX_SHOWS = 3;
 const BROADCAST_MAX_AGE_MS = 14 * 24 * 3600 * 1000;
 let broadcastList = [];
 let broadcastPrimed = false;
 let broadcastShowing = false;
-let broadcastShownThisSession = new Set();
 function broadcastSeenMap(){ return uget('broadcastSeen', {}); }
+function broadcastAcked(bc){
+  if(!bc || !bc.id) return false;
+  const seen = broadcastSeenMap()[bc.id];
+  if(!seen) return false;
+  if(seen.acked) return true;
+  // Migration aus der 3-Start-Aera (vor 1.11.0): shows >= 1 heisst,
+  // die Nachricht wurde damals schon per Button geschlossen – sie
+  // gilt als bestaetigt und kommt nicht wieder.
+  return seen.acked === undefined && (seen.shows || 0) >= 1;
+}
 function broadcastEligible(bc){
   if(!bc || !bc.id) return false;
   const age = Date.now() - new Date(bc.created_at).getTime();
   if(!(age >= 0) || age > BROADCAST_MAX_AGE_MS) return false;
-  const seen = broadcastSeenMap()[bc.id];
-  return !seen || (seen.shows || 0) < BROADCAST_MAX_SHOWS;
+  return !broadcastAcked(bc);
 }
 function applyBroadcasts(list){
   if(!Array.isArray(list)) return;
@@ -5519,27 +6051,31 @@ function applyBroadcasts(list){
 }
 function showNextBroadcast(){
   if(broadcastShowing || !currentUser) return;
-  const bc = broadcastList.find(b => broadcastEligible(b) && !broadcastShownThisSession.has(b.id));
+  const bc = broadcastList.find(b => broadcastEligible(b));
   if(!bc) return;
   broadcastShowing = true;
-  broadcastShownThisSession.add(bc.id);
-  const seen = broadcastSeenMap();
-  seen[bc.id] = Object.assign({}, seen[bc.id], { shows: ((seen[bc.id] || {}).shows || 0) + 1 });
-  uset('broadcastSeen', seen);
   const wrap = document.createElement('div');
-  wrap.className = 'modal-wrap';
+  wrap.className = 'bc-wrap';
   wrap.id = 'broadcastModal';
-  wrap.innerHTML = `<div class="card" style="max-width:480px;width:calc(100vw - 40px)">
-    <span class="badge">📣 Rundnachricht</span>
-    <h3 style="margin:10px 0 4px">Nachricht vom Admin</h3>
-    <p style="font-size:12.5px;color:var(--muted)">${new Date(bc.created_at).toLocaleString('de-DE')}</p>
-    <p style="font-size:15px;line-height:1.6;margin-top:10px;white-space:pre-wrap">${esc(bc.body)}</p>
-    <hr class="sep">
-    <button class="btn" id="bcAck" style="width:100%">✅ Verstanden</button>
-    <p style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center">Anzeige ${seen[bc.id].shows} von ${BROADCAST_MAX_SHOWS} – diese Nachricht erscheint bei den ersten drei App-Starts nach dem Senden.</p>
+  wrap.innerHTML = `<div class="bc-card" role="dialog" aria-modal="true" aria-label="Nachricht vom Admin">
+    <div class="bc-head"><img src="assets/logo.png" alt="BCF"><div><div class="bc-kicker">📣 Rundnachricht</div><h3>Nachricht vom Admin</h3></div></div>
+    <div class="bc-body">
+      <div class="bc-msg">${esc(bc.body)}</div>
+      <div class="bc-time">📅 ${new Date(bc.created_at).toLocaleDateString('de-DE')}, ${new Date(bc.created_at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</div>
+    </div>
+    <div class="bc-foot">
+      <button class="btn bc-ack" id="bcAck">✅ Bestätigen</button>
+      <p class="bc-hint">Diese Nachricht wird dir nur einmal gezeigt. Schließen geht nur über den Bestätigen-Button.</p>
+    </div>
   </div>`;
   document.body.appendChild(wrap);
+  // EINZIGER Schliessweg (Punkt 12): der Bestaetigen-Button. Erst
+  // hier wird die Nachricht als bestaetigt vermerkt – danach kommt
+  // sie fuer dieses Konto nie wieder.
   wrap.querySelector('#bcAck').addEventListener('click', ()=>{
+    const seen = broadcastSeenMap();
+    seen[bc.id] = Object.assign({}, seen[bc.id], { acked: true, ackedAt: new Date().toISOString() });
+    uset('broadcastSeen', seen);
     wrap.remove();
     broadcastShowing = false;
     showNextBroadcast();
@@ -5715,7 +6251,7 @@ function editProject(id){
    EINSTELLUNGEN
    ===================================================================== */
 const SET_TABS = [
-  ['allgemein','Allgemein'],['darstellung','Darstellung'],['chats','Chats'],['toene','Töne'],
+  ['allgemein','Allgemein'],['darstellung','Darstellung'],['grafik','Grafik'],['chats','Chats'],['toene','Töne'],
   ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['serverstatus','Serverstatus'],['konto','Konto & Profil'],['geraete','Geräte'],['info','Info']
 ];
 let pendingSettings = null;
@@ -5732,6 +6268,7 @@ function renderSettings(c, tab){
   const body = c.querySelector('#setBody');
   if(tab==='allgemein') setAllgemein(body, s);
   else if(tab==='darstellung') setDarstellung(body, s);
+  else if(tab==='grafik') setGrafik(body, s);
   else if(tab==='chats') setChats(body, s);
   else if(tab==='toene') setToene(body, s);
   else if(tab==='benachrichtigungen') setNotif(body, s);
@@ -5786,7 +6323,7 @@ function saveSettings(patch){
   return s;
 }
 /* ---------- Zurücksetzen (Standardwerte) ---------- */
-const DEFAULT_SETTINGS = { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', glassBg:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, notifPrio:false, notifBadges:true, chatBg:0, chatFont:'Atkinson Hyperlegible' };
+const DEFAULT_SETTINGS = { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', glassBg:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, notifPrio:false, notifBadges:true, feedBadge:true, chatBg:-1, chatFont:'Atkinson Hyperlegible', gfxQuality:'hd', gfxFx:'hoch', gfxBlur:22, gfxAnim:'an', gfxIcons:'normal', chatWa:true, chatLock:false };
 function confirmReset(title, text, onOk){
   const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
   wrap.innerHTML = `<div class="card"><b style="font-size:16px">${title}</b><hr class="sep"><p style="font-size:14px;color:var(--muted)">${text}</p><hr class="sep"><div style="display:flex;gap:9px"><button class="btn ghost" id="crCancel" style="flex:1">Abbrechen</button><button class="btn" id="crOk" style="flex:1">↩️ Ja, zurücksetzen</button></div></div>`;
@@ -5802,7 +6339,7 @@ function finishReset(tab, label){
 function doReset(keys, tab, label){
   confirmReset('↩️ ' + label + ' zurücksetzen', 'Wirklich zurücksetzen? Nur dieser Bereich wird auf die Standardwerte gesetzt – alles andere bleibt unverändert. Zugangsdaten und Profil bleiben in jedem Fall erhalten.', ()=>{
     const patch = {}; keys.forEach(k=>{ patch[k] = DEFAULT_SETTINGS[k]; });
-    saveSettings(patch); applyThemeFont(); finishReset(tab, label);
+    saveSettings(patch); applyThemeFont(); if(typeof applySettings190 === 'function') applySettings190(); finishReset(tab, label);
   });
 }
 function doResetAll(){
@@ -5828,11 +6365,25 @@ function wireResetArea(b, keys, tab, label){
   const btn = b.querySelector('#resetAreaBtn'); if(!btn) return;
   btn.addEventListener('click', ()=>doReset(keys, tab, label));
 }
+/* ---------- Punkt 11 (1.11.0): News-Ansichten kompakt ----------
+   Die Pro-Ansicht-Auswahl war eine lange Schalter-Liste. Jetzt:
+   eingeklappt sieht man nur die Ansichten, in denen News aktuell
+   AN sind (die aktuelle Einstellung bleibt also sichtbar), die
+   volle Auswahl kommt ueber „Alle Ansichten anzeigen" und laesst
+   sich wieder einklappen. Funktion (newsViews) unveraendert. */
+let newsViewsOpen = false;
+function newsViewsRowsHTML(){
+  const rows = newsViewsOpen ? NEWS_VIEWS : NEWS_VIEWS.filter(([v])=>newsVisibleIn(v));
+  if(!rows.length) return '<p style="font-size:13px;color:var(--muted);padding:4px 0">Aktuell in keiner Ansicht aktiviert.</p>';
+  return rows.map(([v, label])=>`<div class="switchline"><span>${label}</span><label class="switch"><input type="checkbox" data-newsview="${v}" ${newsVisibleIn(v)?'checked':''}><i></i></label></div>`).join('');
+}
 function setAllgemein(b, s){
   b.innerHTML = `<h3>🛠️ Allgemein</h3>
   <h4 class="sub">📰 News oben anzeigen in …</h4>
-  <p style="font-size:13px;color:var(--muted)">Standard: nur auf der Startseite. Hier stellst du pro Ansicht an/aus, wo die News-Leiste oben erscheint – wirkt sofort, pro Konto gespeichert.</p>
-  ${NEWS_VIEWS.map(([v, label])=>`<div class="switchline"><span>${label}</span><label class="switch"><input type="checkbox" data-newsview="${v}" ${newsVisibleIn(v)?'checked':''}><i></i></label></div>`).join('')}
+  <p style="font-size:13px;color:var(--muted)">Standard: nur auf der Startseite. Eingeklappt siehst du nur die Ansichten, in denen News aktuell AN sind – über „Alle Ansichten" stellst du alle an/aus. Wirkt sofort, pro Konto gespeichert.</p>
+  <div id="nvBox">${newsViewsRowsHTML()}</div>
+  <button class="btn ghost small" id="nvToggle" style="margin-top:8px">${newsViewsOpen ? '🔼 Weniger anzeigen' : '🔽 Alle Ansichten anzeigen (' + NEWS_VIEWS.length + ')'}</button>
+  <div class="switchline"><span>📰 Hinweis bei neuen Feed-Posts (Badge an der Feeds-Kachel + Glocke)</span><label class="switch"><input type="checkbox" id="agFeedBadge" ${s.feedBadge!==false?'checked':''}><i></i></label></div>
   ${currentUser==='b' ? '<div class="switchline"><span>🛡️ Admin Panel (nur für dich – öffnet ein extra Fenster)</span><button class="btn small" id="agAdmin">🛡️ Admin Panel öffnen</button></div>' : ''}
   <div class="switchline"><span>🔔 Benachrichtigungen am PC (Windows)</span><label class="switch"><input type="checkbox" id="agNotif" ${s.notifDesktop?'checked':''}><i></i></label></div>
   <div class="switchline"><span>🚀 Einrichtungs-Assistenten erneut zeigen</span><button class="btn small ghost" id="agWiz">Öffnen</button></div>
@@ -5871,6 +6422,10 @@ function setAllgemein(b, s){
     if(currentView) go(currentView);
     toast('📰 News-Anzeige gespeichert');
   }));
+  const nvT = b.querySelector('#nvToggle');
+  if(nvT) nvT.addEventListener('click', ()=>{ newsViewsOpen = !newsViewsOpen; renderSettings($('#content'), 'allgemein'); });
+  const fbT = b.querySelector('#agFeedBadge');
+  if(fbT) fbT.addEventListener('change', ()=>{ saveSettings({ feedBadge: fbT.checked }); updateFeedBadge(); toast('💾 Gespeichert'); });
   b.querySelector('#agNotif').addEventListener('change', e=>{ saveSettings({notifDesktop: e.target.checked}); toast('💾 Gespeichert'); });
   b.querySelector('#agWiz').addEventListener('click', ()=>{ LS.set('setupDone', false); showWizard(); });
   b.querySelector('#agBday').addEventListener('click', ()=>showBirthday());
@@ -5941,9 +6496,27 @@ function setAllgemein(b, s){
     rd.readAsDataURL(blob);
   });
 }
+/* ---------- Punkt 9 (1.11.0): Lange Listen einklappbar ----------
+   Schriftarten, Effekte und Maus-Cursor zeigen eingeklappt nur die
+   ersten 5 Eintraege PLUS die aktuell gewaehlte Auswahl (die bleibt
+   IMMER sichtbar, auch wenn sie weiter hinten liegt). Der Rest
+   kommt ueber „Alle anzeigen" und laesst sich wieder einklappen. */
+const DZ_PREVIEW = 5;
+let dzOpen = { font: false, effect: false, cursor: false };
+function dzHide(open, idx, selected){ return !open && idx >= DZ_PREVIEW && !selected; }
+function dzBtnHTML(kind, total, label){
+  return dzOpen[kind]
+    ? `<button class="btn ghost" data-dz="${kind}" style="margin-top:10px">🔼 Weniger anzeigen</button>`
+    : `<button class="btn ghost" data-dz="${kind}" style="margin-top:10px">🔽 Alle anzeigen (${total} ${label})</button>`;
+}
 function setDarstellung(b, s){
   const first6 = THEMES.slice(0,6), rest = THEMES.slice(6);
   b.innerHTML = `<h3>🎨 Darstellung</h3>
+  <div id="zoomSection">
+  <h4 class="sub" style="margin-top:6px">🔍 Launcher-Größe (Skalierung)</h4>
+  <p style="font-size:13px;color:var(--muted)">UI-Zoom in Stufen – wirkt <b>sofort</b>, pro Konto gespeichert. Hilft auf kleinen Laptop-Bildschirmen (kleiner) oder bei großen Monitoren (größer). Die automatische Display-Anpassung bleibt als Basis aktiv, der Zoom kommt obendrauf.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${UI_SCALES.map(z=>`<button class="btn small ${(s.uiScale||1)===z?'':'ghost'}" data-uiscale="${z}">${Math.round(z*100)} %</button>`).join('')}</div>
+  </div>
   <h4 class="sub">🎭 Themen</h4>
   <p style="font-size:13px;color:var(--muted)">Themen und Akzentfarbe wirken <b>sofort</b> – ohne Übernehmen und ohne Neustart. Standard bei Neuinstallation: „Kohle".</p>
   <div class="theme-grid" style="margin-top:10px">${first6.map(t=>themeTile(t, s)).join('')}</div>
@@ -5958,17 +6531,17 @@ function setDarstellung(b, s){
   <div class="card"><b>🚧 Noch in Bearbeitung</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">Hier ändert ihr später das komplette Design der App (Aufbau, Formen, Stil). Der Bereich ist schon angelegt – gebaut wird er als Nächstes.</p></div>
   <h4 class="sub">🔤 Schriftart</h4>
   <p style="font-size:13px;color:var(--muted)">Wirkt <b>sofort</b> – einfach anklicken, kein Übernehmen, kein Neustart.</p>
-  <div style="margin-top:10px">${FONTS.map(f=>`<div class="font-row ${s.font===f[0]?'sel':''}" data-font="${esc(f[0])}"><span style="font-family:${f[1]};font-size:16px">Beispiel: BCF-Home ist unser Launcher</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
+  <div style="margin-top:10px">${FONTS.map((f,i)=>`<div class="font-row ${s.font===f[0]?'sel':''}" data-font="${esc(f[0])}"${dzHide(dzOpen.font, i, s.font===f[0]) ? ' style="display:none"' : ''}><span style="font-family:${f[1]};font-size:16px">Beispiel: BCF-Home ist unser Launcher</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
+  ${dzBtnHTML('font', FONTS.length, 'Schriftarten')}
   <h4 class="sub">✨ Effekte</h4>
   <div style="display:flex;gap:9px;margin-bottom:10px"><button class="btn small ghost" id="fxPreviewBtn">👀 Vorschau</button></div>
-  <div class="theme-grid">${EFFECTS.map((e,i)=>`<div class="theme-tile ${(s.effect||'')===e[0]?'sel':''}" data-effect="${esc(e[0])}" data-fxclass="${e[1]}"><div class="tn">✨ ${esc(e[0])}</div><div class="td">Effekt Nr. ${i+1}</div></div>`).join('')}</div>
+  <div class="theme-grid">${EFFECTS.map((e,i)=>`<div class="theme-tile ${(s.effect||'')===e[0]?'sel':''}" data-effect="${esc(e[0])}" data-fxclass="${e[1]}"${dzHide(dzOpen.effect, i, (s.effect||'')===e[0]) ? ' style="display:none"' : ''}><div class="tn">✨ ${esc(e[0])}</div><div class="td">Effekt Nr. ${i+1}</div></div>`).join('')}</div>
+  ${dzBtnHTML('effect', EFFECTS.length, 'Effekte')}
   <div id="fxPreview"></div>
   <h4 class="sub">🖱️ Maus-Cursor</h4>
   <p style="font-size:13px;color:var(--muted)">${CURSORS.length} Cursor: 1x System + ${CURSORS.length - 1} eigene (Formen x Farben x Stile). Auswahl wirkt <b>sofort</b> im ganzen Launcher und wird pro Konto gespeichert.</p>
-  <div class="cursor-grid">${CURSORS.map((cu, i)=>`<div class="cursor-tile ${(s.cursor||0)===i?'sel':''}" data-cursor="${i}"><div class="cpv">${cu.preview? `<img src="${cu.preview}" alt="">` : '<span style="font-size:20px">🖱️</span>'}</div><div class="cn">${i + 1}. ${esc(cu.name)}</div></div>`).join('')}</div>
-  <h4 class="sub">🔍 Launcher-Größe (Skalierung)</h4>
-  <p style="font-size:13px;color:var(--muted)">UI-Zoom in Stufen – wirkt <b>sofort</b>, pro Konto gespeichert. Hilft auf kleinen Laptop-Bildschirmen (kleiner) oder bei großen Monitoren (größer).</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${UI_SCALES.map(z=>`<button class="btn small ${(s.uiScale||1)===z?'':'ghost'}" data-uiscale="${z}">${Math.round(z*100)} %</button>`).join('')}</div>
+  <div class="cursor-grid">${CURSORS.map((cu, i)=>`<div class="cursor-tile ${(s.cursor||0)===i?'sel':''}" data-cursor="${i}"${dzHide(dzOpen.cursor, i, (s.cursor||0)===i) ? ' style="display:none"' : ''}><div class="cpv">${cu.preview? `<img src="${cu.preview}" alt="">` : '<span style="font-size:20px">🖱️</span>'}</div><div class="cn">${i + 1}. ${esc(cu.name)}</div></div>`).join('')}</div>
+  ${dzBtnHTML('cursor', CURSORS.length, 'Cursor')}
   ${resetAreaHTML('Darstellung')}`;
   const pend = { font: s.font, effect: s.effect||'', effectClass: s.effectClass||'' };
   b.querySelectorAll('[data-theme]').forEach(t=>t.addEventListener('click', ()=>{
@@ -6009,6 +6582,11 @@ function setDarstellung(b, s){
     b.querySelectorAll('[data-uiscale]').forEach(x=>{ x.classList.toggle('ghost', +x.dataset.uiscale !== +t.dataset.uiscale); });
     toast('🔍 Skalierung: ' + Math.round((+t.dataset.uiscale) * 100) + ' %');
   }));
+  // Punkt 9: Listen auf-/zuklappen (Schriftarten, Effekte, Cursor).
+  b.querySelectorAll('[data-dz]').forEach(t=>t.addEventListener('click', ()=>{
+    dzOpen[t.dataset.dz] = !dzOpen[t.dataset.dz];
+    renderSettings($('#content'), 'darstellung');
+  }));
   b.querySelector('#fxPreviewBtn').addEventListener('click', ()=>{
     b.querySelector('#fxPreview').innerHTML = `<div class="card" style="margin-top:14px"><b>👀 Effekt-Vorschau: ${esc(pend.effect||'Kein Effekt')}</b>
       <div class="${pend.effectClass}" style="margin-top:12px;display:grid;gap:12px">
@@ -6035,7 +6613,7 @@ function themeTile(t, s){
    Server (dort gehasht). Lokal bleibt alles als Cache/Fallback erhalten:
    Server ist die Wahrheit, ohne Verbindung läuft der lokale Stand weiter.
    ===================================================================== */
-const BE = { mode:'local', online:false, account:null, presence:{}, chatIds:{}, suggestions:[], devices:[], security:null, myStatus:'online', ranks:null, accountInfo:{}, feed:{ posts:[], comments:{}, reactions:{} }, feedsMissing:false, memories:[], memoriesMissing:false };
+const BE = { mode:'local', online:false, account:null, presence:{}, chatIds:{}, suggestions:[], devices:[], security:null, myStatus:'online', ranks:null, accountInfo:{}, feed:{ posts:[], comments:{}, reactions:{} }, feedsMissing:false, feedUpdateMissing:false, memories:[], memoriesMissing:false };
 function BAPI(){ return (window.bcfAPI && window.bcfAPI.backend) ? window.bcfAPI.backend : null; }
 /* Diagnose-Log (seit 1.1.1): kurze Schritt-Meldungen an den Main-Prozess,
    der sie nach %TEMP%\BCF-Home-Log.txt schreibt. NUR Schritte melden –
@@ -6105,8 +6683,11 @@ function backendOnEnter(){
     const api = BAPI(); if(api) api.heartbeat().catch(()=>{});
     setInterval(beHeartbeatTick, 25000);
     setInterval(bePollTick, 8000);
+    setInterval(beChatTick, 2500); // Punkt 16: schneller Chat-Takt
     setInterval(()=>{ try{ memDueCheck(); }catch(e){} }, 30000); // 1.10.0: fällige Erinnerungen auch zwischen den Pulls prüfen
     setTimeout(()=>{ try{ memDueCheck(); }catch(e){} }, 4000);
+    const obN = chatOutbox().length;
+    if(obN) DLOG('Outbox beim Start: ' + obN + ' wartende Nachricht(en) aus früheren Sitzungen');
     setTimeout(()=>flushChatOutbox(), 1500);
     setTimeout(()=>flushOutboxes(), 2600);
   }
@@ -6116,7 +6697,7 @@ async function backendLogout(){
     const api = BAPI();
     if(api){ try{ await api.setPresence('offline'); }catch(e){} try{ await api.logout(); }catch(e){} }
   }
-  BE.mode = 'local'; BE.online = false; BE.account = null; BE.presence = {}; BE.security = null; BE.accountInfo = {}; BE.feed = { posts:[], comments:{}, reactions:{} }; BE.feedsMissing = false; BE.memories = []; BE.memoriesMissing = false;
+  BE.mode = 'local'; BE.online = false; BE.account = null; BE.presence = {}; BE.security = null; BE.accountInfo = {}; BE.feed = { posts:[], comments:{}, reactions:{} }; BE.feedsMissing = false; BE.feedUpdateMissing = false; BE.memories = []; BE.memoriesMissing = false;
   currentUser = null;
   showLogin();
 }
@@ -6230,6 +6811,23 @@ function applyChatPull(r){
   // bezogen). Fehlen die Tabellen (SQL nicht ausgefuehrt), meldet der
   // Pull chatExtrasMissing – die App bleibt ehrlich lokal.
   if(r.chatExtrasMissing) DLOG('Chat-Extras: Server-Tabellen fehlen (chat-extras-schema.sql noch nicht ausgefuehrt)');
+  // Punkt 15 (1.11.0, KRITISCHER FIX): BE.chatIds aus den Pull-Daten
+  // befuellen (Partner-ID -> chat.id). Die Map wurde bisher im
+  // gesamten Code NIRGENDS geschrieben, nur initialisiert und
+  // gelesen – dadurch fand backendSendChat nie eine Chat-ID, JEDE
+  // Nachricht landete in der Outbox, flushChatOutbox konnte keine
+  // einzige aufloesen (Dauer-🕐, nichts erreichte den Server), und
+  // auch der Nachrichten-Abgleich unten lief ins Leere. Laeuft bei
+  // JEDEM Pull (voll + leicht) und damit auch direkt nach dem Login
+  // (applyPullData) – Senden geht ab dem ersten Abgleich, und die
+  // bis dahin lokal haengenden Outbox-Nachrichten flushen beim
+  // naechsten flushChatOutbox automatisch echt raus.
+  if(Array.isArray(r.chats)){
+    r.chats.forEach(ch=>{
+      const partner = ch.participant_low === currentUser ? ch.participant_high : ch.participant_low;
+      if(partner && partner !== currentUser && ch.id) BE.chatIds[partner] = ch.id;
+    });
+  }
   // Pull liefert chat_id-Schluessel – hier auf Partner-IDs uebersetzen
   // und die Zeilen in die lokalen Formen bringen (Reaktionen:
   // { msgKey: { emoji: [kontoIds] } }, Anhaenge: { sid: att }).
@@ -6356,6 +6954,7 @@ async function flushChatOutbox(){
   const api = BAPI(); if(!api) return;
   const box = chatOutbox();
   if(!box.length) return;
+  DLOG('Outbox: ' + box.length + ' wartende Nachricht(en) – Sendeversuch läuft');
   for(const e of box){
     try{
       const chatId = BE.chatIds[e.partner];
@@ -6364,6 +6963,7 @@ async function flushChatOutbox(){
       if(res && res.ok) removeFromOutbox(e.cid);
     }catch(err){ /* bleibt in der Warteschlange */ }
   }
+  DLOG('Outbox: Flush fertig – noch ' + chatOutbox().length + ' wartend');
   if(chatOutbox().length !== box.length) backendPollLight();
 }
 function backendMarkRead(partner){
@@ -6406,6 +7006,24 @@ function updateChatPresenceDom(){
   if(head && typeof chatPartner !== 'undefined' && chatPartner){
     head.innerHTML = typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner);
   }
+}
+/* Punkt 16 (1.11.0): Live-Chat-Takt. Der leichte Chat-Pull laeuft
+   jetzt alle 2,5 s (statt nur alle 8 s im allgemeinen Takt) – neue
+   Nachrichten sind damit praktisch sofort da (realistisch ~1–3 s:
+   Takt + ein Server-Rundweg), egal wo der Partner sitzt. Gesendet
+   wird ohnehin SOFORT beim Absenden (backendSendChat), nie erst zum
+   naechsten Takt. Laeuft ein Abruf noch (langsames Netz), wird ein
+   Takt ausgelassen statt Abrufe zu stapeln. Supabase Realtime
+   (echtes Push) wurde geprueft: braucht die Tabellen in der
+   Realtime-Publikation (Dashboard/SQL) plus einen Websocket-Kanal
+   im Main-Prozess – ohne neue SQL nicht sauber machbar, deshalb
+   ehrlich beim schnellen Poll geblieben. */
+let chatTickBusy = false;
+async function beChatTick(){
+  if(BE.mode !== 'server' || !currentUser || chatTickBusy) return;
+  chatTickBusy = true;
+  try{ await backendPollLight(); }catch(e){}
+  chatTickBusy = false;
 }
 async function bePollTick(){
   if(BE.mode !== 'server' || !currentUser) return;
@@ -7302,13 +7920,54 @@ window.addEventListener('offline', ()=>{ if(BE.mode === 'server'){ BE.online = f
 </script>
 
 <script>
-function bgCurIx(s){ return (s.chatBg === undefined || s.chatBg === null) ? -1 : s.chatBg; }
+function bgCurIx(s){ return (s && s.chatBgSet === true && s.chatBg !== undefined && s.chatBg !== null) ? s.chatBg : -1; }
 function bgDefByIx(ix){ return ix === -1 ? chatBgDef({ chatBg: -1 }) : (BACKGROUNDS[ix] || BACKGROUNDS[0]); }
 function bgGridWithWa(list, s, withIx){
   const cur = bgCurIx(s);
   const entries = [{ ix: -1, name: 'WhatsApp-Muster (Standard)', css: chatBgDef({ chatBg: -1 }).css }]
     .concat(list.map((x, i)=>({ ix: withIx ? x.ix : i, name: x.name, css: x.css })));
   return `<div class="bg-grid">${entries.map(x=>`<div class="bg-tile ${cur===x.ix?'sel':''}" data-bg="${x.ix}" title="${esc(x.name)}" style="background:${x.css}"></div>`).join('')}</div>`;
+}
+/* =====================================================================
+   EINSTELLUNGEN → GRAFIK (1.11.0, Punkt 7)
+   Von Biel bestellt, Liste mit Clemens' Muse abgestimmt: Launcher-
+   Größe, Renderqualität, Effekt-Qualität, Glas-Unschärfe, Anima-
+   tionen, Icon-Größe. Alles wirkt SOFORT (das ist die Vorschau),
+   wird pro Konto gespeichert und synchronisiert. Keine Fake-
+   Schalter – jede Option hängt an applyGfx()/applyUiScale().
+   ===================================================================== */
+function setGrafik(b, s){
+  const q = s.gfxQuality || 'hd', fx = s.gfxFx || 'hoch', an = s.gfxAnim || 'an', ic = s.gfxIcons || 'normal';
+  const blur = (typeof s.gfxBlur === 'number') ? s.gfxBlur : 22;
+  const seg = (attr, val, cur, label)=>`<button class="btn small ${val===cur?'':'ghost'}" data-${attr}="${val}">${label}</button>`;
+  b.innerHTML = `<h3>🎨 Grafik</h3>
+  <p style="font-size:13px;color:var(--muted)">Alles hier wirkt <b>sofort</b> – du siehst jede Änderung direkt am Launcher (das ist die Vorschau). Pro Konto gespeichert, kein Neustart nötig.</p>
+  <h4 class="sub">🔍 Launcher-Größe (Skalierung)</h4>
+  <p style="font-size:13px;color:var(--muted)">UI-Zoom in Stufen. Hilft auf kleinen Laptop-Bildschirmen (kleiner) oder großen Monitoren (größer). Die automatische Display-Anpassung bleibt als Basis aktiv, der Zoom kommt obendrauf.${DISPLAY_INFO ? ` Erkannt: <b>${DISPLAY_INFO.width} × ${DISPLAY_INFO.height}</b> (${DISPLAY_INFO.kind === 'laptop' ? 'Laptop' : DISPLAY_INFO.kind === 'pc' ? 'PC/Monitor' : 'Display'}).` : ''}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${UI_SCALES.map(z=>`<button class="btn small ${(s.uiScale||1)===z?'':'ghost'}" data-uiscale="${z}">${Math.round(z*100)} %</button>`).join('')}</div>
+  <h4 class="sub">🖥️ Renderqualität</h4>
+  <p style="font-size:13px;color:var(--muted)"><b>HD</b> = volle Qualität mit Glas-Blur und allen Effekten. <b>Schnell</b> = ohne Backdrop-Blur – hilft, wenn der Launcher auf einem schwächeren Laptop ruckelt.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${seg('gfxq','hd',q,'🖥️ HD (volle Qualität)')}${seg('gfxq','schnell',q,'⚡ Schnell (weniger Effekte)')}</div>
+  <h4 class="sub">✨ Effekt-Qualität (Schatten & Glas)</h4>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${seg('gfxfx','hoch',fx,'✨ Hoch')}${seg('gfxfx','reduziert',fx,'🔅 Reduziert')}${seg('gfxfx','aus',fx,'⬜ Aus')}</div>
+  <h4 class="sub">🪟 Glas-Unschärfe</h4>
+  <p style="font-size:13px;color:var(--muted)">Wie stark der Glas-Look verwischt (nur sichtbar, wenn ein Glas-Hintergrund aktiv ist). Standard: 22.</p>
+  <div style="display:flex;gap:12px;align-items:center;margin-top:8px"><input type="range" id="gfxBlurRange" min="0" max="40" step="1" value="${blur}" style="flex:1"><b id="gfxBlurVal" style="min-width:52px;text-align:right">${blur} px</b></div>
+  <h4 class="sub">🎬 Animationen</h4>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${seg('gfxanim','an',an,'🎬 An')}${seg('gfxanim','reduziert',an,'🐢 Reduziert')}${seg('gfxanim','aus',an,'⏸️ Aus')}</div>
+  <h4 class="sub">🔣 Icon-Größe</h4>
+  <p style="font-size:13px;color:var(--muted)">Größe der Symbole in der Seitenleiste und der Kontakt-Blasen in den Chats.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${seg('gfxicons','klein',ic,'🔹 Klein')}${seg('gfxicons','normal',ic,'🔷 Normal')}${seg('gfxicons','gross',ic,'🔶 Groß')}</div>
+  ${resetAreaHTML('Grafik')}`;
+  const rerender = ()=>renderSettings($('#content'), 'grafik');
+  b.querySelectorAll('[data-uiscale]').forEach(t=>t.addEventListener('click', ()=>{ saveSettings({ uiScale: +t.dataset.uiscale }); applyUiScale(); rerender(); }));
+  const wireSeg = (attr, key, after)=>{
+    b.querySelectorAll('[data-' + attr + ']').forEach(t=>t.addEventListener('click', ()=>{ const p = {}; p[key] = t.dataset[attr]; saveSettings(p); applyGfx(); if(after) after(); rerender(); }));
+  };
+  wireSeg('gfxq', 'gfxQuality'); wireSeg('gfxfx', 'gfxFx'); wireSeg('gfxanim', 'gfxAnim'); wireSeg('gfxicons', 'gfxIcons');
+  const br = b.querySelector('#gfxBlurRange'), bv = b.querySelector('#gfxBlurVal');
+  if(br) br.addEventListener('input', ()=>{ const v = +br.value; if(bv) bv.textContent = v + ' px'; saveSettings({ gfxBlur: v }); applyGfx(); });
+  wireResetArea(b, ['uiScale','gfxQuality','gfxFx','gfxBlur','gfxAnim','gfxIcons'], 'grafik', 'Grafik');
 }
 function setChats(b, s){
   const cats = [...new Set(BACKGROUNDS.map(x=>x.cat))];
@@ -7334,7 +7993,7 @@ function setChats(b, s){
   const wireBg = ()=>{
     b.querySelectorAll('[data-bg]').forEach(t=>t.addEventListener('click', ()=>{
       pend.chatBg = +t.dataset.bg;
-      saveSettings({ chatBg: pend.chatBg }); // 1.9.0: sofort live, kein Neustart
+      saveSettings({ chatBg: pend.chatBg, chatBgSet: true }); // 1.9.0: sofort live, kein Neustart · 1.11.0: chatBgSet markiert die echte eigene Wahl (sonst gilt der WhatsApp-Standard)
       b.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('sel', +x.dataset.bg===pend.chatBg));
       const pv = b.querySelector('#bgPreview'); if(pv) pv.style.background = bgDefByIx(pend.chatBg).css;
       toast('🖼️ Chat-Hintergrund sofort aktiv');
@@ -7629,6 +8288,7 @@ function setServerstatus(b, s){
   b.innerHTML = `<h3>🖥️ Serverstatus</h3>
   <p style="font-size:13.5px;color:var(--muted);line-height:1.6">Alles, was mit dem Launcher verbunden ist und eine Verbindung braucht – mit dem echten Zustand von gerade eben. Geprüft wird wirklich: Server-Ping, Gmail-Token bei Google, neueste Version auf GitHub, Live-Wetter und Live-News.</p>
   <div class="rowline"><span>🖥️ Server (Supabase)</span><span class="ss-state" id="ssServer">⏳ prüft …</span></div>
+  <div class="rowline"><span>📺 Display (Auto-Erkennung)</span><span class="ss-state" id="ssDisplay">${DISPLAY_INFO ? esc(DISPLAY_INFO.width + ' × ' + DISPLAY_INFO.height + ' · ' + (DISPLAY_INFO.kind === 'laptop' ? 'Laptop' : DISPLAY_INFO.kind === 'pc' ? 'PC/Monitor' : 'unbekannt') + ' · Stufe ' + String(document.body.dataset.display || '?').toUpperCase() + ' · Zoom ' + Math.round(((settingsNow() || {}).uiScale || 1) * 100) + ' %') : 'wird erkannt …'}</span></div>
   ${gmailRows}
   <div class="rowline"><span>⬇️ Updates (GitHub)</span><span class="ss-state" id="ssUpdate">⏳ prüft …</span></div>
   <div class="rowline"><span>🌦️ Wetter (Open-Meteo)</span><span class="ss-state" id="ssWeather">⏳ prüft …</span></div>
@@ -7987,10 +8647,30 @@ function applyUiScale(){
   const s = settingsNow();
   const z = UI_SCALES.includes(s.uiScale) ? s.uiScale : 1;
   if(document.body) document.body.style.zoom = (z === 1 ? '' : String(z));
+  // Punkt 14: Nach jeder Zoom-Aenderung die echte Fensterhoehe neu
+  // einmessen, damit die Shell das Fenster exakt fuellt.
+  if(typeof fitViewport === 'function') fitViewport();
 }
 function applySettings190(){
-  applyCursor(); applyUiScale();
+  applyCursor(); applyUiScale(); applyGfx();
   const b = $('#themeToggleBtn'); if(b) b.textContent = themeIsLight() ? '☀️' : '🌙';
+}
+/* ---------- 1.11.0, Punkt 7: Grafik-Einstellungen anwenden ----------
+   Alle Optionen wirken sofort und ohne Neustart; gespeichert wird
+   pro Konto in den normalen Einstellungen (Sync wie gehabt). */
+function applyGfx(){
+  const s = settingsNow() || {};
+  const b = document.body; if(!b) return;
+  b.classList.toggle('gfx-fast', s.gfxQuality === 'schnell');
+  b.classList.toggle('gfx-fx-reduced', s.gfxFx === 'reduziert');
+  b.classList.toggle('gfx-fx-off', s.gfxFx === 'aus');
+  const hasBlur = typeof s.gfxBlur === 'number' && isFinite(s.gfxBlur);
+  b.classList.toggle('gfx-blur-set', hasBlur);
+  if(hasBlur) b.style.setProperty('--gfxBlur', Math.max(0, Math.min(40, s.gfxBlur)) + 'px');
+  b.classList.toggle('gfx-anim-reduced', s.gfxAnim === 'reduziert');
+  b.classList.toggle('gfx-anim-off', s.gfxAnim === 'aus');
+  b.classList.toggle('gfx-icons-small', s.gfxIcons === 'klein');
+  b.classList.toggle('gfx-icons-gross', s.gfxIcons === 'gross');
 }
 
 /* ---------- Punkt 11: Karten + Eingabe ziehbar (mit Grenzen) ------ */
@@ -8124,14 +8804,116 @@ function makeDraggable(el, handle, key, stage){
     document.addEventListener('mouseup', up);
   });
 }
+/* =====================================================================
+   Punkt 13 + 14 (1.11.0): Automatische Display-Anpassung + echte
+   Fensterhoehe.
+   - fitViewport() misst die WIRKLICHE Fensterhoehe/-breite
+     (window.innerHeight/innerWidth, lokale CSS-Pixel) und legt sie
+     als --winH/--winW ab. Alle Hoehen-Regeln (Shell, Chat-Buehne,
+     Mail-Liste) haengen an var(--winH) statt an 100vh – damit fuellt
+     der Launcher das Fenster exakt bis unten, auch mit aktivem
+     UI-Zoom (100vh und body-zoom vertragen sich sonst schlecht:
+     unten blieb ein leerer Streifen und Inhalte wirkten
+     abgeschnitten). Laeuft bei Start, Resize und Zoom-Wechsel.
+   - detectDisplay() holt die echten Display-Daten aus dem Main-
+     Prozess (Electron screen: Aufloesung, Skalierungsfaktor,
+     intern/extern = Laptop-/PC-Heuristik) und setzt die Groessen-
+     Stufe (S/M/L/XL) als body[data-display] – darauf bauen die
+     Stufen-Regeln im CSS und die Chat-Kaestchen-Defaults auf. Der
+     manuelle Zoom (UI-Skalierung) bleibt eine eigene Ebene
+     OBENDRAUF und wird nicht ersetzt.
+   ===================================================================== */
+let DISPLAY_INFO = null;
+let displayDetectStarted = false;
+function displayTier(width){
+  if(width >= 2200) return 'xl';
+  if(width > 1600) return 'l';
+  if(width > 1366) return 'm';
+  return 's';
+}
+function fitViewport(){
+  const h = window.innerHeight || 0, w = window.innerWidth || 0;
+  if(h > 0) document.documentElement.style.setProperty('--winH', h + 'px');
+  if(w > 0) document.documentElement.style.setProperty('--winW', w + 'px');
+}
+function applyDisplayTier(info){
+  if(info) DISPLAY_INFO = info;
+  const wpx = (DISPLAY_INFO && DISPLAY_INFO.width) || window.innerWidth || 0;
+  const tier = displayTier(wpx);
+  if(document.body){
+    document.body.dataset.display = tier;
+    document.body.dataset.device = (DISPLAY_INFO && DISPLAY_INFO.kind) || '';
+  }
+  return tier;
+}
+async function detectDisplay(){
+  if(displayDetectStarted) return DISPLAY_INFO;
+  displayDetectStarted = true;
+  let info = null;
+  try{
+    if(window.bcfAPI && window.bcfAPI.displayInfo){
+      const r = await window.bcfAPI.displayInfo();
+      if(r && r.ok) info = r;
+    }
+  }catch(e){}
+  if(!info) info = { ok: false, width: (window.screen && window.screen.width) || window.innerWidth, height: (window.screen && window.screen.height) || window.innerHeight, scaleFactor: window.devicePixelRatio || 1, internal: null, kind: 'unknown', displays: 1 };
+  applyDisplayTier(info);
+  DLOG('Display erkannt: ' + info.width + 'x' + info.height + ' (' + info.kind + ', Stufe ' + String(document.body.dataset.display || '?').toUpperCase() + ', Faktor ' + info.scaleFactor + ')');
+  return info;
+}
+/* ---------- Punkt 13: Kaestchen-Anordnung gegen die echte Stage ----
+   Gespeicherte Positionen/Groessen (chatPos) gelten weiter – aber
+   beim Laden wird geprueft, ob sie auf DIESEM Display in die Stage
+   passen und sich nicht ueberlappen. Was kollidiert oder heraus-
+   ragt, wandert NUR FUER DIESE ANZEIGE auf einen sinnvollen
+   Standard-Platz der aktuellen Stufe; die gespeicherte Anordnung
+   wird NICHT ueberschrieben (auf dem grossen Display bleibt sie
+   exakt wie der Nutzer sie hingelegt hat). Erst eigenes Ziehen/
+   Skalieren speichert wieder. Prioritaet: Eingabefeld > Angepinnt
+   > Notizen. */
+function chatBoxesOverlap(a, b){ return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+function chatBoxSlots(key, stage, w, h){
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const raw = {
+    input: [ { x: Math.round((W - w) / 2), y: H - h - 16 }, { x: 16, y: H - h - 16 }, { x: W - w - 16, y: H - h - 16 } ],
+    pin:   [ { x: 16, y: H - h - 150 }, { x: 16, y: 84 }, { x: W - w - 16, y: 84 } ],
+    note:  [ { x: 16, y: 84 }, { x: 16, y: H - h - 150 }, { x: W - w - 16, y: 84 } ]
+  };
+  return (raw[key] || raw.note).map(s => clampChatBox(key, stage, s.x, s.y, w, h));
+}
+function resolveChatBoxes(stage, wanted){
+  const placed = {};
+  for(const key of ['input', 'pin', 'note']){
+    const want = wanted[key];
+    if(!want) continue;
+    const c = clampChatBox(key, stage, want.x || 0, want.y || 0, want.w, want.h);
+    const hits = (box)=>Object.keys(placed).some(k => chatBoxesOverlap(box, placed[k]));
+    if(!hits(c)){ placed[key] = c; continue; }
+    placed[key] = chatBoxSlots(key, stage, c.w, c.h).find(s => !hits(s)) || c;
+  }
+  return placed;
+}
 function applyChatPos(scope){
   const stage = scope.querySelector('#chatStage'); if(!stage) return;
   const pos = getChatPos();
-  const place = (el, key)=>{
-    if(!el || !pos[key]) return;
+  const els = { pin: scope.querySelector('#v6PinCard'), note: scope.querySelector('#v6NoteCard'), input: scope.querySelector('.v6-floatin') };
+  const sr = stage.getBoundingClientRect();
+  const wanted = {};
+  Object.keys(els).forEach(key=>{
+    const el = els[key]; if(!el) return;
     const r = el.getBoundingClientRect();
-    const want = pos[key];
-    const c = clampChatBox(key, stage, want.x || 0, want.y || 0, want.w || r.width, want.h || r.height);
+    const sv = pos[key];
+    if(sv) wanted[key] = { x: sv.x || 0, y: sv.y || 0, w: sv.w || Math.round(r.width), h: sv.h || Math.round(r.height) };
+    else wanted[key] = { x: Math.round(r.left - sr.left), y: Math.round(r.top - sr.top), w: Math.round(r.width), h: Math.round(r.height), flow: true };
+  });
+  const placed = resolveChatBoxes(stage, wanted);
+  Object.keys(els).forEach(key=>{
+    const el = els[key]; if(!el) return;
+    const c = placed[key]; if(!c) return;
+    const w = wanted[key];
+    // Fluss-Kaestchen (keine gespeicherte Position), dessen CSS-Platz
+    // kollisionsfrei ist, bleibt unangetastet im Fluss.
+    if(w && w.flow && Math.abs(c.x - w.x) < 2 && Math.abs(c.y - w.y) < 2 && Math.abs(c.w - w.w) < 2 && Math.abs(c.h - w.h) < 2) return;
     el.dataset.detached = '1';
     el.style.position = 'absolute';
     el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
@@ -8140,15 +8922,45 @@ function applyChatPos(scope){
     el.style.transform = 'none'; el.style.margin = '0';
     el.style.maxWidth = 'none'; el.style.zIndex = '30';
     stage.appendChild(el);
-  };
-  place(scope.querySelector('#v6PinCard'), 'pin');
-  place(scope.querySelector('#v6NoteCard'), 'note');
-  place(scope.querySelector('.v6-floatin'), 'input');
-  const pin = scope.querySelector('#v6PinCard'), note = scope.querySelector('#v6NoteCard'), inp = scope.querySelector('.v6-floatin');
-  if(pin) makeDraggable(pin, pin.querySelector('h4'), 'pin', stage);
-  if(note) makeDraggable(note, note.querySelector('h4'), 'note', stage);
-  if(inp) makeDraggable(inp, inp.querySelector('.drag-grip'), 'input', stage);
+  });
+  /* 1.11.0, Punkt 8: Sperren-Umschaltung (Einstellung chatLock,
+     Standard aus = frei beweglich). Gelockt: keine Drag-/Resize-
+     Verdrahtung, Griffe versteckt, Positionen bleiben wie sie sind. */
+  const locked = !!((uget('settings', {}) || {}).chatLock);
+  document.body.classList.toggle('chat-locked', locked);
+  if(!locked){
+    if(els.pin) makeDraggable(els.pin, els.pin.querySelector('h4'), 'pin', stage);
+    if(els.note) makeDraggable(els.note, els.note.querySelector('h4'), 'note', stage);
+    if(els.input) makeDraggable(els.input, els.input.querySelector('.drag-grip'), 'input', stage);
+  }
 }
+/* Bei Fenster-Resize in den Chats: nur die Geometrie der bereits
+   abgeloesten Kaestchen neu klemmen/aufloesen – KEIN Neu-Render,
+   damit Tippen und Scrollstand ungestört weiterlaufen. */
+function refreshChatLayout(){
+  const scope = $('#content'); if(!scope) return;
+  const stage = scope.querySelector('#chatStage'); if(!stage) return;
+  const els = { pin: scope.querySelector('#v6PinCard'), note: scope.querySelector('#v6NoteCard'), input: scope.querySelector('.v6-floatin') };
+  const sr = stage.getBoundingClientRect();
+  const wanted = {};
+  Object.keys(els).forEach(key=>{
+    const el = els[key]; if(!el || el.dataset.detached !== '1') return;
+    const r = el.getBoundingClientRect();
+    wanted[key] = { x: Math.round(r.left - sr.left), y: Math.round(r.top - sr.top), w: Math.round(r.width), h: Math.round(r.height) };
+  });
+  const placed = resolveChatBoxes(stage, wanted);
+  Object.keys(placed).forEach(key=>{
+    const el = els[key], c = placed[key]; if(!el) return;
+    el.style.left = c.x + 'px'; el.style.top = c.y + 'px';
+    el.style.width = c.w + 'px'; el.style.height = c.h + 'px';
+  });
+}
+let bcfResizeTimer = null;
+window.addEventListener('resize', ()=>{
+  fitViewport();
+  clearTimeout(bcfResizeTimer);
+  bcfResizeTimer = setTimeout(()=>{ if(currentView === 'chats') refreshChatLayout(); }, 220);
+});
 
 /* ---------- Punkt 12: Emoji-Picker, Reaktionen, Anhaenge ---------- */
 /* ---------- Emoji-System (1.10.0, Punkt 3a) ----------
@@ -8444,11 +9256,49 @@ async function gmailAutoLoadOnOpen(){
   }
 }
 
-(function boot(){
+function bootApp(){
   if(!LS.get('birthdateDone', false)){ DLOG('Boot: Pfad Geburtstags-Fenster'); showBirthday(); return; }
   if(!LS.get('setupDone', false)){ DLOG('Boot: Pfad Einrichtungs-Assistent'); showWizard(); return; }
   DLOG('Boot: Pfad Auto-Login');
   tryAutoLogin();
+}
+
+/* ---------- Start-Animation / Splash (ab 1.11.0) ----------
+   Beim App-Start laeuft zuerst die Splash-Animation (Markup/CSS
+   weiter oben), erst danach startet der normale Boot (bootApp) –
+   so kommt die Animation immer VOR Anmeldung/Einrichtung, ganz
+   ohne Sound. Die Versionsnummer im Splash kommt per IPC aus dem
+   Main-Prozess (app.getVersion = echte Version aus der
+   package.json); nur wenn das fehlschlaegt, faellt sie auf die
+   VERSION-Konstante zurueck – hart eingetragen ist sie nie.
+   Sicherheitsnetz: splashFinish laeuft genau einmal; nach 2,35 s
+   (normaler Ablauf) bzw. spaetestens nach 5 s (falls irgendetwas
+   haengt) wird der Splash entfernt und die App startet normal
+   weiter – der Start kann durch den Splash nie blockieren. */
+let splashBooted = false;
+function splashFinish(){
+  if(splashBooted) return;
+  splashBooted = true;
+  const sp = document.getElementById('splash');
+  if(sp){ sp.classList.add('splash-done'); try{ sp.remove(); }catch(e){} }
+  bootApp();
+}
+(function runSplash(){
+  const sp = document.getElementById('splash');
+  if(!sp){ splashFinish(); return; }
+  const verEl = document.getElementById('splashVer');
+  const setVer = (v)=>{ if(verEl && v) verEl.textContent = 'v' + v; };
+  try{
+    if(window.bcfAPI && window.bcfAPI.getVersion){
+      Promise.race([
+        window.bcfAPI.getVersion(),
+        new Promise((res)=> setTimeout(()=> res(''), 700))
+      ]).then((v)=> setVer(v || VERSION)).catch(()=> setVer(VERSION));
+    } else setVer(VERSION);
+  }catch(e){ setVer(VERSION); }
+  if(window.bcfAPI && window.bcfAPI.log){ try{ window.bcfAPI.log('Boot: Start-Animation gezeigt'); }catch(e){} }
+  setTimeout(splashFinish, 2350);
+  setTimeout(splashFinish, 5000);
 })();
 </script>
 </body>
