@@ -460,6 +460,14 @@ label.lbl{margin:16px 0 7px}
 .pin-inp{letter-spacing:.45em;text-align:center;font-size:23px;font-weight:800}
 /* ---------- Verbindungs-Anzeige ---------- */
 #connChip{font-size:10.5px;color:var(--muted);white-space:nowrap}
+/* Status-Ampel (1.1.1): kleiner Punkt mit Glow – grün = verbunden/alles
+   in Ordnung, rot = Problem (Server weg oder anderer Fehler), grau =
+   wird noch geprüft / lokale Vorschau. Sitzt an der Login-Anzeige und
+   am Verbindungs-Chip im Sidebar-Fuß. */
+.ampel{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-right:6px;vertical-align:1px}
+.ampel.ok{background:#3ddc68;box-shadow:0 0 7px 2px rgba(61,220,104,.55)}
+.ampel.err{background:#ff5147;box-shadow:0 0 7px 2px rgba(255,81,71,.55)}
+.ampel.muted{background:var(--muted);box-shadow:none}
 
 /* 1.1.0 – Glocke unten links, Adress-Zeilen, Geräte, Warn-Popup */
 #bellBadge{background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
@@ -499,15 +507,67 @@ label.lbl{margin:16px 0 7px}
 .send-btn:active{transform:scale(.94)}
 .chat-msgs::-webkit-scrollbar{width:8px}
 .chat-msgs::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+/* 1.1.2 – Chatbereich im Design der Download-Website (bielrgb.github.io/BCF-Home):
+   dunkle Karten mit Farbverlauf (hell oben, dunkel unten), 1-px-Rahmen,
+   große Radien (18–22 px), Akzent-Linie oben am Chatfenster wie die
+   Hero-Karte der Website, Pills wie die System-Chips der Website,
+   Hover mit leichtem Anheben, fette Überschriften. Alle Rahmen/Kanten
+   laufen über die Theme-Variablen (--surface/--surface2/--border/--accent),
+   damit jedes Thema vollständig durchschlägt – nichts Nacktes. */
+.chat-layout{gap:22px}
+.chat-list{width:356px;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:22px;padding:16px;box-shadow:0 14px 34px rgba(0,0,0,.30)}
+.chat-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 13px}
+.chat-list-head .clh-title{font-weight:800;font-size:15.5px;letter-spacing:.2px}
+.chat-pill{background:var(--bg);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;white-space:nowrap;flex:none}
+.chat-partner{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:18px;padding:15px 16px;margin-bottom:11px;box-shadow:0 6px 16px rgba(0,0,0,.22);transition:border-color .15s,transform .15s,box-shadow .15s}
+.chat-partner:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 12px 24px rgba(0,0,0,.32)}
+.chat-partner.sel{border-color:var(--accent);background:linear-gradient(180deg,var(--surface2),var(--surface2))}
+.chat-partner.sel::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),rgba(255,255,255,.35),var(--accent))}
+.chat-partner img,.chat-partner .avatar-fallback{box-shadow:0 0 0 2px var(--border)}
+.chat-partner.sel img,.chat-partner.sel .avatar-fallback{box-shadow:0 0 0 2px var(--accent)}
+.chat-partner .prow1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.chat-partner .pname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-partner .ptime{font-size:11.5px;color:var(--muted);flex:none}
+.chat-partner .prow3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.chat-partner .prow3 .pstat{margin-top:0}
+.chat-partner .pdot{border-color:var(--surface2)}
+.chat-window{position:relative;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:22px;box-shadow:0 18px 44px rgba(0,0,0,.38)}
+.chat-window::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),rgba(255,255,255,.35),var(--accent));z-index:3}
+.chat-head{background:linear-gradient(180deg,var(--surface2),var(--surface));border-bottom:1px solid var(--border);padding:15px 20px}
+.chat-head img,.chat-head .avatar-fallback{box-shadow:0 0 0 2px var(--accent)}
+.chat-head .chat-pill{margin-left:auto}
+.bubble{border-radius:18px}
+.bubble.them{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border)}
+.bubble.me{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 84%,#ffffff),var(--accent));border:1px solid color-mix(in srgb,var(--accent) 72%,#000000)}
+.bubble .bname{color:var(--accent);font-weight:700;font-size:12.5px;margin-bottom:3px}
+.day-sep{background:var(--bg);border:1px solid var(--border);letter-spacing:.2px}
+.chat-empty{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:18px}
+.chat-info .cinfo-row{display:flex;gap:10px;padding:9px 0;font-size:13.5px;line-height:1.5}
+.chat-info .cinfo-row + .cinfo-row{border-top:1px solid var(--border)}
+.chat-info .cinfo-ic{font-size:17px;flex:none;width:24px;text-align:center}
+.chat-note{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted);line-height:1.55}
+.chat-inputbar{background:linear-gradient(180deg,var(--surface),var(--surface2));border-top:1px solid var(--border)}
+.chat-inputrow .inp{background:var(--bg);border:2px solid var(--border)}
+.chat-inputrow .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.send-btn{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 84%,#ffffff),var(--accent));box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35)}
+.chat-hint{font-size:12px;color:var(--muted);margin-top:9px}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.2</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.1.0 – Verbundene App (Windows)
+   BCF-Home 1.1.2 – Verbundene App (Windows)
+   1.1.2: Brücke an der Anmeldung (Support, Notfall-Einstieg,
+   Einstellungen, Verbindung prüfen), Support-Anfragen + Fehler-
+   Berichte mit Log-Anhang an den Admin, zuverlässige Sende-
+   Warteschlangen für Vorschläge und Support. Chatbereich im
+   Design der Download-Website (Verlauf-Karten, Akzent-Linie,
+   Pills, Chat-Karten mit Unterzeilen).
+   1.1.1: Diagnose-Log nach %TEMP%\BCF-Home-Log.txt, Fetch-Timeouts
+   (15 s) und Härtung: Pull/Auto-Login blockieren den Start nie mehr.
    Ehrlichkeit: Diese App läuft lokal auf dem PC. Jedes der vier Profile
    hat seinen eigenen, getrennten Bereich (Einstellungen, Mails, Entwürfe).
    Der Mail-Stand vom 23. Dezember 2026 gehört nur zum Profil B; die
@@ -519,7 +579,7 @@ label.lbl{margin:16px 0 7px}
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.1.0';
+const VERSION = '1.1.2';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -991,6 +1051,7 @@ function agbText(){
 /* ---------- 3) Login ---------- */
 let loginSel = null;
 function showLogin(){
+  if(window.bcfAPI && window.bcfAPI.log){ try{ window.bcfAPI.log('Boot: Login-Anzeige gezeigt'); }catch(e){} }
   applyThemeFont();
   const last = LS.get('lastUser', 'b');
   const order = [...ACCOUNTS].sort((a,b)=> (a.id===last? -1 : b.id===last? 1 : 0));
@@ -1017,9 +1078,64 @@ function showLogin(){
       <button class="btn" id="loginBtn" style="width:100%">Anmelden ➡️</button>
       <p id="loginErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden">❌ Falsches Passwort. Bitte nochmal versuchen.</p>
       <p style="color:var(--muted);font-size:12px;margin-top:10px;text-align:center">🔒 Anmeldung über euren privaten Server (EU) · Nur für BCF</p>
+      <p style="color:var(--muted);font-size:12px;margin-top:4px;text-align:center"><span class="ampel muted" id="loginAmpel"></span><span id="loginSrv">Server wird geprüft …</span></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+        <button class="btn ghost small" id="bridgeSupport" type="button">🆘 Support</button>
+        <button class="btn ghost small" id="bridgeRescue" type="button">🛟 Lokal weiter</button>
+        <button class="btn ghost small" id="bridgeSettings" type="button">⚙️ Einstellungen</button>
+        <button class="btn ghost small" id="bridgePing" type="button">🔄 Verbindung prüfen</button>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin-top:8px;text-align:center">🛟 <b>Lokal weiter</b> = Notfall-Einstieg: nur Daten auf diesem Gerät, kein Server-Abgleich.</p>
     </div>
   </div>`);
   startLayerClock();
+  // Server-Gesundheits-Check (1.1.1): ehrliche kleine Zeile mit
+  // Status-Ampel an der Login-Anzeige – grüner Punkt = Server
+  // erreichbar, roter Punkt = nicht erreichbar (Offline-Modus möglich).
+  // Rot wird zusätzlich mit Grund ins Diagnose-Log geschrieben (der
+  // Main-Prozess loggt jedes Ping-Ergebnis ohnehin unter „HEALTH").
+  // Seit 1.1.2 laeuft derselbe Check auch per Button „🔄 Verbindung
+  // prüfen" (Brücke an der Anmeldung) – dafuer als eigene Funktion.
+  const setSrv = (state, text)=>{
+    const el = document.getElementById('loginSrv');
+    const dot = document.getElementById('loginAmpel');
+    if(el) el.textContent = text;
+    if(dot) dot.className = 'ampel ' + (state === true ? 'ok' : state === false ? 'err' : 'muted');
+  };
+  const runLoginPing = (manual)=>{
+    setSrv(null, 'Server wird geprüft …');
+    const be = (window.bcfAPI && window.bcfAPI.backend) ? window.bcfAPI.backend : null;
+    if(be && be.ping){
+      be.ping()
+        .then((p)=>{
+          const ok = !!(p && p.ok);
+          setSrv(ok, ok ? 'Server erreichbar' : 'Server nicht erreichbar – Offline-Modus möglich');
+          if(manual) toast(ok ? '🟢 Server erreichbar' : '🔴 Server nicht erreichbar – Offline-Modus möglich');
+        })
+        .catch(()=>{ setSrv(false, 'Server nicht erreichbar – Offline-Modus möglich'); DLOG('Ampel (Login): ROT – Server-Check konnte nicht ausgeführt werden'); if(manual) toast('🔴 Server nicht erreichbar – Offline-Modus möglich'); });
+    } else {
+      setSrv(false, 'Server nicht erreichbar – Offline-Modus möglich');
+      if(manual) toast('🔴 Server nicht erreichbar – Offline-Modus möglich');
+    }
+  };
+  runLoginPing(false);
+  /* ---------- Brücke an der Anmeldung (1.1.2) ----------
+     Alles Wichtige ist OHNE Login erreichbar: Support, Notfall-
+     Einstieg (lokale Rettung), Einstellungen (nicht-kontogebundene
+     Bereiche) und der Verbindungs-Check. Niemand wird ausgesperrt. */
+  const bSupport = document.getElementById('bridgeSupport');
+  if(bSupport) bSupport.addEventListener('click', ()=>{ openSupportModal(true); });
+  const bRescue = document.getElementById('bridgeRescue');
+  if(bRescue) bRescue.addEventListener('click', ()=>{
+    DLOG('Notfall-Einstieg an der Anmeldung genutzt (Konto ' + loginSel + ') – lokaler Modus, kein Server-Abgleich');
+    LS.set('lastUser', loginSel);
+    toast('🛟 Notfall-Einstieg: Nur Daten auf diesem Gerät, kein Server-Abgleich');
+    startSession(loginSel, 'local');
+  });
+  const bSettings = document.getElementById('bridgeSettings');
+  if(bSettings) bSettings.addEventListener('click', ()=>{ showPreLoginSettings('darstellung'); });
+  const bPing = document.getElementById('bridgePing');
+  if(bPing) bPing.addEventListener('click', ()=>{ DLOG('Verbindung prüfen an der Anmeldung geklickt'); runLoginPing(true); });
   document.querySelectorAll('.acct-card').forEach(c=>{
     c.addEventListener('click', ()=>{
       loginSel = c.dataset.acct;
@@ -1035,28 +1151,50 @@ function showLogin(){
     const pw = $('#loginPw').value;
     const err = $('#loginErr');
     const remember = $('#loginRem').checked;
+    if(window.bcfAPI && window.bcfAPI.log){ try{ window.bcfAPI.log('doLogin: Anmelden geklickt (Konto ' + loginSel + ')'); }catch(e){} }
     // 1) Server-Login (verbundene Version). Nur bei echtem
     //    Netzwerk-Fehler fällt die App ehrlich auf den lokalen
     //    Stand zurück (Offline-Modus, wird auch so angezeigt).
     if(window.bcfAPI && window.bcfAPI.backend){
       const btn = $('#loginBtn'); btn.disabled = true;
-      const r = await window.bcfAPI.backend.login(loginSel, pw, remember);
+      // Absicherung (1.1.1): Der IPC-Aufruf darf NIE still werfen – sonst
+      // bliebe der Button für immer deaktiviert („toter Button"). Fehler
+      // landen in r=null und werden unten ehrlich behandelt.
+      let r = null, ipcFailed = false;
+      try{ r = await window.bcfAPI.backend.login(loginSel, pw, remember); }
+      catch(e){ ipcFailed = true; }
       btn.disabled = false;
-      if(r.ok){
+      if(r && r.ok){
+        if(window.bcfAPI && window.bcfAPI.log){ try{ window.bcfAPI.log('doLogin: Server-Login erfolgreich' + (r.degraded ? ' (degradiert: Daten nicht ladbar)' : '')); }catch(e){} }
         if(remember) LS.set('remember_'+loginSel, pw); else LS.set('remember_'+loginSel, '');
         LS.set('lastUser', loginSel);
+        if(r.degraded){
+          // Passwort war richtig, nur die Server-Daten laden nicht:
+          // ehrlich Bescheid sagen und trotzdem reinlassen (Offline-Modus).
+          toast('⚠️ Angemeldet, aber deine Daten konnten nicht geladen werden – Offline-Modus aktiv');
+          startSession(loginSel, 'offline');
+          return;
+        }
         startSession(loginSel, 'server');
         return;
       }
-      if(r.locked){ err.textContent = '🔒 Zu viele Fehlversuche. Bitte ' + (r.waitSec || 30) + ' Sekunden warten.'; err.classList.remove('hidden'); return; }
-      if(!r.offline){ err.textContent = '❌ Falsches Passwort. Bitte nochmal versuchen.'; err.classList.remove('hidden'); return; }
+      if(r && r.locked){ err.textContent = '🔒 Zu viele Fehlversuche. Bitte ' + (r.waitSec || 30) + ' Sekunden warten.'; err.classList.remove('hidden'); return; }
+      // „Falsches Passwort" NUR noch, wenn der Main-Prozess das ausdrücklich
+      // so meldet (wrongPw) – nie mehr als Sammel-Meldung für alles andere.
+      if(r && r.wrongPw){ err.textContent = '❌ Falsches Passwort. Bitte nochmal versuchen.'; err.classList.remove('hidden'); return; }
+      if(r && !r.offline){ err.textContent = '❌ Anmeldung fehlgeschlagen' + (r.error ? ': ' + r.error : '') + ' – bitte später erneut versuchen.'; err.classList.remove('hidden'); return; }
+      // Server nicht erreichbar (oder IPC-Fehler): ehrlicher lokaler Fallback.
       if(pw === acctCfg(loginSel).password){
         LS.set('lastUser', loginSel);
-        toast('🔴 Server nicht erreichbar – Offline-Modus mit lokalem Stand');
+        toast(ipcFailed
+          ? '🔴 Die Anmeldung hat nicht geantwortet – Offline-Modus mit lokalem Stand'
+          : '🔴 Server nicht erreichbar – Offline-Modus mit lokalem Stand');
         startSession(loginSel, 'offline');
         return;
       }
-      err.textContent = '❌ Server nicht erreichbar – und das lokale Passwort stimmt auch nicht.';
+      err.textContent = ipcFailed
+        ? '❌ Die Anmeldung hat nicht geantwortet – und das lokale Passwort stimmt auch nicht.'
+        : '❌ Server nicht erreichbar – und das lokale Passwort stimmt auch nicht.';
       err.classList.remove('hidden');
       return;
     }
@@ -1069,6 +1207,78 @@ function showLogin(){
   $('#loginPw').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
 }
 function uget0(k){ return (LS.get('u_'+LS.get('lastUser','b')+'_settings', {})||{})[k]||0; }
+/* =====================================================================
+   EINSTELLUNGEN OHNE LOGIN (1.1.2) – Teil der Brücke an der Anmeldung.
+   Erreichbar über „⚙️ Einstellungen" auf der Anmelde-Anzeige. Gezeigt
+   werden nur die NICHT-kontogebundenen Bereiche: Darstellung (wirkt
+   sofort, auch auf der Anmeldung), Updates (inkl. „Version wechseln"
+   und „Nach Updates suchen") und Allgemein (Log-Hinweis, Support).
+   Bearbeitet wird der lokale Einstellungs-Stand des zuletzt genutzten
+   Kontos – genau der Stand, aus dem die Anmelde-Anzeige ihr Design
+   nimmt. Kontogebundene Bereiche (Konto & Profil, Verbundene Konten,
+   Geräte, Sicherheit) bleiben der angemeldeten App vorbehalten und
+   werden hier nur als Hinweis gezeigt.
+   ===================================================================== */
+function preSettingsGet(){ return LS.get('u_'+LS.get('lastUser','b')+'_settings', {}); }
+function preSettingsSave(patch){
+  const s = Object.assign({}, preSettingsGet(), patch);
+  LS.set('u_'+LS.get('lastUser','b')+'_settings', s);
+  applyThemeFont();
+  return s;
+}
+function showPreLoginSettings(tab){
+  tab = tab || 'darstellung';
+  const s = preSettingsGet();
+  const tabs = [['darstellung','🎨 Darstellung'],['updates','⬇️ Updates'],['allgemein','🛠️ Allgemein']];
+  layer(`${brandTop()}
+  <div style="width:min(1060px,96vw);max-height:92vh;overflow-y:auto;padding:10px 8px">
+    <h2 class="vt">⚙️ Einstellungen</h2>
+    <p class="vsub">Ohne Anmeldung: Design, Updates und Allgemeines. 🔒 Konto &amp; Profil, Verbundene Konten und Sicherheit gibt es erst nach der Anmeldung.</p>
+    <div class="settings-layout">
+      <div class="set-rail">${tabs.map(t=>`<button data-ptab="${t[0]}" class="${tab===t[0]?'sel':''}">${t[1]}</button>`).join('')}</div>
+      <div class="set-body" id="preSetBody"></div>
+    </div>
+    <button class="btn" id="preBack" style="margin-top:16px">⬅️ Zurück zur Anmeldung</button>
+  </div>`);
+  startLayerClock();
+  document.querySelectorAll('[data-ptab]').forEach(b=>b.addEventListener('click', ()=>showPreLoginSettings(b.dataset.ptab)));
+  document.getElementById('preBack').addEventListener('click', ()=>showLogin());
+  const body = document.getElementById('preSetBody');
+  if(tab === 'updates'){ setUpdates(body, s); return; }
+  if(tab === 'allgemein'){
+    const q = LS.get('supportQueue', []);
+    body.innerHTML = `<h3>🛠️ Allgemein</h3>
+    <p style="font-size:13px;color:var(--muted);margin-top:6px">🩺 <b>Diagnose-Log:</b> Die App schreibt bei jedem Start ein Fehler-Protokoll in die Datei <b>%TEMP%\\BCF-Home-Log.txt</b>. Darin stehen nur Schritte, Zeiten und Fehlertexte, keine Passwörter und keine Inhalte.</p>
+    <div class="switchline"><span>🐞 Fehler melden – Logs an Support senden</span><button class="btn small" id="preBug">🐞 Fehler melden</button></div>
+    <div class="switchline"><span>🆘 Support – Nachricht an den Administrator</span><button class="btn small" id="preSupport">🆘 Support öffnen</button></div>
+    ${q.length? `<p style="font-size:13px;color:var(--muted);margin-top:8px">📬 Auf diesem Gerät sind ${q.length} Support-Nachricht(en) vorgemerkt – sie werden beim nächsten Login des jeweiligen Kontos automatisch gesendet.</p>` : ''}
+    <h4 class="sub">🔒 Nur nach Anmeldung</h4>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Konto &amp; Profil, Verbundene Konten, Geräte und Sicherheit (PIN) sind an dein Konto gebunden. Diese Bereiche erscheinen erst in den Einstellungen, wenn du angemeldet bist.</p>`;
+    body.querySelector('#preBug').addEventListener('click', ()=>openBugReportModal(true));
+    body.querySelector('#preSupport').addEventListener('click', ()=>openSupportModal(true));
+    return;
+  }
+  /* Darstellung: Thema, Akzentfarbe und Schrift – alles sofort aktiv. */
+  body.innerHTML = `<h3>🎨 Darstellung</h3>
+  <p style="font-size:13px;color:var(--muted)">Thema, Akzentfarbe und Schrift wirken <b>sofort</b> – auch auf der Anmelde-Anzeige.</p>
+  <h4 class="sub">🎭 Themen</h4>
+  <div class="theme-grid" style="margin-top:10px">${THEMES.map(t=>themeTile(t, s)).join('')}</div>
+  <label class="lbl">🎨 Akzentfarbe</label>
+  <div style="display:flex;gap:8px;align-items:center"><input type="color" id="preAccent" value="${s.accent || (THEMES[(s.theme||5)-1]||THEMES[4]).accent}" style="width:56px;height:38px;background:none;border:1px solid var(--border);border-radius:9px"><span style="font-size:13px;color:var(--muted)">Wirkt sofort im ganzen Launcher.</span></div>
+  <h4 class="sub">🔤 Schriftart</h4>
+  <div style="margin-top:10px">${FONTS.map(f=>`<div class="font-row ${(s.font||'Atkinson Hyperlegible')===f[0]?'sel':''}" data-pfont="${esc(f[0])}"><span style="font-family:${f[1]};font-size:16px">Beispiel: BCF-Home ist unser Launcher</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
+  <p style="font-size:13px;color:var(--muted);margin-top:12px">✨ Effekte und 🎵 Töne stellst du nach der Anmeldung in den Einstellungen ein.</p>`;
+  body.querySelectorAll('[data-theme]').forEach(t=>t.addEventListener('click', ()=>{
+    preSettingsSave({theme: +t.dataset.theme, accent: ''});
+    showPreLoginSettings('darstellung');
+  }));
+  const acc = body.querySelector('#preAccent');
+  if(acc) acc.addEventListener('input', e=>{ preSettingsSave({accent: e.target.value}); });
+  body.querySelectorAll('[data-pfont]').forEach(r=>r.addEventListener('click', ()=>{
+    preSettingsSave({font: r.dataset.pfont});
+    showPreLoginSettings('darstellung');
+  }));
+}
 </script>
 
 <script>
@@ -1088,7 +1298,10 @@ function defaultNav(){
   ];
 }
 function enterApp(userId){
-  currentUser = userId;
+  // Absicherung (1.1.1): Niemals currentUser mit „undefined" überschreiben –
+  // Aufrufe ohne Konto-ID behalten das in startSession gesetzte Konto.
+  currentUser = userId || currentUser;
+  DLOG('enterApp erreicht (Konto ' + currentUser + ')');
   clearInterval(layerClockTimer);
   if(!uget('settings', null)) uset('settings', { theme:5, font:'Atkinson Hyperlegible', accent:'', effect:'', effectClass:'', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:0, chatFont:'Atkinson Hyperlegible' });
   if(LS.get('navVersion', 1) < 2){
@@ -1200,6 +1413,7 @@ function renderShell(){
       <div style="padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px">
         <button class="foot-row" id="bellBtn" style="display:flex;align-items:center;gap:9px"><span>🔔</span><span style="flex:1;text-align:left">Benachrichtigungen</span><span id="bellBadge" class="hidden">0</span></button>
         <button class="foot-row" id="btnSettings">⚙️ Einstellungen</button>
+        <button class="foot-row" id="btnSupport">🆘 Support</button>
         <button class="foot-row" id="btnLogout">🚪 Abmelden</button>
       </div>
       <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span><span id="connChip"></span><button id="updateRestartBtn" class="hidden" title="Update installieren und neu starten">🔄 Jetzt neu starten</button></div>
@@ -1238,6 +1452,7 @@ function renderShell(){
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
   });
   $('#btnSettings').addEventListener('click', ()=>go('settings'));
+  $('#btnSupport').addEventListener('click', ()=>openSupportModal(false));
   wireStatusButton();
   updateConnChip();
   updateStatusUI();
@@ -2020,31 +2235,38 @@ function renderChats(c){
   if(chatPartner!=='admin' && !partners.some(p=>p.id===chatPartner)) chatPartner = partners[0].id;
   const panel = chatPartner==='admin';
   const chats = uget('chats', {}), read = uget('chatRead', {});
+  const suggOnly = sugg.filter(x=>x.kind!=='support'), suppOnly = sugg.filter(x=>x.kind==='support');
+  const adminPrev = sugg.length
+    ? [suggOnly.length? suggOnly.length+' Verbesserungsvorschlag/Vorschläge' : '', suppOnly.length? suppOnly.length+' Support-Anfrage(n)' : ''].filter(Boolean).join(' · ') + ' eingegangen'
+    : 'Noch keine Vorschläge';
   const adminCard = isAdmin? `<button class="chat-partner ${panel?'sel':''}" data-partner="admin">
-      <span class="avatar-fallback" style="width:56px;height:56px;font-size:24px">🛡️</span><span style="flex:1;min-width:0"><span class="pname">Administrator Panel</span>
-      <span class="pprev">${sugg.length? sugg.length+' Verbesserungsvorschlag/Vorschläge eingegangen' : 'Noch keine Vorschläge'}</span>
-      <span class="pstat" style="color:var(--muted)">Nur für den Administrator sichtbar</span></span>
-      ${sugg.length? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${sugg.length}</span>`:''}
+      <span class="avatar-fallback" style="width:56px;height:56px;font-size:24px">🛡️</span><span style="flex:1;min-width:0"><span class="prow1"><span class="pname">Administrator Panel</span>${sugg.length? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${sugg.length}</span>`:''}</span>
+      <span class="pprev">${adminPrev}</span>
+      <span class="pstat" style="color:var(--muted)">💡 Vorschläge · 🆘 Support · 🐞 Fehler-Logs</span></span>
     </button>` : '';
   let windowHTML = '';
   if(panel){
     const items = sugg.slice().reverse();
     windowHTML = `
-      <div class="chat-head"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px">🛡️</span><div><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</div></div></div>
+      <div class="chat-head"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px">🛡️</span><div style="min-width:0"><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</div></div><span class="chat-pill">🛡️ Nur Admin</span></div>
       <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
-        ${items.length? items.map(sg=>`<div class="bubble them"><div class="bname">${esc(displayName(sg.from))} · ${esc(sg.time||'')}</div>${sg.text? esc(sg.text) : ''}${sg.audio? `<audio controls src="${sg.audio}"></audio><div style="font-size:11.5px;opacity:.75;margin-top:3px">🎙️ Sprachnotiz</div>` : ''}</div>`).join('') : '<div class="chat-empty">📭 Noch keine Vorschläge<br><span style="font-size:13px">Vorschläge kommen über Einstellungen → Allgemein → 💡 Verbesserung vorschlagen – als Text oder Sprachnotiz.</span></div>'}
+        ${items.length? items.map(sg=>{
+          const isSupp = sg.kind==='support';
+          const stateTxt = sg.state==='new' ? ' · 🆕 Neu' : sg.state==='read' ? ' · 👀 Gelesen' : sg.state==='done' ? ' · ✅ Erledigt' : '';
+          return `<div class="bubble them"><div class="bname">${isSupp? '🆘 Support · ' : ''}${esc(displayName(sg.from))} · ${esc(sg.time||'')}${stateTxt}</div>${sg.subject? `<div style="font-weight:700;margin-bottom:2px">${esc(sg.subject)}</div>` : ''}${sg.text? esc(sg.text) : ''}${sg.audio? `<audio controls src="${sg.audio}"></audio><div style="font-size:11.5px;opacity:.75;margin-top:3px">🎙️ Sprachnotiz</div>` : ''}${sg.att? `<div style="margin-top:5px"><a href="${sg.att}" target="_blank" style="color:var(--accent);font-weight:600">📄 Logdatei öffnen</a></div>` : (sg.hasAtt? '<div style="font-size:11.5px;opacity:.75;margin-top:3px">📄 Logdatei angehängt</div>' : '')}</div>`;
+        }).join('') : '<div class="chat-empty">📭 Noch keine Einträge<br><span style="font-size:13px">Vorschläge kommen über Einstellungen → Allgemein → 💡 Verbesserung vorschlagen, Support-Anfragen über den 🆘 Support-Button – als Text oder Sprachnotiz.</span></div>'}
       </div>
-      <div class="chat-inputbar"><p style="font-size:13px;color:var(--muted);line-height:1.55">${BE.mode==='server' ? 'ℹ️ Verbunden: Vorschläge kommen über euren Server hier an – von allen Geräten der vier Konten.' : 'ℹ️ Offline/lokal: Vorschläge liegen auf diesem Gerät; der Versand an den PC des Administrators läuft über die verbundene Version.'}</p></div>`;
+      <div class="chat-inputbar"><p class="chat-note">${BE.mode==='server' ? 'ℹ️ Verbunden: Vorschläge und Support-Anfragen kommen über euren Server hier an – von allen Geräten der vier Konten. Als gelesen/erledigt markierst du sie im Admin-Fenster (Einstellungen → Allgemein → Admin Panel).' : 'ℹ️ Offline/lokal: Einträge liegen auf diesem Gerät; der Versand an den PC des Administrators läuft über die verbundene Version.'}</p></div>`;
   } else {
     windowHTML = `
-      <div class="chat-head"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div><div class="hname">${esc(displayName(chatPartner))}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div></div>
+      <div class="chat-head"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><div class="hname">${esc(displayName(chatPartner))}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div><span class="chat-pill">🔒 Nur für BCF</span></div>
       <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
         ${(chats[chatPartner]||[]).length? chatMsgsHTML(chats[chatPartner]) : '<div class="chat-empty">💬 Noch keine Nachrichten<br><span style="font-size:13.5px">Schreib unten die erste Nachricht an ' + esc(displayName(chatPartner)) + '!</span></div>'}
       </div>
       <div class="chat-inputbar"><div class="chat-inputrow">
         <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
         <button class="send-btn" id="chatSend">➤</button>
-      </div></div>`;
+      </div><div class="chat-hint">⏎ Enter zum Senden · ✓ gesendet · ✓✓ zugestellt · <span style="color:#53bdeb">✓✓</span> gelesen · 🕐 wartet auf Verbindung</div></div>`;
   }
   c.innerHTML = `
   <h2 class="vt">💬 Chats</h2>
@@ -2052,23 +2274,22 @@ function renderChats(c){
   <div style="margin:-6px 0 20px"><button class="btn small ghost" id="chatsRefresh">🔄 Chats aktualisieren</button></div>
   <div class="chat-layout">
     <div class="chat-list">
+      <div class="chat-list-head"><span class="clh-title">👨‍👦‍👦 Deine Leute</span><span class="chat-pill">${partners.length + (isAdmin?1:0)} Chats</span></div>
       ${adminCard}
       ${partners.map(p=>{
         const msgs = chats[p.id]||[];
         const unread = Math.max(0, msgs.filter(m=>m.from!==currentUser).length - (read[p.id]||0));
         const last = msgs[msgs.length-1];
         return `<button class="chat-partner ${chatPartner===p.id?'sel':''}" data-partner="${p.id}">
-          <span class="pavatar">${avatarHTML(p.id,56)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="flex:1;min-width:0"><span class="pname">${esc(displayName(p.id))}</span>
-          <span class="pprev">${typingActive(p.id)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : (last? esc(last.text) : 'Noch keine Nachrichten')}</span>
-          <span class="pstat">${statusLineHTML(p.id)}</span></span>
-          ${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread}</span>`:''}
+          <span class="pavatar">${avatarHTML(p.id,56)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span style="flex:1;min-width:0"><span class="prow1"><span class="pname">${esc(displayName(p.id))}</span>${last&&last.time? `<span class="ptime">${esc(last.time)}</span>`:''}</span>
+          <span class="pprev">${typingActive(p.id)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : (last? (last.text? (last.from===currentUser? 'Du: ':'') + esc(last.text) : '🎙️ Sprachnachricht') : 'Noch keine Nachrichten')}</span>
+          <span class="prow3"><span class="pstat">${statusLineHTML(p.id)}</span>${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread} neu</span>`:''}</span></span>
         </button>`;
       }).join('')}
-      <div style="margin-top:auto;display:grid;gap:13px">
-        <div class="card"><h4 style="font-size:14.5px;margin-bottom:6px">👨‍👦‍👦 Nur ihr vier</h4>
-        <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Die Chats sind nur für BCF – privat, ohne fremde Kontakte. 🔒</p></div>
-        <div class="card"><h4 style="font-size:14.5px;margin-bottom:6px">🎨 Chat-Design</h4>
-        <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</p>
+      <div style="margin-top:auto">
+        <div class="card chat-info"><h4 style="font-size:14.5px;margin-bottom:8px">ℹ️ Rund um die Chats</h4>
+        <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr vier</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Kontakte.</span></span></div>
+        <div class="cinfo-row"><span class="cinfo-ic">🎨</span><span><b>Chat-Design</b><br><span style="color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</span></span></div>
         <div style="display:flex;gap:8px;margin-top:11px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div></div>
       </div>
     </div>
@@ -2297,6 +2518,11 @@ function setAllgemein(b, s){
   <div class="switchline"><span>🔔 Benachrichtigungen am PC (Windows)</span><label class="switch"><input type="checkbox" id="agNotif" ${s.notifDesktop?'checked':''}><i></i></label></div>
   <div class="switchline"><span>🚀 Einrichtungs-Assistenten erneut zeigen</span><button class="btn small ghost" id="agWiz">Öffnen</button></div>
   <div class="switchline"><span>🎂 Geburtsdatum-Fenster (nur Spaß, speichert nichts)</span><button class="btn small ghost" id="agBday">Anzeigen</button></div>
+  <p style="font-size:13px;color:var(--muted);margin-top:10px">🩺 <b>Diagnose-Log:</b> Die App schreibt bei jedem Start ein Fehler-Protokoll in die Datei <b>%TEMP%\\BCF-Home-Log.txt</b>. Wenn etwas hängt oder schiefgeht, schick diese Datei einfach mit – darin stehen nur Schritte, Zeiten und Fehlertexte, keine Passwörter und keine Inhalte.</p>
+  <div class="switchline"><span>🐞 Fehler melden – Logs an Support senden</span><button class="btn small" id="agBug">🐞 Fehler melden</button></div>
+  <h4 class="sub">🆘 Support</h4>
+  <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px">Problem oder Frage? Schreib dem Administrator – die Nachricht geht über euren Server direkt in sein Admin-Panel. Ohne Verbindung wird sie vorgemerkt und automatisch nachgesendet, sobald es wieder geht.</p>
+  <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><button class="btn" id="agSupport">🆘 Support öffnen</button><span id="agQueueInfo" style="font-size:13px;color:var(--muted)"></span></div>
   <h4 class="sub">💡 Verbesserung vorschlagen</h4>
   <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px">Dein Vorschlag (Text oder Sprachnotiz) geht über euren Server direkt an den Administrator und landet bei ihm im „Administrator Panel" in den Chats – dort ist er zu sehen bzw. anzuhören. Ohne Verbindung wird er auf diesem Gerät vorgemerkt.</p>
   <textarea class="inp" id="suggText" rows="4" placeholder="Deine Idee oder Verbesserung …"></textarea>
@@ -2322,6 +2548,17 @@ function setAllgemein(b, s){
   b.querySelector('#agNotif').addEventListener('change', e=>{ saveSettings({notifDesktop: e.target.checked}); toast('💾 Gespeichert'); });
   b.querySelector('#agWiz').addEventListener('click', ()=>{ LS.set('setupDone', false); showWizard(); });
   b.querySelector('#agBday').addEventListener('click', ()=>showBirthday());
+  b.querySelector('#agBug').addEventListener('click', ()=>openBugReportModal(false));
+  b.querySelector('#agSupport').addEventListener('click', ()=>openSupportModal(false));
+  const agQi = b.querySelector('#agQueueInfo');
+  if(agQi){
+    const sqN = supportQueueGet().filter(e=>e.from===currentUser).length;
+    const soN = LS.get('suggestionOutbox', []).filter(e=>!e.from || e.from===currentUser).length;
+    const parts = [];
+    if(sqN) parts.push(sqN + ' Support-Nachricht(en) vorgemerkt');
+    if(soN) parts.push(soN + ' Vorschlag/Vorschläge in der Sende-Warteschlange');
+    agQi.textContent = parts.length ? '📬 ' + parts.join(' · ') + ' – Versand läuft automatisch.' : '';
+  }
   const suggSaved = (kind)=>{
     b.querySelector('#suggOk').innerHTML = `<div class="card" style="margin-top:12px"><b>✅ ${kind} gespeichert</b><p style="font-size:13px;color:var(--muted)">Sie geht an den Administrator ins „Administrator Panel" (Chats) – bei Verbindung sofort über den Server, sonst auf diesem Gerät vorgemerkt.</p></div>`;
   };
@@ -2447,33 +2684,56 @@ function themeTile(t, s){
    ===================================================================== */
 const BE = { mode:'local', online:false, account:null, presence:{}, chatIds:{}, suggestions:[], devices:[], security:null, myStatus:'online' };
 function BAPI(){ return (window.bcfAPI && window.bcfAPI.backend) ? window.bcfAPI.backend : null; }
+/* Diagnose-Log (seit 1.1.1): kurze Schritt-Meldungen an den Main-Prozess,
+   der sie nach %TEMP%\BCF-Home-Log.txt schreibt. NUR Schritte melden –
+   niemals Passwörter, Tokens oder Inhalte. */
+function DLOG(msg){ try{ if(window.bcfAPI && window.bcfAPI.log) window.bcfAPI.log(msg); }catch(e){} }
 
 /* ---------- Sitzung / Login ---------- */
 function startSession(userId, mode){
   currentUser = userId;
   BE.mode = mode; BE.account = userId;
+  DLOG('startSession: Modus ' + mode + ' (Konto ' + userId + ')');
   if(mode === 'server'){
-    backendPullApply().then(()=>{
+    // Härtung (1.1.1): Der Pull darf den Eintritt NICHT mehr blockieren.
+    // Dauert er länger als ~6 s oder schlägt fehl, geht es trotzdem in
+    // die App (lokaler Stand + Offline-Hinweis); der Pull läuft im
+    // Hintergrund weiter und gleicht die Daten nach, sobald er fertig ist.
+    let entered = false;
+    const enterOnce = ()=>{
+      if(entered) return;
+      entered = true;
       const sec = BE.security;
       const cache = LS.get('pinCache_' + userId, null);
       const pinOn = sec ? !!sec.pinEnabled : !!(cache && cache.enabled);
-      if(pinOn) showPinGate(userId, ()=>enterApp());
-      else enterApp();
+      if(pinOn) showPinGate(userId, ()=>enterApp(userId));
+      else enterApp(userId);
       if(!BE.online) setTimeout(()=>toast('🔴 Server gerade nicht erreichbar – dein lokaler Stand ist aktiv. Sobald die Verbindung steht, gleicht sich alles automatisch ab.'), 700);
-    });
+    };
+    const slowTimer = setTimeout(()=>{ DLOG('startSession: Pull langsam (>6 s) – Eintritt ohne auf Pull zu warten'); enterOnce(); }, 6000);
+    backendPullApply()
+      .then(()=>{ clearTimeout(slowTimer); DLOG('startSession: Pull fertig – Eintritt'); enterOnce(); })
+      .catch(()=>{ clearTimeout(slowTimer); DLOG('startSession: Pull fehlgeschlagen – Eintritt mit lokalem Stand'); enterOnce(); });
   } else {
     const cache = LS.get('pinCache_' + userId, null);
-    if(cache && cache.enabled && cache.hash) showPinGate(userId, ()=>enterApp());
-    else enterApp();
+    if(cache && cache.enabled && cache.hash) showPinGate(userId, ()=>enterApp(userId));
+    else enterApp(userId);
   }
 }
 async function tryAutoLogin(){
   const api = BAPI();
   if(api){
     try{
-      const r = await api.restore();
-      if(r && r.ok && r.account && r.account.id){ startSession(r.account.id, 'server'); return; }
-    }catch(e){}
+      // Härtung (1.1.1): restore() bekommt ein Zeitlimit (8 s). Hängt die
+      // Sitzungswiederherstellung, zeigt die App die Login-Anzeige, statt
+      // auf einem leeren/schwarzen Fenster stehen zu bleiben.
+      const r = await Promise.race([
+        api.restore(),
+        new Promise(res => setTimeout(() => res(null), 8000))
+      ]);
+      if(r && r.ok && r.account && r.account.id){ DLOG('Auto-Login: Sitzung wiederhergestellt (Konto ' + r.account.id + ')'); startSession(r.account.id, 'server'); return; }
+      DLOG('Auto-Login: keine gültige Sitzung' + (r === null ? ' (Zeitüberschreitung)' : '') + ' – weiter zur Login-Anzeige');
+    }catch(e){ DLOG('Auto-Login: Ausnahme – weiter zur Login-Anzeige'); }
   }
   showLogin();
 }
@@ -2486,6 +2746,7 @@ function backendOnEnter(){
     setInterval(beHeartbeatTick, 25000);
     setInterval(bePollTick, 8000);
     setTimeout(()=>flushChatOutbox(), 1500);
+    setTimeout(()=>flushOutboxes(), 2600);
   }
 }
 async function backendLogout(){
@@ -2508,12 +2769,14 @@ async function forceKickedLogout(){
 /* ---------- Pull: Server-Stand in den lokalen Cache übernehmen ---------- */
 async function backendPullApply(){
   const api = BAPI(); if(!api) return;
+  DLOG('Pull: gestartet');
   let r;
-  try{ r = await api.pull(); }catch(e){ BE.online = false; updateConnChip(); return; }
-  if(!r || !r.ok){ BE.online = false; updateConnChip(); return; }
+  try{ r = await api.pull(); }catch(e){ BE.online = false; updateConnChip('Pull fehlgeschlagen (Ausnahme im Aufruf)'); DLOG('Pull: fehlgeschlagen (Ausnahme im Aufruf)'); return; }
+  if(!r || !r.ok){ BE.online = false; updateConnChip('Pull fehlgeschlagen' + (r && r.error ? ': ' + r.error : '')); DLOG('Pull: fehlgeschlagen' + (r && r.error ? ' – ' + r.error : '')); return; }
   BE.online = true;
   applyPullData(r);
   updateConnChip();
+  DLOG('Pull: fertig (ok)');
 }
 function applyPresenceArray(rows){
   if(!Array.isArray(rows)) return;
@@ -2631,7 +2894,7 @@ async function backendRefreshChats(){
   const before = JSON.stringify(uget('chats', {}));
   let r;
   try{ r = await api.pullChats(); }catch(e){ r = null; }
-  if(!r || !r.ok){ BE.online = false; updateConnChip(); toast('🔴 Chats konnten nicht aktualisiert werden: Server nicht erreichbar. Dein lokaler Stand bleibt erhalten.'); return; }
+  if(!r || !r.ok){ BE.online = false; updateConnChip('Chats-Aktualisierung fehlgeschlagen' + (r && r.error ? ': ' + r.error : '')); toast('🔴 Chats konnten nicht aktualisiert werden: Server nicht erreichbar. Dein lokaler Stand bleibt erhalten.'); return; }
   BE.online = true; updateConnChip();
   if(r.presence){ applyPresenceArray(r.presence); updateStatusUI(); }
   if(r.avatars) LS.set('srvAvatars', r.avatars);
@@ -2740,10 +3003,10 @@ async function beHeartbeatTick(){
   if(BE.mode !== 'server' || !currentUser) return;
   const api = BAPI(); if(!api) return;
   let r;
-  try{ r = await api.heartbeat(); }catch(e){ BE.online = false; updateConnChip(); return; }
+  try{ r = await api.heartbeat(); }catch(e){ BE.online = false; updateConnChip('Heartbeat fehlgeschlagen (Ausnahme)'); return; }
   if(r && r.kicked){ forceKickedLogout(); return; }
-  if(r && r.ok){ if(!BE.online){ BE.online = true; flushChatOutbox(); } updateConnChip(); }
-  else { BE.online = false; updateConnChip(); }
+  if(r && r.ok){ if(!BE.online){ BE.online = true; flushChatOutbox(); flushOutboxes(); } updateConnChip(); }
+  else { BE.online = false; updateConnChip('Heartbeat fehlgeschlagen' + (r && r.error ? ': ' + r.error : '')); }
 }
 
 /* ---------- Anwesenheit & Status (Discord-Status + WhatsApp-„zuletzt online") ---------- */
@@ -2827,12 +3090,24 @@ function wireStatusButton(){
     if(!e.target.closest('#statusMenu') && !e.target.closest('#statusBtn')) menu.classList.add('hidden');
   });
 }
-function updateConnChip(){
+let ampelState = '';
+function updateConnChip(reason){
   const chip = $('#connChip'); if(!chip) return;
-  if(BE.mode === 'server' && BE.online){ chip.textContent = '🟢 Server verbunden'; chip.style.color = 'var(--green)'; }
-  else if(BE.mode === 'server'){ chip.textContent = '🔴 Offline – lokaler Stand'; chip.style.color = 'var(--red)'; }
-  else if(window.bcfAPI){ chip.textContent = '🟠 Offline-Modus (lokal)'; chip.style.color = 'var(--orange, #f5b301)'; }
-  else { chip.textContent = '💻 Lokale Vorschau'; chip.style.color = 'var(--muted)'; }
+  let cls, label, color, state;
+  if(BE.mode === 'server' && BE.online){ cls = 'ok'; label = 'Server verbunden'; color = 'var(--green)'; state = 'ok'; }
+  else if(BE.mode === 'server'){ cls = 'err'; label = 'Offline – lokaler Stand'; color = 'var(--red)'; state = 'err'; }
+  else if(window.bcfAPI){ cls = 'err'; label = 'Offline-Modus (lokal)'; color = 'var(--red)'; state = 'err'; }
+  else { cls = 'muted'; label = 'Lokale Vorschau'; color = 'var(--muted)'; state = 'muted'; }
+  chip.innerHTML = '<span class="ampel ' + cls + '"></span>' + label;
+  chip.style.color = color;
+  // Jeder Wechsel auf ROT wird mit Grund ins Diagnose-Log geschrieben
+  // (nur beim Wechsel, damit das Log nicht volläuft); Rückkehr auf
+  // GRÜN wird ebenfalls vermerkt.
+  if(state !== ampelState){
+    if(state === 'err') DLOG('Ampel: ROT – ' + (reason || 'Server nicht erreichbar'));
+    else if(state === 'ok' && ampelState !== '') DLOG('Ampel: GRÜN – Verbindung in Ordnung');
+    ampelState = state;
+  }
 }
 function chatModeLine(){
   const chats = uget('chats', {}), read = uget('chatRead', {});
@@ -2853,22 +3128,294 @@ function applySuggestionPull(rows){
   const kept = local.filter(sg=>sg.pending);
   const mapped = rows.map(sg=>({
     id: sg.id, text: sg.body || '', kind: sg.kind,
+    subject: sg.subject || '',
     time: new Date(sg.created_at).toLocaleString('de-DE'),
-    from: sg.sender_account_id, state: sg.state, audio: sg.audio_url || null, dur: sg.audio_duration_seconds || 0
+    from: sg.sender_account_id, state: sg.state, audio: sg.audio_url || null, dur: sg.audio_duration_seconds || 0,
+    att: sg.attachment_url || null, hasAtt: !!sg.attachment_path
   }));
   LS.set('suggestions', mapped.concat(kept));
 }
+/* ---------- Vorschläge: Sende-Warteschlange (1.1.2) ----------
+   Zuverlässige Zustellung: Jeder Vorschlag (Text/Sprachnotiz) landet
+   zuerst in der lokalen Sende-Warteschlange und wird von dort an den
+   Server geschickt – sofort, wenn die Verbindung steht, sonst
+   automatisch beim nächsten Server-Kontakt (Start, Wiederverbindung,
+   Poll). Erst wenn der Server den Eingang bestätigt, fliegt der
+   Eintrag aus der Warteschlange. So geht kein Vorschlag mehr still
+   verloren (vor 1.1.2 wurde ein Fehlversand einfach geschluckt).
+   Biel sieht die Vorschläge im Admin-Fenster (Admin Panel) und in
+   der App im Administrator-Bereich der Chats, mit Status neu/gelesen/
+   erledigt. Der Versand selbst wird im Diagnose-Log vermerkt. */
 function backendSendSuggestionText(t){
-  if(BE.mode !== 'server') return;
-  const api = BAPI(); if(!api) return;
-  api.sendSuggestionText(t).catch(()=>{});
+  const ob = LS.get('suggestionOutbox', []);
+  ob.push({ id:'sg'+Date.now()+Math.floor(Math.random()*999), from: currentUser, kind:'text', body:t, time:new Date().toLocaleString('de-DE') });
+  LS.set('suggestionOutbox', ob);
+  DLOG('Vorschlag vorgemerkt (Sende-Warteschlange) – Zustellung läuft automatisch');
+  flushSuggestionOutbox();
 }
 function backendSendSuggestionVoice(dataUrl, durSec){
-  if(BE.mode !== 'server') return;
+  const ob = LS.get('suggestionOutbox', []);
+  ob.push({ id:'sg'+Date.now()+Math.floor(Math.random()*999), from: currentUser, kind:'voice', audio:dataUrl, dur:durSec||0, time:new Date().toLocaleString('de-DE') });
+  LS.set('suggestionOutbox', ob);
+  DLOG('Sprach-Vorschlag vorgemerkt (Sende-Warteschlange) – Zustellung läuft automatisch');
+  flushSuggestionOutbox();
+}
+async function flushSuggestionOutbox(){
+  if(BE.mode !== 'server' || !currentUser) return;
   const api = BAPI(); if(!api) return;
-  const b64 = String(dataUrl).split(',')[1] || '';
-  if(!b64) return;
-  api.sendSuggestionVoice(b64, durSec || 0).catch(()=>{});
+  const ob = LS.get('suggestionOutbox', []); if(!ob.length) return;
+  const mine = ob.filter(e=>!e.from || e.from === currentUser);
+  if(!mine.length) return;
+  const rest = ob.filter(e=>e.from && e.from !== currentUser);
+  const still = [];
+  for(const e of mine){
+    let r = null;
+    try{
+      if(e.kind === 'voice'){ const b64 = String(e.audio||'').split(',')[1] || ''; r = b64 ? await api.sendSuggestionVoice(b64, e.dur||0) : null; }
+      else r = await api.sendSuggestionText(e.body || '');
+    }catch(err){ r = null; }
+    if(r && r.ok) DLOG('Vorschlag zugestellt (' + e.kind + ', Konto ' + currentUser + ')');
+    else still.push(e);
+  }
+  LS.set('suggestionOutbox', rest.concat(still));
+}
+
+/* =====================================================================
+   SUPPORT & FEHLER-BERICHTE (1.1.2)
+   ---------------------------------------------------------------------
+   Zustellung an den Administrator (Biel) laeuft ueber denselben
+   Server-Weg wie die Vorschlaege, aber als eigener Eintragstyp
+   „Support" (kind='support', braucht die Migration support-schema.sql).
+   Der Versand ist EIN-KLICK-AUTOMATISCH: Anhaenge (Logdatei) laedt
+   die App selbst hoch, Biel oeffnet sie im Admin-Panel per
+   signierter URL. Kein Mailprogramm, kein manuelles Anhaengen.
+   Ohne Login (Anmelde-Anzeige) oder ohne Verbindung werden
+   Nachrichten auf dem Geraet vorgemerkt (supportQueue) und beim
+   naechsten Login DES GEWAEHLTEN KONTOS automatisch gesendet.
+   Zweitweg E-Mail: nur als klar getrennter, manueller mailto-Button
+   im Fehler-Formular (Adresse hat Biel fuer Support genannt). Ein
+   echter automatischer E-Mail-Versand wird separat ueber einen
+   Mail-Dienst am Server eingerichtet – die App selbst versendet
+   keine E-Mails.
+   ===================================================================== */
+const SUPPORT_ADMIN_EMAIL = 'biel20092@gmail.com';
+function supportQueueGet(){ return LS.get('supportQueue', []); }
+function supportQueueAdd(entry){
+  const q = supportQueueGet(); q.push(entry); LS.set('supportQueue', q);
+  DLOG('Support: Nachricht vorgemerkt (Warteschlange, Konto ' + entry.from + ', Typ ' + (entry.report ? 'Fehler-Bericht' : entry.audio ? 'Sprachnotiz' : 'Text') + ')');
+}
+/* Einen Support-Eintrag ueber den Server zustellen. Nur aufrufen,
+   wenn der Absender gerade selbst angemeldet ist (Server-Modus) –
+   der Server nimmt Eintraege nur fuer das eigene Konto an (RLS). */
+async function deliverSupportEntry(e){
+  const api = BAPI(); if(!api) return false;
+  try{
+    let r = null;
+    if(e.report) r = await api.sendSupportReport({ subject: e.subject || '🐞 Fehler-Bericht', body: e.body || '', logText: e.logText || '' });
+    else if(e.audio){ const b64 = String(e.audio).split(',')[1] || ''; if(!b64) return false; r = await api.sendSupportVoice(b64, e.dur || 0, e.subject || ''); }
+    else r = await api.sendSupportText(e.subject || '', e.body || '');
+    return !!(r && r.ok);
+  }catch(err){ return false; }
+}
+async function flushSupportQueue(){
+  if(BE.mode !== 'server' || !currentUser) return;
+  const q = supportQueueGet(); if(!q.length) return;
+  const mine = q.filter(e=>e.from === currentUser);
+  if(!mine.length) return;
+  const rest = q.filter(e=>e.from !== currentUser);
+  const still = [];
+  for(const e of mine){ if(!(await deliverSupportEntry(e))) still.push(e); }
+  LS.set('supportQueue', rest.concat(still));
+  const sent = mine.length - still.length;
+  if(sent > 0){
+    DLOG('Support-Warteschlange: ' + sent + ' Nachricht(en) zugestellt (Konto ' + currentUser + ')');
+    toast('📨 ' + sent + ' vorgemerkte Support-Nachricht(en) wurde(n) gesendet');
+  }
+}
+function flushOutboxes(){ flushSupportQueue(); flushSuggestionOutbox(); }
+
+/* ---------- Support-Formular (Login + App) ---------- */
+function openSupportModal(fromLogin){
+  const startAcct = fromLogin ? loginSel : currentUser;
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
+  wrap.innerHTML = `<div class="card" style="max-width:600px;width:100%">
+    <span class="badge">🆘 Support</span>
+    <h1 style="font-size:21px;margin:10px 0">Nachricht an den Administrator</h1>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.55">${fromLogin
+      ? 'Du bist nicht angemeldet: Deine Nachricht wird auf diesem Gerät vorgemerkt und beim nächsten Login des gewählten Kontos automatisch an den Administrator gesendet.'
+      : (BE.mode === 'server'
+        ? 'Deine Nachricht geht sofort über euren Server an den Administrator – er sieht sie in seinem Admin-Panel.'
+        : 'Gerade keine Server-Verbindung: Deine Nachricht wird vorgemerkt und automatisch gesendet, sobald die Verbindung wieder da ist.')}</p>
+    <hr class="sep">
+    <label class="lbl">👤 Konto</label>
+    ${fromLogin
+      ? `<select class="inp" id="supAcct" style="width:100%">${ACCOUNTS.map(a=>`<option value="${a.id}" ${a.id===startAcct?'selected':''}>${esc(loginName(a.id))} (@${esc(acctCfg(a.id).username)})</option>`).join('')}</select>`
+      : `<input class="inp" value="${esc(displayName(currentUser))}" disabled>`}
+    <label class="lbl">🏷️ Dein Name</label>
+    <input class="inp" id="supName" value="${esc(acctCfg(startAcct).displayName || ACCOUNTS.find(a=>a.id===startAcct).full)}">
+    <label class="lbl">📌 Betreff</label>
+    <input class="inp" id="supSubject" placeholder="Worum geht es?">
+    <label class="lbl">✉️ Nachricht</label>
+    <textarea class="inp" id="supBody" rows="4" placeholder="Beschreibe dein Anliegen …"></textarea>
+    <div style="margin-top:12px">
+      <b style="font-size:14px">🎙️ Oder als Sprachnotiz aufnehmen</b>
+      <div id="supRecIdle" style="margin-top:7px"><button class="btn ghost small" id="supRecStart" type="button">🎙️ Aufnahme starten</button></div>
+      <div id="supRecLive" class="hidden" style="gap:10px;align-items:center;margin-top:7px"><span style="color:var(--red);font-weight:700">🔴 Aufnahme läuft …</span><span id="supRecTime">0:00</span><button class="btn small" id="supRecStop" type="button">⏹️ Stopp</button></div>
+      <div id="supRecDone" class="hidden" style="margin-top:7px">
+        <audio id="supRecAudio" controls style="width:100%"></audio>
+        <div style="margin-top:6px"><button class="btn ghost small" id="supRecDiscard" type="button">🗑️ Aufnahme verwerfen</button></div>
+      </div>
+      <p id="supRecErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden"></p>
+    </div>
+    <p id="supMsg" style="font-size:13px;margin-top:10px" class="hidden"></p>
+    <hr class="sep">
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn" id="supSend" style="flex:1">📨 Senden</button>
+      <button class="btn ghost" id="supBug" style="flex:1">🐞 Fehler melden (mit Log)</button>
+      <button class="btn ghost" id="supCancel" style="flex:1">Abbrechen</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  /* 🎙️ Aufnahme (gleiches Muster wie bei den Vorschlägen) */
+  let supMediaRec = null, supChunks = [], supAudio = null, supRecInt = null, supRecSec = 0;
+  const recErr = (m)=>{ const e = wrap.querySelector('#supRecErr'); e.textContent = m; e.classList.remove('hidden'); };
+  const recShow = (id)=>{ ['supRecIdle','supRecLive','supRecDone'].forEach(x=>wrap.querySelector('#'+x).classList.toggle('hidden', x!==id)); };
+  wrap.querySelector('#supRecStart').addEventListener('click', async ()=>{
+    wrap.querySelector('#supRecErr').classList.add('hidden');
+    if(!navigator.mediaDevices || !window.MediaRecorder){ recErr('❌ Aufnahme wird auf diesem Gerät nicht unterstützt.'); return; }
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      supChunks = [];
+      supMediaRec = new MediaRecorder(stream);
+      supMediaRec.ondataavailable = (e)=>{ if(e.data && e.data.size) supChunks.push(e.data); };
+      supMediaRec.onstop = ()=>{
+        stream.getTracks().forEach(t=>t.stop());
+        clearInterval(supRecInt);
+        const blob = new Blob(supChunks, {type: supMediaRec.mimeType || 'audio/webm'});
+        const rd = new FileReader();
+        rd.onload = ()=>{ supAudio = { dataUrl: rd.result, dur: supRecSec }; wrap.querySelector('#supRecAudio').src = rd.result; recShow('supRecDone'); };
+        rd.readAsDataURL(blob);
+      };
+      supMediaRec.start();
+      supRecSec = 0; wrap.querySelector('#supRecTime').textContent = '0:00';
+      supRecInt = setInterval(()=>{ supRecSec++; wrap.querySelector('#supRecTime').textContent = Math.floor(supRecSec/60)+':'+String(supRecSec%60).padStart(2,'0'); }, 1000);
+      recShow('supRecLive');
+    }catch(e){ recErr('❌ Kein Mikrofon-Zugriff. Bitte Mikrofon erlauben und nochmal versuchen.'); }
+  });
+  wrap.querySelector('#supRecStop').addEventListener('click', ()=>{ if(supMediaRec && supMediaRec.state==='recording') supMediaRec.stop(); });
+  wrap.querySelector('#supRecDiscard').addEventListener('click', ()=>{ supAudio = null; supChunks = []; recShow('supRecIdle'); });
+  /* Formular-Logik */
+  const msg = (txt, ok)=>{ const m = wrap.querySelector('#supMsg'); m.textContent = txt; m.style.color = ok ? 'var(--green)' : 'var(--red)'; m.classList.remove('hidden'); };
+  if(fromLogin){
+    wrap.querySelector('#supAcct').addEventListener('change', (e)=>{
+      const id = e.target.value;
+      wrap.querySelector('#supName').value = acctCfg(id).displayName || ACCOUNTS.find(a=>a.id===id).full;
+    });
+  }
+  wrap.querySelector('#supCancel').addEventListener('click', ()=>wrap.remove());
+  wrap.querySelector('#supBug').addEventListener('click', ()=>{ wrap.remove(); openBugReportModal(fromLogin); });
+  wrap.querySelector('#supSend').addEventListener('click', async ()=>{
+    const from = fromLogin ? wrap.querySelector('#supAcct').value : currentUser;
+    const body = wrap.querySelector('#supBody').value.trim();
+    if(!body && !supAudio){ msg('❌ Bitte eine Nachricht schreiben oder eine Sprachnotiz aufnehmen.', false); return; }
+    const entry = {
+      from, name: wrap.querySelector('#supName').value.trim(),
+      subject: wrap.querySelector('#supSubject').value.trim(),
+      body, audio: supAudio ? supAudio.dataUrl : null, dur: supAudio ? supAudio.dur : 0,
+      report: false, time: new Date().toLocaleString('de-DE')
+    };
+    const btn = wrap.querySelector('#supSend'); btn.disabled = true;
+    // Direktversand nur, wenn der Absender gerade selbst angemeldet ist (Server-Modus, RLS).
+    if(!fromLogin && BE.mode === 'server' && from === currentUser){
+      const ok = await deliverSupportEntry(entry);
+      if(ok){
+        DLOG('Support: Nachricht direkt zugestellt (Konto ' + from + ')');
+        toast('📨 Support-Nachricht gesendet – der Administrator sieht sie im Admin-Panel');
+        wrap.remove();
+        return;
+      }
+    }
+    supportQueueAdd(entry);
+    toast(fromLogin
+      ? '📬 Vorgemerkt – wird beim nächsten Login dieses Kontos automatisch gesendet'
+      : '📬 Vorgemerkt – wird automatisch gesendet, sobald es geht');
+    wrap.remove();
+  });
+}
+
+/* ---------- Fehler-Bericht (mit Logdatei, EIN Knopfdruck) ---------- */
+function openBugReportModal(fromLogin){
+  const startAcct = fromLogin ? loginSel : currentUser;
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
+  wrap.innerHTML = `<div class="card" style="max-width:600px;width:100%">
+    <span class="badge">🐞 Fehler melden</span>
+    <h1 style="font-size:21px;margin:10px 0">Fehler melden – Logs an Support senden</h1>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Ein Knopfdruck genügt: Die App hängt die Logdatei automatisch an und lädt alles von selbst zum Server – der Administrator sieht den Bericht in seinem Admin-Panel und kann die Logdatei dort öffnen. Kein Mailprogramm, kein manuelles Anhängen.</p>
+    <hr class="sep">
+    <label class="lbl">👤 Konto</label>
+    ${fromLogin
+      ? `<select class="inp" id="bugAcct" style="width:100%">${ACCOUNTS.map(a=>`<option value="${a.id}" ${a.id===startAcct?'selected':''}>${esc(loginName(a.id))} (@${esc(acctCfg(a.id).username)})</option>`).join('')}</select>`
+      : `<input class="inp" value="${esc(displayName(currentUser))}" disabled>`}
+    <label class="lbl">💬 Was ist passiert?</label>
+    <textarea class="inp" id="bugWhat" rows="3" placeholder="Kurz beschreiben, was nicht ging …"></textarea>
+    <p id="bugLogInfo" style="font-size:13px;color:var(--muted);margin-top:10px">📄 Logdatei wird gelesen …</p>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:4px">🧾 Version ${VERSION} · <span id="bugWhen"></span> (wird automatisch mitgeschickt)</p>
+    <p id="bugMsg" style="font-size:13px;margin-top:10px" class="hidden"></p>
+    <hr class="sep">
+    <button class="btn" id="bugSend" style="width:100%">🐞 Jetzt senden – Logs an Support</button>
+    <div style="display:flex;gap:9px;margin-top:9px;flex-wrap:wrap">
+      <button class="btn ghost" id="bugMail" style="flex:1">📧 Stattdessen per E-Mail (manuell)</button>
+      <button class="btn ghost" id="bugCancel" style="flex:1">Abbrechen</button>
+    </div>
+    <p id="bugMailNote" style="font-size:12.5px;color:var(--muted);margin-top:9px;line-height:1.55" class="hidden">📧 Dein Mailprogramm öffnet sich mit vorbefülltem Text an den Support. Die Logdatei musst du dort <b>selbst anhängen</b> – sie liegt auf diesem PC unter <b>%TEMP%\\BCF-Home-Log.txt</b>. Der vollautomatische Weg ist der orange Button oben.</p>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#bugWhen').textContent = new Date().toLocaleString('de-DE');
+  let logText = '';
+  const info = wrap.querySelector('#bugLogInfo');
+  if(window.bcfAPI && window.bcfAPI.getLogTail){
+    window.bcfAPI.getLogTail(500).then((r)=>{
+      if(r && r.ok){ logText = r.text || ''; info.textContent = '📄 Logdatei: ' + r.lines + ' Zeilen insgesamt – die letzten 500 werden angehängt (' + logText.length + ' Zeichen). Darin stehen nur Schritte, Zeiten und Fehlertexte.'; }
+      else info.textContent = '📄 Logdatei konnte nicht gelesen werden – der Bericht geht ohne Anhang raus.';
+    }).catch(()=>{ info.textContent = '📄 Logdatei konnte nicht gelesen werden – der Bericht geht ohne Anhang raus.'; });
+  } else {
+    info.textContent = '📄 Die Logdatei gibt es nur in der installierten Windows-App.';
+  }
+  const msg = (txt, ok)=>{ const m = wrap.querySelector('#bugMsg'); m.textContent = txt; m.style.color = ok ? 'var(--green)' : 'var(--red)'; m.classList.remove('hidden'); };
+  wrap.querySelector('#bugCancel').addEventListener('click', ()=>wrap.remove());
+  wrap.querySelector('#bugMail').addEventListener('click', ()=>{
+    const what = wrap.querySelector('#bugWhat').value.trim();
+    const subj = encodeURIComponent('BCF-Home Fehler-Bericht · Version ' + VERSION);
+    const bod = encodeURIComponent('Was ist passiert?\n' + (what || '–') + '\n\nVersion: ' + VERSION + '\nZeit: ' + new Date().toLocaleString('de-DE') + '\n\nWICHTIG: Bitte die Logdatei anhängen – sie liegt auf diesem PC unter %TEMP%\\BCF-Home-Log.txt');
+    window.open('mailto:' + SUPPORT_ADMIN_EMAIL + '?subject=' + subj + '&body=' + bod, '_blank');
+    wrap.querySelector('#bugMailNote').classList.remove('hidden');
+    DLOG('Fehler-Bericht: manueller E-Mail-Weg geöffnet (mailto an Support-Adresse)');
+  });
+  wrap.querySelector('#bugSend').addEventListener('click', async ()=>{
+    const from = fromLogin ? wrap.querySelector('#bugAcct').value : currentUser;
+    const what = wrap.querySelector('#bugWhat').value.trim();
+    const meta = 'Version ' + VERSION + ' · ' + new Date().toLocaleString('de-DE') + ' · Konto ' + from;
+    const entry = {
+      from, name: '', subject: '🐞 Fehler-Bericht',
+      body: (what ? what + '\n\n' : '') + '— Automatisch mitgeschickt: ' + meta + (logText ? ' · Logdatei angehängt (letzte 500 Zeilen)' : ''),
+      audio: null, dur: 0, report: true, logText, time: new Date().toLocaleString('de-DE')
+    };
+    const btn = wrap.querySelector('#bugSend'); btn.disabled = true;
+    if(!fromLogin && BE.mode === 'server' && from === currentUser){
+      const ok = await deliverSupportEntry(entry);
+      if(ok){
+        DLOG('Fehler-Bericht: direkt zugestellt (Konto ' + from + ')');
+        toast('🐞 Fehler-Bericht gesendet – der Administrator sieht ihn samt Logdatei im Admin-Panel');
+        wrap.remove();
+        return;
+      }
+    }
+    supportQueueAdd(entry);
+    toast(fromLogin
+      ? '📬 Bericht vorgemerkt – wird beim nächsten Login dieses Kontos automatisch gesendet'
+      : '📬 Bericht vorgemerkt – wird automatisch gesendet, sobald es geht');
+    wrap.remove();
+  });
 }
 
 /* ---------- Profilbild, Passwort, PIN ---------- */
@@ -3146,8 +3693,8 @@ function importProfileFile(file){
 }
 
 /* Verbindung weg/zurück: Anzeige + Warteschlange leeren */
-window.addEventListener('online', ()=>{ if(BE.mode === 'server'){ BE.online = true; updateConnChip(); flushChatOutbox(); } });
-window.addEventListener('offline', ()=>{ if(BE.mode === 'server'){ BE.online = false; updateConnChip(); } });
+window.addEventListener('online', ()=>{ if(BE.mode === 'server'){ BE.online = true; updateConnChip(); flushChatOutbox(); flushOutboxes(); } });
+window.addEventListener('offline', ()=>{ if(BE.mode === 'server'){ BE.online = false; updateConnChip('Gerät meldet sich offline (Browser-Ereignis)'); } });
 </script>
 
 <script>
@@ -3466,8 +4013,9 @@ if(window.bcfAPI && window.bcfAPI.onUpdateReady){
   });
 }
 (function boot(){
-  if(!LS.get('birthdateDone', false)){ showBirthday(); return; }
-  if(!LS.get('setupDone', false)){ showWizard(); return; }
+  if(!LS.get('birthdateDone', false)){ DLOG('Boot: Pfad Geburtstags-Fenster'); showBirthday(); return; }
+  if(!LS.get('setupDone', false)){ DLOG('Boot: Pfad Einrichtungs-Assistent'); showWizard(); return; }
+  DLOG('Boot: Pfad Auto-Login');
   tryAutoLogin();
 })();
 </script>

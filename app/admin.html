@@ -82,7 +82,12 @@
     const presBy = {}; (r.presence||[]).forEach(p=>presBy[p.account_id]=p);
     const devBy = {}; (r.devices||[]).forEach(d=>{ (devBy[d.account_id] = devBy[d.account_id] || []).push(d); });
     const setBy = {}; (r.settingsMeta||[]).forEach(s=>setBy[s.account_id]=s);
-    const sugg = r.suggestions || [];
+    const sugg = (r.suggestions || []).filter(s=>s.kind !== 'support');
+    const support = (r.suggestions || []).filter(s=>s.kind === 'support');
+    const statePill = (st)=> st === 'new' ? ' <span class="pill green">🆕 Neu</span>' : (st === 'read' ? ' <span class="pill">👀 Gelesen</span>' : ' <span class="pill">✅ Erledigt</span>');
+    const stateBtns = (s)=>`
+          ${s.state==='new'? `<button class="btn small ghost" data-sugg="${s.id}" data-state="read">👀 Als gelesen markieren</button>` : ''}
+          ${s.state!=='done'? `<button class="btn small ghost" data-sugg="${s.id}" data-state="done">✅ Als erledigt markieren</button>` : ''}`;
 
     let html = (r.accounts||[]).map(a=>{
       const p = presBy[a.id];
@@ -105,21 +110,32 @@
       </div>`;
     }).join('');
 
+    html += `<div class="card"><h3>🆘 Support-Anfragen (${support.length})</h3>
+      <p style="font-size:13px;color:var(--muted)">Alles, was über den 🆘 Support-Button oder „🐞 Fehler melden" ankommt – getrennt von den Vorschlägen, mit Betreff und ggf. Logdatei als Anhang (per signierter URL zu öffnen).</p>
+      ${support.length? support.map(s=>`<div class="sugg">
+        <div class="meta">👤 ${esc(NAMES[s.sender_account_id] || s.sender_account_id)} · ${new Date(s.created_at).toLocaleString('de-DE')} · ${s.audio_path? '🎙️ Sprachnotiz' : '✏️ Text'}${statePill(s.state)}</div>
+        ${s.subject? `<div style="font-weight:700;margin-bottom:2px">${esc(s.subject)}</div>` : ''}
+        ${s.body? `<div style="white-space:pre-wrap">${esc(s.body)}</div>` : ''}
+        ${s.audio_url? `<audio controls src="${esc(s.audio_url)}" style="width:100%;max-width:320px;height:38px;margin-top:6px"></audio>` : ''}
+        ${s.attachment_url? `<div style="margin-top:6px"><a href="${esc(s.attachment_url)}" target="_blank" style="color:var(--accent);font-weight:600">📄 Logdatei öffnen</a></div>` : (s.attachment_path? '<div style="font-size:12.5px;color:var(--muted);margin-top:4px">📄 Logdatei angehängt (Link konnte nicht erzeugt werden)</div>' : '')}
+        <div class="actions">${stateBtns(s)}
+        </div>
+      </div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Support-Anfragen.</p>'}
+    </div>`;
+
     html += `<div class="card"><h3>💡 Verbesserungsvorschläge (${sugg.length})</h3>
       <p style="font-size:13px;color:var(--muted)">Alles, was über „Verbesserung vorschlagen" ankommt – Text und Sprachnotizen, mit Absender.</p>
       ${sugg.length? sugg.map(s=>`<div class="sugg">
-        <div class="meta">👤 ${esc(NAMES[s.sender_account_id] || s.sender_account_id)} · ${new Date(s.created_at).toLocaleString('de-DE')} · ${s.kind==='voice'? '🎙️ Sprachnotiz' : '✏️ Text'} · Status: ${esc(s.state)}</div>
+        <div class="meta">👤 ${esc(NAMES[s.sender_account_id] || s.sender_account_id)} · ${new Date(s.created_at).toLocaleString('de-DE')} · ${s.kind==='voice'? '🎙️ Sprachnotiz' : '✏️ Text'}${statePill(s.state)}</div>
         ${s.body? `<div>${esc(s.body)}</div>` : ''}
         ${s.audio_url? `<audio controls src="${esc(s.audio_url)}" style="width:100%;max-width:320px;height:38px;margin-top:6px"></audio>` : ''}
-        <div class="actions">
-          ${s.state==='new'? `<button class="btn small ghost" data-sugg="${s.id}" data-state="read">👀 Als gelesen markieren</button>` : ''}
-          ${s.state!=='done'? `<button class="btn small ghost" data-sugg="${s.id}" data-state="done">✅ Als erledigt markieren</button>` : ''}
+        <div class="actions">${stateBtns(s)}
         </div>
       </div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Vorschläge.</p>'}
     </div>`;
 
     const acts = r.actions || [];
-    const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet' };
+    const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Eintrag bearbeitet' };
     html += `<div class="card"><h3>📜 Admin-Protokoll (${acts.length})</h3>
       <p style="font-size:13px;color:var(--muted)">Jede Admin-Aktion wird hier festgehalten – wer sie gemacht hat, was passiert ist und wann. So bleibt alles nachvollziehbar. 🔒</p>
       ${acts.length? acts.map(a2=>`<div class="sugg"><div class="meta">🕐 ${new Date(a2.created_at).toLocaleString('de-DE')} · 👤 Admin: ${esc(NAMES[a2.admin_id] || a2.admin_id)}${a2.target? ' · 🎯 Konto: ' + esc(NAMES[a2.target] || a2.target) : ''}</div><div>${esc(ACT_LABELS[a2.action] || a2.action)}${a2.detail? ' – ' + esc(a2.detail) : ''}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Admin-Aktionen protokolliert.</p>'}
@@ -129,7 +145,7 @@
     box.querySelectorAll('[data-act]').forEach(btn=>btn.addEventListener('click', ()=>adminAction(btn.dataset.act, btn.dataset.id)));
     box.querySelectorAll('[data-sugg]').forEach(btn=>btn.addEventListener('click', async ()=>{
       const r2 = await window.bcfAPI.backend.setSuggestionState(btn.dataset.sugg, btn.dataset.state);
-      toast(r2.ok? '✅ Vorschlag aktualisiert' : '❌ ' + (r2.error || 'Fehler'));
+      toast(r2.ok? '✅ Eintrag aktualisiert' : '❌ ' + (r2.error || 'Fehler'));
       if(r2.ok) load();
     }));
   }
