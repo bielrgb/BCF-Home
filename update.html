@@ -3,13 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <title>BCF-Home Update</title>
+<!-- Dieselben Schriften wie die Haupt-App (app/index.html) – sonst rendert
+     dieses Fenster erst mit Ersatzschrift und die Zeilen springen um,
+     sobald die eingestellte Schrift greift (Hauptursache „Schrift spinnt"). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;800&family=Roboto:wght@400;700&family=Open+Sans:wght@400;700&family=Montserrat:wght@400;700&family=Poppins:wght@400;700&family=Lato:wght@400;700&family=Source+Sans+3:wght@400;700&family=Nunito:wght@400;700&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
   /* =====================================================================
-     Update-Fenster im kompletten Launcher-Design.
+     Update-Fenster im kompletten Launcher-Design – Umbau 1.1.6.
      Standard ist das Design „Kohle" – sobald die Haupt-App ihr aktuell
      aktives Thema (alle Farben + Schrift) per Query-Parameter mitgibt,
-     übernimmt dieses Fenster den Look des Nutzers vollständig:
-     Hintergrund, Karten, Rahmen, Text, Nebenfarbe, Akzent und Schrift.
+     übernimmt dieses Fenster den Look des Nutzers vollständig.
+
+     RUHE-REGELN (Fix „Schrift spinnt/flackert"):
+     - Festes Layout: Jede Zone hat eine reservierte Höhe, die Karte füllt
+       das Fenster exakt (kein Zentrieren, kein Wachsen/Schrumpfen) –
+       nichts kann verspringen oder oben aus dem Bild laufen.
+     - Der Fortschrittsbalken läuft über transform: scaleX (GPU) statt
+       über width – kein einziges Layout-Neuberechnen pro Prozent.
+     - Keine Puls-/Glow-Animation mehr (ständiges Neuzeichnen = Flackern).
+     - Prozent steht in einer fest breiten, rechtsbündigen Box mit
+       Ziffern gleicher Breite (tabular-nums).
+     - Der Renderer schreibt nur bei echter Änderung und bündelt über
+       requestAnimationFrame (Drossel in main.js kommt dazu).
      ===================================================================== */
   :root {
     --bg: #16181a;
@@ -22,71 +39,87 @@
     --accent-text: #1c130a;
     --font: 'Atkinson Hyperlegible', "Segoe UI", Arial, sans-serif;
     --green: #3ecf6f;
+    --red: #e5484d;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
   body {
     font-family: var(--font);
     background: var(--bg);
     color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    padding: 18px;
+    padding: 14px;
     overflow: hidden;
   }
   .card {
-    background: var(--surface);
+    background: linear-gradient(180deg, var(--surface2), var(--surface) 130px);
     border: 2px solid var(--accent);
     border-radius: 16px;
-    padding: 22px 24px 20px;
-    width: 100%;
-    box-shadow: 0 16px 40px rgba(0,0,0,.5);
+    padding: 20px 22px 18px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 18px 44px rgba(0,0,0,.5);
   }
-  .head { display: flex; align-items: center; gap: 14px; }
+  /* Kopf – feste Höhe */
+  .head { display: flex; align-items: center; gap: 14px; height: 52px; flex: none; }
   .head img {
     width: 52px; height: 52px; border-radius: 13px; flex: none;
     border: 1px solid var(--border); background: var(--surface2);
   }
-  .head .brand { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
-  .head .ver { font-size: 21px; font-weight: 800; line-height: 1.2; }
+  .head .brand { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; white-space: nowrap; }
+  .head .ver { font-size: 21px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
   .badge {
     margin-left: auto; flex: none;
     background: var(--accent); color: var(--accent-text);
     font-size: 11px; font-weight: 800; letter-spacing: .05em;
     padding: 4px 11px; border-radius: 999px; text-transform: uppercase;
+    white-space: nowrap;
   }
-  h1 { font-size: 17.5px; margin: 16px 0 5px; line-height: 1.35; }
-  p { font-size: 13.5px; line-height: 1.55; }
+  .badge-done { background: var(--green); color: #0c2416; }
+  .badge-error { background: var(--red); color: #fff; }
+  /* Titel + Text – reservierte Höhen, Zustandswechsel ohne Sprung */
+  h1 { font-size: 17.5px; line-height: 1.35; height: 48px; margin-top: 14px; overflow: hidden; }
+  .lead { font-size: 13.5px; line-height: 1.55; height: 64px; overflow: hidden; }
   .muted { color: var(--muted); }
-  .sep { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
-  .rows { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
-  .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 4px 0; }
-  .row span:first-child { color: var(--muted); }
-  .row span:last-child { font-weight: 700; text-align: right; }
-  .progress-wrap { margin-top: 16px; }
+  .sep { border: 0; border-top: 1px solid var(--border); margin: 12px 0; flex: none; }
+  /* Info-Zeilen – feste Höhe */
+  .rows { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; flex: none; }
+  .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 4px 0; height: 26px; align-items: center; }
+  .row span:first-child { color: var(--muted); white-space: nowrap; }
+  .row span:last-child { font-weight: 700; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Fortschritt – feste Zone, Balken per transform */
+  .progress-wrap { margin-top: 16px; flex: none; }
   .progress {
     height: 12px; background: var(--bg); border: 1px solid var(--border);
     border-radius: 999px; overflow: hidden;
   }
   .progress > div {
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, var(--accent), var(--accent));
+    height: 100%; width: 100%;
+    background: var(--accent);
     border-radius: 999px;
-    transition: width .25s ease;
-    box-shadow: 0 0 12px var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .18s linear;
+    will-change: transform;
   }
-  .progress-meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 7px; }
-  .statusline { font-size: 13px; font-weight: 600; }
-  .percent { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .progress-meta { display: flex; align-items: center; gap: 12px; margin-top: 8px; height: 22px; }
+  .statusline {
+    flex: 1 1 auto; min-width: 0;
+    font-size: 13px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .percent {
+    flex: none; width: 62px; text-align: right;
+    font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  /* Fußbox – hängt unten, feste Mindesthöhe */
   .foot {
-    margin-top: 14px; background: var(--surface2); border: 1px solid var(--border);
+    margin-top: auto; flex: none;
+    background: var(--surface2); border: 1px solid var(--border);
     border-radius: 12px; padding: 11px 14px; font-size: 13px; line-height: 1.55;
+    min-height: 76px;
   }
   .foot b { color: var(--accent); }
-  .done-badge { background: var(--green) !important; color: #0c2416 !important; }
-  @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 6px var(--accent); } 50% { box-shadow: 0 0 18px var(--accent); } }
-  .progress.live > div { animation: pulseGlow 1.6s ease-in-out infinite; }
 </style>
 </head>
 <body>
@@ -101,7 +134,7 @@
     </div>
 
     <h1 id="title">⬆️ Neues Update lädt herunter</h1>
-    <p id="text">Das Update lädt ganz von selbst herunter.<br>Du musst nichts drücken – mach einfach weiter, was du gerade tust.</p>
+    <p class="lead" id="text">Das Update lädt ganz von selbst herunter.<br>Du musst nichts drücken – mach einfach weiter, was du gerade tust.</p>
 
     <hr class="sep">
     <div class="rows">
@@ -111,7 +144,7 @@
     </div>
 
     <div class="progress-wrap">
-      <div class="progress live" id="progressBox"><div id="progressBar"></div></div>
+      <div class="progress"><div id="progressBar"></div></div>
       <div class="progress-meta">
         <span class="statusline" id="statusLine">⬇️ Download läuft …</span>
         <span class="percent" id="percent">0 %</span>
@@ -122,8 +155,9 @@
   </div>
 <script>
   // Aktives Thema der Haupt-App vollständig übernehmen: main.js gibt alle
-  // Design-Werte (Farben + Schrift) als Query-Parameter mit. Ohne Parameter
-  // gilt das Standard-Design „Kohle" (siehe :root oben).
+  // Design-Werte (Farben + Schrift) als Query-Parameter mit. Läuft, bevor
+  // irgendetwas sichtbar wird (Fenster wird erst per ready-to-show gezeigt).
+  // Ohne Parameter gilt das Standard-Design „Kohle" (siehe :root oben).
   (function applyThemeFromQuery() {
     const params = new URLSearchParams(location.search);
     const rootStyle = document.documentElement.style;
@@ -138,11 +172,32 @@
   const versionEl = document.getElementById('version');
   const verHead = document.getElementById('verHead');
   const progressBar = document.getElementById('progressBar');
-  const progressBox = document.getElementById('progressBox');
   const percentEl = document.getElementById('percent');
   const statusLine = document.getElementById('statusLine');
   const foot = document.getElementById('foot');
   const stateBadge = document.getElementById('stateBadge');
+
+  // Gedrosseltes, ruhiges Fortschritt-Rendering: eingehende Werte werden
+  // nur gesammelt und höchstens einmal pro Frame geschrieben – und auch
+  // dann nur, wenn sich der angezeigte Prozentwert wirklich geändert hat.
+  let shownPercent = -1;
+  let pendingPercent = 0;
+  let rafQueued = false;
+  function queueProgress(p) {
+    pendingPercent = Math.max(0, Math.min(100, Math.round(p || 0)));
+    if (rafQueued) return;
+    rafQueued = true;
+    requestAnimationFrame(() => {
+      rafQueued = false;
+      if (pendingPercent === shownPercent) return;
+      shownPercent = pendingPercent;
+      progressBar.style.transform = 'scaleX(' + (shownPercent / 100) + ')';
+      percentEl.textContent = shownPercent + ' %';
+    });
+  }
+  function setStatus(s) {
+    if (statusLine.textContent !== s) statusLine.textContent = s;
+  }
 
   // Reines Info-Fenster – Ablauf exakt wie seit 1.0.12: Der Download läuft
   // automatisch, es gibt hier KEINE Knöpfe und KEINEN Auto-Neustart.
@@ -155,24 +210,33 @@
       verHead.textContent = 'Version ' + data.version;
     }
     if (data.state === 'available') {
-      statusLine.textContent = '⬇️ Download startet …';
+      setStatus('⬇️ Download startet …');
     }
     if (data.state === 'downloading') {
-      const p = data.percent || 0;
-      progressBar.style.width = p + '%';
-      percentEl.textContent = p + ' %';
-      statusLine.textContent = '⬇️ Download läuft …';
+      queueProgress(data.percent || 0);
+      setStatus('⬇️ Download läuft …');
     }
     if (data.state === 'downloaded') {
       title.textContent = '✅ Update ist geladen';
       text.innerHTML = 'Alles heruntergeladen. Starte den Launcher neu, wann es dir passt –<br>unten links in der App wartet der Button „🔄 Jetzt neu starten".';
-      progressBar.style.width = '100%';
-      percentEl.textContent = '100 %';
-      statusLine.textContent = '✅ Fertig heruntergeladen';
-      progressBox.classList.remove('live');
+      queueProgress(100);
+      setStatus('✅ Fertig heruntergeladen');
       stateBadge.textContent = '✅ Bereit';
-      stateBadge.classList.add('done-badge');
+      stateBadge.className = 'badge badge-done';
       foot.innerHTML = '🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Du kannst dieses Fenster jetzt schließen. Installiert wird erst per Button in der App – nichts geht verloren.</span>';
+    }
+    if (data.state === 'error') {
+      // Ehrliche Fehleranzeige (1.1.6): kein stilles Hängen. Das Fenster
+      // darf danach geschlossen werden (main.js gibt es frei), die App
+      // selbst läuft normal weiter, es gibt KEINEN Auto-Neustart.
+      title.textContent = '⚠️ Update konnte nicht laden';
+      const msg = String(data.message || 'Unbekannter Fehler');
+      text.innerHTML = 'Beim Herunterladen ist etwas schiefgegangen.<br><span class="muted">' +
+        msg.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').slice(0, 180) + '</span>';
+      setStatus('⚠️ Download fehlgeschlagen');
+      stateBadge.textContent = '⚠️ Fehler';
+      stateBadge.className = 'badge badge-error';
+      foot.innerHTML = '🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Du kannst dieses Fenster jetzt schließen. Die App läuft normal weiter – beim nächsten Start wird das Update erneut versucht.</span>';
     }
   });
 </script>

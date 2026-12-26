@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, screen } = require('electron');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -142,15 +142,52 @@ function createMainWindow() {
   mainWindow.loadFile(path.join(__dirname, 'app', 'index.html'));
 }
 
+// --- Update-Fenster: Position (Fix 1.1.6) --------------------------------
+// Zielgröße des Info-Fensters. Die Höhe passt zum kompletten Inhalt von
+// update.html (Kopf, Titel, Text, Info-Zeilen, Fortschritt, Fußbox) –
+// das alte Fenster war mit 480×360 deutlich zu klein, der Inhalt wurde
+// oben/unten abgeschnitten („Fenster schaut oben weg").
+const UPDATE_WIN_W = 500;
+const UPDATE_WIN_H = 620;
+
+// Berechnet Position + Größe so, dass das Fenster IMMER vollständig im
+// sichtbaren Arbeitsbereich liegt und sauber zentriert ist:
+// - Maßgeblich ist der Bildschirm, auf dem das Hauptfenster steht
+//   (nicht blind der Hauptbildschirm); ist das Hauptfenster minimiert,
+//   zerstört oder seine Mitte außerhalb, gilt der Hauptbildschirm.
+// - Ist der Arbeitsbereich kleiner als die Zielgröße (kleine Auflösung),
+//   schrumpft das Fenster auf den Arbeitsbereich (mit Mindestgröße).
+// - Die Position wird in den Arbeitsbereich geklemmt (nie halb draußen).
+function computeUpdateWindowBounds() {
+  let display = null;
+  try {
+    if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isMinimized()) {
+      display = screen.getDisplayMatching(mainWindow.getBounds());
+    }
+  } catch (_e) { /* fällt unten auf den Hauptbildschirm zurück */ }
+  if (!display) display = screen.getPrimaryDisplay();
+  const wa = display.workArea; // sichtbarer Bereich ohne Taskleiste
+  const width = Math.max(360, Math.min(UPDATE_WIN_W, wa.width));
+  const height = Math.max(440, Math.min(UPDATE_WIN_H, wa.height));
+  const x = Math.round(wa.x + (wa.width - width) / 2);
+  const y = Math.round(wa.y + (wa.height - height) / 2);
+  return { x, y, width, height };
+}
+
 function openUpdateWindow(version) {
   if (updateWindow) {
     updateWindow.focus();
     return;
   }
   updateWindowAllowedToClose = false;
+  const bounds = computeUpdateWindowBounds();
   updateWindow = new BrowserWindow({
-    width: 480,
-    height: 360,
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
+    useContentSize: true, // width/height = reine Inhaltsfläche (ohne Fensterrahmen)
+    show: false, // erst anzeigen, wenn der Inhalt fertig gerendert ist (kein Blitz/FOUC)
     resizable: false,
     maximizable: false,
     minimizable: false,
@@ -167,6 +204,11 @@ function openUpdateWindow(version) {
       contextIsolation: true,
       nodeIntegration: false
     }
+  });
+  diagLog('UPDATE', 'Update-Fenster Position: ' + bounds.width + 'x' + bounds.height +
+    ' bei ' + bounds.x + ',' + bounds.y + ' (zentriert, komplett sichtbar)');
+  updateWindow.once('ready-to-show', () => {
+    if (updateWindow && !updateWindow.isDestroyed()) updateWindow.show();
   });
   // Design-Werte (Farben + Schrift) als Query-Parameter mitgeben, damit das
   // Update-Fenster im aktuell aktiven Thema der App erscheint.
@@ -215,8 +257,15 @@ autoUpdater.on('update-not-available', (info) => {
   diagLog('UPDATE', 'Kein Update verfügbar (installiert ist aktuell, Server meldet ' + (info && info.version) + ')');
 });
 
+// Drossel (1.1.6): electron-updater meldet den Fortschritt sehr oft pro
+// Sekunde – ans Fenster geht nur jede echte Prozent-Änderung, sonst
+// flackert dort die Anzeige („Schrift spinnt").
+let lastSentPercent = -1;
 autoUpdater.on('download-progress', (progress) => {
-  sendUpdateStatus({ state: 'downloading', percent: Math.round(progress.percent) });
+  const p = Math.round(progress.percent);
+  if (p === lastSentPercent) return;
+  lastSentPercent = p;
+  sendUpdateStatus({ state: 'downloading', percent: p });
 });
 
 autoUpdater.on('update-downloaded', (info) => {
@@ -259,10 +308,19 @@ ipcMain.on('install-update', () => {
 });
 
 autoUpdater.on('error', (err) => {
-  // Fehler bei der Prüfung (z. B. kein Netz) bleiben still –
-  // die App startet normal weiter.
-  diagLog('UPDATE', 'Update-Fehler: ' + (err == null ? 'unbekannt' : err.message));
-  console.error('Update-Fehler:', err == null ? 'unbekannt' : err.message);
+  // Fehler bei der reinen Prüfung ohne offenes Fenster (z. B. kein Netz
+  // beim Start) bleiben still – die App startet normal weiter.
+  // Läuft aber gerade ein Download im offenen Update-Fenster, zeigt das
+  // Fenster den Fehler ehrlich an (Fix 1.1.6) und darf dann geschlossen
+  // werden – kein stilles Hängen, KEIN Auto-Neustart.
+  const msg = err == null ? 'unbekannt' : err.message;
+  diagLog('UPDATE', 'Update-Fehler: ' + msg);
+  console.error('Update-Fehler:', msg);
+  if (updateWindow && !updateWindow.isDestroyed()) {
+    sendUpdateStatus({ state: 'error', message: String(msg || 'Unbekannter Fehler') });
+    updateWindowAllowedToClose = true;
+    updateWindow.setClosable(true);
+  }
 });
 
 // „Nach Updates suchen" aus den Einstellungen der Oberfläche –
