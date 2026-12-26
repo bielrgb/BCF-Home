@@ -555,11 +555,16 @@ label.lbl{margin:16px 0 7px}
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.3</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.4</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.1.3 – Verbundene App (Windows)
+   BCF-Home 1.1.4 – Verbundene App (Windows)
+   1.1.4: Fünftes Profil „Markus" (Konto m) – gleichberechtigt in
+   Anmeldung, Chats, Präsenz, Einstellungen und Gmail-Anschluss.
+   Sein Server-Konto wird per markus-account.sql angelegt; seine
+   Gmail-Adresse ist im Profil voreingetragen und wird über den
+   normalen OAuth-Ablauf verbunden (kein Fake-„Verbunden").
    1.1.3: Status-Auswahl repariert (das Menü oben links war leer –
    es wurde nie mit Einträgen gefüllt) und ECHTER Gmail-Abruf:
    OAuth-Verbindung pro Adresse, Mails von Google laden mit
@@ -574,18 +579,18 @@ label.lbl{margin:16px 0 7px}
    Pills, Chat-Karten mit Unterzeilen).
    1.1.1: Diagnose-Log nach %TEMP%\BCF-Home-Log.txt, Fetch-Timeouts
    (15 s) und Härtung: Pull/Auto-Login blockieren den Start nie mehr.
-   Ehrlichkeit: Diese App läuft lokal auf dem PC. Jedes der vier Profile
+   Ehrlichkeit: Diese App läuft lokal auf dem PC. Jedes der fünf Profile
    hat seinen eigenen, getrennten Bereich (Einstellungen, Mails, Entwürfe).
    Der Mail-Stand vom 23. Dezember 2026 gehört nur zum Profil B; die
    anderen Profile sehen nur ihre eigenen Mails, sobald sie ihr Gmail
    verbinden (Live-Abruf aller Mails folgt über die verknüpfte Version).
    Seit 1.1.0 läuft die App VERBUNDEN: Konten, Einstellungen, Profil-
    bilder, Status und Chats liegen auf dem eigenen privaten Server
-   (Supabase, EU/Frankfurt, nur für die vier Konten) und sind auf allen
+   (Supabase, EU/Frankfurt, nur für die fünf Konten) und sind auf allen
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.1.3';
+const VERSION = '1.1.4';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -595,7 +600,8 @@ const ACCOUNTS = [
   { id:'b',      username:'b',      name:'B',      initial:'B', full:'Biel' },
   { id:'c',   username:'c',   name:'C',   initial:'C', full:'Clemens' },
   { id:'f', username:'f', name:'F', initial:'F', full:'Francesco' },
-  { id:'edin', username:'edin', name:'E', initial:'E', full:'Edin' }
+  { id:'edin', username:'edin', name:'E', initial:'E', full:'Edin' },
+  { id:'m', username:'m', name:'M', initial:'M', full:'Markus' }
 ];
 function accountSettings(){ return LS.get('accounts', {}); }
 function saveAccountSettings(s){ LS.set('accounts', s); }
@@ -778,6 +784,11 @@ function mailAddresses(){
     const conn = uget('connected', {});
     if(legacy) list.push({ addr: legacy, connected: !!conn['Gmail'], primary: true });
     else if(currentUser==='b') list.push({ addr: '', connected: false, primary: true });
+    // Profil M (seit 1.1.4): Seine Gmail-Adresse ist als primäre
+    // Adresse voreingetragen – verbunden ist sie erst, wenn er den
+    // echten OAuth-Ablauf durchlaufen hat (connected bleibt bis
+    // dahin ehrlich false; der Main-Prozess meldet den echten Stand).
+    else if(currentUser==='m') list.push({ addr: 'markusriel15@gmail.com', connected: false, primary: true });
     uset('mailAddresses', list);
   }
   return list;
@@ -1153,7 +1164,7 @@ function agbText(){
   let t = '';
   const parts = [
     ['1. Zweck','BCF-Home ist ein privater Launcher für BCF. Er ist nicht für den öffentlichen Vertrieb bestimmt.'],
-    ['2. Eure Daten auf eurem Server','Konten, Einstellungen, Profilbilder, Status und Chats liegen auf eurem eigenen privaten Server (Supabase, EU/Frankfurt) – nur für eure vier Konten, Passwörter sicher gehasht. Ohne Internet zeigt die App den letzten lokalen Stand und sagt das ehrlich dazu.'],
+    ['2. Eure Daten auf eurem Server','Konten, Einstellungen, Profilbilder, Status und Chats liegen auf eurem eigenen privaten Server (Supabase, EU/Frankfurt) – nur für eure fünf Konten, Passwörter sicher gehasht. Ohne Internet zeigt die App den letzten lokalen Stand und sagt das ehrlich dazu.'],
     ['3. Bewusst ohne','Kein WhatsApp, keine Zahlungsdaten, keine Werbung, kein Tracking, keine Analyse-Tools, keine Weitergabe von Daten.'],
     ['4. Updates','Updates kommen ausschließlich über GitHub Releases (Repo: bielrgb/BCF-Home). Ein gefundenes Update lädt automatisch herunter. Neu gestartet wird erst, wenn du unten links auf „Jetzt neu starten" klickst – dann installiert sich das Update still und die App startet in die neue Version.'],
     ['5. Haftung','Die App wird ohne Gewähr bereitgestellt. Für verlorene lokale Einstellungen wird keine Haftung übernommen.'],
@@ -2521,7 +2532,7 @@ function renderChats(c){
           return `<div class="bubble them"><div class="bname">${isSupp? '🆘 Support · ' : ''}${esc(displayName(sg.from))} · ${esc(sg.time||'')}${stateTxt}</div>${sg.subject? `<div style="font-weight:700;margin-bottom:2px">${esc(sg.subject)}</div>` : ''}${sg.text? esc(sg.text) : ''}${sg.audio? `<audio controls src="${sg.audio}"></audio><div style="font-size:11.5px;opacity:.75;margin-top:3px">🎙️ Sprachnotiz</div>` : ''}${sg.att? `<div style="margin-top:5px"><a href="${sg.att}" target="_blank" style="color:var(--accent);font-weight:600">📄 Logdatei öffnen</a></div>` : (sg.hasAtt? '<div style="font-size:11.5px;opacity:.75;margin-top:3px">📄 Logdatei angehängt</div>' : '')}</div>`;
         }).join('') : '<div class="chat-empty">📭 Noch keine Einträge<br><span style="font-size:13px">Vorschläge kommen über Einstellungen → Allgemein → 💡 Verbesserung vorschlagen, Support-Anfragen über den 🆘 Support-Button – als Text oder Sprachnotiz.</span></div>'}
       </div>
-      <div class="chat-inputbar"><p class="chat-note">${BE.mode==='server' ? 'ℹ️ Verbunden: Vorschläge und Support-Anfragen kommen über euren Server hier an – von allen Geräten der vier Konten. Als gelesen/erledigt markierst du sie im Admin-Fenster (Einstellungen → Allgemein → Admin Panel).' : 'ℹ️ Offline/lokal: Einträge liegen auf diesem Gerät; der Versand an den PC des Administrators läuft über die verbundene Version.'}</p></div>`;
+      <div class="chat-inputbar"><p class="chat-note">${BE.mode==='server' ? 'ℹ️ Verbunden: Vorschläge und Support-Anfragen kommen über euren Server hier an – von allen Geräten der fünf Konten. Als gelesen/erledigt markierst du sie im Admin-Fenster (Einstellungen → Allgemein → Admin Panel).' : 'ℹ️ Offline/lokal: Einträge liegen auf diesem Gerät; der Versand an den PC des Administrators läuft über die verbundene Version.'}</p></div>`;
   } else {
     windowHTML = `
       <div class="chat-head"><span class="pavatar">${avatarHTML(chatPartner,52)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><div style="min-width:0"><div class="hname">${esc(displayName(chatPartner))}</div><div class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div></div><span class="chat-pill">🔒 Nur für BCF</span></div>
@@ -2553,7 +2564,7 @@ function renderChats(c){
       }).join('')}
       <div style="margin-top:auto">
         <div class="card chat-info"><h4 style="font-size:14.5px;margin-bottom:8px">ℹ️ Rund um die Chats</h4>
-        <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr vier</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Kontakte.</span></span></div>
+        <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Kontakte.</span></span></div>
         <div class="cinfo-row"><span class="cinfo-ic">🎨</span><span><b>Chat-Design</b><br><span style="color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</span></span></div>
         <div style="display:flex;gap:8px;margin-top:11px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div></div>
       </div>
@@ -4336,7 +4347,7 @@ function setInfo(b, s){
   <div class="rowline"><span>📰 News-Quelle</span><span><a href="https://www.tagesschau.de" target="_blank" style="color:var(--accent)">Tagesschau (RSS)</a></span></div>
   <h4 class="sub">🚫 Bewusst ohne</h4>
   <p style="font-size:13.5px;line-height:1.9;color:#d8cbbd">
-  🚫 Kein WhatsApp · 🚫 Keine Zahlungsdaten · 🚫 Keine Werbung · 🚫 Kein Tracking · 🚫 Keine Analyse-Tools · 🚫 Keine Cookies · 🚫 Keine Standortdaten · 🚫 Keine Online-Registrierung · 🚫 Keine Weitergabe von Daten · 🚫 Keine Adminrechte nötig · ✅ Eigener Server in der EU (Frankfurt) nur für eure vier Konten · ✅ Passwörter nur gehasht auf dem Server</p>
+  🚫 Kein WhatsApp · 🚫 Keine Zahlungsdaten · 🚫 Keine Werbung · 🚫 Kein Tracking · 🚫 Keine Analyse-Tools · 🚫 Keine Cookies · 🚫 Keine Standortdaten · 🚫 Keine Online-Registrierung · 🚫 Keine Weitergabe von Daten · 🚫 Keine Adminrechte nötig · ✅ Eigener Server in der EU (Frankfurt) nur für eure fünf Konten · ✅ Passwörter nur gehasht auf dem Server</p>
   <hr class="sep">
   <p style="font-size:12.5px;color:var(--muted)">© 2026 BCF. Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.</p>`;
 }

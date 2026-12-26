@@ -48,7 +48,7 @@
     <span style="flex:1"></span>
     <button class="btn ghost" id="refreshBtn">🔄 Aktualisieren</button>
   </div>
-  <p class="sub">Nur für den Administrator (Konto B). Hier siehst du alle vier Konten, ihre Geräte und letzten Aktivitäten – und kannst Passwörter/Einstellungen zurücksetzen oder ein Konto aus allen Logins werfen. Alles läuft über den Server und wird dort zusätzlich geprüft. 🔒</p>
+  <p class="sub">Nur für den Administrator (Konto B). Hier siehst du alle fünf Konten, ihre Geräte und letzten Aktivitäten – und kannst Passwörter/Einstellungen zurücksetzen oder ein Konto aus allen Logins werfen. Alles läuft über den Server und wird dort zusätzlich geprüft. 🔒</p>
   <div id="content"><p style="color:var(--muted)">⏳ Daten werden vom Server geladen …</p></div>
 
 <script>
@@ -72,7 +72,7 @@
     const st = STATUS[p.manual_status] || STATUS.online;
     return [st[0], st[1], 'Aktiv'];
   }
-  const NAMES = { b:'B', c:'C', f:'F', edin:'E' };
+  const NAMES = { b:'B', c:'C', f:'F', edin:'E', m:'M' };
 
   async function load(){
     const box = $('#content');
