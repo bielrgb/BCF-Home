@@ -114,10 +114,10 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .foot-btns button{flex:1}
 #main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh}
 #topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--border);background:var(--surface)}
-#newsCarousel{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:7px 12px;cursor:pointer}
+#newsCarousel{flex:1;min-width:0;height:64px;display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:7px 12px;cursor:pointer;overflow:hidden;position:relative}
 #newsCarousel img{width:52px;height:38px;object-fit:cover;border-radius:8px;flex:none;background:var(--surface2)}
 #newsCarousel .nt{min-width:0}
-#newsCarousel .nh{font-size:13.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#newsCarousel .nh{font-size:13.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:40px}
 #newsCarousel .nm2{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{position:relative;background:var(--bg);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:12px;font-size:18px;flex:none}
 .icon-btn .bdg{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:1px 6px}
@@ -546,7 +546,7 @@ label.lbl{margin:16px 0 7px}
 .bubble.me{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 84%,#ffffff),var(--accent));border:1px solid color-mix(in srgb,var(--accent) 72%,#000000)}
 .bubble .bname{color:var(--accent);font-weight:700;font-size:12.5px;margin-bottom:3px}
 .day-sep{background:var(--bg);border:1px solid var(--border);letter-spacing:.2px}
-.chat-empty{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:18px}
+.chat-empty{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:18px;box-shadow:var(--sh-card)}
 .chat-info .cinfo-row{display:flex;gap:10px;padding:9px 0;font-size:13.5px;line-height:1.5}
 .chat-info .cinfo-row + .cinfo-row{border-top:1px solid var(--border)}
 .chat-info .cinfo-ic{font-size:17px;flex:none;width:24px;text-align:center}
@@ -918,7 +918,7 @@ body.glass-on .talk-head{
 #sideBrand{flex:none;display:flex;align-items:center;gap:9px;font-weight:800;font-size:16.5px;margin:12px 12px 0;padding:2px 4px 11px;border-bottom:1px solid var(--border)}
 #sideBrand img{width:30px;height:30px;border-radius:8px;box-shadow:var(--sh-soft)}
 #appVersionTag{position:fixed;right:14px;bottom:10px;z-index:60;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--surface) 55%,transparent);padding:2px 7px;border-radius:6px;pointer-events:none}
-#profileGrip{flex:none;height:9px;cursor:ns-resize;background:transparent;border:0;position:relative;z-index:5}
+#profileGrip{flex:none;height:9px;cursor:ns-resize;background:transparent;border:0;position:relative;z-index:5;pointer-events:auto}
 
 /* ---------- 1.8.0: CHATBEREICH = VARIANTE 6 „Vollbild & Blasen"
    (von Biel aus 8 Vorschaubildern gewählt, 1:1 übernommen –
@@ -978,12 +978,149 @@ body.glass-on .v6-pchip,body.glass-on .v6-bubbles,body.glass-on .v6-extras .extr
    der Dienst, rechts der echte Zustand mit Ampel-Punkt. */
 .ss-state{display:inline-flex;align-items:center;gap:2px;font-weight:600;text-align:right}
 .ss-state .ampel{margin-right:6px}
+
+/* =====================================================================
+   1.9.0 – NEUE REGELN (ans Ende gestellt, damit sie gewinnen)
+   ===================================================================== */
+/* Punkt 8: News-Kaestchen behaelt IMMER eine feste Hoehe (64 px) –
+   langer Text wird im Kaestchen gekappt und blendet nach unten aus
+   (Verlauf), die Box springt nie. */
+#newsCarousel{height:64px}
+#newsCarousel .nt{position:relative;min-width:0;flex:1;max-height:46px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}
+#newsCarousel img{flex:none}
+/* Punkt 4: Dunkel/Hell-Knopf – immer sichtbar in der oberen Leiste */
+#themeToggleBtn{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);font-size:18px;cursor:pointer;box-shadow:var(--sh-soft);
+  display:flex;align-items:center;justify-content:center}
+#themeToggleBtn:hover{border-color:var(--accent)}
+/* Punkt 1: Eigener Maus-Cursor (per CSS-Variable auf <html> gesetzt).
+   Greift ueberall im Launcher; faellt der Custom-Cursor irgendwo aus,
+   greift der in der Variable mitgegebene System-Fallback (auto/pointer). */
+html.bcf-cursor-on, html.bcf-cursor-on body, html.bcf-cursor-on button, html.bcf-cursor-on a,
+html.bcf-cursor-on select, html.bcf-cursor-on label, html.bcf-cursor-on .nav-item,
+html.bcf-cursor-on .acct-card, html.bcf-cursor-on .theme-tile, html.bcf-cursor-on .bubble,
+html.bcf-cursor-on .v6-bubble, html.bcf-cursor-on .card, html.bcf-cursor-on div,
+html.bcf-cursor-on span{cursor:var(--bcf-cursor) !important}
+html.bcf-cursor-on input, html.bcf-cursor-on textarea{cursor:var(--bcf-cursor-text, var(--bcf-cursor)) !important}
+html.bcf-cursor-on #sidebarResizer{cursor:ew-resize !important}
+html.bcf-cursor-on #topbarResizer, html.bcf-cursor-on #profileGrip{cursor:ns-resize !important}
+.cursor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;margin-top:10px}
+.cursor-tile{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:10px 8px;text-align:center;cursor:pointer}
+.cursor-tile:hover{border-color:var(--accent)}
+.cursor-tile.sel{border-color:var(--accent);box-shadow:var(--sh-accent)}
+.cursor-tile .cpv{height:40px;display:flex;align-items:center;justify-content:center;background:var(--surface2);border-radius:9px;margin-bottom:6px}
+.cursor-tile .cpv img{width:30px;height:30px}
+.cursor-tile .cn{font-size:11.5px;color:var(--muted);line-height:1.3}
+/* Punkt 6: Anmelde-Fenster NEU im Stil der Chats (Variante 6):
+   glasig, runde Ecken, duenne Linien, weiche Schatten hinter den
+   Kästchen – keine harten Kanten, kein dunkler Seitenstreifen. */
+.login-wrap .acct-card{border-radius:20px;border:1px solid var(--border);
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:var(--sh-card)}
+.login-wrap .acct-card.sel{border-color:var(--accent);box-shadow:var(--sh-accent)}
+.login-wrap .login-form{background:color-mix(in srgb,var(--surface) 88%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid var(--border);border-radius:20px;box-shadow:var(--sh-card);padding:18px}
+.login-wrap .bigbrand{text-shadow:0 6px 24px rgba(0,0,0,.25)}
+body.glass-on .login-wrap .acct-card, body.glass-on .login-wrap .login-form{
+  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.09)}
+/* Punkte 9+10: „Noch keine Nachrichten"-Karte + Chat-Flächen:
+   alles rund (grosse Radien), scharf (kein Blur auf der Karte selbst),
+   sauberer Glas-Look mit feiner heller Oberkante statt Farb-Balken. */
+.chat-empty{border-radius:22px;border:1px solid var(--border);box-shadow:var(--sh-card);
+  background:linear-gradient(180deg,var(--surface2),var(--surface))}
+body.glass-on .chat-empty{
+  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);
+  border:1px solid color-mix(in srgb,var(--border) 80%,#fff 20%)}
+.chat-v6{border-radius:22px}
+.bubble{border-radius:18px}
+/* Glas im KOMPLETTEN Chatbereich (Biels Zusatz): auch die bisher
+   fehlenden Variante-6-Elemente bekommen denselben Glas-Look. */
+body.glass-on .v6-setbtn, body.glass-on .v6-admin-ic, body.glass-on .extra-pin,
+body.glass-on .bquote, body.glass-on .chat-empty, body.glass-on .quote-bar,
+body.glass-on .v6-floatin .chat-hint{
+  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.09)}
+body.glass-on .v6-floatin .chat-hint{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Chat folgt IMMER dem Launcher-Design (1.9.0, Biels Regel): Auch die
+   eigenen Blasen bekommen im Glas-Modus den Glas-Schliff (Akzent bleibt,
+   dazu feine helle Oberkante + Blur) – kein Chat-Element bleibt in
+   einem eigenen Look zurueck. Farben laufen sonst komplett ueber die
+   Theme-Variablen (--accent/--surface/--border/--text), die
+   applyThemeFont() live fuer die ganze App setzt. */
+body.glass-on .bubble.me{
+  background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),linear-gradient(180deg,color-mix(in srgb,var(--accent) 84%,#ffffff),var(--accent));
+  box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22)}
+/* Punkt 11: Bewegbare Karten + Eingabefeld im Chat. Standard-Position
+   wie bisher; sobald Biel zieht, setzt die App left/top inline und
+   speichert pro Konto. Ziehen nur an der Karten-Überschrift bzw. am
+   Griff der Eingabe – Tippen und Verlauf bleiben voll bedienbar. */
+.v6-extras{overflow:visible;max-height:none}
+.v6-extras .extra-card{position:relative}
+.v6-extras .extra-card h4{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.v6-extras .extra-card h4:active{cursor:grabbing}
+.v6-floatin .drag-grip{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
+  text-align:center;color:var(--muted);font-size:11px;letter-spacing:3px;line-height:1;padding:2px 0 5px}
+.v6-floatin .drag-grip:active{cursor:grabbing}
+body.bcf-dragging, body.bcf-dragging *{cursor:grabbing !important;user-select:none !important}
+/* Punkt 12: Reaktionen + Emoji-Picker + Anhänge */
+.bubble{position:relative}
+.react-bar{position:absolute;top:-14px;display:none;gap:2px;background:var(--surface);
+  border:1px solid var(--border);border-radius:999px;padding:2px 5px;box-shadow:var(--sh-pop);z-index:5}
+.bubble.me .react-bar{right:8px}
+.bubble.them .react-bar{left:8px}
+.bubble:hover .react-bar{display:flex}
+.react-bar button{background:none;border:0;font-size:15px;cursor:pointer;padding:1px 2px;line-height:1}
+.react-bar button:hover{transform:scale(1.25)}
+.reacts{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.reacts .rchip{background:color-mix(in srgb,var(--surface2) 85%,transparent);border:1px solid var(--border);
+  border-radius:999px;font-size:12.5px;padding:1px 7px;cursor:pointer}
+.reacts .rchip.mine{border-color:var(--accent)}
+.att-img{max-width:260px;max-height:200px;border-radius:12px;display:block;margin-top:6px;border:1px solid var(--border)}
+.att-card{display:flex;gap:9px;align-items:center;margin-top:6px;background:color-mix(in srgb,var(--surface2) 80%,transparent);
+  border:1px solid var(--border);border-radius:12px;padding:8px 10px;max-width:300px}
+.att-card .an{font-weight:600;font-size:13px;word-break:break-all}
+.att-card .as{font-size:11.5px;color:var(--muted)}
+.att-card a{color:var(--accent);font-weight:700;text-decoration:none;flex:none}
+.emoji-pop{position:absolute;bottom:calc(100% + 8px);left:0;width:300px;max-height:230px;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-pop);padding:9px;z-index:40}
+.emoji-pop button{background:none;border:0;font-size:21px;cursor:pointer;padding:3px;border-radius:8px}
+.emoji-pop button:hover{background:var(--surface2)}
+.chat-tools{display:flex;gap:6px;align-items:center}
+.tool-btn{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tool-btn:hover{border-color:var(--accent)}
+.up-progress{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:6px}
+.up-progress i{display:block;height:100%;background:var(--accent);width:0%}
+/* Wetter nur als Icons (Punkt 7): eigene SVG-Icons, feste Groessen */
+.wicon{display:inline-flex;flex:none;vertical-align:middle}
+.wicon svg{display:block}
+#wcIcon .wicon svg{width:26px;height:26px}
+.wic .wicon svg{width:64px;height:64px}
+.hi .wicon svg{width:30px;height:30px}
+.day-row .wicon svg{width:24px;height:24px}
+/* Login-Freigabe (Punkt 5): Warte-Overlay auf der Anmeldung */
+#loginWaitOverlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+/* Kleine Bildschirme (Punkt 13): nichts abgeschnitten/ueberlappend */
+@media (max-width:1100px){
+  .v6-msgs{padding:88px 24px 170px}
+  .v6-floatin{max-width:94%}
+  .v6-extras{width:300px}
+}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.8.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.9.0</div>
 <script>
 
 /* =====================================================================
@@ -1195,7 +1332,7 @@ body.glass-on .v6-pchip,body.glass-on .v6-bubbles,body.glass-on .v6-extras .extr
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.8.0';
+const VERSION = '1.9.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -1757,6 +1894,10 @@ function applyThemeFont(){
   if(window.bcfAPI && window.bcfAPI.sendTheme){
     window.bcfAPI.sendTheme({ bg: theme.bg, surface: theme.surface, surface2: theme.surface2, border: theme.border, text: theme.text, muted: theme.muted, accent: s.accent || theme.accent, font: f[1] });
   }
+  // 1.9.0: Eigener Maus-Cursor + UI-Skalierung haengen am selben
+  // Anwenden-Pfad – so greifen sie sofort, auch auf der Anmeldung.
+  if(typeof applyCursor === 'function') applyCursor();
+  if(typeof applyUiScale === 'function') applyUiScale();
 }
 function nowClock(elT, elD){
   const n = new Date();
@@ -2039,6 +2180,18 @@ function showLogin(){
       btn.disabled = false;
       if(r && r.ok){
         if(window.bcfAPI && window.bcfAPI.log){ try{ window.bcfAPI.log('doLogin: Server-Login erfolgreich' + (r.degraded ? ' (degradiert: Daten nicht ladbar)' : '')); }catch(e){} }
+        // Login-Freigabe (1.9.0): Ist dasselbe Konto auf einem anderen
+        // Geraet aktiv, muss DIESE Sitzung erst erlauben – ohne
+        // Freigabe kein Eintritt (Warteschleife, Ablauf 120 s).
+        if(r.needsGate && !r.degraded){
+          const gateRes = await loginGateWait(loginSel);
+          if(gateRes === 'denied' || gateRes === 'timeout'){
+            try{ await window.bcfAPI.backend.logout(); }catch(e){}
+            err.textContent = gateRes === 'denied' ? '❌ Der Login wurde auf dem anderen Gerät abgelehnt.' : '❌ Keine Freigabe erhalten – die Anfrage ist abgelaufen. Bitte erneut versuchen.';
+            err.classList.remove('hidden');
+            return;
+          }
+        }
         if(remember) LS.set('remember_'+loginSel, pw); else LS.set('remember_'+loginSel, '');
         LS.set('lastUser', loginSel);
         if(r.degraded){
@@ -2278,6 +2431,7 @@ function enterApp(userId){
   if(!uget('notifs', null)) uset('notifs', defaultNotifs());
   applyThemeFont();
   renderShell();
+  if(typeof applySettings190 === 'function') applySettings190();
   const launches = LS.get('launches_'+userId, 0) + 1;
   LS.set('launches_'+userId, launches);
   if(!LS.get('welcomed_'+userId, false)){ showWelcome(); }
@@ -2380,6 +2534,7 @@ function renderShell(){
       <div id="topbar">
         <div id="newsCarousel" class="hidden"><img id="ncImg" alt=""><div class="nt"><div class="nh" id="ncHead">News werden geladen …</div><div class="nm2" id="ncMeta"></div></div><button class="btn small ghost" id="ncRefresh" title="Aktualisieren">🔄</button></div>
         <div style="flex:1" id="topSpacer"></div>
+        <button id="themeToggleBtn" title="Dunkel / Hell umschalten">🌙</button>
         <img id="logoFixed" src="assets/logo.png" alt="BCF">
         <div id="weatherChip" title="Wetter aktualisieren"><span style="font-size:20px" id="wcIcon">🌦️</span><div><div class="wt" id="wcTemp">–° · Parsberg</div><div class="wd" id="wcDesc">Parsberg lädt …</div></div><span style="color:var(--muted);font-size:14px">🔄</span></div>
       </div>
@@ -2447,6 +2602,7 @@ function renderShell(){
       document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
     });
   }
+  const ttBtn = $('#themeToggleBtn'); if(ttBtn){ ttBtn.textContent = themeIsLight() ? '☀️' : '🌙'; ttBtn.addEventListener('click', toggleDarkLight); }
   $('#btnSettings').addEventListener('click', ()=>go('settings'));
   $('#btnSupport').addEventListener('click', ()=>openSupportModal(false));
   wireStatusButton();
@@ -2516,13 +2672,13 @@ function renderNav(){
 function go(view){
   currentView = view;
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.nav===view));
-  const showNews = !['start','email','labels'].includes(view);
+  const showNews = newsVisibleIn(view);
   $('#newsCarousel').classList.toggle('hidden', !showNews);
   $('#topSpacer').classList.toggle('hidden', showNews);
   const c = $('#content');
   if(view==='start') renderStart(c);
-  else if(view==='email') renderMail(c);
-  else if(view==='labels') renderLabels(c);
+  else if(view==='email'){ renderMail(c); gmailAutoLoadOnOpen(); }
+  else if(view==='labels'){ renderLabels(c); gmailAutoLoadOnOpen(); }
   else if(view==='chats') renderChats(c);
   else if(view==='instagram') renderInstagram(c);
   else if(view==='schnellstart') renderSchnellstart(c);
@@ -2644,7 +2800,7 @@ function showCtx(x, y, kind, id, extra){
   if(kind==='profile'){
     // Kleines Menü an der Profil-Leiste unten links (1.3.0).
     items.push(['👤 Profil öffnen', ()=>openProfileCard()]);
-    items.push(['🎨 Status ändern', ()=>{ const sb = $('#statusBtn'); if(sb) sb.click(); }]);
+    items.push(['🎨 Status ändern', ()=>{ if(typeof openStatusMenu === 'function') openStatusMenu(); }]);
     items.push(['⚙️ Konto & Profil (Einstellungen)', ()=>go('settings-konto')]);
   }
   if(kind==='partner'){
@@ -2662,6 +2818,7 @@ function showCtx(x, y, kind, id, extra){
     const pins = chatPinsFor(pid);
     const isPinned = pins.includes(key);
     if(msg.audio) items.push(['▶️ Sprachnachricht abspielen', ()=>{ const el = document.querySelector('.bubble[data-mkey="' + key + '"] audio'); if(el){ el.play(); } else toast('🎙️ Kein Audio gefunden'); }]);
+    REACT_EMOJIS.forEach(em=>{ items.push([em + ' Reagieren', ()=>toggleReaction(pid, key, em)]); });
     items.push(['↩️ Antworten', ()=>{ chatQuote = { partner: pid, fromId: msg.from, name: displayName(msg.from), text: msg.text? msg.text : '🎙️ Sprachnachricht' }; chatPartner = pid; if(currentView==='chats') renderChats($('#content')); else go('chats'); setTimeout(()=>{ const inp = $('#chatInp'); if(inp) inp.focus(); }, 60); }]);
     if(msg.text) items.push(['📋 Text kopieren', ()=>{ copyText(msg.text); }]);
     if(msg.text) items.push(['↪️ Weiterleiten …', ()=>{ forwardDialog(pid, msg); }]);
@@ -2749,8 +2906,10 @@ async function loadWeather(manual){
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=49.1833&longitude=11.7333&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=7';
     const r = await fetch(url); const j = await r.json();
     const c = j.current;
-    const codes = {0:['☀️','Klar'],1:['🌤️','Meist klar'],2:['⛅','Wechseld'],3:['☁️','Bedeckt'],45:['🌫️','Nebel'],48:['🌫️','Nebel'],51:['🌦️','Nieselregen'],53:['🌦️','Nieselregen'],55:['🌦️','Nieselregen'],61:['🌧️','Regen'],63:['🌧️','Regen'],65:['🌧️','Starker Regen'],71:['🌨️','Schnee'],73:['🌨️','Schnee'],75:['🌨️','Schnee'],80:['🌦️','Schauer'],81:['🌦️','Schauer'],82:['🌧️','Starke Schauer'],95:['⛈️','Gewitter'],96:['⛈️','Gewitter mit Hagel'],99:['⛈️','Gewitter mit Hagel']};
-    const [ic, desc] = codes[c.weather_code] || ['🌦️','Wetter'];
+    // 1.9.0 (Punkt 7): NUR noch eigene SVG-Icons, vollstaendige
+    // Open-Meteo-Code-Tabelle in weatherForCode() (Skriptblock 1.9.0).
+    const codes = {};
+    const [ic, desc] = weatherForCode(c.weather_code);
     const dirs = ['N','NO','O','SO','S','SW','W','NW'];
     // Stundenverlauf: ab der aktuellen Stunde die nächsten 12 Stunden
     let hourly = [];
@@ -2758,18 +2917,18 @@ async function loadWeather(manual){
       const nowIso = new Date().toISOString().slice(0,13);
       let start = j.hourly.time.findIndex(t=> t.slice(0,13) >= nowIso);
       if(start<0) start = 0;
-      hourly = j.hourly.time.slice(start, start+12).map((t,i)=>{ const ix = start+i; const cc = codes[j.hourly.weather_code[ix]] || ['🌦️','']; return { time: t.slice(11,16), icon: cc[0], temp: Math.round(j.hourly.temperature_2m[ix]), rain: (j.hourly.precipitation_probability && j.hourly.precipitation_probability[ix]!=null)? j.hourly.precipitation_probability[ix] : null }; });
+      hourly = j.hourly.time.slice(start, start+12).map((t,i)=>{ const ix = start+i; const cc = weatherForCode(j.hourly.weather_code[ix]); return { time: t.slice(11,16), icon: cc[0], temp: Math.round(j.hourly.temperature_2m[ix]), rain: (j.hourly.precipitation_probability && j.hourly.precipitation_probability[ix]!=null)? j.hourly.precipitation_probability[ix] : null }; });
     }
     // Vorschau: nächste Tage
     let daily = [];
     if(j.daily && j.daily.time){
-      daily = j.daily.time.map((t,i)=>{ const cc = codes[j.daily.weather_code[i]] || ['🌦️','Wetter']; return { day: new Date(t+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short', day:'numeric', month:'numeric'}), icon: cc[0], desc: cc[1], min: Math.round(j.daily.temperature_2m_min[i]), max: Math.round(j.daily.temperature_2m_max[i]), rain: (j.daily.precipitation_probability_max && j.daily.precipitation_probability_max[i]!=null)? j.daily.precipitation_probability_max[i] : null, sunrise: j.daily.sunrise? j.daily.sunrise[i].slice(11,16) : '', sunset: j.daily.sunset? j.daily.sunset[i].slice(11,16) : '' }; });
+      daily = j.daily.time.map((t,i)=>{ const cc = weatherForCode(j.daily.weather_code[i]); return { day: new Date(t+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short', day:'numeric', month:'numeric'}), icon: cc[0], desc: cc[1], min: Math.round(j.daily.temperature_2m_min[i]), max: Math.round(j.daily.temperature_2m_max[i]), rain: (j.daily.precipitation_probability_max && j.daily.precipitation_probability_max[i]!=null)? j.daily.precipitation_probability_max[i] : null, sunrise: j.daily.sunrise? j.daily.sunrise[i].slice(11,16) : '', sunset: j.daily.sunset? j.daily.sunset[i].slice(11,16) : '' }; });
     }
     WEATHER = { temp: Math.round(c.temperature_2m), desc, icon: ic, hum: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), windDir: dirs[Math.round(c.wind_direction_10m/45)%8], feels: c.apparent_temperature!=null? Math.round(c.apparent_temperature) : null, pressure: c.surface_pressure!=null? Math.round(c.surface_pressure) : null, hourly, daily, live:true, stand: new Date().toLocaleTimeString('de-DE') };
   }catch(e){
-    WEATHER = { temp:8, desc:'Nieselregen / neblig', icon:'🌦️', hum:95, wind:10, windDir:'W', feels:null, pressure:null, hourly:[], daily:[], live:false, stand:'25.12.2026 abends' };
+    WEATHER = { temp:8, desc:'Nieselregen / neblig', icon:weatherIconSVG('drizzle'), hum:95, wind:10, windDir:'W', feels:null, pressure:null, hourly:[], daily:[], live:false, stand:'25.12.2026 abends' };
   }
-  if(chipT){ chipT.textContent = WEATHER.temp+'° · Parsberg'; chipD.textContent = WEATHER.desc+' · Stand: '+WEATHER.stand+(WEATHER.live?' (live)':''); chipI.textContent = WEATHER.icon; }
+  if(chipT){ chipT.textContent = WEATHER.temp+'° · Parsberg'; chipD.textContent = WEATHER.desc+' · Stand: '+WEATHER.stand+(WEATHER.live?' (live)':''); chipI.innerHTML = WEATHER.icon; }
   if(manual) toast(WEATHER.live? '🌦️ Wetter aktualisiert (live)' : '🌦️ Kein Live-Abruf möglich – Stand wird gezeigt');
   if(currentView==='wetter') renderWetter($('#content'));
 }
@@ -2811,7 +2970,7 @@ async function loadNews(){
   NEWS_IDX = 0;
   showNewsItem();
   clearInterval(newsTimer);
-  newsTimer = setInterval(()=>{ if(!['start','email','labels'].includes(currentView)) nextNews(false); }, 6000);
+  newsTimer = setInterval(()=>{ if(newsVisibleIn(currentView)) nextNews(false); }, 6000);
 }
 function showNewsItem(){
   const it = NEWS_ITEMS[NEWS_IDX]; if(!it) return;
@@ -3331,109 +3490,61 @@ function wzRender(){
   wzWireStep();
 }
 function wzStep1HTML(){
-  return `<b style="font-size:16px">Schritt 1: Projekt anlegen und Gmail API einschalten</b>
-  <p style="font-size:14px;line-height:1.6;margin-top:6px">Google gibt deine Mails nur an eine kleine, eigene App frei – die richtest du hier einmalig ein. Die Klicks auf Googles Seite kannst nur <b>du als Kontoinhaber</b> machen, Google lässt niemanden sonst. Dieser Assistent sagt dir jeden Klick mit dem <b>echten Namen</b>, wie er bei Google steht (deutsch, englisch in Klammern – die Sprache hängt von deinem Google-Konto ab).</p>
+  return `<b style="font-size:16px">Schritt 1: Projekt + Gmail API</b>
   <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
     <button class="btn" onclick="window.open('https://console.cloud.google.com/','_blank')">🌐 Google Cloud Console öffnen</button>
     <button class="btn ghost" onclick="window.open('https://console.cloud.google.com/apis/library/gmail.googleapis.com','_blank')">📚 Direkt zur Gmail API</button>
   </div>
   <hr class="sep">
-  <b>🗂️ Teil A: Projekt anlegen</b>
+  <b>🗂️ Projekt</b>
   <ol class="wz-klicks">
-    <li>Oben in der Console auf die <b>Projekt-Auswahl</b> klicken (neben „Google Cloud") → <b>„Neues Projekt"</b> (New Project).</li>
-    <li>Als Projektname <b>BCF-Home</b> eintragen → <b>„Erstellen"</b> (Create).</li>
-    <li>Kurz warten, dann oben über die Projekt-Auswahl (oder die Benachrichtigung „Projekt auswählen" / Select project) genau dieses Projekt öffnen.</li>
+    <li>Oben auf die <b>Projekt-Auswahl</b> → <b>„Neues Projekt"</b> (New Project).</li>
+    <li>Name: <b>BCF-Home</b> → <b>„Erstellen"</b> (Create). Danach dieses Projekt oben auswählen.</li>
   </ol>
-  <p class="wz-status">✅ <b>Fertig, wenn:</b> Oben in der Console steht als aktives Projekt <b>BCF-Home</b>.</p>
-  <hr class="sep">
-  <b>📧 Teil B: Gmail API aktivieren (Pflicht!)</b>
+  <b>📧 Gmail API (Pflicht)</b>
   <ol class="wz-klicks">
-    <li>Links oben das Menü <b>☰</b> öffnen → <b>„APIs und Dienste"</b> (APIs &amp; Services) → <b>„Bibliothek"</b> (Library). Oder den Knopf „Direkt zur Gmail API" oben nutzen.</li>
-    <li>In der Suche <b>Gmail API</b> eintippen → das Ergebnis <b>„Gmail API"</b> anklicken.</li>
-    <li>Den blauen Knopf <b>„Aktivieren"</b> (Enable) klicken.</li>
+    <li>Menü <b>☰</b> → <b>„APIs und Dienste"</b> (APIs &amp; Services) → <b>„Bibliothek"</b> (Library) → <b>Gmail API</b> suchen.</li>
+    <li><b>„Aktivieren"</b> (Enable) klicken.</li>
   </ol>
-  <p class="wz-status">✅ <b>Fertig, wenn:</b> Auf der Gmail-API-Seite steht, dass die API aktiviert ist (es gibt dann einen Knopf „Deaktivieren" / Disable).</p>
-  <div class="wz-hintbox">⚠️ <b>Ohne Teil B geht gar nichts</b> – das Verbinden in Schritt 4 endet sonst nur mit einem Fehler. Alles Weitere passiert in der <b>Google Auth Plattform</b>. Ihr linkes Menü heißt: <b>Übersicht</b> (Overview), <b>Branding</b>, <b>Zielgruppe</b> (Audience), <b>Clients</b>, <b>Datenzugriff</b> (Data Access). Weiter geht es in Schritt 2.</div>`;
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Projekt <b>BCF-Home</b> ist aktiv und die Gmail API ist aktiviert.</p>`;
 }
 function wzStep2HTML(st){
   const addr = st.addr || wzPrimaryAddr();
-  return `<b style="font-size:16px">Schritt 2: Zustimmungsbildschirm, Testnutzer und Zugriff</b>
-  <p style="font-size:14px;line-height:1.6;margin-top:6px">Das läuft in der <b>Google Auth Plattform</b> – vier kurze Teile, genau in dieser Reihenfolge. Links in ihrem Menü klickst du dich durch: <b>Branding</b> → <b>Zielgruppe</b> (Audience) → <b>Datenzugriff</b> (Data Access).</p>
-  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
-    <button class="btn ghost" onclick="window.open('https://console.cloud.google.com/auth/branding','_blank')">🎨 Branding öffnen</button>
-    <button class="btn ghost" onclick="window.open('https://console.cloud.google.com/auth/audience','_blank')">👥 Zielgruppe öffnen</button>
-    <button class="btn ghost" onclick="window.open('https://console.cloud.google.com/auth/data-access','_blank')">🔑 Datenzugriff öffnen</button>
-  </div>
+  return `<b style="font-size:16px">Schritt 2: Branding, Zielgruppe, Testnutzer, Zugriff</b>
+  <p style="font-size:13.5px;color:var(--muted);margin-top:4px">Alles in der <b>Google Auth Plattform</b> (linkes Menü), in dieser Reihenfolge:</p>
   <hr class="sep">
-  <b>🎨 Teil A: Branding</b>
+  <b>🎨 Branding</b>
   <ol class="wz-klicks">
-    <li>Links auf <b>„Branding"</b> → den Knopf <b>„Erste Schritte"</b> (Get Started) klicken.</li>
-    <li><b>App-Name:</b> <b>BCF-Home</b> eintragen.</li>
-    <li><b>Nutzer-Support-E-Mail:</b> deine Gmail-Adresse auswählen bzw. eintragen.</li>
-    <li><b>„Weiter"</b> (Next) klicken und die kurzen Folgeseiten mit „Weiter" durchklicken, bis das Branding gespeichert ist.</li>
+    <li><b>„Branding"</b> → <b>„Erste Schritte"</b> (Get Started).</li>
+    <li>App-Name: <b>BCF-Home</b> · Nutzer-Support-E-Mail: deine Gmail-Adresse → <b>„Weiter"</b> (Next) bis zum Ende.</li>
   </ol>
-  <p class="wz-status">✅ <b>Fertig, wenn:</b> Unter „Branding" steht dein App-Name <b>BCF-Home</b>.</p>
-  <hr class="sep">
-  <b>👥 Teil B: Zielgruppe – Extern wählen</b>
+  <b>👥 Zielgruppe</b>
   <ol class="wz-klicks">
-    <li>Links auf <b>„Zielgruppe"</b> (Audience).</li>
-    <li>Als Nutzertyp <b>„Extern"</b> (External) wählen.</li>
-    <li>Als <b>Kontakt-E-Mail</b> deine Gmail-Adresse eintragen.</li>
-    <li><b>„Weiter"</b> (Continue) → <b>„Erstellen"</b> (Create).</li>
-  </ol>
-  <p class="wz-status">✅ <b>Fertig, wenn:</b> Bei „Zielgruppe" der Status <b>„Testen"</b> (Testing) steht. Genau dieser Test-Modus ist der Grund für Teil C:</p>
-  <hr class="sep">
-  <b>🧪 Teil C: Testnutzer eintragen – hier NICHT weiterklicken, erst das hier machen</b>
-  <p style="font-size:14px;line-height:1.6;margin-top:6px">Im Test-Modus lässt Google <b>nur eingetragene Testnutzer</b> rein. Fehlt deine Adresse hier, endet das Verbinden in Schritt 4 mit <b>„Zugriff blockiert"</b>. Darum jetzt, in Ruhe:</p>
-  <ol class="wz-klicks">
-    <li>Bleib links bei <b>„Zielgruppe"</b> (Audience) – du bist schon auf der richtigen Seite.</li>
-    <li>Scrolle auf dieser Seite <b>ganz nach unten</b> zum Abschnitt <b>„Testnutzer"</b> (Test users).</li>
-    <li>Klicke auf <b>„Nutzer hinzufügen"</b> (Add users).</li>
-    <li>Trage <b>genau diese Adresse</b> ein (sie steht schon im Feld unten – sie muss Zeichen für Zeichen die sein, die du im Launcher verbinden willst):</li>
+    <li><b>„Zielgruppe"</b> (Audience) → Nutzertyp <b>„Extern"</b> (External) → Kontakt-E-Mail eintragen → <b>„Erstellen"</b> (Create). Status danach: <b>„Testen"</b> (Testing).</li>
+    <li>Auf derselben Seite ganz unten bei <b>„Testnutzer"</b> (Test users): <b>„Nutzer hinzufügen"</b> (Add users) → genau diese Adresse eintragen → <b>„Speichern"</b> (Save). Ohne sie blockt Google später mit „Zugriff blockiert".</li>
   </ol>
   <input class="inp" id="wzTestAddr" type="email" value="${esc(addr)}" placeholder="deine Gmail-Adresse">
-  <ol class="wz-klicks" start="5">
-    <li>Zum Schluss <b>„Speichern"</b> (Save) klicken.</li>
-  </ol>
-  <p class="wz-status">✅ <b>Fertig, wenn:</b> Deine Adresse in der Liste der Testnutzer steht.</p>
-  <p style="font-size:12.5px;color:var(--muted);margin-top:6px">Die Adresse im Feld wird auch in Schritt 4 zum Verbinden verwendet. Änderst du sie hier, gilt sie dort automatisch.</p>
-  <hr class="sep">
-  <b>🔑 Teil D: Datenzugriff – Lese-Recht für Mails</b>
+  <b>🔑 Datenzugriff</b>
   <ol class="wz-klicks">
-    <li>Links auf <b>„Datenzugriff"</b> (Data Access).</li>
-    <li><b>„Bereiche hinzufügen oder entfernen"</b> (Add or remove scopes) klicken.</li>
-    <li>In der Tabelle den Bereich <b>gmail.readonly</b> suchen (volle Zeile: <i>https://www.googleapis.com/auth/gmail.readonly</i>) und das <b>Häkchen</b> setzen. Das heißt nur: Die App darf Mails <b>lesen</b>, nichts senden oder löschen.</li>
-    <li><b>„Aktualisieren"</b> (Update) → danach <b>„Speichern"</b> (Save).</li>
+    <li><b>„Datenzugriff"</b> (Data Access) → <b>„Bereiche hinzufügen oder entfernen"</b> (Add or remove scopes).</li>
+    <li><b>gmail.readonly</b> anhaken → <b>„Aktualisieren"</b> (Update) → <b>„Speichern"</b> (Save).</li>
   </ol>
-  <p class="wz-status">✅ <b>Fertig, wenn:</b> Unter „Datenzugriff" der Bereich <b>gmail.readonly</b> in der Liste steht.</p>
-  <div class="wz-hintbox">💡 <b>Merke:</b> Für jede weitere Adresse, die du später verbinden willst, muss dieselbe Adresse als Testnutzer eingetragen sein (Teil C) – sonst blockt Google sie.</div>`;
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Testnutzer eingetragen ist und <b>gmail.readonly</b> in der Liste steht.</p>`;
 }
 function wzStep3HTML(){
   const cfg = wzCfg || {};
   const statusLine = cfg.configured
-    ? `<p class="wz-status">✅ <b>Client-ID ist hinterlegt</b> (${esc(cfg.clientId || '')})${cfg.hasSecret ? ' · Client-Secret hinterlegt' : ''}${cfg.source === 'assistent' ? ' · über diesen Assistenten gespeichert' : ''}. Du kannst sie hier jederzeit ersetzen.</p>`
+    ? `<p class="wz-status">✅ <b>Client-ID ist hinterlegt</b> (${esc(cfg.clientId || '')})${cfg.hasSecret ? ' · Client-Secret hinterlegt' : ''}. Du kannst sie hier ersetzen.</p>`
     : `<p class="wz-status">ℹ️ Noch keine Client-ID hinterlegt.</p>`;
-  return `<b style="font-size:16px">Schritt 3: Client-ID erstellen (Desktop) und hierher bringen</b>
+  return `<b style="font-size:16px">Schritt 3: Desktop-Client + JSON</b>
   ${statusLine}
-  <hr class="sep">
-  <b>🖥️ Teil A: Client erstellen</b>
   <ol class="wz-klicks">
-    <li>In der Google Auth Plattform links auf <b>„Clients"</b> (Knopf unten öffnet die Seite direkt).</li>
-    <li><b>„Client erstellen"</b> (Create client) klicken.</li>
-    <li><b>Anwendungstyp:</b> <b>„Desktopanwendung"</b> (Desktop app) auswählen.</li>
-    <li><b>Name:</b> <b>BCF-Home</b> eintragen.</li>
-    <li><b>„Erstellen"</b> (Create) klicken.</li>
+    <li>In der Google Auth Plattform auf <b>„Clients"</b> → <b>„Client erstellen"</b> (Create client).</li>
+    <li>Anwendungstyp: <b>„Desktopanwendung"</b> (Desktop app) – NICHT „Webanwendung". Name: <b>BCF-Home</b> → <b>„Erstellen"</b> (Create).</li>
+    <li>Beim Client auf <b>„JSON herunterladen"</b> (Download JSON) klicken.</li>
+    <li>Die Datei unten <b>hineinziehen oder anklicken</b> – die App liest sie selbst, du musst nichts abtippen.</li>
   </ol>
-  <p class="wz-status">✅ <b>Fertig, wenn:</b> Dein Client in der Clients-Liste steht und als Typ <b>Desktop</b> angezeigt wird.</p>
   <div style="margin-top:8px"><button class="btn ghost" onclick="window.open('https://console.cloud.google.com/auth/clients','_blank')">🌐 Clients-Seite öffnen</button></div>
-  <hr class="sep">
-  <b>📥 Teil B: JSON herunterladen und hier einfüttern</b>
-  <ol class="wz-klicks">
-    <li>In der Clients-Liste deinen <b>Desktop-Client</b> anklicken.</li>
-    <li>Den Knopf <b>„JSON herunterladen"</b> (Download JSON) klicken – die Datei landet in deinem Downloads-Ordner.</li>
-    <li>Die Datei hier unten in das Feld <b>ziehen</b> oder <b>anklicken und auswählen</b>. Du musst die Datei <b>nicht öffnen und nichts abtippen</b> – die App liest sie selbst.</li>
-  </ol>
-  <div class="wz-hintbox">⚠️ <b>Wichtig:</b> Es muss die JSON vom <b>Desktop-Client</b> sein. Eine JSON von <b>„Webanwendung"</b> (Web application) funktioniert <b>nicht</b> – wenn du aus Versehen einen Web-Client erstellt hast, lege unter „Clients" einfach zusätzlich einen als <b>Desktopanwendung</b> an und nimm dessen JSON.</div>
   <div class="wz-drop" id="wzDrop">📥 <b>JSON-Datei hierher ziehen</b> oder klicken, um sie auszuwählen<br><span style="color:var(--muted);font-size:12.5px">Die App liest Client-ID (und falls enthalten das Client-Secret) selbst aus und speichert sie verschlüsselt.</span></div>
   <input type="file" id="wzJsonFile" accept=".json,application/json" class="hidden">
   <p style="text-align:center;color:var(--muted);font-size:12.5px;margin:12px 0 4px">— oder manuell einfügen —</p>
@@ -3444,36 +3555,25 @@ function wzStep3HTML(){
   <input class="inp" id="wzClientSecret" type="password" placeholder="${cfg.hasSecret ? 'Hinterlegt (wird nicht angezeigt) – nur ausfüllen, um es zu ersetzen' : 'Optional, kann leer bleiben'}">
   <div style="margin-top:12px"><button class="btn" id="wzSaveCfg">💾 Speichern</button></div>
   <div class="wz-status" id="wzSaveState"></div>
-  <div class="wz-hintbox">🔒 <b>Sicherheit:</b> Die Werte speichert die App nur <b>lokal auf diesem PC und verschlüsselt</b> (wie deine Anmelde-Tokens) – nie im Klartext, nie in einem Log, nie außerhalb deines PCs.</div>`;
+  <div class="wz-hintbox">🔒 Die Werte bleiben nur <b>lokal und verschlüsselt</b> auf diesem PC.</div>`;
 }
 function wzStep4HTML(st){
   const addr = st.addr || wzPrimaryAddr();
   const connectedHere = addr && gmailIsConnected(addr);
   return `<b style="font-size:16px">Schritt 4: Verbinden</b>
-  ${st.done || connectedHere ? `<div class="wz-hintbox" style="border-left-color:var(--green)">✅ <b>Verbunden als ${esc(addr || '')}!</b> Diese Adresse ist mit Gmail verbunden – ab jetzt lädt der Launcher deine Mails echt von Google. Du kannst den Assistenten schließen.</div>` : ''}
+  ${st.done || connectedHere ? `<div class="wz-hintbox" style="border-left-color:var(--green)">✅ <b>Verbunden als ${esc(addr || '')}!</b> Ab jetzt laden deine Mails automatisch – du musst das hier nicht wiederholen.</div>` : ''}
   <label class="lbl" style="margin-top:10px">📧 Welche Gmail-Adresse verbinden?</label>
   <input class="inp" id="wzAddr" type="email" value="${esc(addr)}" placeholder="deine Gmail-Adresse">
-  <hr class="sep">
-  <b>🔗 So läuft die Anmeldung bei Google:</b>
   <ol class="wz-klicks">
-    <li>Unten auf <b>„Jetzt verbinden"</b> klicken – dein Browser öffnet die Google-Anmeldung.</li>
-    <li>Melde dich mit <b>genau der Adresse oben</b> an (sie muss als Testnutzer eingetragen sein, Schritt 2, Teil C).</li>
-    <li>Es kommt ein <b>Warnbildschirm</b>: „Google hat diese App nicht überprüft" (Google hasn't verified this app). Das ist bei deiner eigenen, privaten App <b>normal und kein Fehler</b>.</li>
-    <li>Klicke auf dem Warnbildschirm unten auf <b>„Erweitert"</b> (Advanced).</li>
-    <li>Danach erscheint ein Link wie <b>„Zu BCF-Home fortfahren"</b> (Trotzdem fortfahren / Go to BCF-Home) – <b>den anklicken</b>. Nur dann geht es weiter, nicht erschrecken.</li>
-    <li>Den Zugriff <b>erlauben</b> („Weiter" / „Zulassen") – der Browser sagt danach, dass du das Fenster schließen kannst.</li>
+    <li>Unten auf <b>„Jetzt verbinden"</b> – der Browser öffnet die Google-Anmeldung. Mit <b>genau der Adresse oben</b> anmelden.</li>
+    <li>Warnbildschirm <b>„Google hat diese App nicht überprüft"</b> ist normal: auf <b>„Erweitert"</b> (Advanced) klicken.</li>
+    <li>Danach <b>„Zu BCF-Home fortfahren"</b> anklicken und den Zugriff erlauben.</li>
   </ol>
-  <p class="wz-status">✅ <b>Fertig, wenn:</b> Hier im Assistenten (und bei der Adresse in den Einstellungen) <b>„Verbunden"</b> steht und deine Mails im Mail-Bereich laden.</p>
   <div style="margin-top:12px"><button class="btn" id="wzConnect">🔗 Jetzt verbinden</button></div>
   <div class="wz-status" id="wzResult"></div>
-  <div class="wz-hintbox">⏰ <b>Ehrlich:</b> Deine App läuft im <b>Test-Modus</b> (Schritt 2). Darum lässt Google die Verbindung nach etwa <b>7 Tagen</b> ablaufen. Dann steht bei der Adresse wieder „verbinden" – einfach erneut auf <b>„Mit Google verbinden"</b> klicken, das war es. Deine Mails gehen dadurch <b>nicht</b> verloren.</div>
-  <div class="wz-hintbox">🛠️ <b>Häufige Stolperstellen:</b><br>
-  • <b>„Zugriff blockiert":</b> Die Adresse fehlt als Testnutzer → zurück zu Schritt 2, Teil C, und dort eintragen.<br>
-  • <b>Falsches Google-Konto:</b> Verbunden wird nur, wenn das im Browser angemeldete Google-Konto zur Adresse oben passt – sonst dort mit dem richtigen Konto anmelden und erneut verbinden (die App meldet ehrlich, welches Konto es war).<br>
-  • <b>Fehler „accessNotConfigured" / „SERVICE_DISABLED":</b> Die Gmail API ist im Projekt nicht aktiviert → Schritt 1, Teil B.<br>
-  • <b>Client-ID aus dem falschen Projekt:</b> In der Console muss oben das Projekt „BCF-Home" stehen, in dem Gmail API, Branding und Zielgruppe angelegt wurden (Schritte 1 und 2).<br>
-  • <b>JSON von „Webanwendung" statt „Desktopanwendung":</b> Funktioniert nicht → Schritt 3, Teil A, Client als Desktopanwendung anlegen.<br>
-  • <b>Zeitüberschreitung (5 Minuten):</b> Der Browser-Schritt hat zu lange gedauert – einfach erneut verbinden.</div>`;
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Hier und in den Einstellungen <b>„Verbunden"</b> steht.</p>
+  <div class="wz-hintbox">⏰ <b>Ehrlich:</b> Im <b>Test-Modus</b> läuft die Verbindung nach ca. <b>7 Tagen</b> ab – dann einmal erneut auf „Mit Google verbinden" klicken. Dauerhaft weg ist die Grenze erst, wenn die App in der Google Cloud Console <b>veröffentlicht</b> wird (Zielgruppe → „App veröffentlichen") – das ist ein einmaliger Klick dort, deine Entscheidung.</div>
+  <div class="wz-hintbox">🛠️ <b>Wenn es hängt:</b> „Zugriff blockiert" = Adresse fehlt als Testnutzer (Schritt 2). „accessNotConfigured" = Gmail API nicht aktiviert (Schritt 1). Falsche JSON = Web- statt Desktop-Client (Schritt 3).</div>`;
 }
 function wzWireStep(){
   const ov = document.getElementById('gmailWizard');
@@ -4292,10 +4392,12 @@ function renderChats(c){
     talkBody = `<div class="chat-msgs v6-msgs" id="chatMsgs" style="font-family:${fontFam}">
         ${chatTalkHTML(chatPartner)}
       </div>`;
-    talkFoot = `<div class="chat-inputbar">${(chatQuote && chatQuote.partner===chatPartner)? `<div class="quote-bar"><span class="qb-ic">↩️</span><span class="qb-tx"><b>${esc(chatQuote.name)}</b><br><span>${esc(chatQuote.text)}</span></span><button class="qb-x" id="quoteCancel" title="Zitat entfernen">✕</button></div>` : ''}<div class="chat-inputrow">
+    talkFoot = `<div class="chat-inputbar"><div class="drag-grip" title="Eingabefeld ziehen">⠿⠿⠿</div>${(chatQuote && chatQuote.partner===chatPartner)? `<div class="quote-bar"><span class="qb-ic">↩️</span><span class="qb-tx"><b>${esc(chatQuote.name)}</b><br><span>${esc(chatQuote.text)}</span></span><button class="qb-x" id="quoteCancel" title="Zitat entfernen">✕</button></div>` : ''}<div class="chat-inputrow">
+        <span class="chat-tools"><button class="tool-btn" id="chatEmojiBtn" title="Emoji einfügen">😊</button><button class="tool-btn" id="chatAttachBtn" title="Datei anhängen (max. 10 MB, keine .exe)">📎</button></span>
         <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
+        <input type="file" id="chatFileInp" class="hidden">
         <button class="send-btn" id="chatSend">➤</button>
-      </div><div class="chat-hint">⏎ Enter zum Senden · ✓ gesendet · ✓✓ zugestellt · <span style="color:#53bdeb">✓✓</span> gelesen · 🕐 wartet auf Verbindung</div></div>`;
+      </div><div id="attChip" style="margin-top:6px"></div><div class="up-progress hidden" id="attProgress"><i id="attProgressFill"></i></div><div class="chat-hint" id="attLabel"></div><div class="chat-hint">⏎ Enter zum Senden · ✓ gesendet · ✓✓ zugestellt · <span style="color:#53bdeb">✓✓</span> gelesen · 🕐 wartet auf Verbindung</div></div>`;
     const pMsgs = chats[chatPartner]||[];
     const pUnread = chatUnreadFor(chatPartner, pMsgs);
     const mutedMap = uget('muted', {});
@@ -4311,6 +4413,8 @@ function renderChats(c){
         <div class="cinfo-row"><span class="cinfo-ic">🔤</span><span><b>Schriftart</b><br><span style="color:var(--muted)">${esc(s.chatFont||'Standard')}</span></span></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift ändern</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn small ghost" id="chatPosReset" style="flex:1">↩️ Karten-Positionen zurücksetzen</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:6px">📌 Angepinnt, 📝 Notizen und das Eingabefeld kannst du an ihrer Überschrift bzw. am Griff oben ziehen – die Position gilt für alle Chats und bleibt gespeichert.</p>
       <h4 class="sub" style="margin-top:16px">ℹ️ Rund um die Chats</h4>
       <div class="chat-settings-grid">
         <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Konten.</span></span></div>
@@ -4324,12 +4428,12 @@ function renderChats(c){
     const pinKeys = chatPinsFor(chatPartner);
     const pinMsgs = pMsgs.filter(mm=>pinKeys.includes(msgKey(mm)));
     extrasHTML = `<div class="v6-extras">
-      <div class="extra-card">
-        <h4>📌 Angepinnt</h4>
+      <div class="extra-card" id="v6PinCard">
+        <h4 title="Karte ziehen">📌 Angepinnt</h4>
         ${pinMsgs.length? pinMsgs.map(mm=>`<button class="extra-pin" data-pinkey="${esc(msgKey(mm))}"><span class="ep-meta">${esc(mm.time||'')} · ${esc(displayName(mm.from))}</span><br>${esc(String(mm.text || '🎙️ Sprachnachricht').replace(/\s+/g, ' ').slice(0, 140))}</button>`).join('') : '<p class="extra-sub" style="margin-bottom:0">Noch nichts angepinnt. Per Rechtsklick auf eine Nachricht kannst du sie anpinnen – sie taucht dann hier auf.</p>'}
       </div>
-      <div class="extra-card">
-        <h4>📝 Notizen zu diesem Chat</h4>
+      <div class="extra-card" id="v6NoteCard">
+        <h4 title="Karte ziehen">📝 Notizen zu diesem Chat</h4>
         <p class="extra-sub">Nur für dich – ${esc(displayName(chatPartner))} sieht diese Notizen nicht. Sie werden in deinen Einstellungen gespeichert und auf deine Geräte synchronisiert.</p>
         <textarea class="inp notes-area" id="chatNotes" rows="4" placeholder="Notizen zu diesem Chat …">${esc(myNotes)}</textarea>
         <div class="extra-state" id="chatNotesState"></div>
@@ -4377,6 +4481,29 @@ function renderChats(c){
     bEl.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'msg', chatPartner, bEl.dataset.mkey); });
   });
   const crBtn = c.querySelector('#chatsRefresh'); if(crBtn) crBtn.addEventListener('click', ()=>backendRefreshChats());
+  // 1.9.0: Karten/Eingabe-Positionen anwenden + ziehen verdrahten,
+  // Anhang-Vorschauen (signierte URLs) und Reaktions-Klicks.
+  applyChatPos(c);
+  wireAttachmentMedia(c);
+  const prBtn = c.querySelector('#chatPosReset'); if(prBtn) prBtn.addEventListener('click', ()=>{ saveChatPos({}); toast('↩️ Karten-Positionen zurückgesetzt'); renderChats(c); });
+  c.querySelectorAll('[data-react]').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation(); toggleReaction(chatPartner, b.dataset.rkey, b.dataset.react); }));
+  if(!panel){
+    const emBtn = c.querySelector('#chatEmojiBtn');
+    if(emBtn) emBtn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const bar = c.querySelector('.v6-floatin .chat-inputbar'); if(!bar) return;
+      const old = bar.querySelector('.emoji-pop'); if(old){ old.remove(); return; }
+      const pop = document.createElement('div'); pop.className = 'emoji-pop';
+      pop.innerHTML = CHAT_EMOJIS.map(em=>`<button data-em="${em}">${em}</button>`).join('');
+      bar.appendChild(pop);
+      pop.querySelectorAll('[data-em]').forEach(b2=>b2.addEventListener('click', ()=>{ insertAtCursor($('#chatInp'), b2.dataset.em); pop.remove(); }));
+    });
+    const atBtn = c.querySelector('#chatAttachBtn'), fileInp = c.querySelector('#chatFileInp');
+    if(atBtn && fileInp){
+      atBtn.addEventListener('click', ()=>fileInp.click());
+      fileInp.addEventListener('change', ()=>{ if(fileInp.files && fileInp.files[0]) handleAttachFile(fileInp.files[0], c); fileInp.value = ''; });
+    }
+  }
   const stBtn = c.querySelector('#chatSettingsToggle'); if(stBtn) stBtn.addEventListener('click', (e)=>{
     e.stopPropagation();
     chatSettingsOpen = !chatSettingsOpen;
@@ -4412,9 +4539,10 @@ function renderChats(c){
   }));
   if(!panel){
     const send = ()=>{
-      const inp = $('#chatInp'); const text = inp.value.trim(); if(!text) return;
+      const inp = $('#chatInp'); const text = inp.value.trim(); if(!text && !pendingAttachment) return;
       const all = uget('chats', {}); all[chatPartner] = all[chatPartner]||[];
       const msgObj = {from: currentUser, text, time: new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), date: new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'}), status:'sent', cid: 'c' + Date.now() + Math.floor(Math.random()*1e6)};
+      if(pendingAttachment){ msgObj.att = pendingAttachment; pendingAttachment = null; }
       // Antwort-Zitat (1.1.9): Die Bezugs-Zeile reist als erste Textzeile
       // mit (der Server speichert nur Text – so sieht der Partner den
       // Bezug), lokal wird das Zitat zur Blase gespeichert und dort
@@ -4453,7 +4581,7 @@ function bubbleHTML(m, pid, pins, quotes){
     text = nl >= 0 ? text.slice(nl + 1) : '';
   }
   const pinned = !!(key && (pins || []).includes(key));
-  return `<div class="bubble ${mine?'me':'them'}${pinned?' pinned':''}"${key? ` data-mkey="${esc(key)}"` : ''}>${quoteHTML}<div>${esc(text)}</div>${m.audio? `<audio controls src="${m.audio}"></audio>` : ''}<div class="bmeta">${pinned? '<span class="pin-chip" title="Angepinnt">📌</span>' : ''}<span>${esc(m.time||'')}</span>${ticks}</div></div>`;
+  return `<div class="bubble ${mine?'me':'them'}${pinned?' pinned':''}"${key? ` data-mkey="${esc(key)}"` : ''}>${reactBarHTML(m)}${quoteHTML}<div>${esc(text)}</div>${m.audio? `<audio controls src="${m.audio}"></audio>` : ''}${attachmentHTML(m)}${reactionChipsHTML(m, pid)}<div class="bmeta">${pinned? '<span class="pin-chip" title="Angepinnt">📌</span>' : ''}<span>${esc(m.time||'')}</span>${ticks}</div></div>`;
 }
 </script>
 
@@ -4819,7 +4947,7 @@ function renderSettings(c, tab){
   const s = uget('settings', {});
   pendingSettings = null;
   c.innerHTML = `
-  <h2 class="vt">⚙️ Einstellungen</h2><p class="vsub">Alles wird pro Konto gespeichert und gilt ab dem nächsten Start überall – auch auf dem Login-Bildschirm.</p>
+  <h2 class="vt">⚙️ Einstellungen</h2><p class="vsub">Alles wird pro Konto gespeichert und wirkt sofort – auch auf dem Login-Bildschirm. Kein Neustart nötig.</p>
   <div class="settings-layout">
     <div class="set-rail">${SET_TABS.map(t=>`<button data-stab="${t[0]}" class="${tab===t[0]?'sel':''}">${t[1]}</button>`).join('')}</div>
     <div class="set-body" id="setBody"></div>
@@ -4891,13 +5019,9 @@ function confirmReset(title, text, onOk){
   wrap.querySelector('#crOk').addEventListener('click', ()=>{ wrap.remove(); onOk(); });
 }
 function finishReset(tab, label){
+  // 1.9.0: Zuruecksetzen wirkt sofort live – kein Neustart noetig.
   renderSettings($('#content'), tab);
-  const body = $('#setBody');
-  if(body){
-    if(body.querySelector('#applyBtn')) showRelaunchInBar(body);
-    else { body.insertAdjacentHTML('beforeend', stickyRestartBarHTML()); const rb = body.querySelector('.apply-bar .relaunch-btn'); if(rb) rb.addEventListener('click', relaunchApp); }
-  }
-  toast('↩️ ' + label + ' zurückgesetzt – bitte Launcher neu starten');
+  toast('↩️ ' + label + ' zurückgesetzt – sofort aktiv, kein Neustart nötig');
 }
 function doReset(keys, tab, label){
   confirmReset('↩️ ' + label + ' zurücksetzen', 'Wirklich zurücksetzen? Nur dieser Bereich wird auf die Standardwerte gesetzt – alles andere bleibt unverändert. Zugangsdaten und Profil bleiben in jedem Fall erhalten.', ()=>{
@@ -4915,11 +5039,10 @@ function doResetAll(){
     uset('sidebarWidth', 0); LS.set('sidebarWidth', 0);
     backendResetStatusPin();
     applyThemeFont();
+    if(typeof applySettings190 === 'function') applySettings190();
     renderShell();
     go('settings');
-    const body = $('#setBody');
-    if(body){ body.insertAdjacentHTML('beforeend', stickyRestartBarHTML()); const rb = body.querySelector('.apply-bar .relaunch-btn'); if(rb) rb.addEventListener('click', relaunchApp); }
-    toast('↩️ Alle Einstellungen zurückgesetzt – bitte Launcher neu starten');
+    toast('↩️ Alle Einstellungen zurückgesetzt – sofort aktiv, kein Neustart nötig');
   });
 }
 function resetAreaHTML(label){
@@ -4931,6 +5054,9 @@ function wireResetArea(b, keys, tab, label){
 }
 function setAllgemein(b, s){
   b.innerHTML = `<h3>🛠️ Allgemein</h3>
+  <h4 class="sub">📰 News oben anzeigen in …</h4>
+  <p style="font-size:13px;color:var(--muted)">Standard: nur auf der Startseite. Hier stellst du pro Ansicht an/aus, wo die News-Leiste oben erscheint – wirkt sofort, pro Konto gespeichert.</p>
+  ${NEWS_VIEWS.map(([v, label])=>`<div class="switchline"><span>${label}</span><label class="switch"><input type="checkbox" data-newsview="${v}" ${newsVisibleIn(v)?'checked':''}><i></i></label></div>`).join('')}
   ${currentUser==='b' ? '<div class="switchline"><span>🛡️ Admin Panel (nur für dich – öffnet ein extra Fenster)</span><button class="btn small" id="agAdmin">🛡️ Admin Panel öffnen</button></div>' : ''}
   <div class="switchline"><span>🔔 Benachrichtigungen am PC (Windows)</span><label class="switch"><input type="checkbox" id="agNotif" ${s.notifDesktop?'checked':''}><i></i></label></div>
   <div class="switchline"><span>🚀 Einrichtungs-Assistenten erneut zeigen</span><button class="btn small ghost" id="agWiz">Öffnen</button></div>
@@ -4962,6 +5088,13 @@ function setAllgemein(b, s){
   b.querySelector('#agResetAll').addEventListener('click', doResetAll);
   const agAdminBtn = b.querySelector('#agAdmin');
   if(agAdminBtn) agAdminBtn.addEventListener('click', ()=>{ if(window.bcfAPI && window.bcfAPI.backend) window.bcfAPI.backend.openAdmin(); });
+  b.querySelectorAll('[data-newsview]').forEach(t=>t.addEventListener('change', ()=>{
+    const nv = Object.assign({}, uget('settings', {}).newsViews || {});
+    nv[t.dataset.newsview] = t.checked;
+    saveSettings({ newsViews: nv });
+    if(currentView) go(currentView);
+    toast('📰 News-Anzeige gespeichert');
+  }));
   b.querySelector('#agNotif').addEventListener('change', e=>{ saveSettings({notifDesktop: e.target.checked}); toast('💾 Gespeichert'); });
   b.querySelector('#agWiz').addEventListener('click', ()=>{ LS.set('setupDone', false); showWizard(); });
   b.querySelector('#agBday').addEventListener('click', ()=>showBirthday());
@@ -5048,13 +5181,18 @@ function setDarstellung(b, s){
   <h4 class="sub">🚧 Design</h4>
   <div class="card"><b>🚧 Noch in Bearbeitung</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">Hier ändert ihr später das komplette Design der App (Aufbau, Formen, Stil). Der Bereich ist schon angelegt – gebaut wird er als Nächstes.</p></div>
   <h4 class="sub">🔤 Schriftart</h4>
-  <p style="font-size:13px;color:var(--muted)">Auswahl wird erst mit „Übernehmen" aktiv (danach Neustart-Hinweis).</p>
+  <p style="font-size:13px;color:var(--muted)">Wirkt <b>sofort</b> – einfach anklicken, kein Übernehmen, kein Neustart.</p>
   <div style="margin-top:10px">${FONTS.map(f=>`<div class="font-row ${s.font===f[0]?'sel':''}" data-font="${esc(f[0])}"><span style="font-family:${f[1]};font-size:16px">Beispiel: BCF-Home ist unser Launcher</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
   <h4 class="sub">✨ Effekte</h4>
   <div style="display:flex;gap:9px;margin-bottom:10px"><button class="btn small ghost" id="fxPreviewBtn">👀 Vorschau</button></div>
   <div class="theme-grid">${EFFECTS.map((e,i)=>`<div class="theme-tile ${(s.effect||'')===e[0]?'sel':''}" data-effect="${esc(e[0])}" data-fxclass="${e[1]}"><div class="tn">✨ ${esc(e[0])}</div><div class="td">Effekt Nr. ${i+1}</div></div>`).join('')}</div>
-  ${applyBarHTML('Schriftart / Effekt noch nicht aktiv')}
   <div id="fxPreview"></div>
+  <h4 class="sub">🖱️ Maus-Cursor</h4>
+  <p style="font-size:13px;color:var(--muted)">${CURSORS.length} Cursor: 1x System + ${CURSORS.length - 1} eigene (Formen x Farben x Stile). Auswahl wirkt <b>sofort</b> im ganzen Launcher und wird pro Konto gespeichert.</p>
+  <div class="cursor-grid">${CURSORS.map((cu, i)=>`<div class="cursor-tile ${(s.cursor||0)===i?'sel':''}" data-cursor="${i}"><div class="cpv">${cu.preview? `<img src="${cu.preview}" alt="">` : '<span style="font-size:20px">🖱️</span>'}</div><div class="cn">${i + 1}. ${esc(cu.name)}</div></div>`).join('')}</div>
+  <h4 class="sub">🔍 Launcher-Größe (Skalierung)</h4>
+  <p style="font-size:13px;color:var(--muted)">UI-Zoom in Stufen – wirkt <b>sofort</b>, pro Konto gespeichert. Hilft auf kleinen Laptop-Bildschirmen (kleiner) oder bei großen Monitoren (größer).</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${UI_SCALES.map(z=>`<button class="btn small ${(s.uiScale||1)===z?'':'ghost'}" data-uiscale="${z}">${Math.round(z*100)} %</button>`).join('')}</div>
   ${resetAreaHTML('Darstellung')}`;
   const pend = { font: s.font, effect: s.effect||'', effectClass: s.effectClass||'' };
   b.querySelectorAll('[data-theme]').forEach(t=>t.addEventListener('click', ()=>{
@@ -5070,13 +5208,30 @@ function setDarstellung(b, s){
   b.querySelectorAll('[data-glass]').forEach(t=>t.addEventListener('click', ()=>{
     saveSettings({glassBg: t.dataset.glass}); applyThemeFont(); renderSettings($('#content'), 'darstellung');
   }));
+  // 1.9.0: Schrift + Effekt wirken SOFORT (kein Übernehmen/Neustart) –
+  // Biels Regel: Neustart nur, wo technisch zwingend. Hier ist nichts
+  // zwingend: applyThemeFont() zeichnet alles live neu.
   b.querySelectorAll('[data-font]').forEach(r=>r.addEventListener('click', ()=>{
     pend.font = r.dataset.font;
+    saveSettings({ font: pend.font }); applyThemeFont();
     b.querySelectorAll('[data-font]').forEach(x=>x.classList.toggle('sel', x.dataset.font===pend.font));
+    toast('🔤 Schriftart aktiv: ' + pend.font);
   }));
   b.querySelectorAll('[data-effect]').forEach(r=>r.addEventListener('click', ()=>{
     pend.effect = r.dataset.effect; pend.effectClass = r.dataset.fxclass;
+    saveSettings({ effect: pend.effect, effectClass: pend.effectClass }); applyThemeFont();
     b.querySelectorAll('[data-effect]').forEach(x=>x.classList.toggle('sel', x.dataset.effect===pend.effect));
+    toast('✨ Effekt sofort aktiv');
+  }));
+  b.querySelectorAll('[data-cursor]').forEach(t=>t.addEventListener('click', ()=>{
+    saveSettings({ cursor: +t.dataset.cursor }); applyCursor();
+    b.querySelectorAll('[data-cursor]').forEach(x=>x.classList.toggle('sel', +x.dataset.cursor === +t.dataset.cursor));
+    toast('🖱️ Cursor aktiv: ' + CURSORS[+t.dataset.cursor].name);
+  }));
+  b.querySelectorAll('[data-uiscale]').forEach(t=>t.addEventListener('click', ()=>{
+    saveSettings({ uiScale: +t.dataset.uiscale }); applyUiScale();
+    b.querySelectorAll('[data-uiscale]').forEach(x=>{ x.classList.toggle('ghost', +x.dataset.uiscale !== +t.dataset.uiscale); });
+    toast('🔍 Skalierung: ' + Math.round((+t.dataset.uiscale) * 100) + ' %');
   }));
   b.querySelector('#fxPreviewBtn').addEventListener('click', ()=>{
     b.querySelector('#fxPreview').innerHTML = `<div class="card" style="margin-top:14px"><b>👀 Effekt-Vorschau: ${esc(pend.effect||'Kein Effekt')}</b>
@@ -5086,8 +5241,7 @@ function setDarstellung(b, s){
         <div class="bubble me" style="max-width:70%">Und so deine eigene Antwort ✓✓</div>
       </div></div>`;
   });
-  wireApplyBar(b, ()=>{ saveSettings({font: pend.font, effect: pend.effect, effectClass: pend.effectClass}); });
-  wireResetArea(b, ['theme','accent','font','effect','effectClass','glassBg'], 'darstellung', 'Darstellung');
+  wireResetArea(b, ['theme','accent','font','effect','effectClass','glassBg','cursor','uiScale','newsViews','lastDarkTheme','lastLightTheme'], 'darstellung', 'Darstellung');
 }
 function themeTile(t, s){
   return `<div class="theme-tile ${(s.theme||5)===t.nr?'sel':''}" data-theme="${t.nr}">
@@ -5292,11 +5446,46 @@ function applyChatPull(r){
     if(applyAppInfo(r.appInfo) && currentView && currentView.startsWith('settings')) go(currentView);
   } else if(r.appInfoMissing){ appInfoState.missing = true; }
   if(Array.isArray(r.broadcasts)) applyBroadcasts(r.broadcasts);
-  if(Array.isArray(r.chats)){
-    r.chats.forEach(ch=>{
-      const partner = ch.participant_low === currentUser ? ch.participant_high : ch.participant_low;
-      if(partner && partner !== currentUser) BE.chatIds[partner] = ch.id;
+  // Reaktionen + Anhaenge (1.9.0): kommen mit dem Pull mit (chat_id-
+  // bezogen). Fehlen die Tabellen (SQL nicht ausgefuehrt), meldet der
+  // Pull chatExtrasMissing – die App bleibt ehrlich lokal.
+  if(r.chatExtrasMissing) DLOG('Chat-Extras: Server-Tabellen fehlen (chat-extras-schema.sql noch nicht ausgefuehrt)');
+  // Pull liefert chat_id-Schluessel – hier auf Partner-IDs uebersetzen
+  // und die Zeilen in die lokalen Formen bringen (Reaktionen:
+  // { msgKey: { emoji: [kontoIds] } }, Anhaenge: { sid: att }).
+  const pidByChat = {};
+  Object.keys(BE.chatIds || {}).forEach(pid=>{ pidByChat[BE.chatIds[pid]] = pid; });
+  if(Array.isArray(r.chats)) r.chats.forEach(ch=>{ const partner = ch.participant_low === currentUser ? ch.participant_high : ch.participant_low; if(partner && partner !== currentUser) pidByChat[ch.id] = partner; });
+  if(r.reactions && typeof r.reactions === 'object'){
+    const allR = reactionsMap(); let rChanged = false;
+    const storeR = uget('chats', {});
+    Object.keys(r.reactions).forEach(chatId=>{
+      const pid = pidByChat[chatId]; if(!pid) return;
+      const keyBySid = {};
+      (storeR[pid] || []).forEach(mm=>{ if(mm.sid) keyBySid[mm.sid] = msgKey(mm); });
+      const byMsg = {};
+      (r.reactions[chatId] || []).forEach(row=>{
+        const mk = keyBySid[row.message_id]; if(!mk) return;
+        byMsg[mk] = byMsg[mk] || {};
+        byMsg[mk][row.emoji] = byMsg[mk][row.emoji] || [];
+        if(!byMsg[mk][row.emoji].includes(row.account_id)) byMsg[mk][row.emoji].push(row.account_id);
+      });
+      allR[pid] = allR[pid] || {};
+      Object.keys(byMsg).forEach(mk=>{
+        if(JSON.stringify(allR[pid][mk] || {}) !== JSON.stringify(byMsg[mk])){ allR[pid][mk] = byMsg[mk]; rChanged = true; }
+      });
     });
+    if(rChanged) uset('chatReactions', allR);
+  }
+  if(r.attachments && typeof r.attachments === 'object'){
+    const storeA = uget('chats', {}); let aChanged = false;
+    Object.keys(r.attachments).forEach(chatId=>{
+      const pid = pidByChat[chatId]; if(!pid) return;
+      const bySid = {};
+      (r.attachments[chatId] || []).forEach(row=>{ bySid[row.message_id] = { name: row.file_name, size: row.file_size || 0, type: row.content_type || '', path: row.storage_path, isImg: /^image\//.test(row.content_type || '') }; });
+      (storeA[pid] || []).forEach(mm=>{ if(mm.sid && bySid[mm.sid] && JSON.stringify(mm.att || null) !== JSON.stringify(bySid[mm.sid])){ mm.att = bySid[mm.sid]; aChanged = true; } });
+    });
+    if(aChanged) uset('chats', storeA);
   }
   if(!r.messages) return false;
   const store = uget('chats', {});
@@ -5352,9 +5541,17 @@ function backendSendChat(partner, msgObj){
   const api = BAPI(); if(!api) return;
   const chatId = BE.chatIds[partner];
   if(!chatId){ addToOutbox(partner, msgObj); return; }
-  api.sendMessage(chatId, msgObj.text, msgObj.cid).then(res=>{
+  api.sendMessage(chatId, msgObj.text, msgObj.cid).then(async (res)=>{
     if(res && res.ok){
       removeFromOutbox(msgObj.cid);
+      // Anhang (1.9.0): Datei liegt schon im Storage – jetzt die
+      // Verknuepfung zur echten Nachrichten-ID auf dem Server anlegen.
+      if(msgObj.att && msgObj.att.path && res.message && res.message.id && api.attachFile){
+        try{
+          const ar = await api.attachFile(chatId, res.message.id, msgObj.att);
+          if(ar && !ar.ok && ar.missing) DLOG('Anhaenge: Tabelle fehlt (chat-extras-schema.sql) – Verknuepfung nur lokal');
+        }catch(e){}
+      }
       backendPollLight();
     } else {
       addToOutbox(partner, msgObj);
@@ -5432,6 +5629,7 @@ function updateChatPresenceDom(){
 }
 async function bePollTick(){
   if(BE.mode !== 'server' || !currentUser) return;
+  pollLoginGateRequests();
   const before = JSON.stringify(uget('chats', {}));
   await backendPollLight();
   const after = JSON.stringify(uget('chats', {}));
@@ -5536,6 +5734,7 @@ function backendTypingClear(){
 }
 function setMyStatus(st){
   BE.myStatus = st;
+  if(currentUser && BE.presence && BE.presence[currentUser]) BE.presence[currentUser].status = st;
   updateStatusUI();
   DLOG('Status gewechselt: ' + st + ' (' + statusLabel(currentUser) + ')');
   toast('🟢 Status: ' + statusLabel(currentUser));
@@ -5598,9 +5797,33 @@ function wireStatusButton(){
     setMyStatus(b.dataset.status);
     menu.classList.add('hidden');
   }));
-  document.addEventListener('click', (e)=>{
-    if(!e.target.closest('#statusMenu') && !e.target.closest('#statusBtn')) menu.classList.add('hidden');
+  // FIX (1.9.0, Status-Bug): Der Dokument-Klick-Handler schloss das
+  // Menue SOFORT wieder, wenn es ueber das Profil-Kontextmenue
+  // („Status aendern“) geoeffnet wurde – der ausloesende Klick sass im
+  // #ctxMenu (weder #statusMenu noch #statusBtn) und lief nach dem
+  // Oeffnen weiter zum document-Handler. Darum: Klicks aus dem
+  // Kontextmenue zaehlen hier nicht als Aussen-Klick. ESC schliesst
+  // das Menue ebenfalls sauber (Wunsch aus der Gegenpruefung).
+  if(!document.documentElement.dataset.statusDocWired){
+    document.documentElement.dataset.statusDocWired = '1';
+    document.addEventListener('click', (e)=>{
+      const m2 = $('#statusMenu'); if(!m2) return;
+      if(e.target.closest('#ctxMenu')) return;
+      if(!e.target.closest('#statusMenu') && !e.target.closest('#statusBtn')) m2.classList.add('hidden');
+    });
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){ const m3 = $('#statusMenu'); if(m3) m3.classList.add('hidden'); }
+    });
+  }
+}
+/* Status-Menue gezielt OEFFNEN (1.9.0): fuellt die Haekchen neu und
+   zeigt das Menue – unabhaengig vom Toggle-Zustand des Buttons. */
+function openStatusMenu(){
+  const menu = $('#statusMenu'); if(!menu) return;
+  menu.querySelectorAll('[data-status-check]').forEach(el=>{
+    el.textContent = el.dataset.statusCheck === (BE.myStatus || 'online') ? '✓' : '';
   });
+  menu.classList.remove('hidden');
 }
 let ampelState = '';
 function updateConnChip(reason){
@@ -6240,14 +6463,16 @@ function setChats(b, s){
   <h4 class="sub">🔤 Chat-Schriftart</h4>
   <div>${FONTS.slice(0,14).map(f=>`<div class="font-row ${s.chatFont===f[0]?'sel':''}" data-cfont="${esc(f[0])}"><span style="font-family:${f[1]};font-size:15px">Hallo, wie geht's dir?</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
   <h4 class="sub">🧩 Chat-Aufbau</h4>
-  <p style="font-size:13px;color:var(--muted);line-height:1.55">Der Chat-Bereich hat eine feste, aufgeräumte Struktur: links die Liste deiner Chats, rechts das offene Gespräch. Die Einstellungen zum jeweiligen Chat (Status, Stummschalten, Erinnerung, Hintergrund, Schrift) findest du direkt im geöffneten Chat über den Knopf „⚙️ Einstellungen" im Gesprächs-Kopf – der Bereich klappt dort an seinem festen Platz auf.</p>
-  ${applyBarHTML('Chat-Änderung noch nicht aktiv')}
+  <p style="font-size:13px;color:var(--muted);line-height:1.55">Gespräch im Vollbild (Variante 6): Partner-Chip oben links, Kontakt-Blasen oben rechts, Eingabe unten mittig. Hintergrund und Schrift wirken <b>sofort</b> – kein Neustart. „Angepinnt", „Notizen" und das Eingabefeld kannst du im Chat an ihrer Überschrift bzw. am Griff ziehen; die Position gilt für alle Chats.</p>
+  <button class="btn ghost" id="chatPosResetSet">↩️ Karten-Positionen zurücksetzen</button>
   ${resetAreaHTML('Chats')}`;
   const pend = { chatBg: s.chatBg||0, chatFont: s.chatFont };
   const wireBg = ()=>{
     b.querySelectorAll('[data-bg]').forEach(t=>t.addEventListener('click', ()=>{
       pend.chatBg = +t.dataset.bg;
+      saveSettings({ chatBg: pend.chatBg }); // 1.9.0: sofort live, kein Neustart
       b.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('sel', +x.dataset.bg===pend.chatBg));
+      toast('🖼️ Chat-Hintergrund sofort aktiv');
     }));
   };
   wireBg();
@@ -6258,9 +6483,11 @@ function setChats(b, s){
   });
   b.querySelectorAll('[data-cfont]').forEach(r=>r.addEventListener('click', ()=>{
     pend.chatFont = r.dataset.cfont;
+    saveSettings({ chatFont: pend.chatFont }); // 1.9.0: sofort live
     b.querySelectorAll('[data-cfont]').forEach(x=>x.classList.toggle('sel', x.dataset.cfont===pend.chatFont));
+    toast('🔤 Chat-Schrift sofort aktiv');
   }));
-  wireApplyBar(b, ()=>{ saveSettings({chatBg: pend.chatBg, chatFont: pend.chatFont}); });
+  const cpr = b.querySelector('#chatPosResetSet'); if(cpr) cpr.addEventListener('click', ()=>{ saveChatPos({}); toast('↩️ Karten-Positionen zurückgesetzt'); });
   wireResetArea(b, ['chatBg','chatFont'], 'chats', 'Chats');
 }
 function bgGridHTML(list, s, withIx){
@@ -6281,22 +6508,23 @@ function setToene(b, s){
     <div class="theme-tile"><div class="tn">💬 F</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneF||0])}</div><button class="btn small ghost" data-chattone="chatToneF" style="margin-top:8px">Ton wechseln & hören</button></div>
     <div class="theme-tile"><div class="tn">💬 E</div><div class="td">Aktuell: ${esc(CHAT_TONES[s.chatToneE||0])}</div><button class="btn small ghost" data-chattone="chatToneE" style="margin-top:8px">Ton wechseln & hören</button></div>
   </div>
-  ${applyBarHTML('Ton-Auswahl noch nicht aktiv')}
+  <p style="font-size:13px;color:var(--muted)">Ton-Auswahl wirkt <b>sofort</b> – kein Übernehmen, kein Neustart.</p>
   ${resetAreaHTML('Töne')}`;
   const pend = { clickTone: s.clickTone||0, typeTone: s.typeTone||0, chatToneC: s.chatToneC||0, chatToneF: s.chatToneF||0, chatToneE: s.chatToneE||0 };
   b.querySelectorAll('[data-tone]').forEach(t=>t.addEventListener('click', ()=>{
     const [key, ix] = t.dataset.tone.split(':'); pend[key] = +ix;
+    saveSettings({ [key]: +ix }); // 1.9.0: sofort live
     if(key==='clickTone') playClick(+ix); else playType(+ix);
     b.querySelectorAll(`[data-tone^="${key}:"]`).forEach(x=>x.classList.toggle('sel', x===t));
   }));
   b.querySelectorAll('[data-chattone]').forEach(btn=>btn.addEventListener('click', ()=>{
     const key = btn.dataset.chattone;
     pend[key] = (pend[key]+1) % CHAT_TONES.length;
+    saveSettings({ [key]: pend[key] }); // 1.9.0: sofort live
     playChatTone(pend[key]);
     btn.closest('.theme-tile').querySelector('.td').textContent = 'Aktuell: '+CHAT_TONES[pend[key]];
   }));
   b.querySelector('#tOff').addEventListener('change', e=>{ saveSettings({soundsOff: e.target.checked}); toast('💾 Gespeichert'); });
-  wireApplyBar(b, ()=>{ saveSettings(pend); });
   wireResetArea(b, ['clickTone','typeTone','chatToneC','chatToneF','chatToneE','soundsOff'], 'toene', 'Töne');
 }
 function setNotif(b, s){
@@ -6778,6 +7006,423 @@ if(window.bcfAPI && window.bcfAPI.onUpdateReady){
     toast('⬆️ Update '+updateReadyVersion+' ist geladen – unten links auf „Jetzt neu starten" klicken, wenn du bereit bist.');
   });
 }
+
+/* =====================================================================
+   1.9.0 – NEUE SYSTEME (Biels Liste + Fix-Punkte + Gegenpruefung)
+   ===================================================================== */
+/* ---------- Punkt 7: Wetter NUR als eigene SVG-Icons ---------- */
+const WEATHER_ICONS = {
+  sun: '<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="9" fill="#ffb020"/><g stroke="#ffb020" stroke-width="3" stroke-linecap="round"><path d="M24 6v4M24 38v4M6 24h4M38 24h4M11 11l3 3M34 34l3 3M37 11l-3 3M14 34l-3 3"/></g></svg>',
+  suncloud: '<svg viewBox="0 0 48 48" fill="none"><circle cx="17" cy="16" r="6" fill="#ffb020"/><g stroke="#ffb020" stroke-width="2.6" stroke-linecap="round"><path d="M17 4v3M5 16h3M8 8l2 2M26 8l-2 2"/></g><path d="M18 38h17a7 7 0 0 0 1-13.9A10 10 0 0 0 16.6 27 6.5 6.5 0 0 0 18 38z" fill="#9fb4c8"/></svg>',
+  cloud: '<svg viewBox="0 0 48 48" fill="none"><path d="M14 36h21a8 8 0 0 0 1.2-15.9A11 11 0 0 0 14.8 24 7 7 0 0 0 14 36z" fill="#9fb4c8"/></svg>',
+  fog: '<svg viewBox="0 0 48 48" fill="none"><path d="M14 27h21a8 8 0 0 0 1.2-15.9A11 11 0 0 0 14.8 15 7 7 0 0 0 14 27z" fill="#9fb4c8"/><g stroke="#7d93a8" stroke-width="3" stroke-linecap="round"><path d="M10 34h28M14 41h24"/></g></svg>',
+  drizzle: '<svg viewBox="0 0 48 48" fill="none"><path d="M14 30h21a8 8 0 0 0 1.2-15.9A11 11 0 0 0 14.8 18 7 7 0 0 0 14 30z" fill="#9fb4c8"/><g fill="#4da3ff"><circle cx="17" cy="37" r="2"/><circle cx="25" cy="41" r="2"/><circle cx="33" cy="37" r="2"/></g></svg>',
+  rain: '<svg viewBox="0 0 48 48" fill="none"><path d="M14 30h21a8 8 0 0 0 1.2-15.9A11 11 0 0 0 14.8 18 7 7 0 0 0 14 30z" fill="#9fb4c8"/><g stroke="#4da3ff" stroke-width="3" stroke-linecap="round"><path d="M17 35l-2 6M25 35l-2 6M33 35l-2 6"/></g></svg>',
+  snow: '<svg viewBox="0 0 48 48" fill="none"><path d="M14 30h21a8 8 0 0 0 1.2-15.9A11 11 0 0 0 14.8 18 7 7 0 0 0 14 30z" fill="#9fb4c8"/><g stroke="#bfe0ff" stroke-width="2.4" stroke-linecap="round"><path d="M17 35v6M14.5 38h5M25 35v6M22.5 38h5M33 35v6M30.5 38h5"/></g></svg>',
+  storm: '<svg viewBox="0 0 48 48" fill="none"><path d="M14 29h21a8 8 0 0 0 1.2-15.9A11 11 0 0 0 14.8 17 7 7 0 0 0 14 29z" fill="#8fa6bd"/><path d="M25 27l-5 9h4l-2 8 7-10h-4l3-7z" fill="#ffd23e"/><g stroke="#4da3ff" stroke-width="2.6" stroke-linecap="round"><path d="M14 34l-1.6 5M35 34l-1.6 5"/></g></svg>'
+};
+function weatherIconSVG(kind){ return '<span class="wicon">' + (WEATHER_ICONS[kind] || WEATHER_ICONS.cloud) + '</span>'; }
+/* Vollstaendige Open-Meteo-Code-Tabelle (inkl. 56/57/66/67/77/85/86). */
+const WEATHER_CODE_MAP = {0:['sun','Klar'],1:['suncloud','Meist klar'],2:['suncloud','Wechseld'],3:['cloud','Bedeckt'],45:['fog','Nebel'],48:['fog','Nebel (Reif)'],51:['drizzle','Nieselregen'],53:['drizzle','Nieselregen'],55:['drizzle','Nieselregen'],56:['drizzle','Gefrierender Nieselregen'],57:['drizzle','Gefrierender Nieselregen'],61:['rain','Regen'],63:['rain','Regen'],65:['rain','Starker Regen'],66:['rain','Gefrierender Regen'],67:['rain','Gefrierender Regen'],71:['snow','Schnee'],73:['snow','Schnee'],75:['snow','Starker Schnee'],77:['snow','Schneegriesel'],80:['drizzle','Schauer'],81:['drizzle','Schauer'],82:['rain','Starke Schauer'],85:['snow','Schneeschauer'],86:['snow','Schneeschauer'],95:['storm','Gewitter'],96:['storm','Gewitter mit Hagel'],99:['storm','Gewitter mit Hagel']};
+function weatherForCode(code){ const e = WEATHER_CODE_MAP[code] || ['suncloud','Wetter']; return [weatherIconSVG(e[0]), e[1]]; }
+
+/* ---------- Punkt 1: Maus-Cursor-System (150 generierte Cursor) ----
+   5 Formen x 10 Farben x 3 Stile = 150 echte, unterscheidbare Cursor
+   als SVG-Data-URI. Option 1 bleibt der System-Cursor. Faellt ein
+   Custom-Cursor irgendwo aus, greift der CSS-Fallback (auto/pointer),
+   der in jeder Cursor-Angabe mitgegeben wird. */
+const CURSOR_COLORS = [['Orange','#ff7a1a'],['Blau','#4da3ff'],['Gruen','#3ecf6f'],['Rot','#ff5252'],['Lila','#b388ff'],['Pink','#ff4da6'],['Gold','#ffd700'],['Tuerkis','#2dd4bf'],['Weiss','#f5f5f7'],['Schwarz','#22242a']];
+const CURSOR_STYLES = [['Gefuellt','fill'],['Umriss','line'],['Duo','duo']];
+function cursorShapeSVG(shape, color, style){
+  const fill = style === 'line' ? 'none' : color;
+  const stroke = style === 'line' ? color : '#ffffff';
+  const sw = style === 'line' ? 2.2 : 1.4;
+  let inner = '';
+  if(shape === 'pfeil') inner = `<path d="M6 3 L23 13.5 L14.6 15.8 L18.2 25 L14.6 26.6 L11 17.2 L6 22.5 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  else if(shape === 'dreieck') inner = `<path d="M8 3 L24 21 L15 21.5 L18 26 L14.5 27 L11.5 22 L8 25 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  else if(shape === 'rund') inner = `<circle cx="13" cy="13" r="9" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><circle cx="13" cy="13" r="2.6" fill="${style === 'line' ? color : '#ffffff'}"/>`;
+  else if(shape === 'kreuz') inner = `<path d="M12 3 h3 v8 h8 v3 h-8 v8 h-3 v-8 H4 v-3 h8 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  else inner = `<path d="M14 3 l2.8 7.2 L24 11 l-5.8 5 1.8 7.6 L14 19 l-6 4.6 L9.8 16 L4 11 l7.2-.8 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  if(style === 'duo') inner += '<circle cx="11" cy="10" r="2" fill="#ffffff" opacity=".85"/>';
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'>${inner}</svg>`;
+}
+function cursorTextSVG(color){
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d="M9 4 h10 M14 4 v20 M9 24 h10" stroke="${color}" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>`;
+}
+const CURSOR_SHAPES = [['pfeil','Pfeil'],['dreieck','Zeiger'],['rund','Rund'],['kreuz','Kreuz'],['stern','Stern']];
+const CURSORS = [{ name:'System (Standard)', css:'', textCss:'', preview:'' }];
+CURSOR_SHAPES.forEach(([shape, shapeName])=>{
+  CURSOR_COLORS.forEach(([colorName, hex])=>{
+    CURSOR_STYLES.forEach(([styleName, style])=>{
+      const svg = cursorShapeSVG(shape, hex, style);
+      const uri = 'data:image/svg+xml,' + encodeURIComponent(svg);
+      const tUri = 'data:image/svg+xml,' + encodeURIComponent(cursorTextSVG(hex));
+      CURSORS.push({
+        name: shapeName + ' ' + colorName + ' ' + styleName,
+        css: `url("${uri}") 4 3, auto`,
+        textCss: `url("${tUri}") 14 14, text`,
+        preview: uri
+      });
+    });
+  });
+});
+function settingsNow(){ return currentUser ? uget('settings', {}) : LS.get('u_' + LS.get('lastUser','b') + '_settings', {}); }
+function applyCursor(){
+  const s = settingsNow();
+  const cur = CURSORS[s.cursor || 0];
+  const rootEl = document.documentElement;
+  if(cur && cur.css){
+    rootEl.style.setProperty('--bcf-cursor', cur.css);
+    rootEl.style.setProperty('--bcf-cursor-text', cur.textCss);
+    rootEl.classList.add('bcf-cursor-on');
+  } else {
+    rootEl.classList.remove('bcf-cursor-on');
+    rootEl.style.removeProperty('--bcf-cursor');
+    rootEl.style.removeProperty('--bcf-cursor-text');
+  }
+}
+
+/* ---------- Punkt 3: News oben pro Ansicht steuerbar ---------- */
+const NEWS_VIEWS = [['start','🏠 Startseite'],['chats','💬 Chats'],['email','✉️ E-Mail'],['labels','🏷️ Labels'],['projekte','📂 Projekte'],['wetter','🌦️ Wetter'],['instagram','📸 Instagram'],['schnellstart','🚀 Schnellstart'],['settings','⚙️ Einstellungen']];
+function newsVisibleIn(view){
+  const nv = (settingsNow() || {}).newsViews || {};
+  let base = String(view || 'start');
+  if(base.startsWith('settings')) base = 'settings';
+  else if(base.startsWith('own_')) base = 'start';
+  if(base === 'start') return nv.start !== false; // Standard: NUR Startseite
+  return !!nv[base];
+}
+
+/* ---------- Punkt 4: Dunkel/Hell-Knopf ---------- */
+function isLightTheme(t){
+  if(!t || !t.bg) return false;
+  const hex = String(t.bg).replace('#','');
+  const r = parseInt(hex.substr(0,2),16), g = parseInt(hex.substr(2,2),16), b = parseInt(hex.substr(4,2),16);
+  return (0.2126*r + 0.7152*g + 0.0722*b) > 150;
+}
+function themeIsLight(){ const s = settingsNow(); return isLightTheme(THEMES[((s.theme||5)-1)] || THEMES[4]); }
+function toggleDarkLight(){
+  const s = uget('settings', {});
+  const cur = s.theme || 5;
+  if(isLightTheme(THEMES[cur-1])) saveSettings({ theme: s.lastDarkTheme || 5, lastLightTheme: cur, accent:'' });
+  else saveSettings({ theme: s.lastLightTheme || 9, lastDarkTheme: cur, accent:'' });
+  applyThemeFont();
+  const b = $('#themeToggleBtn'); if(b) b.textContent = themeIsLight() ? '☀️' : '🌙';
+  if(currentView) go(currentView);
+  toast(themeIsLight() ? '☀️ Helles Design aktiv' : '🌙 Dunkles Design aktiv');
+}
+
+/* ---------- Punkt 13: UI-Skalierung (Zoom-Stufen, sofort) ---------- */
+const UI_SCALES = [0.8, 0.9, 1, 1.1, 1.25];
+function applyUiScale(){
+  const s = settingsNow();
+  const z = UI_SCALES.includes(s.uiScale) ? s.uiScale : 1;
+  if(document.body) document.body.style.zoom = (z === 1 ? '' : String(z));
+}
+function applySettings190(){
+  applyCursor(); applyUiScale();
+  const b = $('#themeToggleBtn'); if(b) b.textContent = themeIsLight() ? '☀️' : '🌙';
+}
+
+/* ---------- Punkt 11: Karten + Eingabe ziehbar (mit Grenzen) ------ */
+function getChatPos(){ return (uget('settings', {}) || {}).chatPos || {}; }
+function saveChatPos(p){ saveSettings({ chatPos: p }); }
+function makeDraggable(el, handle, key, stage){
+  if(!el || !handle || !stage) return;
+  handle.addEventListener('mousedown', (e)=>{
+    if(e.button !== 0) return;
+    if(e.target.closest('button, a, input, textarea, select')) return;
+    e.preventDefault();
+    const sr = stage.getBoundingClientRect();
+    let r = el.getBoundingClientRect();
+    if(el.dataset.detached !== '1'){
+      el.dataset.detached = '1';
+      el.style.position = 'absolute';
+      el.style.left = (r.left - sr.left) + 'px';
+      el.style.top = (r.top - sr.top) + 'px';
+      el.style.bottom = 'auto'; el.style.right = 'auto';
+      el.style.transform = 'none'; el.style.margin = '0';
+      el.style.width = r.width + 'px'; el.style.zIndex = '30';
+      stage.appendChild(el);
+      r = el.getBoundingClientRect();
+    }
+    const startX = e.clientX, startY = e.clientY;
+    const startL = r.left - sr.left, startT = r.top - sr.top;
+    document.body.classList.add('bcf-dragging');
+    const mv = (ev)=>{
+      const sr2 = stage.getBoundingClientRect();
+      const maxL = Math.max(0, sr2.width - el.offsetWidth);
+      const maxT = Math.max(0, sr2.height - el.offsetHeight);
+      el.style.left = Math.min(maxL, Math.max(0, startL + ev.clientX - startX)) + 'px';
+      el.style.top = Math.min(maxT, Math.max(0, startT + ev.clientY - startY)) + 'px';
+    };
+    const up = ()=>{
+      document.removeEventListener('mousemove', mv);
+      document.removeEventListener('mouseup', up);
+      document.body.classList.remove('bcf-dragging');
+      const p = getChatPos();
+      p[key] = { x: parseInt(el.style.left, 10) || 0, y: parseInt(el.style.top, 10) || 0 };
+      saveChatPos(p);
+    };
+    document.addEventListener('mousemove', mv);
+    document.addEventListener('mouseup', up);
+  });
+}
+function applyChatPos(scope){
+  const stage = scope.querySelector('#chatStage'); if(!stage) return;
+  const pos = getChatPos();
+  const place = (el, key)=>{
+    if(!el || !pos[key]) return;
+    const sr = stage.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    el.dataset.detached = '1';
+    el.style.position = 'absolute';
+    el.style.left = Math.min(Math.max(0, pos[key].x), Math.max(0, sr.width - r.width)) + 'px';
+    el.style.top = Math.min(Math.max(0, pos[key].y), Math.max(0, sr.height - r.height)) + 'px';
+    el.style.bottom = 'auto'; el.style.right = 'auto';
+    el.style.transform = 'none'; el.style.margin = '0';
+    el.style.width = r.width + 'px'; el.style.zIndex = '30';
+    stage.appendChild(el);
+  };
+  place(scope.querySelector('#v6PinCard'), 'pin');
+  place(scope.querySelector('#v6NoteCard'), 'note');
+  place(scope.querySelector('.v6-floatin'), 'input');
+  const pin = scope.querySelector('#v6PinCard'), note = scope.querySelector('#v6NoteCard'), inp = scope.querySelector('.v6-floatin');
+  if(pin) makeDraggable(pin, pin.querySelector('h4'), 'pin', stage);
+  if(note) makeDraggable(note, note.querySelector('h4'), 'note', stage);
+  if(inp) makeDraggable(inp, inp.querySelector('.drag-grip'), 'input', stage);
+}
+
+/* ---------- Punkt 12: Emoji-Picker, Reaktionen, Anhaenge ---------- */
+const CHAT_EMOJIS = ['😀','😁','😂','🤣','😊','😍','😘','😎','🤔','😴','😢','😭','😡','👍','👎','👏','🙏','💪','🔥','❤️','💯','🎉','🎮','🚗','🍕','☕','⭐','✅','❌','⏰','📌','📝','🎵','⚽','🏠','💬','😅','🙈','👀','🤝','🥳'];
+const REACT_EMOJIS = ['❤️','👍','😂','😮','😢','🔥'];
+let pendingAttachment = null;
+const ATT_MAX_BYTES = 10 * 1024 * 1024;
+const ATT_BLOCKED_EXT = ['exe','msi','bat','cmd','com','scr','ps1','vbs','js','jse','jar','sh','dll','sys','reg','apk','dmg','iso','img'];
+function attExt(name){ const m = String(name || '').toLowerCase().match(/\.([a-z0-9]+)$/); return m ? m[1] : ''; }
+function attValidate(file){
+  if(!file) return 'Keine Datei gewählt';
+  if(ATT_BLOCKED_EXT.includes(attExt(file.name))) return 'Dieser Dateityp ist aus Sicherheitsgründen gesperrt (ausführbare Datei)';
+  if(file.size > ATT_MAX_BYTES) return 'Datei zu groß – höchstens 10 MB';
+  if(file.size === 0) return 'Die Datei ist leer';
+  return '';
+}
+function fmtBytes(n){ if(n < 1024) return n + ' B'; if(n < 1024*1024) return Math.round(n/1024) + ' KB'; return (n/1024/1024).toFixed(1).replace('.', ',') + ' MB'; }
+function insertAtCursor(inp, txt){
+  if(!inp) return;
+  const s = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
+  const e = inp.selectionEnd != null ? inp.selectionEnd : s;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus();
+  try{ inp.selectionStart = inp.selectionEnd = s + txt.length; }catch(err){}
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function reactionsMap(){ return uget('chatReactions', {}); }
+function reactionsForMsg(pid, key){ const all = reactionsMap(); return (all[pid] && all[pid][key]) || {}; }
+function reactionChipsHTML(m, pid){
+  const key = msgKey(m); if(!key) return '';
+  const map = reactionsForMsg(pid, key);
+  const emojis = Object.keys(map).filter(e => (map[e] || []).length);
+  if(!emojis.length) return '';
+  return '<div class="reacts">' + emojis.map(e => `<button class="rchip${(map[e] || []).includes(currentUser) ? ' mine' : ''}" data-react="${esc(e)}" data-rkey="${esc(key)}" title="Reaktion umschalten">${esc(e)} ${(map[e] || []).length}</button>`).join('') + '</div>';
+}
+function reactBarHTML(m){
+  const key = msgKey(m); if(!key) return '';
+  return '<span class="react-bar">' + REACT_EMOJIS.map(e => `<button data-react="${esc(e)}" data-rkey="${esc(key)}" title="Mit ${esc(e)} reagieren">${esc(e)}</button>`).join('') + '</span>';
+}
+async function toggleReaction(pid, key, emoji){
+  const all = reactionsMap();
+  all[pid] = all[pid] || {}; all[pid][key] = all[pid][key] || {};
+  const arr = (all[pid][key][emoji] || []).slice();
+  const ix = arr.indexOf(currentUser);
+  const added = ix < 0;
+  if(added) arr.push(currentUser); else arr.splice(ix, 1);
+  if(arr.length) all[pid][key][emoji] = arr; else delete all[pid][key][emoji];
+  uset('chatReactions', all);
+  if(currentView === 'chats') renderChats($('#content'));
+  // Server: nur mit ausgefuehrter chat-extras-SQL aktiv. Fehlt die
+  // Tabelle, bleibt die Reaktion ehrlich lokal auf diesem Geraet.
+  if(BE.mode === 'server'){
+    const api = BAPI(); if(!api || !api.react) return;
+    const msg = ((uget('chats', {})[pid]) || []).find(mm => msgKey(mm) === key);
+    const chatId = BE.chatIds[pid];
+    if(!msg || !msg.sid || !chatId) return;
+    try{
+      const r = added ? await api.react(chatId, msg.sid, emoji) : await api.unreact(chatId, msg.sid, emoji);
+      if(r && !r.ok && r.missing) DLOG('Reaktionen: Server-Tabelle fehlt (chat-extras-schema.sql noch nicht ausgefuehrt) – Reaktion nur lokal gespeichert');
+    }catch(e){}
+  }
+}
+function attachmentHTML(m){
+  if(!m.att) return '';
+  const a = m.att;
+  if(a.isImg && (a.url || a.path)){
+    return `<div>${a.url ? `<img class="att-img" src="${esc(a.url)}" alt="${esc(a.name || 'Bild')}">` : `<img class="att-img" data-attpath="${esc(a.path)}" alt="${esc(a.name || 'Bild')}">`}<div class="att-card"><span style="font-size:20px">🖼️</span><span style="flex:1;min-width:0"><span class="an">${esc(a.name || 'Bild')}</span><br><span class="as">${fmtBytes(a.size || 0)}</span></span>${a.path ? `<a href="#" data-attdl="${esc(a.path)}" data-attname="${esc(a.name || 'datei')}">Öffnen</a>` : ''}</div></div>`;
+  }
+  return `<div class="att-card"><span style="font-size:20px">📎</span><span style="flex:1;min-width:0"><span class="an">${esc(a.name || 'Datei')}</span><br><span class="as">${fmtBytes(a.size || 0)}${a.type ? ' · ' + esc(a.type) : ''}</span></span>${a.path ? `<a href="#" data-attdl="${esc(a.path)}" data-attname="${esc(a.name || 'datei')}">Öffnen</a>` : (a.url ? `<a href="${esc(a.url)}" download="${esc(a.name || 'datei')}">Öffnen</a>` : '')}</div>`;
+}
+const attUrlCache = {};
+async function wireAttachmentMedia(scope){
+  const api = BAPI();
+  scope.querySelectorAll('img[data-attpath]').forEach(async (img)=>{
+    const p = img.dataset.attpath;
+    if(attUrlCache[p]){ img.src = attUrlCache[p]; return; }
+    if(!api || !api.chatFileUrl) return;
+    try{ const r = await api.chatFileUrl(p); if(r && r.ok && r.url){ attUrlCache[p] = r.url; img.src = r.url; } }catch(e){}
+  });
+  scope.querySelectorAll('[data-attdl]').forEach(a=>{
+    a.addEventListener('click', async (e)=>{
+      e.preventDefault();
+      if(!api || !api.chatFileUrl){ toast('ℹ️ Öffnen geht nur in der verbundenen App'); return; }
+      try{ const r = await api.chatFileUrl(a.dataset.attdl); if(r && r.ok && r.url) window.open(r.url, '_blank'); else toast('❌ Datei konnte nicht geöffnet werden'); }
+      catch(err){ toast('❌ Datei konnte nicht geöffnet werden'); }
+    });
+  });
+}
+async function handleAttachFile(file, scope){
+  const err = attValidate(file);
+  if(err){ toast('❌ ' + err); DLOG('Anhang abgelehnt: ' + err); return; }
+  const bar = scope.querySelector('#attProgress'), fill = scope.querySelector('#attProgressFill'), label = scope.querySelector('#attLabel');
+  const showBar = (pct, txt)=>{ if(bar) bar.classList.remove('hidden'); if(fill) fill.style.width = pct + '%'; if(label) label.textContent = txt; };
+  showBar(15, '📎 ' + file.name + ' wird vorbereitet …');
+  const dataUrl = await new Promise((res, rej)=>{ const rd = new FileReader(); rd.onload = ()=>res(String(rd.result || '')); rd.onerror = rej; rd.readAsDataURL(file); });
+  const base64 = dataUrl.split(',')[1] || '';
+  const isImg = /^image\//.test(file.type || '');
+  if(BE.mode === 'server'){
+    const api = BAPI();
+    const chatId = BE.chatIds[chatPartner];
+    if(api && api.uploadChatFile && chatId){
+      showBar(45, '📎 ' + file.name + ' wird hochgeladen …');
+      try{
+        const r = await api.uploadChatFile(chatId, file.name, base64, file.type || 'application/octet-stream');
+        if(r && r.ok && r.path){
+          pendingAttachment = { name: file.name, size: file.size, type: file.type || '', isImg, path: r.path };
+          showBar(100, '✅ Anhang bereit: ' + file.name + ' – jetzt senden');
+          renderAttachChip(scope);
+          return;
+        }
+        if(r && r.missing){
+          toast('ℹ️ Anhänge sind auf dem Server noch nicht eingerichtet (chat-extras-schema.sql fehlt) – Datei wurde NICHT gesendet');
+          DLOG('Anhang: Storage-Bucket fehlt (chat-extras-SQL) – ehrlich abgebrochen');
+          if(bar) bar.classList.add('hidden');
+          return;
+        }
+        toast('❌ Hochladen fehlgeschlagen: ' + ((r && r.error) || 'unbekannt'));
+        if(bar) bar.classList.add('hidden');
+        return;
+      }catch(e){ toast('❌ Hochladen fehlgeschlagen'); if(bar) bar.classList.add('hidden'); return; }
+    }
+    toast('ℹ️ Für Anhänge muss der Chat mit dem Server verbunden sein');
+    if(bar) bar.classList.add('hidden');
+    return;
+  }
+  // Lokaler Modus: Anhang bleibt als lokale Vorschau an der Nachricht
+  // (ehrlich: erreicht den Partner nicht).
+  pendingAttachment = { name: file.name, size: file.size, type: file.type || '', isImg, url: isImg ? dataUrl : '' };
+  showBar(100, '✅ Anhang bereit (nur lokal): ' + file.name);
+  renderAttachChip(scope);
+}
+function renderAttachChip(scope){
+  const chip = scope.querySelector('#attChip'); if(!chip) return;
+  if(!pendingAttachment){ chip.innerHTML = ''; return; }
+  chip.innerHTML = `<span class="pill orange">📎 ${esc(pendingAttachment.name)} · ${fmtBytes(pendingAttachment.size || 0)}</span> <button class="btn small ghost" id="attRemove">✕ Entfernen</button>`;
+  const rm = chip.querySelector('#attRemove');
+  if(rm) rm.addEventListener('click', ()=>{ pendingAttachment = null; renderAttachChip(scope); const bar = scope.querySelector('#attProgress'); if(bar) bar.classList.add('hidden'); });
+}
+
+/* ---------- Punkt 5: Login-Freigabe (Zweit-Login bestaetigen) ----- */
+let loginGateShownFor = '';
+async function pollLoginGateRequests(){
+  if(BE.mode !== 'server' || !currentUser) return;
+  const api = BAPI(); if(!api || !api.loginGatePending) return;
+  let r;
+  try{ r = await api.loginGatePending(); }catch(e){ return; }
+  if(!r || !r.ok){ if(r && r.missing) DLOG('Login-Freigabe: Tabelle fehlt (login-approval-schema.sql noch nicht ausgefuehrt) – Freigabe inaktiv'); return; }
+  const list = (r.requests || []).filter(x => x.status === 'pending');
+  if(!list.length || loginGateShownFor) return;
+  const req = list[0];
+  loginGateShownFor = req.id;
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-wrap'; wrap.id = 'loginGateModal';
+  wrap.innerHTML = `<div class="card" style="max-width:440px;width:calc(100vw - 40px)">
+    <span class="badge">🔐 Login-Freigabe</span>
+    <h3 style="margin:10px 0 4px">Jemand meldet sich mit deinem Konto an</h3>
+    <p style="font-size:14px;line-height:1.6">Gerät: <b>${esc(req.device_name || 'Unbekanntes Gerät')}</b><br><span style="color:var(--muted)">Wenn du das erlaubst, wirst du hier automatisch abgemeldet. Die Anfrage läuft nach 120 Sekunden ab.</span></p>
+    <hr class="sep">
+    <div style="display:flex;gap:9px"><button class="btn ghost" id="lgDeny" style="flex:1">❌ Ablehnen</button><button class="btn" id="lgAllow" style="flex:1">✅ Erlauben & mich abmelden</button></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const close = ()=>{ wrap.remove(); loginGateShownFor = ''; };
+  wrap.querySelector('#lgDeny').addEventListener('click', async ()=>{
+    try{ await api.loginGateDecide(req.id, false); }catch(e){}
+    close(); toast('❌ Login-Anfrage abgelehnt');
+  });
+  wrap.querySelector('#lgAllow').addEventListener('click', async ()=>{
+    try{ await api.loginGateDecide(req.id, true); }catch(e){}
+    close(); toast('✅ Login erlaubt – du wirst hier abgemeldet');
+    setTimeout(()=>backendLogout(), 600);
+  });
+  setTimeout(()=>{ if(document.body.contains(wrap)){ close(); } }, 125000);
+}
+/* Warteschleife fuer den NEUEN Login: ohne Freigabe kein Eintritt. */
+async function loginGateWait(userId){
+  const api = BAPI(); if(!api || !api.loginGateCreate) return 'skip';
+  let created;
+  try{ created = await api.loginGateCreate(); }catch(e){ return 'skip'; }
+  if(!created || !created.ok){ if(created && created.missing) DLOG('Login-Freigabe: Tabelle fehlt – neuer Login ohne Freigabe fortgesetzt (ehrlich degradiert)'); return 'skip'; }
+  const id = created.id;
+  const ov = document.createElement('div');
+  ov.id = 'loginWaitOverlay';
+  ov.innerHTML = `<div class="card" style="max-width:420px;width:calc(100vw - 40px);text-align:center">
+    <div style="font-size:40px">🔐</div>
+    <h3 style="margin:8px 0 4px">Freigabe nötig</h3>
+    <p style="font-size:14px;line-height:1.6;color:var(--muted)">Dieses Konto ist gerade auf einem anderen Gerät angemeldet. Dort muss der Login erst erlaubt werden.<br><b id="lgCount">Warte auf Freigabe … (120 s)</b></p>
+    <hr class="sep"><button class="btn ghost" id="lgCancel" style="width:100%">Abbrechen</button></div>`;
+  document.body.appendChild(ov);
+  let cancelled = false;
+  ov.querySelector('#lgCancel').addEventListener('click', ()=>{ cancelled = true; });
+  const t0 = Date.now();
+  let result = 'timeout';
+  while(Date.now() - t0 < 120000){
+    if(cancelled){ result = 'denied'; break; }
+    const left = Math.max(0, 120 - Math.round((Date.now() - t0) / 1000));
+    const cnt = ov.querySelector('#lgCount'); if(cnt) cnt.textContent = 'Warte auf Freigabe … (' + left + ' s)';
+    try{
+      const st = await api.loginGateStatus(id);
+      if(st && st.ok && st.status === 'approved'){ result = 'approved'; break; }
+      if(st && st.ok && st.status === 'denied'){ result = 'denied'; break; }
+    }catch(e){}
+    await new Promise(res => setTimeout(res, 3000));
+  }
+  ov.remove();
+  return result;
+}
+
+/* ---------- Gmail nur EINMAL einrichten (Zusatzpunkt) -------------
+   Ursache des Wieder-Einrichtens: Der Verbindungsstatus wurde beim
+   Oeffnen der Mail-Ansicht nicht frisch geprueft – GMAIL_STATE war
+   beim ersten Rendern noch leer/alt, die Ansicht zeigte „nicht
+   verbunden" und schickte in den Assistenten, obwohl der Token laengst
+   gespeichert war. Jetzt: Beim Oeffnen von E-Mail/Labels wird der
+   Status still geprueft (stiller Token-Refresh im Main-Prozess) und
+   bei verbundenem Konto laden die Mails automatisch – ganz ohne
+   Assistenten-Schritte. Der Assistent bleibt nur fuer die erste
+   Einrichtung und echte Fehler (abgelaufener Token) sichtbar. */
+let gmailAutoTriedFor = '';
+async function gmailAutoLoadOnOpen(){
+  const entry = activeMailEntry();
+  const addr = entry && entry.addr;
+  if(!addr) return;
+  await refreshGmailStatus();
+  if(currentView === 'email') renderMail($('#content'));
+  if(currentView === 'labels') renderLabels($('#content'));
+  if(gmailIsConnected(addr) && gmailAutoTriedFor !== addr + '|' + currentUser){
+    gmailAutoTriedFor = addr + '|' + currentUser;
+    const cache = gmailCache(addr);
+    if(!cache || !cache.mails || !cache.mails.length) gmailFetch(false);
+  }
+}
+
 (function boot(){
   if(!LS.get('birthdateDone', false)){ DLOG('Boot: Pfad Geburtstags-Fenster'); showBirthday(); return; }
   if(!LS.get('setupDone', false)){ DLOG('Boot: Pfad Einrichtungs-Assistent'); showWizard(); return; }

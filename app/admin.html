@@ -201,14 +201,14 @@
         <label class="lbl">✉️ Neue Rundnachricht</label>
         <textarea class="inp" id="bcText" rows="3" maxlength="1000" placeholder="Deine Nachricht an alle …"></textarea>
         <div class="actions"><button class="btn small" id="bcSend">📣 An alle senden</button></div>
-        ${r.broadcasts.length ? r.broadcasts.map(bc=>`<div class="sugg"><div class="meta">🕐 ${new Date(bc.created_at).toLocaleString('de-DE')}</div><div style="white-space:pre-wrap">${esc(bc.body)}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Rundnachrichten gesendet.</p>'}
+        ${r.broadcasts.length ? r.broadcasts.map(bc=>`<div class="sugg"><div class="meta">🕐 ${new Date(bc.created_at).toLocaleString('de-DE')}</div><div style="white-space:pre-wrap">${esc(bc.body)}</div><div class="actions"><button class="btn small ghost" data-bcdel="${bc.id}">🗑️ Löschen</button></div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Rundnachrichten gesendet.</p>'}
       </div>`;
     } else {
       html += `<div class="card"><h3>📣 Rundnachrichten</h3><p style="font-size:13.5px;color:var(--muted)">⚠️ Die Server-Tabelle <b>broadcasts</b> fehlt noch (gleiche SQL-Datei: <b>main-projects-schema.sql</b>).</p></div>`;
     }
 
     const acts = r.actions || [];
-    const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Eintrag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet' };
+    const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Eintrag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet', broadcast_delete:'🗑️ Rundnachricht gelöscht' };
     html += `<div class="card"><h3>📜 Admin-Protokoll (${acts.length})</h3>
       <p style="font-size:13px;color:var(--muted)">Jede Admin-Aktion wird hier festgehalten – wer sie gemacht hat, was passiert ist und wann. So bleibt alles nachvollziehbar. 🔒</p>
       ${acts.length? acts.map(a2=>`<div class="sugg"><div class="meta">🕐 ${new Date(a2.created_at).toLocaleString('de-DE')} · 👤 Admin: ${esc(NAMES[a2.admin_id] || a2.admin_id)}${a2.target? ' · 🎯 Konto: ' + esc(NAMES[a2.target] || a2.target) : ''}</div><div>${esc(ACT_LABELS[a2.action] || a2.action)}${a2.detail? ' – ' + esc(a2.detail) : ''}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Admin-Aktionen protokolliert.</p>'}
@@ -253,6 +253,13 @@
       toast(r2.ok? '📣 Rundnachricht an alle gesendet' : '❌ ' + (r2.error || 'Fehler'));
       if(r2.ok) load();
     });
+    box.querySelectorAll('[data-bcdel]').forEach(btn=>btn.addEventListener('click', async ()=>{
+      if(!confirm('Diese Rundnachricht wirklich für alle löschen? Sie wird danach bei keinem Konto mehr angezeigt.')) return;
+      btn.disabled = true;
+      const r2 = await window.bcfAPI.backend.adminDeleteBroadcast(btn.dataset.bcdel);
+      toast(r2.ok? '🗑️ Rundnachricht gelöscht – für alle weg' : '❌ ' + (r2.error || 'Fehler'));
+      if(r2.ok) load(); else btn.disabled = false;
+    }));
     const aiSave = box.querySelector('#aiSave');
     if(aiSave) aiSave.addEventListener('click', async ()=>{
       const data = { title: box.querySelector('#aiTitle').value, tagline: box.querySelector('#aiTagline').value, subtitle: box.querySelector('#aiSubtitle').value, creator: box.querySelector('#aiCreator').value, audience: box.querySelector('#aiAudience').value, app_name: box.querySelector('#aiAppName').value, version_label: box.querySelector('#aiVersionLabel').value, first_version: box.querySelector('#aiFirstVersion').value, created_label: box.querySelector('#aiCreated').value, design_label: box.querySelector('#aiDesign').value, without_text: box.querySelector('#aiWithout').value, footer_text: box.querySelector('#aiFooter').value };
