@@ -555,11 +555,17 @@ label.lbl{margin:16px 0 7px}
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.2</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.1.3</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.1.2 – Verbundene App (Windows)
+   BCF-Home 1.1.3 – Verbundene App (Windows)
+   1.1.3: Status-Auswahl repariert (das Menü oben links war leer –
+   es wurde nie mit Einträgen gefüllt) und ECHTER Gmail-Abruf:
+   OAuth-Verbindung pro Adresse, Mails von Google laden mit
+   Zeitraum-Auswahl (10/30 Tage, 1 Jahr, alle), Fortschritt,
+   Abbrechen und „Weiter laden". Bis 1.1.2 lud „Mails aktualisieren"
+   nur den lokalen Stand und meldete trotzdem „aktualisiert".
    1.1.2: Brücke an der Anmeldung (Support, Notfall-Einstieg,
    Einstellungen, Verbindung prüfen), Support-Anfragen + Fehler-
    Berichte mit Log-Anhang an den Admin, zuverlässige Sende-
@@ -579,7 +585,7 @@ label.lbl{margin:16px 0 7px}
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.1.2';
+const VERSION = '1.1.3';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -784,13 +790,121 @@ function activeMailEntry(){
 }
 function myMailAddress(){ const e = activeMailEntry(); return e ? (e.addr || '') : ''; }
 function myMails(){
+  // Echter Gmail-Stand (ab 1.1.3): Ist die aktive Adresse wirklich mit
+  // Google verbunden (Token liegt im Main-Prozess), kommen die Mails
+  // aus dem Gmail-Zwischenspeicher dieser Adresse – für JEDES Profil.
+  const e = activeMailEntry();
+  const addr = e && e.addr;
+  if(addr && GMAIL_STATE.connected[addr.toLowerCase()]){
+    const cache = gmailCache(addr);
+    return (cache && cache.mails) || [];
+  }
   // Der lokale Mail-Stand (23.12.2026) gehört nur zur ersten
   // (primären) Adresse von Konto B. Jede andere Adresse und jedes andere Profil
   // sieht nur eigene Inhalte – fremde Mails werden nie gezeigt.
   if(currentUser!=='b') return [];
-  const e = activeMailEntry();
   if(e && e.primary) return MAILS;
   return [];
+}
+/* ---------- Gmail-Anschluss der Oberfläche (ab 1.1.3) ----------
+   GMAIL_STATE ist die Wahrheit aus dem Main-Prozess: configured =
+   Client-ID vorhanden, connected[adresse] = Token liegt vor. Die
+   Oberfläche hält KEINE Tokens – sie fragt nur Status ab und stößt
+   Verbinden/Abrufen an. Der Zwischenspeicher (gmailCache) liegt pro
+   Profil lokal: { [adresse]: { mails, nextPageToken, period,
+   fetchedAt, totalEstimate } }. Dubletten-Schutz über die feste
+   Gmail-ID jeder Mail ('g:' + Google-ID). */
+let GMAIL_STATE = { configured:false, connected:{} };
+let gmailFetchRunning = false;
+function GAPI_MAIL(){ return (window.bcfAPI && window.bcfAPI.gmail) ? window.bcfAPI.gmail : null; }
+function gmailCacheAll(){ return uget('gmailCache', {}); }
+function gmailCache(addr){ return gmailCacheAll()[addr] || null; }
+function setGmailCache(addr, cache){
+  const all = gmailCacheAll();
+  all[addr] = cache;
+  uset('gmailCache', all);
+}
+function gmailPeriod(){ const s = uget('settings', {}); return ['d10','d30','y1','all'].includes(s.gmailPeriod) ? s.gmailPeriod : 'd30'; }
+const GMAIL_PERIOD_LABELS = { d10:'Letzte 10 Tage', d30:'Letzte 30 Tage', y1:'Letztes Jahr', all:'Alle Mails' };
+async function refreshGmailStatus(){
+  const api = GAPI_MAIL(); if(!api) return;
+  try{
+    const st = await api.status(currentUser);
+    if(st && st.ok){
+      GMAIL_STATE = { configured: !!st.configured, connected: st.connected || {} };
+      // Echte Verbindungs-Flags in die Adressliste spiegeln – das alte
+      // lokale „Verbunden"-Häkchen ohne OAuth gibt es nicht mehr.
+      const list = mailAddresses(); let changed = false;
+      list.forEach(en=>{
+        if(!en.addr) return;
+        const c = !!GMAIL_STATE.connected[en.addr.toLowerCase()];
+        if(en.connected !== c){ en.connected = c; changed = true; }
+      });
+      if(changed) uset('mailAddresses', list);
+      DLOG('Gmail-Status: eingerichtet=' + GMAIL_STATE.configured + ', verbundene Adressen=' + Object.keys(GMAIL_STATE.connected).length);
+    }
+  }catch(e){ /* Status ist Komfort – Fehler zeigt die Mail-Ansicht ehrlich */ }
+}
+/* Echter Abruf einer Seite (50 Mails) für die aktive Adresse. */
+async function gmailFetch(loadMore){
+  const api = GAPI_MAIL();
+  const entry = activeMailEntry();
+  const addr = entry && entry.addr;
+  if(!api || !addr || gmailFetchRunning) return;
+  if(!GMAIL_STATE.connected[addr.toLowerCase()]){ toast('ℹ️ Diese Adresse ist nicht mit Gmail verbunden'); return; }
+  const period = gmailPeriod();
+  const cache = gmailCache(addr) || { mails: [] };
+  const pageToken = loadMore ? cache.nextPageToken : null;
+  if(loadMore && !pageToken){ toast('ℹ️ Keine weiteren Mails in diesem Zeitraum'); return; }
+  gmailFetchRunning = true;
+  showGmailProgress(addr, 0, 0, 'Verbinde mit Gmail …');
+  DLOG('Gmail-Abruf gestartet: Adresse ' + addr + ', Zeitraum ' + period + (loadMore ? ', weitere Seite' : ', erste Seite'));
+  try{
+    const r = await api.fetchPage({ owner: currentUser, addr, period, pageToken });
+    if(!r || !r.ok){
+      toast('❌ Gmail-Abruf fehlgeschlagen: ' + ((r && r.error) || 'unbekannter Fehler'));
+      DLOG('Gmail-Abruf fehlgeschlagen: ' + addr + ' – ' + ((r && r.error) || 'unbekannt'));
+      return;
+    }
+    const before = loadMore ? (cache.mails || []) : [];
+    const seen = new Set(before.map(m=>m.id));
+    const fresh = (r.mails || []).filter(m=>!seen.has(m.id));
+    const merged = before.concat(fresh).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0, 1000);
+    setGmailCache(addr, {
+      mails: merged,
+      nextPageToken: r.cancelled ? (cache.nextPageToken || null) : (r.nextPageToken || null),
+      period,
+      fetchedAt: new Date().toISOString(),
+      totalEstimate: r.resultSizeEstimate || merged.length
+    });
+    if(r.cancelled) toast('⏹️ Abruf abgebrochen – ' + fresh.length + ' neue Mails übernommen (gesamt ' + merged.length + ')');
+    else toast('✅ ' + fresh.length + ' Mails von Gmail geladen (' + GMAIL_PERIOD_LABELS[period] + ') · gesamt ' + merged.length + ' im Postfach-Bereich');
+    DLOG('Gmail-Abruf übernommen: ' + addr + ', neu ' + fresh.length + ', gesamt ' + merged.length + (r.cancelled ? ' (abgebrochen)' : ''));
+  }catch(e){
+    toast('❌ Gmail-Abruf fehlgeschlagen: ' + (e && e.message ? e.message : e));
+  }finally{
+    gmailFetchRunning = false;
+    hideGmailProgress();
+    if(currentView==='email') renderMail($('#content'));
+    if(currentView==='labels') renderLabels($('#content'));
+    renderNav();
+  }
+}
+function showGmailProgress(addr, done, total, phase){
+  const bar = $('#gmailProgress'); if(!bar) return;
+  bar.classList.remove('hidden');
+  const fill = $('#gmailProgressFill'), txt = $('#gmailProgressText');
+  if(fill) fill.style.width = total ? Math.round(done * 100 / total) + '%' : '12%';
+  if(txt) txt.textContent = '⏳ ' + (phase || 'Mails werden geladen') + (total ? ' – ' + done + ' von ' + total : '') + ' · ' + addr;
+}
+function hideGmailProgress(){
+  const bar = $('#gmailProgress'); if(bar) bar.classList.add('hidden');
+}
+/* Fortschritts-Meldungen des Main-Prozesses in die Anzeige übernehmen. */
+if(window.bcfAPI && window.bcfAPI.gmail && window.bcfAPI.gmail.onProgress){
+  window.bcfAPI.gmail.onProgress((d)=>{
+    if(d && gmailFetchRunning) showGmailProgress(d.addr || '', d.done || 0, d.total || 0, d.phase || '');
+  });
 }
 function mailAddrLine(){ const a = myMailAddress(); return '📧 ' + (a ? esc(a) : 'Keine E-Mail verbunden'); }
 function addrSwitcherHTML(){
@@ -1949,33 +2063,37 @@ function filteredMails(){
 }
 function renderMail(c){
   const greet = greetingFor(displayName(currentUser));
-  if(currentUser!=='b'){
+  const mailEntry = activeMailEntry();
+  const gmailActive = !!(mailEntry && mailEntry.addr && GMAIL_STATE.connected[mailEntry.addr.toLowerCase()]);
+  if(currentUser!=='b' && !gmailActive){
     // Fremde Profile sehen hier NIE die Mails von B – nur ihren eigenen,
-    // noch leeren Bereich bzw. ihren verbundenen Stand.
-    const conn = uget('connected', {});
+    // noch leeren Bereich bzw. ihren verbundenen Stand. Sobald ihr
+    // Gmail WIRKLICH verbunden ist (OAuth-Token liegt vor), sehen sie
+    // unten die volle Mail-Ansicht mit ihren eigenen Mails.
     const addr = myMailAddress();
     c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
   <div><h3 style="font-size:19px;display:inline">✉️ E-Mail</h3> ${addrSwitcherHTML()}</div>
+  ${gmailBarHTML()}
   <div class="card" style="margin-top:16px">
-    ${conn['Gmail']? `<p>✅ <b>Dein Gmail ist verbunden${addr? ' ('+esc(addr)+')' : ''}.</b></p>
-    <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Deine E-Mails laden ab jetzt automatisch hier in deinen eigenen Bereich. Der echte Live-Abruf aller Mails läuft über deine Gmail-Verbindung (OAuth pro Adresse) – nach dem Verbinden bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. 🔄</p>`
-    : `<p>📭 <b>Hier ist noch nichts – das hier ist dein eigener E-Mail-Bereich.</b></p>
-    <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Verbinde dein Gmail in den Einstellungen – dann laden deine E-Mails automatisch hier rein. Fremde E-Mails siehst du hier nicht: Jeder hat seinen eigenen Bereich. 🔒</p>
-    <hr class="sep"><button class="btn" onclick="go('settings-accounts')">🔗 Zu „Verbundene Accounts" ➡️</button>`}
+    <p>📭 <b>Hier ist noch nichts – das hier ist dein eigener E-Mail-Bereich.</b></p>
+    <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Verbinde dein Gmail oben bzw. in den Einstellungen – dann laden deine echten E-Mails hier rein. Fremde E-Mails siehst du hier nicht: Jeder hat seinen eigenen Bereich. 🔒</p>
+    <hr class="sep"><button class="btn" onclick="go('settings-accounts')">🔗 Zu „Verbundene Accounts" ➡️</button>
   </div>`;
+    wireGmailBar(c);
     return;
   }
   c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
   <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
     <div><h3 style="font-size:19px;display:inline">✉️ E-Mail</h3> ${addrSwitcherHTML()}
-    <p class="vsub" style="margin-bottom:0">${activeMailEntry() && activeMailEntry().primary ? 'Alle Mails &amp; alle Labels aus diesem Stand geladen (auch die älteren) · Stand: ' + MAIL_STAND + ' · Live-Abruf läuft über deine Gmail-Verbindung · Verschieben und Status werden für den Gmail-Abgleich vorgemerkt' : 'Für diese Adresse liegen hier noch keine Mails vor. Sobald sie verbunden ist, laden ihre Mails über die Gmail-Verbindung (OAuth pro Adresse) hier rein – fremde Inhalte werden nie gezeigt. 🔒'}</p></div>
+    <p class="vsub" style="margin-bottom:0">${gmailActive ? 'Echte Mails von Gmail · Zeitraum: ' + GMAIL_PERIOD_LABELS[gmailPeriod()] + ' · Verschieben und Status werden für den Gmail-Abgleich lokal vorgemerkt' : (activeMailEntry() && activeMailEntry().primary ? 'Lokaler Stand: ' + MAIL_STAND + ' · Für echte, aktuelle Mails die Adresse oben mit Gmail verbinden · Verschieben und Status werden für den Gmail-Abgleich vorgemerkt' : 'Für diese Adresse liegen hier noch keine Mails vor. Sobald sie mit Gmail verbunden ist, laden ihre echten Mails hier rein – fremde Inhalte werden nie gezeigt. 🔒')}</p></div>
     <div style="display:flex;gap:9px;flex:none">
       <button class="btn small ghost" id="mailRefresh">🔄 Mails aktualisieren</button>
       <button class="btn small" id="mailNew">✉️ Neue E-Mail</button>
     </div>
   </div>
+  ${gmailBarHTML()}
   <input class="inp" id="mailSearch" placeholder="🔍 Mails durchsuchen …" value="${esc(mailSearch)}" style="margin:14px 0 12px">
   <div class="folder-pills" id="folderPills">${pillsHTML()}</div>
   <p class="mail-tip">Tipp: Mail-Karte mit der Maus auf einen Ordner oder auf „Favoriten" ziehen – oder in der geöffneten Mail unten zuordnen.</p>
@@ -1984,8 +2102,14 @@ function renderMail(c){
     <div class="mail-read" id="mailRead"><div class="card"><p>👈 Wähle links eine E-Mail aus.</p></div></div>
   </div>
   <div id="composeWrap"></div>`;
+  wireGmailBar(c);
   c.querySelector('#mailRefresh').addEventListener('click', ()=>{
     countMailAction('refresh');
+    // Echter Gmail-Abruf (1.1.3): Ist die aktive Adresse verbunden,
+    // lädt der Knopf wirklich bei Google – sonst ehrliche Rückmeldung
+    // über mailRefreshFeedback (kein „Serverstand"-Text mehr, der
+    // einen Mail-Abruf vortäuscht).
+    if(gmailActive){ gmailFetch(false); return; }
     toast('🔄 Stand wird neu geladen …');
     setTimeout(()=>{ renderMail(c); mailRefreshFeedback(); }, 500);
   });
@@ -1999,6 +2123,102 @@ function refreshPills(){
   const wrap = $('#folderPills'); if(!wrap) return;
   wrap.innerHTML = pillsHTML(); bindPills(wrap);
 }
+/* Verbinden/Trennen aus der Oberfläche anstoßen (OAuth läuft im
+   Main-Prozess; hier kommt nur das ehrliche Ergebnis an). */
+async function gmailConnectFlow(addr){
+  const api = GAPI_MAIL(); if(!api || !addr) return;
+  toast('🌐 Google-Anmeldung öffnet sich im Browser …');
+  DLOG('Gmail-Verbinden aus der Oberfläche gestartet: ' + addr);
+  try{
+    const r = await api.connect(currentUser, addr);
+    if(r && r.ok){
+      await refreshGmailStatus();
+      toast('✅ Gmail verbunden: ' + (r.email || addr) + ' – jetzt „Von Gmail abrufen" drücken');
+      if(currentView==='email') renderMail($('#content'));
+      if(currentView==='labels') renderLabels($('#content'));
+      renderNav();
+    } else {
+      toast('❌ Verbinden fehlgeschlagen: ' + ((r && r.error) || 'unbekannt'));
+    }
+  }catch(e){ toast('❌ Verbinden fehlgeschlagen: ' + (e && e.message ? e.message : e)); }
+}
+async function gmailDisconnectFlow(addr){
+  const api = GAPI_MAIL(); if(!api || !addr) return;
+  try{
+    await api.disconnect(currentUser, addr);
+    await refreshGmailStatus();
+    toast('🔌 Gmail getrennt: ' + addr + ' – geladene Mails bleiben lokal sichtbar, es kommt aber nichts Neues mehr');
+    if(currentView==='email') renderMail($('#content'));
+    if(currentView==='labels') renderLabels($('#content'));
+    renderNav();
+  }catch(e){ toast('❌ Trennen fehlgeschlagen'); }
+}
+/* Zustands-Karte über der Mail-Liste: ehrlich zeigen, ob Gmail
+   eingerichtet/verbunden ist – plus Zeitraum-Auswahl, Fortschritt
+   und „Weiter laden" (Paginierung), alles im Launcher-Design. */
+function gmailBarHTML(){
+  const entry = activeMailEntry();
+  const addr = entry && entry.addr;
+  if(!GAPI_MAIL()) return '';
+  if(!GMAIL_STATE.configured){
+    return `<div class="card" style="margin-top:14px">
+      <b>📧 Gmail ist noch nicht eingerichtet</b>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Für den echten Mail-Abruf fehlt die Google-Client-ID (einmalige Einrichtung in der Google Cloud Console, ca. 5 Minuten). Ohne sie lädt die App ehrlich KEINE Mails von Google – was du hier siehst, ist nur der lokale Stand. Anleitung: GOOGLE-SETUP.md im Projektordner, Kurzform unter Einstellungen → Verbundene Accounts.</p>
+    </div>`;
+  }
+  if(!addr){
+    return `<div class="card" style="margin-top:14px"><b>📧 Keine E-Mail-Adresse hinterlegt</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Trage in den Einstellungen → Verbundene Accounts deine Adresse ein und verbinde sie dort mit Google.</p></div>`;
+  }
+  if(!GMAIL_STATE.connected[addr.toLowerCase()]){
+    return `<div class="card" style="margin-top:14px">
+      <b>📧 Diese Adresse ist noch nicht mit Google verbunden</b>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">Verbinde ${esc(addr)} per Google-Anmeldung (OAuth) – danach lädt der Aktualisieren-Knopf deine echten Mails. Dein Google-Passwort sieht die App nie.</p>
+      <hr class="sep"><button class="btn" id="gmailConnectBtn">🔗 Mit Google verbinden</button>
+    </div>`;
+  }
+  const cache = gmailCache(addr);
+  const period = gmailPeriod();
+  const stand = cache && cache.fetchedAt ? new Date(cache.fetchedAt).toLocaleString('de-DE') : 'noch nicht abgerufen';
+  return `<div class="card" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <b>✅ Gmail verbunden: ${esc(addr)}</b>
+      <span class="pill gruen">Echter Abruf aktiv</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px">
+      <span style="font-size:13px;color:var(--muted)">Zeitraum:</span>
+      <select class="inp" id="gmailPeriodSel" style="width:auto">
+        ${Object.keys(GMAIL_PERIOD_LABELS).map(k=>`<option value="${k}" ${period===k?'selected':''}>${GMAIL_PERIOD_LABELS[k]}</option>`).join('')}
+      </select>
+      <button class="btn small" id="gmailFetchBtn">🔄 Von Gmail abrufen</button>
+      ${cache && cache.nextPageToken ? '<button class="btn small ghost" id="gmailMoreBtn">⬇️ Weiter laden</button>' : ''}
+      <button class="btn small ghost" id="gmailDiscBtn" style="color:var(--red)">Trennen</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:8px">Stand: ${esc(stand)} · ${cache ? (cache.mails||[]).length : 0} Mails geladen${cache && cache.totalEstimate ? ' von ca. ' + cache.totalEstimate + ' im Zeitraum' : ''} · „Weiter laden" holt die nächsten 50.</p>
+    <div id="gmailProgress" class="hidden" style="margin-top:10px">
+      <div style="height:8px;border:1px solid var(--border);border-radius:99px;overflow:hidden"><div id="gmailProgressFill" style="height:100%;width:0%;background:var(--accent);transition:width .25s"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px">
+        <span id="gmailProgressText" style="font-size:12.5px;color:var(--muted)">⏳ Lädt …</span>
+        <button class="btn small ghost" id="gmailCancelBtn">⏹️ Abbrechen</button>
+      </div>
+    </div>
+  </div>`;
+}
+function wireGmailBar(c){
+  const entry = activeMailEntry();
+  const addr = entry && entry.addr;
+  const gConn = c.querySelector('#gmailConnectBtn');
+  if(gConn) gConn.addEventListener('click', ()=>gmailConnectFlow(addr));
+  const gFetch = c.querySelector('#gmailFetchBtn');
+  if(gFetch) gFetch.addEventListener('click', ()=>{ countMailAction('refresh'); gmailFetch(false); });
+  const gMore = c.querySelector('#gmailMoreBtn');
+  if(gMore) gMore.addEventListener('click', ()=>gmailFetch(true));
+  const gDisc = c.querySelector('#gmailDiscBtn');
+  if(gDisc) gDisc.addEventListener('click', ()=>gmailDisconnectFlow(addr));
+  const gPer = c.querySelector('#gmailPeriodSel');
+  if(gPer) gPer.addEventListener('change', ()=>{ saveSettings({ gmailPeriod: gPer.value }); toast('🗓️ Zeitraum: ' + GMAIL_PERIOD_LABELS[gPer.value] + ' – gilt ab dem nächsten Abruf'); });
+  const gCancel = c.querySelector('#gmailCancelBtn');
+  if(gCancel) gCancel.addEventListener('click', ()=>{ const api = GAPI_MAIL(); if(api) api.cancelFetch(); toast('⏹️ Abruf wird abgebrochen …'); });
+}
 function mailListHTML(){
   if(mailFilter==='entwuerfe'){
     const drafts = uget('drafts',[]);
@@ -2010,7 +2230,14 @@ function mailListHTML(){
       <div class="mf"><span>An: ${esc(d.to||'–')}</span><span></span></div></div>`).join('');
   }
   const list = filteredMails();
-  if(!list.length) return '<div class="card"><p>📭 Keine Mails hier (Stand '+MAIL_STAND+').</p></div>';
+  if(!list.length){
+    const e2 = activeMailEntry();
+    if(e2 && e2.addr && GMAIL_STATE.connected[e2.addr.toLowerCase()]){
+      const cache = gmailCache(e2.addr);
+      return '<div class="card"><p>📭 ' + (cache && cache.fetchedAt ? 'Keine Mails in dieser Auswahl. Oben „Von Gmail abrufen" lädt den gewählten Zeitraum neu.' : 'Noch keine Mails abgerufen – oben „Von Gmail abrufen" drücken, dann laden deine echten Mails hier rein.') + '</p></div>';
+    }
+    return '<div class="card"><p>📭 Keine Mails hier (Stand '+MAIL_STAND+').</p></div>';
+  }
   return list.map(m=>mailItemHTML(m)).join('');
 }
 function mailItemHTML(m){
@@ -2070,9 +2297,30 @@ function openDraft(i){
     <p style="font-size:12.5px;color:var(--muted);margin-top:12px">💾 Lokaler Entwurf auf diesem PC – kein echter Versand aus dieser App.</p>
   </div>`;
 }
+/* Volltext einer Gmail-Mail nachladen (kommt aus dem Main-Prozess,
+   wird im Zwischenspeicher der Adresse abgelegt). */
+async function gmailLoadBody(m){
+  const api = GAPI_MAIL(); if(!api || !m || !m.gid) return;
+  const entry = activeMailEntry(); const addr = entry && entry.addr; if(!addr) return;
+  try{
+    const r = await api.getBody(currentUser, addr, m.gid);
+    if(r && r.ok){
+      const cache = gmailCache(addr);
+      if(cache && cache.mails){
+        const cm = cache.mails.find(x=>x.id===m.id);
+        if(cm){ cm.body = String(r.body || '').slice(0, 30000); cm.bodyLoaded = true; setGmailCache(addr, cache); }
+      }
+      if(openMailId === m.id && currentView === 'email') openMail(m.id);
+      if(openAcc === m.id && currentView === 'labels') renderLabelMails();
+    } else {
+      toast('❌ Mail-Text konnte nicht geladen werden: ' + ((r && r.error) || 'unbekannter Fehler'));
+    }
+  }catch(e){ toast('❌ Mail-Text konnte nicht geladen werden'); }
+}
 function openMail(id){
   openMailId = id;
   const m = myMails().find(x=>x.id===id); if(!m) return;
+  if(m.gmail && !m.bodyLoaded) gmailLoadBody(m);
   setMailState(id, {read:true}); renderNav(); refreshPills();
   document.querySelectorAll('#mailList [data-mail]').forEach(b=>b.classList.toggle('sel', b.dataset.mail===id));
   const box = $('#mailRead'); if(!box) return;
@@ -2087,9 +2335,11 @@ function openMail(id){
     <div class="rowline"><span>Datum</span><span>${esc(m.time)}</span></div>
     <div class="rowline"><span>Ordner</span><span>${esc(folderName(m.folder))}</span></div>
     <div class="wichtigste"><h4>📌 Das Wichtigste</h4>
-      ${m.wichtigste.map(w=>`<div class="rowline"><span>${w[0]}</span><span>${esc(w[1])}</span></div>`).join('')}
+      ${(m.wichtigste || []).map(w=>`<div class="rowline"><span>${w[0]}</span><span>${esc(w[1])}</span></div>`).join('')}
     </div>
-    <p style="white-space:pre-wrap;line-height:1.6;font-size:14px">${esc(m.body)}</p>
+    ${m.gmail && !m.bodyLoaded
+      ? '<p style="color:var(--muted);font-size:14px">⏳ Mail-Text wird von Gmail geladen …</p>'
+      : `<p style="white-space:pre-wrap;line-height:1.6;font-size:14px">${esc(m.body || (m.gmail ? '(Diese Mail hat keinen Textkörper.)' : ''))}</p>`}
     <hr class="sep">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <span style="font-size:13px;color:var(--muted)">Status:</span>
@@ -2138,7 +2388,9 @@ function openCompose(replyTo){
 let openLabel = 'finanzen', openAcc = null;
 function renderLabels(c){
   const greet = greetingFor(displayName(currentUser));
-  if(currentUser!=='b'){
+  const lEntry = activeMailEntry();
+  const lGmail = !!(lEntry && lEntry.addr && GMAIL_STATE.connected[lEntry.addr.toLowerCase()]);
+  if(currentUser!=='b' && !lGmail){
     c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
   <p class="vsub">🏷️ E-Mail Labels · Dein eigener Bereich</p>
@@ -2149,9 +2401,10 @@ function renderLabels(c){
   </div>`;
     return;
   }
+  const gmailLabelNames = [...new Set(myMails().filter(m=>m.gmail).flatMap(m=>m.glabels || []))];
   c.innerHTML = `
   <h2 class="vt">${esc(greet)}</h2>
-  <p class="vsub">🏷️ E-Mail Labels · Alle Labels und alle Mails darin (Stand: ${MAIL_STAND}) · ${mailAddrLine()}</p>
+  <p class="vsub">🏷️ E-Mail Labels · ${lGmail ? 'Echte Labels und Mails von Gmail (Zeitraum: ' + GMAIL_PERIOD_LABELS[gmailPeriod()] + ')' : 'Alle Labels und alle Mails darin (Stand: ' + MAIL_STAND + ')'} · ${mailAddrLine()}</p>
   <div style="margin-bottom:14px"><button class="btn small" id="labelsRefresh">🔄 Alle Labels aktualisieren</button></div>
   <div class="mail-layout" style="gap:22px">
     <div style="width:322px;flex:none">
@@ -2159,11 +2412,17 @@ function renderLabels(c){
         const cnt = myMails().filter(m=>m.label===l.id).length;
         return `<button class="label-item ${openLabel===l.id?'sel':''}" data-label="${l.id}"><span class="grip">⠿</span><span class="ic">${l.icon}</span><span class="tx">${esc(l.name)}</span><span class="cnt">${cnt}</span></button>`;
       }).join('')}
+      ${gmailLabelNames.map(name=>{
+        const cnt = myMails().filter(m=>m.gmail && (m.glabels || []).includes(name)).length;
+        const lid = 'gl:' + name;
+        return `<button class="label-item ${openLabel===lid?'sel':''}" data-label="${esc(lid)}"><span class="grip">⠿</span><span class="ic">🏷️</span><span class="tx">${esc(name)} <span style="color:var(--muted);font-size:11px">(Gmail)</span></span><span class="cnt">${cnt}</span></button>`;
+      }).join('')}
     </div>
     <div style="flex:1;min-width:0" id="labelMails"></div>
   </div>`;
   c.querySelector('#labelsRefresh').addEventListener('click', ()=>{
     countMailAction('refresh');
+    if(lGmail){ gmailFetch(false); return; }
     toast('🔄 Alle Labels werden aktualisiert …');
     setTimeout(()=>{ renderLabels(c); mailRefreshFeedback(); }, 500);
   });
@@ -2172,7 +2431,9 @@ function renderLabels(c){
 }
 function renderLabelMails(){
   const box = $('#labelMails'); if(!box) return;
-  const list = myMails().filter(m=>m.label===openLabel);
+  const list = openLabel.startsWith('gl:')
+    ? myMails().filter(m=>m.gmail && (m.glabels || []).includes(openLabel.slice(3)))
+    : myMails().filter(m=>m.label===openLabel);
   box.innerHTML = list.length? list.map(m=>`
     <div class="mail-item label-mail ${openAcc===m.id?'sel':''}">
       <div data-acc="${m.id}" style="cursor:pointer">
@@ -2181,8 +2442,8 @@ function renderLabelMails(){
         <div class="mp">${esc(m.preview)}</div>
         <div style="margin-top:5px">${statusPill(m)}</div>
       </div>
-      ${openAcc===m.id? `<div class="acc-body">${esc(m.body)}
-        <div class="wichtigste"><h4>📌 Das Wichtigste</h4>${m.wichtigste.map(w=>`<div class="rowline"><span>${w[0]}</span><span>${esc(w[1])}</span></div>`).join('')}</div>
+      ${openAcc===m.id? `<div class="acc-body">${m.gmail && !m.bodyLoaded ? '⏳ Mail-Text wird von Gmail geladen …' : esc(m.body || (m.gmail ? m.preview : ''))}
+        <div class="wichtigste"><h4>📌 Das Wichtigste</h4>${(m.wichtigste || []).map(w=>`<div class="rowline"><span>${w[0]}</span><span>${esc(w[1])}</span></div>`).join('')}</div>
         <div class="mail-actions">
           <button class="btn small" data-act="reply">↩️ Antworten</button>
           <button class="btn small ghost" data-act="fav">${mailState(m.id).fav?'⭐ Favorit (aktiv)':'☆ Als Favorit'}</button>
@@ -2192,11 +2453,15 @@ function renderLabelMails(){
         <div class="hidden" data-movebox style="margin-top:10px"><div style="display:flex;gap:8px;flex-wrap:wrap">${LABELS.map(l=>`<button class="btn small ghost" data-movelabel="${l.id}">${l.icon} ${esc(l.name)}</button>`).join('')}</div></div>
       </div>`:''}
     </div>`).join('')
-  : '<div class="card"><p>📭 Keine Mails in diesem Label (Stand '+MAIL_STAND+').</p></div>';
+  : '<div class="card"><p>📭 Keine Mails in diesem Label' + (myMails().some(m=>m.gmail) ? ' – oben in der E-Mail-Ansicht „Von Gmail abrufen" lädt den aktuellen Zeitraum.' : ' (Stand '+MAIL_STAND+').') + '</p></div>';
   box.querySelectorAll('[data-acc]').forEach(h=>h.addEventListener('click', ()=>{
     const id = h.dataset.acc;
     openAcc = openAcc===id? null : id;
-    if(openAcc) setMailState(id,{read:true});
+    if(openAcc){
+      setMailState(id,{read:true});
+      const mm = myMails().find(x=>x.id===id);
+      if(mm && mm.gmail && !mm.bodyLoaded) gmailLoadBody(mm);
+    }
     renderLabelMails(); renderNav();
   }));
   box.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click', ()=>{
@@ -2740,6 +3005,13 @@ async function tryAutoLogin(){
 let beTimersStarted = false;
 function backendOnEnter(){
   updateConnChip(); updateStatusUI();
+  // Gmail-Wahrheit vom Main-Prozess holen (welche Adressen sind WIRKLICH
+  // verbunden?) und die Anzeige ggf. nachziehen.
+  refreshGmailStatus().then(()=>{
+    renderNav();
+    if(currentView==='email') renderMail($('#content'));
+    if(currentView==='labels') renderLabels($('#content'));
+  });
   if(BE.mode === 'server' && !beTimersStarted){
     beTimersStarted = true;
     const api = BAPI(); if(api) api.heartbeat().catch(()=>{});
@@ -3063,9 +3335,14 @@ function backendTypingClear(){
 function setMyStatus(st){
   BE.myStatus = st;
   updateStatusUI();
+  DLOG('Status gewechselt: ' + st + ' (' + statusLabel(currentUser) + ')');
+  toast('🟢 Status: ' + statusLabel(currentUser));
   if(BE.mode === 'server'){
     const api = BAPI();
-    if(api) api.setPresence(st).then(()=>backendPollLight()).catch(()=>{});
+    if(api) api.setPresence(st).then((r)=>{
+      if(r && r.ok){ DLOG('Status serverseitig gespeichert (Presence): ' + st); backendPollLight(); }
+      else DLOG('Status serverseitig NICHT gespeichert: ' + ((r && r.error) || 'unbekannte Antwort'));
+    }).catch(()=>{ DLOG('Status-Speichern serverseitig fehlgeschlagen (Ausnahme)'); });
   }
 }
 function updateStatusUI(){
@@ -3073,18 +3350,42 @@ function updateStatusUI(){
   if(dot) dot.style.background = statusColor(currentUser);
   if(txt) txt.textContent = statusLabel(currentUser);
 }
+/* Auswahl-Einträge des Status-Menüs. „Unsichtbar" ist der Zustand, bei
+   dem einen die anderen als OFFLINE sehen (inkl. „Zuletzt online") –
+   einen eigenen Server-Wert „offline" gibt es im Presence-Enum nicht. */
+const STATUS_CHOICES = [
+  ['online','🟢','Online'],
+  ['away','🟡','Abwesend'],
+  ['busy','🔴','Beschäftigt'],
+  ['invisible','⚪','Unsichtbar (als Offline anzeigen)']
+];
 function wireStatusButton(){
   const btn = $('#statusBtn'), menu = $('#statusMenu');
   if(!btn || !menu || btn.dataset.wired) return;
   btn.dataset.wired = '1';
+  /* FIX (1.1.3): Das Menü wurde bisher NIRGENDS mit Einträgen gefüllt –
+     renderShell() erzeugte nur ein leeres <div id="statusMenu">, und
+     querySelectorAll('[data-status]') fand folglich keine Buttons.
+     Der Klick öffnete eine leere, unsichtbare Box („es öffnet sich
+     nichts, keine Auswahlmöglichkeiten"). Jetzt werden die Einträge
+     hier fest aufgebaut und verdrahtet. */
+  menu.innerHTML = STATUS_CHOICES.map(([st,ic,label])=>
+    `<button data-status="${st}"><span>${ic}</span><span style="flex:1">${label}</span><span data-status-check="${st}" style="color:var(--accent);font-weight:800"></span></button>`).join('');
+  const markCurrent = ()=>{
+    menu.querySelectorAll('[data-status-check]').forEach(el=>{
+      el.textContent = el.dataset.statusCheck === (BE.myStatus || 'online') ? '✓' : '';
+    });
+  };
+  markCurrent();
   btn.addEventListener('click', (e)=>{
     e.stopPropagation();
+    markCurrent();
     menu.classList.toggle('hidden');
+    DLOG('Status-Menü ' + (menu.classList.contains('hidden') ? 'geschlossen' : 'geöffnet'));
   });
   menu.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click', ()=>{
     setMyStatus(b.dataset.status);
     menu.classList.add('hidden');
-    toast('🟢 Status: ' + b.textContent.trim());
   }));
   document.addEventListener('click', (e)=>{
     if(!e.target.closest('#statusMenu') && !e.target.closest('#statusBtn')) menu.classList.add('hidden');
@@ -3623,13 +3924,23 @@ function showGmailWarn(kind){
   btn.addEventListener('click', ()=>wrap.remove());
 }
 function mailRefreshFeedback(){
+  /* Ehrliche Rückmeldung (Fix 1.1.3): Bis 1.1.2 meldete dieser Knopf
+     „Mails aktualisiert – Stand vom Server geladen", obwohl NIE eine
+     Mail bei Google abgerufen wurde – der Server-Pull enthält gar
+     keine Mails, die Anzeige war der lokale Stand vom 23.12.2026.
+     Jetzt gilt: Echter Abruf läuft nur über gmailFetch() bei
+     verbundener Adresse; sonst sagt die App klar, dass nichts bei
+     Google geladen wurde. */
+  const e = activeMailEntry();
+  const addr = e && e.addr;
+  if(addr && GMAIL_STATE.connected[addr.toLowerCase()]) return; // echter Abruf meldet selbst
   if(BE.mode === 'server'){
     backendPullApply().then(()=>{
-      if(!BE.online) toast('⚠️ Aktualisierung fehlgeschlagen: Der Server ist nicht erreichbar. Dein lokaler Stand bleibt erhalten – nichts geht verloren.');
-      else toast('🔄 Mails aktualisiert – Stand vom Server geladen');
+      if(!BE.online) toast('⚠️ Server nicht erreichbar – dein lokaler Stand bleibt erhalten.');
+      else toast('ℹ️ App-Stand vom Server geladen. Für diese Adresse ist kein Gmail verbunden – es wurden KEINE E-Mails bei Google abgerufen.');
     });
   } else {
-    toast('🔄 Stand geprüft – deine E-Mails sind aktuell (Stand: ' + MAIL_STAND + ')');
+    toast('ℹ️ Kein Gmail verbunden – nur der lokale Stand wurde geprüft (Stand: ' + MAIL_STAND + '). Es wurden KEINE E-Mails bei Google abgerufen.');
   }
 }
 
@@ -3640,9 +3951,9 @@ function addrListHTML(){
   if(!list.length) return '<p style="color:var(--muted);font-size:13px">Noch keine Adresse hinterlegt.</p>';
   return list.map(e=>{
     if(!e.addr) return '<div class="addr-row"><span style="flex:1">⭐ Hauptadresse <span style="color:var(--muted)">(noch keine Adresse hinterlegt – unten eintragen)</span></span><span class="pill grau">Primär</span></div>';
-    return `<div class="addr-row"><span style="flex:1;min-width:0">📧 <b>${esc(e.addr)}</b>${e.primary ? ' <span class="pill grau">Primär</span>' : ''} ${e.connected ? '<span class="pill gruen">Verbunden ✅</span>' : '<span class="pill grau">Nur hinterlegt</span>'}${act && act.addr === e.addr ? ' <span class="pill orange">Aktiv</span>' : ''}</span>
+    return `<div class="addr-row"><span style="flex:1;min-width:0">📧 <b>${esc(e.addr)}</b>${e.primary ? ' <span class="pill grau">Primär</span>' : ''} ${e.connected ? '<span class="pill gruen">Mit Gmail verbunden ✅</span>' : '<span class="pill grau">Nur hinterlegt</span>'}${act && act.addr === e.addr ? ' <span class="pill orange">Aktiv</span>' : ''}</span>
     ${act && act.addr !== e.addr ? `<button class="btn small ghost" data-addr-active="${esc(e.addr)}">Aktiv setzen</button>` : ''}
-    ${!e.connected ? `<button class="btn small" data-addr-connect="${esc(e.addr)}">Verbinden</button>` : ''}
+    ${!e.connected ? `<button class="btn small" data-addr-connect="${esc(e.addr)}">🔗 Mit Google verbinden</button>` : `<button class="btn small ghost" data-addr-disconnect="${esc(e.addr)}" style="color:var(--red)">Trennen</button>`}
     ${!e.primary ? `<button class="btn small ghost" data-addr-remove="${esc(e.addr)}">Entfernen</button>` : ''}
     </div>`;
   }).join('');
@@ -3789,9 +4100,18 @@ function setAccounts(b, s){
   <p style="font-size:13.5px;color:var(--muted)">Jedes Profil verbindet hier seine eigenen Accounts – standardmäßig ist nichts verbunden, und deine Verbindungen gelten nur für dein Profil. 🔒 Vorschau: In der Windows-App verbindest du hier deine echten Accounts per Link. Nach dem Verbinden den Launcher bitte einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. 🔄</p>
   <div class="card" style="padding:16px 18px;margin-top:12px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>📧 Gmail – deine E-Mail-Adressen</b><span class="pill grau">${mailAddresses().filter(e=>e.addr).length} von 5</span></div>
-    <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">Jedes Profil kann bis zu 5 Adressen hinterlegen und verwalten. <b>Hinterlegt</b> = die Adresse ist gespeichert. <b>Verbunden</b> = der echte Abruf läuft über deine Gmail-Verbindung (OAuth pro Adresse). Solange eine Adresse nicht verbunden ist, zeigt der Launcher ehrlich keine fremden Inhalte für sie. In der E-Mail-Ansicht wechselst du oben per Umschalter sofort zwischen deinen Adressen – ganz ohne Neustart.</p>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">Jedes Profil kann bis zu 5 Adressen hinterlegen und verwalten. <b>Hinterlegt</b> = die Adresse ist gespeichert. <b>Verbunden</b> = du hast dich per Google-Anmeldung (OAuth) angemeldet, ein verschlüsselt gespeichertes Token liegt auf diesem PC, und der echte Abruf läuft. Dein Google-Passwort sieht die App nie. In der E-Mail-Ansicht wechselst du oben per Umschalter sofort zwischen deinen Adressen – ganz ohne Neustart.</p>
+    ${GAPI_MAIL() ? (GMAIL_STATE.configured
+      ? '<p style="font-size:12.5px;margin-top:8px">🟢 <b>Gmail ist eingerichtet</b> (Google-Client-ID vorhanden) – Verbinden funktioniert.</p>'
+      : '<p style="font-size:12.5px;margin-top:8px;line-height:1.6">🔴 <b>Gmail ist noch nicht eingerichtet:</b> Es fehlt die Google-Client-ID. Einmalige Einrichtung (ca. 5 Minuten): In der Google Cloud Console ein Projekt anlegen, einen OAuth-Client vom Typ „Desktop" erstellen und die Client-ID in die Datei <b>gmail-config.json</b> im App-Ordner eintragen. Schritt für Schritt steht es in der <b>GOOGLE-SETUP.md</b> im Projektordner. Solange das fehlt, zeigt die App ehrlich „nicht eingerichtet" und lädt keine Mails von Google.</p>') : ''}
     <div id="addrList" style="margin-top:6px">${addrListHTML()}</div>
     <div style="display:flex;gap:8px;margin-top:10px"><input class="inp" id="addrNew" type="email" placeholder="Neue E-Mail-Adresse hinzufügen" style="flex:1"><button class="btn small" id="addrAdd">➕ Hinzufügen</button></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
+      <span style="font-size:13px;color:var(--muted)">Standard-Zeitraum für den Mail-Abruf:</span>
+      <select class="inp" id="gmailPeriodDefault" style="width:auto">
+        ${Object.keys(GMAIL_PERIOD_LABELS).map(k=>`<option value="${k}" ${gmailPeriod()===k?'selected':''}>${GMAIL_PERIOD_LABELS[k]}</option>`).join('')}
+      </select>
+    </div>
   </div>
   <div class="grid c2" style="margin-top:12px">
   ${SERVICES.filter(sv=>sv!=='Gmail').map(sv=>`<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -3823,17 +4143,41 @@ function setAccounts(b, s){
       renderSettings($('#content'), 'accounts');
       toast('🗑️ Adresse entfernt');
     }));
-    addrBox.querySelectorAll('[data-addr-connect]').forEach(btn=>btn.addEventListener('click', ()=>{
-      const list = mailAddresses();
-      const entry = list.find(x=>x.addr===btn.dataset.addrConnect);
-      if(!entry) return;
-      entry.connected = true; uset('mailAddresses', list);
-      const cn = uget('connected', {}); cn['Gmail'] = true; uset('connected', cn);
-      scheduleSyncPush();
-      b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px;border-top-color:var(--blue)"><b>🔄 Bitte neu starten</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(entry.addr)}" ist als verbunden markiert. Bitte den Launcher einmal neu starten und dich wieder anmelden, damit alles sicher neu lädt. Der echte Abruf läuft über deine Gmail-Verbindung (OAuth).</p></div>`;
-      setTimeout(()=>renderSettings($('#content'), 'accounts'), 400);
+    /* ECHTES Verbinden (ab 1.1.3): Bis 1.1.2 setzte dieser Knopf nur
+       ein lokales Häkchen („als verbunden markiert") – eine Google-
+       Anmeldung fand nie statt, darum konnte auch nie eine echte Mail
+       laden. Jetzt startet der echte OAuth-Ablauf im Main-Prozess;
+       erst wenn Google ein Token geliefert hat und die Adresse
+       übereinstimmt, gilt die Adresse als verbunden. */
+    addrBox.querySelectorAll('[data-addr-connect]').forEach(btn=>btn.addEventListener('click', async ()=>{
+      const addr = btn.dataset.addrConnect;
+      const api = GAPI_MAIL();
+      if(!api){ toast('ℹ️ Gmail-Verbindung läuft nur in der installierten Windows-App'); return; }
+      if(!GMAIL_STATE.configured){
+        b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px"><b>🔴 Gmail noch nicht eingerichtet</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px;line-height:1.6">Es fehlt die Google-Client-ID in der Datei <b>gmail-config.json</b>. Einmalige Einrichtung in der Google Cloud Console (ca. 5 Minuten) – Schritt für Schritt in der <b>GOOGLE-SETUP.md</b> im Projektordner. Danach funktioniert „Verbinden" hier direkt.</p></div>`;
+        return;
+      }
+      btn.disabled = true; btn.textContent = '🌐 Browser öffnet sich …';
+      const r = await api.connect(currentUser, addr).catch(e=>({ ok:false, error: e && e.message ? e.message : String(e) }));
+      await refreshGmailStatus();
+      if(r && r.ok){
+        const cn = uget('connected', {}); cn['Gmail'] = true; uset('connected', cn);
+        scheduleSyncPush();
+        b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px"><b>✅ Verbunden</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">„${esc(addr)}" ist jetzt wirklich mit Gmail verbunden. In der E-Mail-Ansicht lädt „Von Gmail abrufen" deine echten Mails – kein Neustart nötig.</p></div>`;
+        toast('✅ Gmail verbunden: ' + addr);
+      } else {
+        b.querySelector('#connNote').innerHTML = `<div class="card" style="margin-top:14px"><b>❌ Verbinden fehlgeschlagen</b><p style="font-size:13.5px;color:#d8cbbd;margin-top:4px">${esc((r && r.error) || 'Unbekannter Fehler')}</p></div>`;
+      }
+      setTimeout(()=>renderSettings($('#content'), 'accounts'), 600);
+    }));
+    addrBox.querySelectorAll('[data-addr-disconnect]').forEach(btn=>btn.addEventListener('click', async ()=>{
+      const addr = btn.dataset.addrDisconnect;
+      await gmailDisconnectFlow(addr);
+      setTimeout(()=>renderSettings($('#content'), 'accounts'), 300);
     }));
   }
+  const perSel = b.querySelector('#gmailPeriodDefault');
+  if(perSel) perSel.addEventListener('change', ()=>{ saveSettings({ gmailPeriod: perSel.value }); toast('🗓️ Standard-Zeitraum: ' + GMAIL_PERIOD_LABELS[perSel.value]); });
   const addrAddBtn = b.querySelector('#addrAdd');
   if(addrAddBtn) addrAddBtn.addEventListener('click', ()=>{
     const v = b.querySelector('#addrNew').value.trim();
