@@ -133,7 +133,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .grid.c3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 /* Glocke */
 #bellPanel{position:fixed;top:64px;right:18px;width:360px;max-height:70vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);z-index:90;box-shadow:0 18px 44px rgba(0,0,0,.5);padding:14px 16px}
-#bellPanel h3{font-size:15px;display:flex;align-items:center;gap:8px}
+#bellPanel h3{font-size:15px;display:flex;align-items:center;gap:8px;cursor:move;user-select:none}
 #bellPanel .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:16px}
 .bell-entry{padding:10px 8px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13.5px;border-radius:8px}
 .bell-entry:hover{background:var(--surface2)}
@@ -254,31 +254,147 @@ select.inp{width:auto}
 .status-pill{border:0;cursor:pointer;appearance:none;-webkit-appearance:none;text-align:center}
 .status-pill:focus{outline:2px solid var(--accent)}
 @media (max-width:900px){#sidebar{width:210px}.mail-list{width:270px}}
+
+/* =====================================================================
+   1.0.10 – Komplette Design-Überarbeitung (luftiger, größer, ruhiger)
+   ===================================================================== */
+/* Kopfbereich */
+#topbar{padding:12px 20px;gap:16px}
+#newsCarousel{padding:9px 14px;border-radius:14px}
+#newsCarousel img{width:58px;height:42px}
+#newsCarousel .nh{font-size:14px}
+#logoFixed{width:44px;height:44px}
+#weatherChip{padding:8px 14px}
+#content{padding:24px 26px}
+.view h2.vt{font-size:24px}
+.view .vsub{font-size:13.5px;margin-bottom:20px}
+/* Chats – komplett neu, luftig */
+.chat-layout{display:flex;gap:26px;align-items:stretch}
+.chat-list{width:338px;flex:none;display:flex;flex-direction:column}
+.chat-partner{display:flex;gap:15px;align-items:center;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;cursor:pointer;color:var(--text);text-align:left;margin-bottom:13px;transition:border-color .15s,transform .15s}
+.chat-partner:hover{border-color:var(--accent);transform:translateY(-1px)}
+.chat-partner.sel{outline:2px solid var(--accent)}
+.chat-partner img,.chat-partner .avatar-fallback{width:56px;height:56px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:22px;flex:none}
+.chat-partner .pname{font-weight:700;font-size:16.5px;display:block}
+.chat-partner .pprev{color:var(--muted);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.chat-partner .pstat{color:var(--green);font-size:12px;display:block;margin-top:3px}
+.chat-window{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;min-height:640px}
+.chat-head{display:flex;gap:15px;align-items:center;padding:18px 24px;border-bottom:1px solid var(--border)}
+.chat-head img,.chat-head .avatar-fallback{width:52px;height:52px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:21px}
+.chat-head .hname{font-weight:700;font-size:17.5px}
+.chat-head .hstat{font-size:13px;color:var(--green);margin-top:2px}
+.chat-msgs{flex:1;overflow-y:auto;padding:28px 30px;display:flex;flex-direction:column;gap:12px}
+.bubble{max-width:64%;padding:12px 17px;border-radius:20px;font-size:15px;line-height:1.55;position:relative}
+.bubble.me{align-self:flex-end;background:var(--accent);color:var(--accent-text);border-bottom-right-radius:6px}
+.bubble.them{align-self:flex-start;background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:6px}
+.bubble .bname{font-size:11.5px;font-weight:700;opacity:.8;margin-bottom:3px}
+.bubble audio{max-width:250px;width:100%;height:38px;margin-top:4px}
+.day-sep{align-self:center;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:700;border-radius:99px;padding:4px 14px;margin:8px 0}
+.chat-empty{margin:auto;text-align:center;color:var(--muted);font-size:14.5px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:30px 34px;max-width:380px;line-height:1.6}
+.chat-inputbar{padding:18px 22px 22px;background:var(--surface2);border-top:1px solid var(--border)}
+.chat-inputrow{display:flex;gap:12px;align-items:center}
+.chat-inputrow .inp{border-radius:999px;padding:16px 22px;font-size:15.5px;border:2px solid var(--accent);background:var(--bg)}
+.chat-inputrow .inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,122,26,.25)}
+.send-btn{width:54px;height:54px;border-radius:50%;background:var(--accent);color:var(--accent-text);border:0;font-size:21px;flex:none;cursor:pointer}
+/* Labels – lockerer */
+.label-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:15px 17px 15px 9px;cursor:pointer;margin-bottom:11px;font-size:15px}
+.label-item .grip{color:var(--muted);font-size:12px;letter-spacing:-2px;flex:none;opacity:.75}
+.label-item .ic{width:27px;text-align:center;flex:none;font-size:17px}
+.label-item .cnt{color:var(--muted);font-size:13px}
+.mail-item.label-mail{padding:17px 19px;margin-bottom:13px;border-radius:14px}
+.mail-item.label-mail .ms{font-size:15px;margin:4px 0}
+.mail-item.label-mail .mp{font-size:13.5px}
+.mail-item.label-mail .acc-body{font-size:14px;line-height:1.65;margin-top:12px;padding-top:12px}
+/* Startseite – ausgewogenes Dashboard */
+.home-sec{font-size:16.5px;margin:26px 0 12px}
+.home-sec:first-of-type{margin-top:8px}
+.news-hero{display:flex;gap:0;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:var(--radius);overflow:hidden;cursor:pointer;text-align:left;color:var(--text);width:100%;padding:0}
+.news-hero img{width:250px;min-height:150px;object-fit:cover;flex:none;background:var(--surface2)}
+.news-hero .hb{padding:18px 20px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.news-hero .ht{font-weight:800;font-size:18px;line-height:1.4}
+.news-hero .hm{color:var(--muted);font-size:12.5px;margin-top:8px}
+.news-small{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;cursor:pointer;text-align:left;color:var(--text);width:100%}
+.news-small:hover{border-color:var(--accent)}
+.news-small .st2{font-weight:700;font-size:14.5px;line-height:1.45}
+.news-small .sm2{color:var(--muted);font-size:12px;margin-top:7px}
+.mail-row2{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}
+.mail-row2:last-of-type{border-bottom:0}
+.mail-row2 .mf2{width:118px;flex:none;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail-row2 .ms2{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-partners{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 4px}
+.home-partner{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.home-partner img,.home-partner .avatar-fallback{border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent)}
+/* Schnellstart – große Kacheln */
+.kachel.big{padding:26px 24px;border-radius:16px}
+.kachel.big .ki{font-size:36px}
+.kachel.big .kt{font-weight:800;font-size:17.5px;margin:10px 0 4px}
+.kachel.big .kd{color:var(--muted);font-size:13.5px;line-height:1.5}
+.ss-sec{font-size:16.5px;margin:24px 0 12px}
+.ss-sec:first-of-type{margin-top:6px}
+/* Wetter – große Ansicht */
+.wetter-hero{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.wetter-hero .wic{font-size:88px;line-height:1}
+.wetter-hero .wtemp{font-size:58px;font-weight:800;line-height:1}
+.wetter-hero .wdesc{font-size:17px;font-weight:700;margin-top:4px}
+.wetter-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.wstat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.wstat .wl{color:var(--muted);font-size:13px;margin-bottom:5px}
+.wstat .wv{font-size:19px;font-weight:800}
+.hour-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+.hour-chip{flex:none;width:86px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center}
+.hour-chip .hh{font-size:12.5px;color:var(--muted)}
+.hour-chip .hi{font-size:22px;margin:5px 0}
+.hour-chip .ht2{font-weight:800;font-size:15px}
+.hour-chip .hr{font-size:11.5px;color:var(--blue);margin-top:3px}
+.day-row{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--border);font-size:14.5px}
+.day-row:last-child{border-bottom:0}
+.day-row .dw{width:110px;flex:none;font-weight:700}
+.day-row .dd{flex:1;min-width:0;color:var(--muted)}
+.day-row .dr{width:86px;flex:none;color:var(--blue);font-size:13px}
+.day-row .dt{width:110px;flex:none;text-align:right;font-weight:700}
+/* Projekte – ruhiger */
+.proj-card{padding:22px}
+.proj-card h3{font-size:18px}
+.proj-card .rowline{padding:7px 0;font-size:14px}
+.proj-card .status-sel select{padding:12px}
+/* Mobil: nichts darf seitlich herausragen (Geburtstag/Assistent/Login) */
+@media (max-width:640px){
+  .layer{padding:14px 12px 36px}
+  .layer .card{max-width:100%}
+  .brand-topleft{top:12px;left:14px;font-size:13px}
+  .brand-topleft img{width:26px;height:26px}
+  .clockbox{top:12px;right:14px;font-size:11px}
+  .clockbox .t{font-size:16px}
+  .mini-line{left:10px;bottom:6px;font-size:9px;max-width:60vw}
+  .bday-inputs{flex-wrap:wrap}
+  .login-wrap .bigbrand{font-size:38px}
+  .acct-card{width:calc(50% - 10px);min-width:130px}
+}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.9</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.0.10</div>
 <script>
 
 /* =====================================================================
-   BCF-Home 1.0.9 – Standalone-App (Windows)
+   BCF-Home 1.0.10 – Standalone-App (Windows)
    Ehrlichkeit: Diese App läuft lokal auf dem PC. Mails sind der
    gekennzeichnete Stand vom 23. Dezember 2026 (Live-Abruf aller Mails
    folgt über die verknüpfte Version). News und Wetter werden, wenn
    möglich, live geladen – sonst steht der Stand ehrlich dran.
    ===================================================================== */
-const VERSION = '1.0.9';
+const VERSION = '1.0.10';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
 };
 /* ---------- Konten ---------- */
 const ACCOUNTS = [
-  { id:'b',      username:'b',      name:'B',      initial:'B' },
-  { id:'c',   username:'c',   name:'C',   initial:'C' },
-  { id:'f', username:'f', name:'F', initial:'F' },
-  { id:'edin', username:'edin', name:'E', initial:'E' }
+  { id:'b',      username:'b',      name:'B',      initial:'B', full:'Biel' },
+  { id:'c',   username:'c',   name:'C',   initial:'C', full:'Clemens' },
+  { id:'f', username:'f', name:'F', initial:'F', full:'Francesco' },
+  { id:'edin', username:'edin', name:'E', initial:'E', full:'Edin' }
 ];
 function accountSettings(){ return LS.get('accounts', {}); }
 function saveAccountSettings(s){ LS.set('accounts', s); }
@@ -481,7 +597,9 @@ function toast(msg){
   const t = document.createElement('div'); t.className='toast'; t.textContent = msg;
   document.body.appendChild(t); setTimeout(()=>t.remove(), 3200);
 }
-function displayName(id){ const c = acctCfg(id); return c.displayName || ACCOUNTS.find(a=>a.id===id).name; }
+function displayName(id){ const c = acctCfg(id); return c.displayName || ACCOUNTS.find(a=>a.id===id).full; }
+/* Name für den Anmeldebildschirm: dort stehen bewusst nur die Initialen. */
+function loginName(id){ return ACCOUNTS.find(a=>a.id===id).name; }
 function avatarHTML(id, size){
   const c = acctCfg(id), a = ACCOUNTS.find(x=>x.id===id);
   if(c.avatar) return `<img src="${c.avatar}" alt="" style="width:${size}px;height:${size}px">`;
@@ -557,10 +675,11 @@ function showBirthday(){
     <h1>🎉 Wann hast du Geburtstag?</h1>
     <p>Reine Spaß-Frage beim allerersten Start.<br>Das Datum wird <b>nicht</b> gespeichert. Versprochen. 🤞</p>
     <hr class="sep">
+    <p style="font-size:13px;color:var(--muted);margin-top:12px">📅 Deutsches Format: <b>TT.MM.JJJJ</b></p>
     <div class="bday-inputs">
-      <input class="inp" id="bdD" type="number" min="1" max="31" placeholder="Tag">
-      <input class="inp" id="bdM" type="number" min="1" max="12" placeholder="Monat">
-      <input class="inp" id="bdY" type="number" min="1930" max="2026" placeholder="Jahr">
+      <div style="flex:1"><label class="lbl" style="margin:0 0 5px">Tag (TT)</label><input class="inp" id="bdD" type="number" min="1" max="31" placeholder="TT"></div>
+      <div style="flex:1"><label class="lbl" style="margin:0 0 5px">Monat (MM)</label><input class="inp" id="bdM" type="number" min="1" max="12" placeholder="MM"></div>
+      <div style="flex:1.4"><label class="lbl" style="margin:0 0 5px">Jahr (JJJJ)</label><input class="inp" id="bdY" type="number" min="1930" max="2026" placeholder="JJJJ"></div>
     </div>
     <button class="btn" id="bdGo" disabled style="width:100%">Weiter ➡️</button>
     <p style="margin-top:10px;font-size:12px;color:var(--muted)">🔒 Keine Speicherung · Kein Server · Nur lokal</p>
@@ -684,12 +803,12 @@ function showLogin(){
     <div class="acct-cards">
       ${order.map(a=>`<div class="acct-card ${a.id===loginSel?'sel':''}" data-acct="${a.id}">
           ${avatarHTML(a.id, 74)}
-          <div class="nm">${esc(displayName(a.id))}</div>
+          <div class="nm">${esc(loginName(a.id))}</div>
           <div class="un">@${esc(acctCfg(a.id).username)}</div>
         </div>`).join('')}
     </div>
     <div class="login-form">
-      <label class="lbl">🔑 Passwort für <b id="loginWho">${esc(displayName(loginSel))}</b></label>
+      <label class="lbl">🔑 Passwort für <b id="loginWho">${esc(loginName(loginSel))}</b></label>
       <input class="inp" id="loginPw" type="password" placeholder="Passwort eingeben" value="${esc(remembered)}">
       <label class="checkline"><input type="checkbox" id="loginRem" ${remembered?'checked':''}> <span>Anmeldung auf diesem PC merken 💾</span></label>
       <button class="btn" id="loginBtn" style="width:100%">Anmelden ➡️</button>
@@ -702,7 +821,7 @@ function showLogin(){
     c.addEventListener('click', ()=>{
       loginSel = c.dataset.acct;
       document.querySelectorAll('.acct-card').forEach(x=>x.classList.toggle('sel', x.dataset.acct===loginSel));
-      $('#loginWho').textContent = displayName(loginSel);
+      $('#loginWho').textContent = loginName(loginSel);
       $('#loginPw').value = LS.get('remember_'+loginSel, '');
       $('#loginRem').checked = !!LS.get('remember_'+loginSel, '');
       $('#loginErr').classList.add('hidden');
@@ -774,7 +893,7 @@ function defaultProjects(){
     {id:'bcv1', name:'BC V1 Mod Menü', folder:'Gaming', status:'läuft', partner:'C', feature:'Skip Mission läuft einwandfrei (bestätigt 25.12.2026)', fixed:true,
      history:[['25.12.2026','Skip Mission offiziell – im Spiel bestätigt ✅'],['25.12.2026','Peilsender-Diagnose als Test-Asi (nur Diagnose)'],['24.12.2026','Teleport-Reihenfolge im Hauptmenü geändert']]},
     {id:'bcf', name:'BCF-Home Launcher', folder:'Apps', status:'läuft', partner:'C', feature:'Version '+VERSION+' – Windows-App mit GitHub-Updates', fixed:true,
-     history:[['26.12.2026','Version 1.0.9 – Updates installieren sich von selbst (automatisch herunterladen, installieren, Neustart)'],['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
+     history:[['26.12.2026','Version 1.0.10 – Komplette Design-Überarbeitung'],['26.12.2026','Version 1.0.9 – Updates installieren sich von selbst (automatisch herunterladen, installieren, Neustart)'],['26.12.2026','Version 1.0.8 – Zurücksetzen-Buttons in den Einstellungen, Update-Prüfung alle 60 Sekunden, 5-Sekunden-Timer im Update-Fenster'],['26.12.2026','Version 1.0.7 – Update-Test über GitHub'],['26.12.2026','Version 1.0.6 als Windows-App veröffentlicht (GitHub)'],['25.12.2026','Version 1.0.4 – Begrüßungen, Rechtsklick-Menüs, Projekte'],['25.12.2026','Version 1.0.0 – erster fertiger Test']]}
   ];
 }
 function defaultNotifs(){
@@ -971,14 +1090,38 @@ function toggleBell(force){
   const p = $('#bellPanel');
   p.classList.toggle('hidden', !bellOpen);
   if(!bellOpen) return;
+  // Bei jedem Öffnen startet das Fenster wieder an der Glocke (oben rechts).
+  p.style.left = ''; p.style.top = ''; p.style.right = '';
   const notifs = uget('notifs', []);
-  p.innerHTML = `<h3>🔔 Benachrichtigungen <button class="small-link" id="bellAllRead" style="margin-left:auto">Alle als gelesen markieren</button><button class="x" id="bellX">✖</button></h3>
+  p.innerHTML = `<h3 id="bellHead" title="Ziehen zum Verschieben">🔔 Benachrichtigungen <button class="small-link" id="bellAllRead" style="margin-left:auto">Alle als gelesen markieren</button><button class="small-link" id="bellAllDel" style="color:var(--red)">🗑️ Alle löschen</button><button class="x" id="bellX">✖</button></h3>
   <hr class="sep">
   ${notifs.length? notifs.map(n=>`<div class="bell-entry ${n.read?'read':''} ${n.prio?'prio':''}" data-id="${n.id}"><div>${n.prio?'❗ ':''}${n.icon} <b>${esc(n.title)}</b></div><div>${esc(n.text)}</div><div class="bt">${esc(n.time)}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13px">Keine Benachrichtigungen 🎉</p>'}`;
   p.querySelector('#bellX').addEventListener('click', ()=>toggleBell(false));
   p.querySelector('#bellAllRead').addEventListener('click', ()=>{
     const ns = uget('notifs', []); ns.forEach(n=>n.read=true); uset('notifs', ns);
     updateBellBadge(); toggleBell(true);
+  });
+  p.querySelector('#bellAllDel').addEventListener('click', ()=>{
+    confirmDialog('🗑️ Alle Benachrichtigungen löschen', 'Wirklich alle Benachrichtigungen löschen? Die Liste wird komplett geleert – das lässt sich nicht rückgängig machen.', '🗑️ Ja, alle löschen', ()=>{
+      uset('notifs', []); updateBellBadge(); toggleBell(true); toast('🗑️ Alle Benachrichtigungen gelöscht');
+    });
+  });
+  // Frei beweglich: an der Kopfzeile anfassen und ziehen (Buttons ausgenommen).
+  const head = p.querySelector('#bellHead');
+  head.addEventListener('mousedown', (e)=>{
+    if(e.target.closest('button')) return;
+    e.preventDefault();
+    const r = p.getBoundingClientRect();
+    const dx = e.clientX - r.left, dy = e.clientY - r.top;
+    p.style.left = r.left+'px'; p.style.top = r.top+'px'; p.style.right = 'auto';
+    const move = (ev)=>{
+      const nx = Math.min(Math.max(ev.clientX - dx, 0), innerWidth - 80);
+      const ny = Math.min(Math.max(ev.clientY - dy, 0), innerHeight - 40);
+      p.style.left = nx+'px'; p.style.top = ny+'px';
+    };
+    const up = ()=>{ document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
   });
   p.querySelectorAll('.bell-entry').forEach(e=>e.addEventListener('click', ()=>{
     const ns = uget('notifs', []); const idx = ns.findIndex(n=>n.id===e.dataset.id);
@@ -1002,7 +1145,7 @@ function showCtx(x, y, kind, id){
     }
   }
   if(kind==='chat'){
-    const nm = id==='c'?'C':'F';
+    const nm = displayName(id);
     items.push([muted['chat_'+id]?'🔔 Stummschaltung aufheben':'🔕 Chat stummschalten', ()=>{ const mm=uget('muted',{}); mm['chat_'+id]=!mm['chat_'+id]; uset('muted',mm); toast('🔕 Einstellung gespeichert'); }]);
     items.push(['⏰ Erinnerung setzen, '+nm+' zu schreiben', ()=>{ const ns=uget('notifs',[]); ns.unshift({id:'rem_'+Date.now(), icon:'⏰', title:'Erinnerung', text:nm+' eine Nachricht schicken', time:'Jetzt', view:'chats', read:false, prio:false}); uset('notifs',ns); updateBellBadge(); toast('⏰ Erinnerung gesetzt'); }]);
   }
@@ -1012,20 +1155,41 @@ function showCtx(x, y, kind, id){
   m.classList.remove('hidden');
   m.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{ items[+b.dataset.i][1](); hideCtx(); }));
 }
+/* ---------- Rückfrage-Dialog (Launcher-Design) ---------- */
+function confirmDialog(title, text, okLabel, onOk){
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
+  wrap.innerHTML = `<div class="card"><b style="font-size:16px">${title}</b><hr class="sep"><p style="font-size:14px;color:var(--muted)">${text}</p><hr class="sep"><div style="display:flex;gap:9px"><button class="btn ghost" id="cdCancel" style="flex:1">Abbrechen</button><button class="btn" id="cdOk" style="flex:1">${okLabel}</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#cdCancel').addEventListener('click', ()=>wrap.remove());
+  wrap.querySelector('#cdOk').addEventListener('click', ()=>{ wrap.remove(); onOk(); });
+}
 /* ---------- Wetter (Open-Meteo, CORS-fähig) ---------- */
 let WEATHER = null;
 async function loadWeather(manual){
   const chipD = $('#wcDesc'), chipT = $('#wcTemp'), chipI = $('#wcIcon');
   try{
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=49.1833&longitude=11.7333&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m&timezone=Europe%2FBerlin';
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=49.1833&longitude=11.7333&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=7';
     const r = await fetch(url); const j = await r.json();
     const c = j.current;
-    const codes = {0:['☀️','Klar'],1:['🌤️','Meist klar'],2:['⛅','Wechseld'],3:['☁️','Bedeckt'],45:['🌫️','Nebel'],48:['🌫️','Nebel'],51:['🌦️','Nieselregen'],53:['🌦️','Nieselregen'],55:['🌦️','Nieselregen'],61:['🌧️','Regen'],63:['🌧️','Regen'],65:['🌧️','Starker Regen'],71:['🌨️','Schnee'],73:['🌨️','Schnee'],75:['🌨️','Schnee'],80:['🌦️','Schauer'],81:['🌦️','Schauer'],82:['🌧️','Starke Schauer'],95:['⛈️','Gewitter']};
+    const codes = {0:['☀️','Klar'],1:['🌤️','Meist klar'],2:['⛅','Wechseld'],3:['☁️','Bedeckt'],45:['🌫️','Nebel'],48:['🌫️','Nebel'],51:['🌦️','Nieselregen'],53:['🌦️','Nieselregen'],55:['🌦️','Nieselregen'],61:['🌧️','Regen'],63:['🌧️','Regen'],65:['🌧️','Starker Regen'],71:['🌨️','Schnee'],73:['🌨️','Schnee'],75:['🌨️','Schnee'],80:['🌦️','Schauer'],81:['🌦️','Schauer'],82:['🌧️','Starke Schauer'],95:['⛈️','Gewitter'],96:['⛈️','Gewitter mit Hagel'],99:['⛈️','Gewitter mit Hagel']};
     const [ic, desc] = codes[c.weather_code] || ['🌦️','Wetter'];
     const dirs = ['N','NO','O','SO','S','SW','W','NW'];
-    WEATHER = { temp: Math.round(c.temperature_2m), desc, icon: ic, hum: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), windDir: dirs[Math.round(c.wind_direction_10m/45)%8], live:true, stand: new Date().toLocaleTimeString('de-DE') };
+    // Stundenverlauf: ab der aktuellen Stunde die nächsten 12 Stunden
+    let hourly = [];
+    if(j.hourly && j.hourly.time){
+      const nowIso = new Date().toISOString().slice(0,13);
+      let start = j.hourly.time.findIndex(t=> t.slice(0,13) >= nowIso);
+      if(start<0) start = 0;
+      hourly = j.hourly.time.slice(start, start+12).map((t,i)=>{ const ix = start+i; const cc = codes[j.hourly.weather_code[ix]] || ['🌦️','']; return { time: t.slice(11,16), icon: cc[0], temp: Math.round(j.hourly.temperature_2m[ix]), rain: (j.hourly.precipitation_probability && j.hourly.precipitation_probability[ix]!=null)? j.hourly.precipitation_probability[ix] : null }; });
+    }
+    // Vorschau: nächste Tage
+    let daily = [];
+    if(j.daily && j.daily.time){
+      daily = j.daily.time.map((t,i)=>{ const cc = codes[j.daily.weather_code[i]] || ['🌦️','Wetter']; return { day: new Date(t+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short', day:'numeric', month:'numeric'}), icon: cc[0], desc: cc[1], min: Math.round(j.daily.temperature_2m_min[i]), max: Math.round(j.daily.temperature_2m_max[i]), rain: (j.daily.precipitation_probability_max && j.daily.precipitation_probability_max[i]!=null)? j.daily.precipitation_probability_max[i] : null, sunrise: j.daily.sunrise? j.daily.sunrise[i].slice(11,16) : '', sunset: j.daily.sunset? j.daily.sunset[i].slice(11,16) : '' }; });
+    }
+    WEATHER = { temp: Math.round(c.temperature_2m), desc, icon: ic, hum: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), windDir: dirs[Math.round(c.wind_direction_10m/45)%8], feels: c.apparent_temperature!=null? Math.round(c.apparent_temperature) : null, pressure: c.surface_pressure!=null? Math.round(c.surface_pressure) : null, hourly, daily, live:true, stand: new Date().toLocaleTimeString('de-DE') };
   }catch(e){
-    WEATHER = { temp:8, desc:'Nieselregen / neblig', icon:'🌦️', hum:95, wind:10, windDir:'W', live:false, stand:'25.12.2026 abends' };
+    WEATHER = { temp:8, desc:'Nieselregen / neblig', icon:'🌦️', hum:95, wind:10, windDir:'W', feels:null, pressure:null, hourly:[], daily:[], live:false, stand:'25.12.2026 abends' };
   }
   if(chipT){ chipT.textContent = WEATHER.temp+'° · Parsberg'; chipD.textContent = WEATHER.desc+' · Stand: '+WEATHER.stand+(WEATHER.live?' (live)':''); chipI.textContent = WEATHER.icon; }
   if(manual) toast(WEATHER.live? '🌦️ Wetter aktualisiert (live)' : '🌦️ Kein Live-Abruf möglich – Stand wird gezeigt');
@@ -1033,25 +1197,36 @@ async function loadWeather(manual){
 }
 /* ---------- News (Live-Versuch über rss2json, sonst ehrlich) ---------- */
 async function loadNews(){
-  const feeds = [
-    'https://www.tagesschau.de/xml/rss2/',
-    'https://www.sportschau.de/sportschauindex100~rss2.xml',
-    'https://www.heise.de/rss/heise-atom.xml'
+  // Breite Themen-Mischung: Nachrichten/Welt, Sport, Technik, Wirtschaft, Kultur/Gesellschaft
+  const FEEDS = [
+    ['Nachrichten', 'https://www.tagesschau.de/xml/rss2/'],
+    ['Sport', 'https://www.sportschau.de/sportschauindex100~rss2.xml'],
+    ['Technik', 'https://www.heise.de/rss/heise-atom.xml'],
+    ['Wirtschaft & Gesellschaft', 'https://newsfeed.zeit.de/index'],
+    ['Kultur & Wissen', 'https://rss.sueddeutsche.de/rss/Topthemen']
   ];
-  let items = [];
-  for(const f of feeds){
+  const groups = [];
+  for(const [cat, url] of FEEDS){
     try{
-      const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(f));
+      const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));
       const j = await r.json();
-      if(j.items) items = items.concat(j.items.map(it=>({ title: it.title, link: it.link, img: (it.enclosure && it.enclosure.link) || it.thumbnail || '', src: j.feed? j.feed.title : 'News', date: it.pubDate })));
+      if(j.items){
+        // Nur News mit echtem Artikelbild (aus dem Artikel selbst, kein Platzhalter)
+        const withImg = j.items
+          .map(it=>({ title: it.title, link: it.link, img: (it.enclosure && it.enclosure.link) || it.thumbnail || '', src: (j.feed? j.feed.title : 'News') + ' · ' + cat, date: it.pubDate, cat }))
+          .filter(it=> it.img && /^https?:\/\//.test(it.img));
+        if(withImg.length) groups.push(withImg);
+      }
     }catch(e){}
   }
-  // Themen mischen: abwechselnd aus den Feeds ziehen
+  // Gleichmäßig mischen: reihum je ein Artikel pro Themenbereich
   const mixed = [];
-  const byFeed = feeds.map((_,fi)=> items.filter((_,ix)=> ix%feeds.length===fi));
   let added = true;
-  while(added && mixed.length<12){ added=false; for(const g of byFeed){ if(g.length){ mixed.push(g.shift()); added=true; } } }
-  NEWS_ITEMS = mixed.length? mixed : items.slice(0,12);
+  while(added && mixed.length<12){
+    added = false;
+    for(const g of groups){ if(g.length){ mixed.push(g.shift()); added = true; if(mixed.length>=12) break; } }
+  }
+  NEWS_ITEMS = mixed;
   if(!NEWS_ITEMS.length){
     NEWS_ITEMS = [{ title:'News konnten gerade nicht live geladen werden', link:'', img:'', src:'Hinweis', date:'' }];
   }
@@ -1081,72 +1256,123 @@ function nextNews(manual){
    ANSICHTEN
    ===================================================================== */
 function renderStart(c){
-  const newsBlock = (list)=> list.map(n=>`<button class="news-big" data-link="${esc(n.link||'')}">
-      ${n.img?`<img src="${esc(n.img)}" alt="">`:''}<span class="nb"><span class="nt2">${esc(n.title)}</span><div class="nm3">${esc(n.src||'News')}${n.date?' · '+new Date(n.date).toLocaleString('de-DE'):''}</div></span></button>`).join('');
-  const news1 = NEWS_ITEMS.slice(0,3), news2 = NEWS_ITEMS.slice(3,6);
+  const hero = NEWS_ITEMS[0];
+  const smallNews = NEWS_ITEMS.slice(1,4), moreNews = NEWS_ITEMS.slice(4,7);
+  const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
+  const heroHTML = hero? `<button class="news-hero" data-link="${esc(hero.link||'')}">
+      ${hero.img?`<img src="${esc(hero.img)}" alt="">`:''}<span class="hb"><span class="ht">${esc(hero.title)}</span><span class="hm">${esc(hero.src||'News')}${hero.date?' · '+new Date(hero.date).toLocaleString('de-DE'):''}</span></span></button>`
+    : '<div class="card"><p>📰 News werden geladen …</p></div>';
+  const smallHTML = (list)=> list.map(n=>`<button class="news-small" data-link="${esc(n.link||'')}"><div class="st2">${esc(n.title)}</div><div class="sm2">${esc(n.src||'News')}${n.date?' · '+new Date(n.date).toLocaleString('de-DE'):''}</div></button>`).join('');
   c.innerHTML = `
   <h2 class="vt">🏠 Startseite</h2>
   <p class="vsub">Alles auf einen Blick, ${esc(displayName(currentUser))} 👋</p>
-  <h4 style="margin:6px 0 10px">📰 Neueste News</h4>
-  <div class="grid" style="gap:10px">${news1.length? newsBlock(news1) : '<div class="card"><p>📰 News werden geladen …</p></div>'}</div>
-  <h4 style="margin:20px 0 10px">✉️ Nachrichten</h4>
+  <h4 class="home-sec">📰 Neueste News</h4>
+  ${heroHTML}
+  ${smallNews.length? `<div class="grid c3" style="margin-top:14px">${smallHTML(smallNews)}</div>` : ''}
+  <h4 class="home-sec">✉️ Dein Überblick</h4>
   <div class="grid c2">
-    <div class="card"><span class="badge">✉️ E-Mail</span><h3 style="margin:8px 0">Posteingang</h3>
-      ${MAILS.map(m=>`<div class="rowline"><span>${esc(m.from)}</span><span>${esc(m.subject)}</span></div>`).join('')}
-      <hr class="sep"><button class="btn small" onclick="go('email')">Zu den E-Mails ➡️</button></div>
-    <div class="card"><span class="badge">💬 Chats</span><h3 style="margin:8px 0">Deine Brüder</h3>
-      <p style="color:var(--muted);font-size:13.5px">Mit C und F schreiben – direkt hier im Launcher.</p>
-      <hr class="sep"><button class="btn small" onclick="go('chats')">Zu den Chats ➡️</button></div>
+    <div class="card"><span class="badge">✉️ E-Mail</span><h3 style="margin:10px 0 6px;font-size:18px">Posteingang</h3>
+      ${MAILS.map(m=>`<div class="mail-row2"><span class="mf2">${esc(m.from)}</span><span class="ms2">${esc(m.subject)}</span></div>`).join('')}
+      <hr class="sep"><button class="btn" onclick="go('email')">Zu den E-Mails ➡️</button></div>
+    <div class="card"><span class="badge">💬 Chats</span><h3 style="margin:10px 0 6px;font-size:18px">Deine Chats</h3>
+      <div class="home-partners">${partners.map(p=>`<span class="home-partner">${avatarHTML(p.id,52)}<span>${esc(displayName(p.id))}</span></span>`).join('')}</div>
+      <p style="color:var(--muted);font-size:13.5px;margin-top:6px">Mit ${partners.map(p=>esc(displayName(p.id))).join(', ')} schreiben – direkt hier im Launcher.</p>
+      <hr class="sep"><button class="btn" onclick="go('chats')">Zu den Chats ➡️</button></div>
+    <div class="card wetter"><span class="badge">🌦️ Wetter</span>
+      <div style="display:flex;align-items:center;gap:16px;margin-top:10px"><span style="font-size:46px">${WEATHER? WEATHER.icon : '🌦️'}</span>
+      <div><div style="font-size:30px;font-weight:800">${WEATHER? WEATHER.temp+' °C' : '–'}</div><div style="color:var(--muted);font-size:13.5px">Parsberg · ${WEATHER? esc(WEATHER.desc) : 'lädt …'}</div></div></div>
+      <div class="rowline" style="margin-top:8px"><span>💧 Luftfeuchtigkeit</span><span>${WEATHER? WEATHER.hum+' %' : '–'}</span></div>
+      <div class="rowline"><span>💨 Wind</span><span>${WEATHER? WEATHER.windDir+' '+WEATHER.wind+' km/h' : '–'}</span></div>
+      <div class="rowline"><span>🕐 Stand</span><span>${WEATHER? esc(WEATHER.stand)+(WEATHER.live?' (live)':'') : '–'}</span></div>
+      <hr class="sep"><button class="btn" onclick="go('wetter')">Wetter ansehen ➡️</button></div>
+    <div class="card"><span class="badge">📂 Projekte</span><h3 style="margin:10px 0 6px;font-size:18px">Aktueller Stand</h3>
+      ${uget('projects',[]).map(p=>`<div class="mail-row2"><span class="mf2" style="width:auto">${p.id==='bcv1'?'🎮':p.id==='bcf'?'🏠':'📂'} ${esc(p.name)}</span><span class="ms2" style="text-align:right"><span style="color:${PROJ_COLORS[p.status]||'var(--muted)'}">●</span> ${esc(p.status)}</span></div>`).join('')}
+      <hr class="sep"><button class="btn" onclick="go('projekte')">Zu den Projekten ➡️</button></div>
   </div>
-  <h4 style="margin:20px 0 10px">🌦️ Wetter Parsberg</h4>
-  <div class="card wetter" style="max-width:420px"><span style="font-size:30px">${WEATHER? WEATHER.icon : '🌦️'}</span>
-    <div class="rowline"><span>Temperatur</span><span>${WEATHER? WEATHER.temp+' °C' : '–'}</span></div>
-    <div class="rowline"><span>Wetter</span><span>${WEATHER? esc(WEATHER.desc) : 'lädt …'}</span></div>
-    <div class="rowline"><span>Luftfeuchtigkeit</span><span>${WEATHER? WEATHER.hum+' %' : '–'}</span></div>
-    <div class="rowline"><span>Wind</span><span>${WEATHER? WEATHER.windDir+' '+WEATHER.wind+' km/h' : '–'}</span></div>
-    <div class="rowline"><span>Stand</span><span>${WEATHER? esc(WEATHER.stand)+(WEATHER.live?' (live)':'') : '–'}</span></div></div>
-  <h4 style="margin:20px 0 10px">📰 Mehr News</h4>
-  <div class="grid" style="gap:10px">${news2.length? newsBlock(news2) : '<div class="card"><p>📰 Keine weiteren News geladen.</p></div>'}</div>
-  <h4 style="margin:20px 0 10px">⚡ Schnellstart</h4>
+  ${moreNews.length? `<h4 class="home-sec">📰 Mehr News</h4><div class="grid c3">${smallHTML(moreNews)}</div>` : ''}
+  <h4 class="home-sec">⚡ Schnellstart</h4>
   <div class="grid c3">${schnellstartTiles()}</div>
-  <h4 style="margin:20px 0 10px">📂 Projekte</h4>
+  <h4 class="home-sec">📂 Projekte</h4>
   <div class="grid c2">${uget('projects',[]).map(p=>projCardHTML(p)).join('')}</div>`;
-  c.querySelectorAll('.news-big').forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.link) window.open(b.dataset.link,'_blank'); }));
+  c.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.link) window.open(b.dataset.link,'_blank'); }));
   c.querySelectorAll('[data-proj-status]').forEach(sel=>sel.addEventListener('change', ()=>{ setProjStatus(sel.dataset.projStatus, sel.value); }));
 }
 function schnellstartTiles(){
   const tiles = [
-    ['✉️','E-Mail','Mails lesen und schreiben','email'],['🏷️','E-Mail Labels','Nach Labels sortiert','labels'],
-    ['💬','Chats','Mit C & F','chats'],['📸','Instagram','BCF','instagram'],
-    ['📂','Projekte','BC V1 und mehr','projekte'],['🌦️','Wetter','Parsberg aktuell','wetter'],
-    ['⚙️','Einstellungen','Themen, Töne, Effekte','settings'],['⬇️','Updates','Version prüfen','settings-updates']
+    ['✉️','E-Mail','Mails lesen, antworten und sortieren','email'],['🏷️','E-Mail Labels','Alle Mails nach Labels sortiert','labels'],
+    ['💬','Chats','Nachrichten an deine Leute schreiben','chats'],['📸','Instagram','Dein Account im Überblick','instagram'],
+    ['📂','Projekte','BC V1, BCF-Home und eure Ideen','projekte'],['🌦️','Wetter','Parsberg aktuell mit Vorschau','wetter'],
+    ['⚙️','Einstellungen','Themen, Töne, Effekte und mehr','settings'],['⬇️','Updates','Version prüfen und wechseln','settings-updates']
   ];
-  return tiles.map(t=>`<button class="kachel" onclick="go('${t[3]}')"><div style="font-size:24px">${t[0]}</div><div class="kt">${t[1]}</div><div class="kd">${t[2]}</div></button>`).join('');
+  return tiles.map(t=>`<button class="kachel big" onclick="go('${t[3]}')"><div class="ki">${t[0]}</div><div class="kt">${t[1]}</div><div class="kd">${t[2]}</div></button>`).join('');
 }
 function renderSchnellstart(c){
-  c.innerHTML = `<h2 class="vt">⚡ Schnellstart</h2><p class="vsub">Alles Wichtige mit einem Klick 🚀</p><div class="grid c3">${schnellstartTiles()}</div>`;
+  const comm = [
+    ['✉️','E-Mail','Mails lesen, antworten und sortieren','email'],['🏷️','E-Mail Labels','Alle Mails nach Labels sortiert','labels'],
+    ['💬','Chats','Nachrichten an deine Leute schreiben','chats'],['📸','Instagram','Dein Account im Überblick','instagram']
+  ];
+  const launch = [
+    ['🏠','Startseite','Alles auf einen Blick','start'],['📂','Projekte','BC V1, BCF-Home und eure Ideen','projekte'],
+    ['🌦️','Wetter','Parsberg aktuell mit Vorschau','wetter'],['⚙️','Einstellungen','Themen, Töne, Effekte und mehr','settings'],
+    ['⬇️','Updates','Version prüfen und wechseln','settings-updates']
+  ];
+  const grp = (list)=> list.map(t=>`<button class="kachel big" onclick="go('${t[3]}')"><div class="ki">${t[0]}</div><div class="kt">${t[1]}</div><div class="kd">${t[2]}</div></button>`).join('');
+  c.innerHTML = `<h2 class="vt">⚡ Schnellstart</h2><p class="vsub">Alles Wichtige mit einem Klick 🚀</p>
+  <h4 class="ss-sec">💬 Kommunikation</h4>
+  <div class="grid c3" style="gap:18px">${grp(comm)}</div>
+  <h4 class="ss-sec">🚀 Launcher</h4>
+  <div class="grid c3" style="gap:18px">${grp(launch)}</div>`;
 }
 function renderWetter(c){
   const w = WEATHER;
-  c.innerHTML = `<h2 class="vt">🌦️ Wetter Parsberg</h2><p class="vsub">${w? (w.live? 'Live geladen ✅' : 'Stand: '+esc(w.stand)+' (Live-Abruf gerade nicht möglich)') : 'Lädt …'}</p>
-  <div class="card wetter" style="max-width:460px"><span style="font-size:44px">${w? w.icon : '🌦️'}</span>
-    <div class="rowline"><span>🌡️ Temperatur</span><span>${w? w.temp+' °C':'–'}</span></div>
-    <div class="rowline"><span>☁️ Wetter</span><span>${w? esc(w.desc):'–'}</span></div>
-    <div class="rowline"><span>💧 Luftfeuchtigkeit</span><span>${w? w.hum+' %':'–'}</span></div>
-    <div class="rowline"><span>💨 Wind</span><span>${w? w.windDir+' '+w.wind+' km/h':'–'}</span></div>
-    <hr class="sep"><button class="btn small" id="wRefresh">🔄 Aktualisieren</button>
-    <p style="font-size:12px;color:var(--muted);margin-top:10px">🔗 Quelle: Open-Meteo (open-meteo.com)</p></div>`;
+  const today = w && w.daily && w.daily[0];
+  c.innerHTML = `<h2 class="vt">🌦️ Wetter Parsberg</h2><p class="vsub">${w? (w.live? 'Live geladen ✅ · Stand: '+esc(w.stand) : 'Stand: '+esc(w.stand)+' (Live-Abruf gerade nicht möglich)') : 'Lädt …'}</p>
+  <div class="card wetter" style="margin-bottom:18px">
+    <div class="wetter-hero">
+      <span class="wic">${w? w.icon : '🌦️'}</span>
+      <div>
+        <div class="wtemp">${w? w.temp+' °C' : '–'}</div>
+        <div class="wdesc">${w? esc(w.desc) : 'Lädt …'}</div>
+        <div style="color:var(--muted);font-size:13.5px;margin-top:5px">${w && w.feels!=null? '🌡️ Gefühlt '+w.feels+' °C · ' : ''}${today? 'Heute: '+today.min+'° bis '+today.max+' °C' : ''}</div>
+        ${today && today.sunrise? `<div style="color:var(--muted);font-size:13.5px;margin-top:3px">🌅 Sonnenaufgang ${today.sunrise} Uhr · 🌇 Sonnenuntergang ${today.sunset} Uhr</div>` : ''}
+      </div>
+      <button class="btn" id="wRefresh" style="margin-left:auto">🔄 Aktualisieren</button>
+    </div>
+  </div>
+  <div class="wetter-stats" style="margin-bottom:18px">
+    <div class="wstat"><div class="wl">🌡️ Temperatur</div><div class="wv">${w? w.temp+' °C':'–'}</div></div>
+    <div class="wstat"><div class="wl">🥵 Gefühlt</div><div class="wv">${w && w.feels!=null? w.feels+' °C':'–'}</div></div>
+    <div class="wstat"><div class="wl">💧 Luftfeuchtigkeit</div><div class="wv">${w? w.hum+' %':'–'}</div></div>
+    <div class="wstat"><div class="wl">💨 Wind</div><div class="wv">${w? w.windDir+' '+w.wind+' km/h':'–'}</div></div>
+    <div class="wstat"><div class="wl">🧭 Luftdruck</div><div class="wv">${w && w.pressure!=null? w.pressure+' hPa':'–'}</div></div>
+    <div class="wstat"><div class="wl">☁️ Zustand</div><div class="wv" style="font-size:16px">${w? esc(w.desc):'–'}</div></div>
+  </div>
+  ${w && w.hourly && w.hourly.length? `<h4 class="home-sec">🕐 Stundenverlauf</h4>
+  <div class="hour-strip">${w.hourly.map(h=>`<div class="hour-chip"><div class="hh">${h.time} Uhr</div><div class="hi">${h.icon}</div><div class="ht2">${h.temp}°</div>${h.rain!=null? `<div class="hr">💧 ${h.rain} %</div>` : ''}</div>`).join('')}</div>` : ''}
+  ${w && w.daily && w.daily.length? `<h4 class="home-sec">📅 Nächste Tage</h4>
+  <div class="card">${w.daily.map(d=>`<div class="day-row"><span class="dw">${esc(d.day)}</span><span style="font-size:20px">${d.icon}</span><span class="dd">${esc(d.desc)}</span><span class="dr">${d.rain!=null? '💧 '+d.rain+' %' : ''}</span><span class="dt">${d.min}° / ${d.max}°</span></div>`).join('')}</div>` : ''}
+  <p style="font-size:12px;color:var(--muted);margin-top:14px">🔗 Quelle: Open-Meteo (open-meteo.com) – alle Werte werden live von dort geladen.</p>`;
   c.querySelector('#wRefresh').addEventListener('click', ()=>loadWeather(true));
 }
 function renderInstagram(c){
   c.innerHTML = `<h2 class="vt">📸 Instagram</h2><p class="vsub">Dein Account im Überblick</p>
-  <div class="grid c2">
-    <div class="card"><span class="badge">📸 Profil</span><h3 style="margin:8px 0">BCF</h3>
-      <div class="rowline"><span>Name</span><span>${esc(displayName('b'))}</span></div>
+  <div class="grid c2" style="gap:20px">
+    <div class="card" style="padding:26px">
+      <div style="display:flex;gap:18px;align-items:center">
+        <span style="border-radius:50%;overflow:hidden;width:76px;height:76px;flex:none;display:flex">${avatarHTML('b',76)}</span>
+        <div><span class="badge">📸 Profil</span><h3 style="margin:8px 0 2px;font-size:21px">BCF</h3>
+        <div style="color:var(--muted);font-size:13.5px">Instagram-Account von BCF</div></div>
+      </div>
+      <hr class="sep">
+      <div class="rowline"><span>Name</span><span>${esc(ACCOUNTS.find(a=>a.id==='b').name)}</span></div>
       <div class="rowline"><span>Status</span><span>Verbunden ✅ (Stand der Web-Version)</span></div>
-      <hr class="sep"><p style="font-size:13px;color:var(--muted)">💬 Direktnachrichten schreibe ich weiter über Muse mit deiner Freigabe – hier im Launcher ist Instagram als Übersicht angelegt.</p></div>
-    <div class="card"><span class="badge">🔒 Privat</span><h3 style="margin:8px 0">Bewusst ohne WhatsApp</h3>
-      <p style="font-size:13.5px;color:#d8cbbd">WhatsApp ist im Launcher bewusst nicht dabei – zu privat. 🚫</p></div>
+      <div class="rowline"><span>Ansicht</span><span>Übersicht im Launcher</span></div>
+    </div>
+    <div class="card" style="padding:26px"><span class="badge">💬 Nachrichten</span><h3 style="margin:10px 0;font-size:18px">Direktnachrichten</h3>
+      <p style="font-size:14px;color:#d8cbbd;line-height:1.65">💬 Direktnachrichten schreibe ich weiter über Muse mit deiner Freigabe – hier im Launcher ist Instagram als Übersicht angelegt.</p>
+      <hr class="sep">
+      <span class="badge">🔒 Privat</span><h3 style="margin:10px 0;font-size:18px">Bewusst ohne WhatsApp</h3>
+      <p style="font-size:14px;color:#d8cbbd;line-height:1.65">WhatsApp ist im Launcher bewusst nicht dabei – zu privat. 🚫</p></div>
   </div>`;
 }
 /* ---------- E-Mail ---------- */
@@ -1411,8 +1637,8 @@ function renderLabels(c){
   <h2 class="vt">${esc(greet)}</h2>
   <p class="vsub">🏷️ E-Mail Labels · Alle Labels und alle Mails darin (Stand: ${MAIL_STAND})</p>
   <div style="margin-bottom:14px"><button class="btn small" id="labelsRefresh">🔄 Alle Labels aktualisieren</button></div>
-  <div class="mail-layout">
-    <div style="width:300px;flex:none">
+  <div class="mail-layout" style="gap:22px">
+    <div style="width:322px;flex:none">
       ${LABELS.map(l=>{
         const cnt = MAILS.filter(m=>m.label===l.id).length;
         return `<button class="label-item ${openLabel===l.id?'sel':''}" data-label="${l.id}"><span class="grip">⠿</span><span class="ic">${l.icon}</span><span class="tx">${esc(l.name)}</span><span class="cnt">${cnt}</span></button>`;
@@ -1431,7 +1657,7 @@ function renderLabelMails(){
   const box = $('#labelMails'); if(!box) return;
   const list = MAILS.filter(m=>m.label===openLabel);
   box.innerHTML = list.length? list.map(m=>`
-    <div class="mail-item ${openAcc===m.id?'sel':''}" style="margin-bottom:8px">
+    <div class="mail-item label-mail ${openAcc===m.id?'sel':''}">
       <div data-acc="${m.id}" style="cursor:pointer">
         <div class="mh"><span>${esc(m.from)}</span><span>${esc(m.time)}</span></div>
         <div class="ms">${mailState(m.id).fav?'⭐ ':''}${esc(m.subject)}</div>
@@ -1472,64 +1698,100 @@ function renderLabelMails(){
 }
 /* ---------- Chats ---------- */
 let chatPartner = 'c';
+function chatMsgsHTML(list){
+  if(!list.length) return '';
+  let html = '', lastDay = null;
+  list.forEach(m=>{
+    const day = m.date || 'Heute';
+    if(day!==lastDay){ html += `<div class="day-sep">${esc(day)}</div>`; lastDay = day; }
+    html += bubbleHTML(m);
+  });
+  return html;
+}
 function renderChats(c){
   const s = uget('settings', {});
   const bg = BACKGROUNDS[s.chatBg||0] || BACKGROUNDS[0];
   const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
-  if(!partners.some(p=>p.id===chatPartner)) chatPartner = partners[0].id;
+  const isAdmin = currentUser==='b';
+  const sugg = LS.get('suggestions', []);
+  if(chatPartner==='admin' && !isAdmin) chatPartner = partners[0].id;
+  if(chatPartner!=='admin' && !partners.some(p=>p.id===chatPartner)) chatPartner = partners[0].id;
+  const panel = chatPartner==='admin';
   const chats = uget('chats', {}), read = uget('chatRead', {});
+  const adminCard = isAdmin? `<button class="chat-partner ${panel?'sel':''}" data-partner="admin">
+      <span class="avatar-fallback" style="width:56px;height:56px;font-size:24px">🛡️</span><span style="flex:1;min-width:0"><span class="pname">Administrator Panel</span>
+      <span class="pprev">${sugg.length? sugg.length+' Verbesserungsvorschlag/Vorschläge eingegangen' : 'Noch keine Vorschläge'}</span>
+      <span class="pstat" style="color:var(--muted)">Nur für den Administrator sichtbar</span></span>
+      ${sugg.length? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${sugg.length}</span>`:''}
+    </button>` : '';
+  let windowHTML = '';
+  if(panel){
+    const items = sugg.slice().reverse();
+    windowHTML = `
+      <div class="chat-head"><span class="avatar-fallback" style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:24px">🛡️</span><div><div class="hname">Administrator Panel</div><div class="hstat" style="color:var(--muted)">💡 Verbesserungsvorschläge · auf diesem Gerät lokal gespeichert</div></div></div>
+      <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
+        ${items.length? items.map(sg=>`<div class="bubble them"><div class="bname">${esc(displayName(sg.from))} · ${esc(sg.time||'')}</div>${sg.text? esc(sg.text) : ''}${sg.audio? `<audio controls src="${sg.audio}"></audio><div style="font-size:11.5px;opacity:.75;margin-top:3px">🎙️ Sprachnotiz</div>` : ''}</div>`).join('') : '<div class="chat-empty">📭 Noch keine Vorschläge<br><span style="font-size:13px">Vorschläge kommen über Einstellungen → Allgemein → 💡 Verbesserung vorschlagen – als Text oder Sprachnotiz.</span></div>'}
+      </div>
+      <div class="chat-inputbar"><p style="font-size:13px;color:var(--muted);line-height:1.55">ℹ️ Auf diesem Gerät funktioniert alles lokal komplett. Der echte Versand der Vorschläge an den PC des Administrators läuft über die verbundene Version.</p></div>`;
+  } else {
+    windowHTML = `
+      <div class="chat-head">${avatarHTML(chatPartner,52)}<div><div class="hname">${esc(displayName(chatPartner))}</div><div class="hstat">● angemeldet</div></div></div>
+      <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
+        ${(chats[chatPartner]||[]).length? chatMsgsHTML(chats[chatPartner]) : '<div class="chat-empty">💬 Noch keine Nachrichten<br><span style="font-size:13.5px">Schreib unten die erste Nachricht an ' + esc(displayName(chatPartner)) + '!</span></div>'}
+      </div>
+      <div class="chat-inputbar"><div class="chat-inputrow">
+        <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
+        <button class="send-btn" id="chatSend">➤</button>
+      </div></div>`;
+  }
   c.innerHTML = `
   <h2 class="vt">💬 Chats</h2>
   <p class="vsub">Lokale Vorschau auf diesem PC – echte Nachrichten zwischen euren PCs laufen in der verbundenen App-Version.</p>
   <div class="chat-layout">
     <div class="chat-list">
+      ${adminCard}
       ${partners.map(p=>{
         const msgs = chats[p.id]||[];
         const unread = Math.max(0, msgs.filter(m=>m.from!==currentUser).length - (read[p.id]||0));
         const last = msgs[msgs.length-1];
         return `<button class="chat-partner ${chatPartner===p.id?'sel':''}" data-partner="${p.id}">
-          ${avatarHTML(p.id,48)}<span style="flex:1;min-width:0"><span style="font-weight:700;font-size:15.5px;display:block">${esc(displayName(p.id))}</span>
-          <span style="color:var(--muted);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${last? esc(last.text) : 'Noch keine Nachrichten'}</span>
-          <span style="color:var(--green);font-size:11.5px;display:block;margin-top:2px">● angemeldet</span></span>
+          ${avatarHTML(p.id,56)}<span style="flex:1;min-width:0"><span class="pname">${esc(displayName(p.id))}</span>
+          <span class="pprev">${last? esc(last.text) : 'Noch keine Nachrichten'}</span>
+          <span class="pstat">● angemeldet</span></span>
           ${unread? `<span class="cnt" style="background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px">${unread}</span>`:''}
         </button>`;
       }).join('')}
-      <div style="margin-top:auto;display:grid;gap:11px">
-        <div class="card"><h4 style="font-size:14px;margin-bottom:6px">👨‍👦‍👦 Nur ihr vier</h4>
-        <p style="font-size:13px;color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Kontakte. 🔒</p></div>
-        <div class="card"><h4 style="font-size:14px;margin-bottom:6px">🎨 Chat-Design</h4>
-        <p style="font-size:13px;color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</p>
-        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div></div>
+      <div style="margin-top:auto;display:grid;gap:13px">
+        <div class="card"><h4 style="font-size:14.5px;margin-bottom:6px">👨‍👦‍👦 Nur ihr vier</h4>
+        <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Die Chats sind nur für BCF – privat, ohne fremde Kontakte. 🔒</p></div>
+        <div class="card"><h4 style="font-size:14.5px;margin-bottom:6px">🎨 Chat-Design</h4>
+        <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</p>
+        <div style="display:flex;gap:8px;margin-top:11px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div></div>
       </div>
     </div>
-    <div class="chat-window">
-      <div class="chat-head">${avatarHTML(chatPartner,46)}<div><div style="font-weight:700;font-size:16px">${esc(displayName(chatPartner))}</div><div style="font-size:12.5px;color:var(--green);margin-top:1px">● angemeldet</div></div></div>
-      <div class="chat-msgs" id="chatMsgs" style="background:${bg.css};font-family:${(FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1]}">
-        ${(chats[chatPartner]||[]).length? (chats[chatPartner]||[]).map(m=>bubbleHTML(m)).join('') : '<div style="text-align:center;color:var(--muted);font-size:13.5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin:auto;max-width:340px">💬 Noch keine Nachrichten<br><span style="font-size:12.5px">Schreib unten die erste Nachricht an ' + esc(displayName(chatPartner)) + '!</span></div>'}
-      </div>
-      <div class="chat-inputbar"><div class="chat-inputrow">
-        <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
-        <button class="send-btn" id="chatSend">➤</button>
-      </div></div>
-    </div>
+    <div class="chat-window">${windowHTML}</div>
   </div>`;
-  const msgs = uget('chats', {})[chatPartner]||[];
-  const rd = uget('chatRead', {}); rd[chatPartner] = msgs.filter(m=>m.from!==currentUser).length; uset('chatRead', rd); updateBellBadge(); renderNav();
+  if(!panel){
+    const msgs = uget('chats', {})[chatPartner]||[];
+    const rd = uget('chatRead', {}); rd[chatPartner] = msgs.filter(m=>m.from!==currentUser).length; uset('chatRead', rd); updateBellBadge(); renderNav();
+  }
   c.querySelectorAll('[data-partner]').forEach(b=>{
     b.addEventListener('click', ()=>{ chatPartner = b.dataset.partner; renderChats(c); });
-    b.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'chat', b.dataset.partner); });
+    if(b.dataset.partner!=='admin') b.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'chat', b.dataset.partner); });
   });
-  const send = ()=>{
-    const inp = $('#chatInp'); const text = inp.value.trim(); if(!text) return;
-    const all = uget('chats', {}); all[chatPartner] = all[chatPartner]||[];
-    all[chatPartner].push({from: currentUser, text, time: new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), status:'read'});
-    uset('chats', all); renderChats(c);
-  };
   const gdBtn = c.querySelector('#chatGoDesign'); if(gdBtn) gdBtn.addEventListener('click', ()=>go('settings-chats'));
   const gtBtn = c.querySelector('#chatGoTones'); if(gtBtn) gtBtn.addEventListener('click', ()=>go('settings-toene'));
-  c.querySelector('#chatSend').addEventListener('click', send);
-  c.querySelector('#chatInp').addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
-  c.querySelector('#chatInp').addEventListener('input', ()=>playType(uget('settings',{}).typeTone||0));
+  if(!panel){
+    const send = ()=>{
+      const inp = $('#chatInp'); const text = inp.value.trim(); if(!text) return;
+      const all = uget('chats', {}); all[chatPartner] = all[chatPartner]||[];
+      all[chatPartner].push({from: currentUser, text, time: new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}), date: new Date().toLocaleDateString('de-DE',{weekday:'long', day:'numeric', month:'long'}), status:'read'});
+      uset('chats', all); renderChats(c);
+    };
+    c.querySelector('#chatSend').addEventListener('click', send);
+    c.querySelector('#chatInp').addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
+    c.querySelector('#chatInp').addEventListener('input', ()=>playType(uget('settings',{}).typeTone||0));
+  }
   const cm = $('#chatMsgs'); if(cm) cm.scrollTop = cm.scrollHeight;
 }
 function bubbleHTML(m){
@@ -1568,8 +1830,8 @@ function renderProjekte(c){
   const list = projFolder==='Alle'? ps : ps.filter(p=>p.folder===projFolder);
   c.innerHTML = `
   <h2 class="vt">📂 Projekte</h2><p class="vsub">Eure Projekte mit Status und Update-Verlauf 🔄</p>
-  <div class="mail-layout">
-    <div style="width:250px;flex:none">
+  <div class="mail-layout" style="gap:22px">
+    <div style="width:272px;flex:none">
       ${folders.map(f=>`<button class="label-item ${projFolder===f?'sel':''}" data-pfolder="${esc(f)}"><span class="ic">📁</span><span class="tx">${esc(f)}</span><span class="cnt">${f==='Alle'? ps.length : ps.filter(p=>p.folder===f).length}</span></button>`).join('')}
       <div class="card" style="margin-top:8px"><h4 style="font-size:14px;margin-bottom:6px">⬇️ Updates</h4>
         <p style="font-size:13px;color:var(--muted)">BCF-Home prüft bei jedem Start auf GitHub nach Updates.</p>
@@ -1717,9 +1979,20 @@ function setAllgemein(b, s){
   <div class="switchline"><span>🚀 Einrichtungs-Assistenten erneut zeigen</span><button class="btn small ghost" id="agWiz">Öffnen</button></div>
   <div class="switchline"><span>🎂 Geburtsdatum-Fenster (nur Spaß, speichert nichts)</span><button class="btn small ghost" id="agBday">Anzeigen</button></div>
   <h4 class="sub">💡 Verbesserung vorschlagen</h4>
-  <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px">Dein Vorschlag wird gespeichert und für den Versand an BCF vorbereitet (echter E-Mail-Versand läuft über die verknüpfte Version).</p>
+  <p style="font-size:13.5px;color:var(--muted);margin-bottom:8px">Dein Vorschlag (Text oder Sprachnotiz) wird auf diesem Gerät gespeichert und landet beim Administrator im „Administrator Panel" in den Chats – dort ist er sofort zu sehen bzw. anzuhören. Der echte Versand an den PC des Administrators läuft über die verbundene Version.</p>
   <textarea class="inp" id="suggText" rows="4" placeholder="Deine Idee oder Verbesserung …"></textarea>
   <button class="btn" id="suggSend" style="margin-top:9px">📨 Senden</button>
+  <div style="margin-top:16px;border-top:1px dashed var(--border);padding-top:14px">
+    <b style="font-size:14.5px">🎙️ Oder als Sprachnotiz aufnehmen</b>
+    <p style="font-size:13px;color:var(--muted);margin:5px 0 10px">Aufnehmen, vor dem Senden anhören – und dann senden oder verwerfen.</p>
+    <div id="recIdle"><button class="btn ghost" id="recStart">🎙️ Aufnahme starten</button></div>
+    <div id="recLive" class="hidden" style="display:flex;gap:10px;align-items:center"><span style="color:var(--red);font-weight:700">🔴 Aufnahme läuft …</span><span id="recTime" style="font-variant-numeric:tabular-nums">0:00</span><button class="btn small" id="recStop">⏹️ Stopp</button></div>
+    <div id="recDone" class="hidden">
+      <audio id="recAudio" controls style="width:100%"></audio>
+      <div style="display:flex;gap:8px;margin-top:9px"><button class="btn" id="recSend" style="flex:1">📨 Sprachnotiz senden</button><button class="btn ghost" id="recDiscard" style="flex:1">🗑️ Verwerfen</button></div>
+    </div>
+    <p id="recErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden"></p>
+  </div>
   <div id="suggOk"></div>
   <hr class="sep"><h4 class="sub">↩️ Zurücksetzen</h4>
   <p style="font-size:13.5px;color:var(--muted)">Setzt <b>alle</b> Anzeige- und Verhaltens-Einstellungen dieses Kontos auf die Standardwerte zurück (Thema „Kohle", Standardschrift, Effekte, Töne, Benachrichtigungen, Chats). Zugangsdaten, Profil, Mails, Chats und Projekte bleiben unverändert.</p>
@@ -1728,12 +2001,58 @@ function setAllgemein(b, s){
   b.querySelector('#agNotif').addEventListener('change', e=>{ saveSettings({notifDesktop: e.target.checked}); toast('💾 Gespeichert'); });
   b.querySelector('#agWiz').addEventListener('click', ()=>{ LS.set('setupDone', false); showWizard(); });
   b.querySelector('#agBday').addEventListener('click', ()=>showBirthday());
+  const suggSaved = (kind)=>{
+    b.querySelector('#suggOk').innerHTML = `<div class="card" style="margin-top:12px"><b>✅ ${kind} gespeichert</b><p style="font-size:13px;color:var(--muted)">Sie liegt jetzt beim Administrator im „Administrator Panel" (Chats) – auf diesem Gerät sofort sichtbar. Der Versand an seinen PC läuft über die verbundene Version.</p></div>`;
+  };
   b.querySelector('#suggSend').addEventListener('click', ()=>{
     const t = b.querySelector('#suggText').value.trim(); if(!t) return;
     const list = LS.get('suggestions', []); list.push({from: currentUser, text: t, time: new Date().toLocaleString('de-DE')});
     LS.set('suggestions', list);
-    b.querySelector('#suggOk').innerHTML = `<div class="card" style="margin-top:12px"><b>✅ Vorschlag gespeichert</b><p style="font-size:13px;color:var(--muted)">Er wird an BCF weitergegeben, sobald der E-Mail-Versand verbunden ist.</p></div>`;
+    suggSaved('Vorschlag');
     b.querySelector('#suggText').value='';
+  });
+  /* 🎙️ Sprachnotiz: aufnehmen → anhören → senden oder verwerfen */
+  let mediaRec = null, recChunks = [], recBlobUrl = null, recInt = null, recSec = 0;
+  const recErr = (msg)=>{ const e = b.querySelector('#recErr'); e.textContent = msg; e.classList.remove('hidden'); };
+  const recShow = (id)=>{ ['recIdle','recLive','recDone'].forEach(x=>b.querySelector('#'+x).classList.toggle('hidden', x!==id)); };
+  b.querySelector('#recStart').addEventListener('click', async ()=>{
+    b.querySelector('#recErr').classList.add('hidden');
+    if(!navigator.mediaDevices || !window.MediaRecorder){ recErr('❌ Aufnahme wird auf diesem Gerät nicht unterstützt.'); return; }
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      recChunks = [];
+      mediaRec = new MediaRecorder(stream);
+      mediaRec.ondataavailable = (e)=>{ if(e.data && e.data.size) recChunks.push(e.data); };
+      mediaRec.onstop = ()=>{
+        stream.getTracks().forEach(t=>t.stop());
+        clearInterval(recInt);
+        const blob = new Blob(recChunks, {type: mediaRec.mimeType || 'audio/webm'});
+        if(recBlobUrl) URL.revokeObjectURL(recBlobUrl);
+        recBlobUrl = URL.createObjectURL(blob);
+        b.querySelector('#recAudio').src = recBlobUrl;
+        recShow('recDone');
+      };
+      mediaRec.start();
+      recSec = 0; b.querySelector('#recTime').textContent = '0:00';
+      recInt = setInterval(()=>{ recSec++; b.querySelector('#recTime').textContent = Math.floor(recSec/60)+':'+String(recSec%60).padStart(2,'0'); }, 1000);
+      recShow('recLive');
+    }catch(e){ recErr('❌ Kein Mikrofon-Zugriff. Bitte Mikrofon erlauben und nochmal versuchen.'); }
+  });
+  b.querySelector('#recStop').addEventListener('click', ()=>{ if(mediaRec && mediaRec.state==='recording') mediaRec.stop(); });
+  b.querySelector('#recDiscard').addEventListener('click', ()=>{
+    if(recBlobUrl){ URL.revokeObjectURL(recBlobUrl); recBlobUrl = null; }
+    recChunks = []; recShow('recIdle'); toast('🗑️ Sprachnotiz verworfen');
+  });
+  b.querySelector('#recSend').addEventListener('click', ()=>{
+    if(!recChunks.length){ recShow('recIdle'); return; }
+    const blob = new Blob(recChunks, {type: (mediaRec && mediaRec.mimeType) || 'audio/webm'});
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      const list = LS.get('suggestions', []); list.push({from: currentUser, text:'', audio: rd.result, time: new Date().toLocaleString('de-DE')});
+      LS.set('suggestions', list);
+      recChunks = []; recShow('recIdle'); suggSaved('Sprachnotiz');
+    };
+    rd.readAsDataURL(blob);
   });
 }
 function setDarstellung(b, s){
@@ -1937,7 +2256,7 @@ function setKonto(b, s){
     <div><label class="btn small ghost" style="display:inline-block">🖼️ Profilbild ändern<input type="file" id="avFile" accept="image/*" class="hidden"></label>
     <p style="font-size:12px;color:var(--muted);margin-top:5px">Das neue Bild ist sofort überall aktuell: Login-Karten, Profilbereich und Chat-Köpfe.</p></div></div>
   <label class="lbl">🏷️ Anzeigename (wird im Launcher gezeigt)</label>
-  <input class="inp" id="kDisplay" value="${esc(cfg.displayName||'')}" placeholder="${esc(ACCOUNTS.find(a=>a.id===currentUser).name)}">
+  <input class="inp" id="kDisplay" value="${esc(cfg.displayName||'')}" placeholder="${esc(ACCOUNTS.find(a=>a.id===currentUser).full)}">
   <label class="lbl">👤 Benutzername (für die Anmeldung)</label>
   <input class="inp" id="kUser" value="${esc(cfg.username)}">
   <label class="lbl">🔑 Neues Passwort (leer lassen = unverändert)</label>
