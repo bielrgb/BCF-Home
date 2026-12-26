@@ -18,16 +18,36 @@ eingestellten Schrift der App; nach dem Download darf es geschlossen werden.
 keine UAC-Abfrage, auch Auto-Updates laufen ohne Adminrechte.
 
 **Versionswechsel:** Jede Version liegt als eigenes Release auf GitHub.
-Im Launcher unter Einstellungen → Updates werden alle Releases aufgelistet;
-per Knopfdruck lädt der Installer der gewählten Version herunter und ersetzt
-die installierte Version.
+Im Launcher unter Einstellungen → Updates werden die aktuelle Version und
+die letzten fünf älteren Versionen aufgelistet; per Knopfdruck lädt der
+Installer der gewählten Version herunter und ersetzt die installierte
+Version.
+
+## Verbundene Version (1.1.0)
+
+Ab 1.1.0 hängen die vier Konten an einem eigenen Supabase-Server
+(EU/Frankfurt, Free-Plan): Server-Login mit serverseitig gehashten
+Passwörtern, eigene Einstellungen/Profilbilder/verbundene Accounts pro
+Profil – synchron auf allen Geräten –, echte Chats zwischen den PCs,
+Anwesenheit mit Discord-Status (Online/Abwesend/Beschäftigt/Unsichtbar)
+und „Zuletzt online"-Anzeige wie bei WhatsApp. Dazu: Admin-Fenster nur
+im Konto von B (alle Konten sehen, Passwort/Einstellungen/PIN
+zurücksetzen, aus Logins werfen, mit Admin-Protokoll), Geräte-Verwaltung
+pro Profil, optionaler PIN-Schutz beim Start und Direkteinstieg ins
+gemerkte Profil. In der App liegt nur der öffentliche anon-Key –
+der service_role-Key existiert in der App nirgends. Die Datenbank wird
+mit `supabase-schema.sql` im Supabase-Dashboard angelegt (SQL-Editor);
+RLS-Policies sorgen dafür, dass jedes Konto nur seine Daten sieht.
+Ohne Verbindung läuft der lokale Stand weiter (Offline-Hinweis in der
+Sidebar), Chat-Nachrichten warten in einer Warteschlange und werden
+automatisch nachgesendet.
 
 ## So kommt die App auf GitHub
 
 1. **Repo:** `https://github.com/bielrgb/BCF-Home` (existiert bereits).
 2. **Code hochladen:** Inhalt dieses Ordners ins Repo (ohne `node_modules`).
 3. **Tag setzen:** Version in der `package.json` prüfen, dann Tag erstellen:
-   `git tag v1.0.12` und `git push origin v1.0.12`.
+   `git tag v1.1.0` und `git push origin v1.1.0`.
 4. **Release erscheint:** Die GitHub Action (`.github/workflows/build-windows.yml`)
    baut auf einem Windows-Runner den NSIS-Installer und hängt ihn samt
    `latest.yml` ans Release zum Tag. Das dauert ein paar Minuten.
@@ -35,7 +55,7 @@ die installierte Version.
 ## So laufen Updates
 
 - Neue Version bauen: Zahl in der `package.json` hochzählen
-  (`1.0.11` → `1.0.12` …), committen, neuen Tag `v1.0.12` pushen.
+  (`1.0.12` → `1.1.0` …), committen, neuen Tag `v1.1.0` pushen.
 - Fertig. Jede installierte App findet das Release beim nächsten Start oder
   innerhalb von 60 Sekunden im laufenden Betrieb (Hintergrund-Prüfung) und
   lädt es automatisch herunter. Installiert und neu gestartet wird erst per
@@ -53,7 +73,7 @@ die installierte Version.
 
 ## Hinweise
 
-- **Oberfläche:** Die komplette BCF-Home-Oberfläche (Stand 1.0.12) liegt
+- **Oberfläche:** Die komplette BCF-Home-Oberfläche (Stand 1.1.0) liegt
   eigenständig unter `app/` (Startseite, E-Mail, Labels, Chats, Projekte,
   Einstellungen mit Themen/Schriftarten/Tönen/Effekten/Info). Zustand wird
   lokal pro Konto im Gerät gespeichert (localStorage).
@@ -63,12 +83,19 @@ die installierte Version.
   Entwürfe, eigene Chat-Töne, eigene Sidebar-Reihenfolge – alles wird pro
   Konto im localStorage gespeichert (`u_<konto>_…`). Standardmäßig ist bei
   keinem Profil ein Dienst verbunden.
-- **Ehrliche Grenzen:** E-Mails sind in der Standalone-App der gekennzeichnete
-  Stand vom 23. Dezember 2026 und erscheinen nur im Profil von B; die anderen
-  Profile sehen nur ihre eigenen Mails, sobald sie ihr Gmail verbinden. Der
-  Live-Abruf aller Mails läuft über die verknüpfte Version. Eine
-  geräteübergreifende Synchronisation (geändertes Passwort gilt auf jedem PC)
-  ist lokal nicht möglich und folgt ebenfalls mit der verbundenen Version.
+- **Ehrliche Grenzen:** Konten, Einstellungen, Profilbilder, Chats,
+  Anwesenheit und Vorschläge laufen ab 1.1.0 echt über den Server (siehe
+  oben) – dafür muss die Migration `supabase-schema.sql` einmal im
+  Supabase-Dashboard ausgeführt worden sein. E-Mails sind weiterhin der
+  gekennzeichnete Stand vom 23. Dezember 2026 und erscheinen nur im Profil
+  von B; der echte Live-Abruf pro Adresse läuft über die jeweilige
+  Gmail-Verbindung (OAuth pro Adresse) und ist ein Folgeprojekt. Mail-
+  Verschiebungen und Status-Änderungen werden bis dahin pro Konto in einer
+  Warteschlange vorgemerkt (Gmail-Abgleich), nicht als erledigt behauptet.
+  Bis zu 5 E-Mail-Adressen pro Profil lassen sich hinterlegen/verwalten;
+  der Umschalter in der E-Mail-Ansicht wirkt sofort, ohne Neustart.
+  Instagram-DMs werden bewusst nicht im Launcher angezeigt (kein sauberer
+  API-Zugang in der App) – sie laufen weiter direkt über Instagram.
   News und Wetter werden live geladen, wenn möglich.
 - **Code-Signing:** Der Installer ist nicht signiert. Windows zeigt beim
   ersten Installieren deshalb eine SmartScreen-Warnung („Weitere Informationen"

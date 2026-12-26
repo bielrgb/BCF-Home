@@ -4,8 +4,13 @@
 <meta charset="UTF-8">
 <title>BCF-Home Update</title>
 <style>
-  /* Standard-Design „Kohle" – wird überschrieben, sobald die Haupt-App ihr
-     aktuell aktives Thema (Farben + Schrift) per Query-Parameter mitgibt. */
+  /* =====================================================================
+     Update-Fenster im kompletten Launcher-Design.
+     Standard ist das Design „Kohle" – sobald die Haupt-App ihr aktuell
+     aktives Thema (alle Farben + Schrift) per Query-Parameter mitgibt,
+     übernimmt dieses Fenster den Look des Nutzers vollständig:
+     Hintergrund, Karten, Rahmen, Text, Nebenfarbe, Akzent und Schrift.
+     ===================================================================== */
   :root {
     --bg: #16181a;
     --surface: #1f2225;
@@ -16,6 +21,7 @@
     --accent: #ff7a1a;
     --accent-text: #1c130a;
     --font: 'Atkinson Hyperlegible', "Segoe UI", Arial, sans-serif;
+    --green: #3ecf6f;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -26,59 +32,98 @@
     align-items: center;
     justify-content: center;
     height: 100vh;
-    padding: 16px;
+    padding: 18px;
+    overflow: hidden;
   }
   .card {
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-top: 4px solid var(--accent);
-    border-radius: 14px;
-    padding: 20px 22px;
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    padding: 22px 24px 20px;
     width: 100%;
-    box-shadow: 0 12px 32px rgba(0,0,0,.45);
+    box-shadow: 0 16px 40px rgba(0,0,0,.5);
   }
+  .head { display: flex; align-items: center; gap: 14px; }
+  .head img {
+    width: 52px; height: 52px; border-radius: 13px; flex: none;
+    border: 1px solid var(--border); background: var(--surface2);
+  }
+  .head .brand { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+  .head .ver { font-size: 21px; font-weight: 800; line-height: 1.2; }
   .badge {
-    display: inline-block;
-    background: var(--accent);
-    color: var(--accent-text);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .06em;
-    padding: 3px 10px;
-    border-radius: 999px;
-    text-transform: uppercase;
+    margin-left: auto; flex: none;
+    background: var(--accent); color: var(--accent-text);
+    font-size: 11px; font-weight: 800; letter-spacing: .05em;
+    padding: 4px 11px; border-radius: 999px; text-transform: uppercase;
   }
-  h1 { font-size: 19px; margin: 10px 0 6px; }
-  p { font-size: 14px; line-height: 1.5; color: var(--text); }
-  .muted { color: var(--muted); font-size: 13px; }
-  .sep { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
-  .row { display: flex; justify-content: space-between; font-size: 13px; margin: 3px 0; }
+  h1 { font-size: 17.5px; margin: 16px 0 5px; line-height: 1.35; }
+  p { font-size: 13.5px; line-height: 1.55; }
+  .muted { color: var(--muted); }
+  .sep { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
+  .rows { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 4px 0; }
   .row span:first-child { color: var(--muted); }
-  .row span:last-child { font-weight: 600; }
+  .row span:last-child { font-weight: 700; text-align: right; }
+  .progress-wrap { margin-top: 16px; }
   .progress {
-    height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden;
-    margin: 12px 0 6px;
+    height: 12px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 999px; overflow: hidden;
   }
-  .progress > div { height: 100%; width: 0%; background: var(--accent); transition: width .2s; }
-  .percent { font-size: 13px; font-weight: 600; text-align: right; }
+  .progress > div {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent));
+    border-radius: 999px;
+    transition: width .25s ease;
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .progress-meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 7px; }
+  .statusline { font-size: 13px; font-weight: 600; }
+  .percent { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .foot {
+    margin-top: 14px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 14px; font-size: 13px; line-height: 1.55;
+  }
+  .foot b { color: var(--accent); }
+  .done-badge { background: var(--green) !important; color: #0c2416 !important; }
+  @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 6px var(--accent); } 50% { box-shadow: 0 0 18px var(--accent); } }
+  .progress.live > div { animation: pulseGlow 1.6s ease-in-out infinite; }
 </style>
 </head>
 <body>
   <div class="card">
-    <span class="badge">⬆️ Update</span>
+    <div class="head">
+      <img src="app/assets/logo.png" alt="BCF">
+      <div>
+        <div class="brand">BCF-Home · Update</div>
+        <div class="ver" id="verHead">Neue Version</div>
+      </div>
+      <span class="badge" id="stateBadge">⬆️ Lädt</span>
+    </div>
+
     <h1 id="title">⬆️ Neues Update lädt herunter</h1>
-    <p id="text">Das Update lädt von selbst herunter.<br>Du musst nichts drücken.</p>
+    <p id="text">Das Update lädt ganz von selbst herunter.<br>Du musst nichts drücken – mach einfach weiter, was du gerade tust.</p>
+
     <hr class="sep">
-    <div class="row"><span>📦 Neue Version</span><span id="version">–</span></div>
-    <div class="row"><span>🔗 Quelle</span><span>GitHub Releases</span></div>
-    <div class="progress"><div id="progressBar"></div></div>
-    <div class="percent" id="percent">0 %</div>
-    <hr class="sep">
-    <p id="foot">🔄 Kein automatischer Neustart.<br><span class="muted">Nach dem Download erscheint unten links in der App der Button „Jetzt neu starten".</span></p>
+    <div class="rows">
+      <div class="row"><span>📦 Neue Version</span><span id="version">–</span></div>
+      <div class="row"><span>🔗 Quelle</span><span>GitHub Releases · BCF</span></div>
+      <div class="row"><span>🔄 Neustart</span><span>Nur per Button in der App</span></div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress live" id="progressBox"><div id="progressBar"></div></div>
+      <div class="progress-meta">
+        <span class="statusline" id="statusLine">⬇️ Download läuft …</span>
+        <span class="percent" id="percent">0 %</span>
+      </div>
+    </div>
+
+    <div class="foot" id="foot">🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Wenn der Download fertig ist, erscheint unten links in der App der orange Button „🔄 Jetzt neu starten". Erst damit wird installiert – damit du z. B. eine E-Mail in Ruhe fertig schreiben kannst.</span></div>
   </div>
 <script>
-  // Aktives Thema der Haupt-App übernehmen (Farben + Schrift kommen als
-  // Query-Parameter von main.js). Ohne Parameter gilt „Kohle" (siehe :root).
+  // Aktives Thema der Haupt-App vollständig übernehmen: main.js gibt alle
+  // Design-Werte (Farben + Schrift) als Query-Parameter mit. Ohne Parameter
+  // gilt das Standard-Design „Kohle" (siehe :root oben).
   (function applyThemeFromQuery() {
     const params = new URLSearchParams(location.search);
     const rootStyle = document.documentElement.style;
@@ -91,28 +136,43 @@
   const title = document.getElementById('title');
   const text = document.getElementById('text');
   const versionEl = document.getElementById('version');
+  const verHead = document.getElementById('verHead');
   const progressBar = document.getElementById('progressBar');
+  const progressBox = document.getElementById('progressBox');
   const percentEl = document.getElementById('percent');
+  const statusLine = document.getElementById('statusLine');
   const foot = document.getElementById('foot');
+  const stateBadge = document.getElementById('stateBadge');
 
-  // Reines Info-Fenster: keine Knöpfe. main.js meldet nur den Stand
-  // (Download-Fortschritt per IPC). Der Download läuft automatisch,
-  // installiert wird erst, wenn der Nutzer in der App unten links auf
-  // „🔄 Jetzt neu starten" klickt. Dieses Fenster darf nach dem Download
-  // geschlossen werden und schließt sich kurz danach von selbst.
+  // Reines Info-Fenster – Ablauf exakt wie seit 1.0.12: Der Download läuft
+  // automatisch, es gibt hier KEINE Knöpfe und KEINEN Auto-Neustart.
+  // Installiert wird erst, wenn der Nutzer in der Haupt-App unten links
+  // auf „🔄 Jetzt neu starten" klickt. Nach dem Download darf dieses
+  // Fenster geschlossen werden (main.js gibt es dann frei).
   window.updateAPI.onStatus((data) => {
-    if (data.version) versionEl.textContent = 'Version ' + data.version;
+    if (data.version) {
+      versionEl.textContent = 'Version ' + data.version;
+      verHead.textContent = 'Version ' + data.version;
+    }
+    if (data.state === 'available') {
+      statusLine.textContent = '⬇️ Download startet …';
+    }
     if (data.state === 'downloading') {
       const p = data.percent || 0;
       progressBar.style.width = p + '%';
       percentEl.textContent = p + ' %';
+      statusLine.textContent = '⬇️ Download läuft …';
     }
     if (data.state === 'downloaded') {
       title.textContent = '✅ Update ist geladen';
-      text.innerHTML = 'Starte den Launcher neu, wann es dir passt –<br>unten links erscheint der Button „Jetzt neu starten".';
+      text.innerHTML = 'Alles heruntergeladen. Starte den Launcher neu, wann es dir passt –<br>unten links in der App wartet der Button „🔄 Jetzt neu starten".';
       progressBar.style.width = '100%';
       percentEl.textContent = '100 %';
-      foot.innerHTML = '🔄 Kein automatischer Neustart.<br><span class="muted">Du kannst dieses Fenster jetzt schließen.</span>';
+      statusLine.textContent = '✅ Fertig heruntergeladen';
+      progressBox.classList.remove('live');
+      stateBadge.textContent = '✅ Bereit';
+      stateBadge.classList.add('done-badge');
+      foot.innerHTML = '🔄 <b>Kein automatischer Neustart.</b><br><span class="muted">Du kannst dieses Fenster jetzt schließen. Installiert wird erst per Button in der App – nichts geht verloren.</span>';
     }
   });
 </script>

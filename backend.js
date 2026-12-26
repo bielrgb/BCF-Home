@@ -1,0 +1,363 @@
+'use strict';
+/* =====================================================================
+   BCF-Home Backend-Client (verbundene Version, ab 1.1.0)
+   ---------------------------------------------------------------------
+   Reines Node-Modul OHNE Electron-Abhängigkeit (isolierbar testbar).
+   Spricht mit Supabase über die offiziellen HTTP-Schnittstellen
+   (Auth, PostgREST, Storage, RPC) – nur mit Projekt-URL + anon-Key.
+
+   SICHERHEIT:
+   - Es gibt hier bewusst KEINEN service_role-Key. Der umgeht die
+     Row-Level-Security und darf niemals in der App liegen.
+   - Passwörter werden nur an den Supabase-Auth-Endpunkt geschickt und
+     liegen serverseitig ausschließlich als bcrypt-Hash vor.
+   - In der App werden nur Session-Tokens gehalten (Access/Refresh),
+     niemals das Passwort.
+   - Alle Zugriffe laufen über HTTPS und serverseitige RLS-Policies:
+     Jedes Konto sieht nur seine eigenen Daten; Admin-Zugriff (Konto b)
+     wird zusätzlich in den Datenbank-Funktionen geprüft.
+   ===================================================================== */
+
+const ACCOUNT_IDS = ['b', 'c', 'f', 'edin'];
+
+/* Sichtbarer Benutzername -> technische Login-Kennung für Supabase Auth.
+   Das ist KEIN Passwort und kein Geheimnis, nur eine feste Zuordnung. */
+function loginEmail(username) {
+  return String(username || '').trim().toLowerCase() + '@bcf-home.local';
+}
+
+class Backend {
+  constructor(opts) {
+    opts = opts || {};
+    this.url = String(opts.url || '').replace(/\/+$/, '');
+    this.anonKey = String(opts.anonKey || '');
+    this.fetchImpl = opts.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+    this.session = null; // { accessToken, refreshToken, expiresAt, userId }
+    this.onSession = null; // Callback(session|null) – main.js speichert verschlüsselt
+  }
+
+  get configured() { return !!(this.url && this.anonKey && this.fetchImpl); }
+  get loggedIn() { return !!(this.session && this.session.accessToken); }
+
+  setSession(session) {
+    this.session = session || null;
+    if (this.onSession) { try { this.onSession(this.session); } catch (e) {} }
+  }
+
+  _headers(extra) {
+    const h = {
+      apikey: this.anonKey,
+      Authorization: 'Bearer ' + (this.loggedIn ? this.session.accessToken : this.anonKey),
+      'Content-Type': 'application/json'
+    };
+    return Object.assign(h, extra || {});
+  }
+
+  /* Zentraler Request: normalisiert Fehler. Netzwerkfehler werden als
+     { ok:false, offline:true } gemeldet – die App zeigt dann ehrlich
+     den Offline-Stand statt eines Absturzes. */
+  async _raw(fullUrl, opts) {
+    opts = opts || {};
+    let res;
+    try {
+      res = await this.fetchImpl(fullUrl, {
+        method: opts.method || 'GET',
+        headers: opts.headers || this._headers(opts.headersExtra),
+        body: opts.body != null ? (typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body)) : undefined
+      });
+    } catch (e) {
+      return { ok: false, offline: true, status: 0, error: 'Server nicht erreichbar' };
+    }
+    let data = null;
+    const text = await res.text().catch(() => '');
+    if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
+    if (!res.ok) {
+      const msg = (data && (data.message || data.msg || data.error_description || data.error)) || ('HTTP ' + res.status);
+      return { ok: false, status: res.status, error: String(msg), data };
+    }
+    return { ok: true, status: res.status, data };
+  }
+
+  _auth(path, opts) { return this._raw(this.url + '/auth/v1' + path, opts); }
+  _rest(path, opts) { return this._raw(this.url + '/rest/v1' + path, opts); }
+  _storage(path, opts) { return this._raw(this.url + '/storage/v1' + path, opts); }
+
+  /* ---------------- Auth ---------------- */
+
+  async signIn(username, password) {
+    const r = await this._auth('/token?grant_type=password', {
+      method: 'POST',
+      body: { email: loginEmail(username), password: String(password || '') }
+    });
+    if (!r.ok) return r;
+    this.setSession({
+      accessToken: r.data.access_token,
+      refreshToken: r.data.refresh_token,
+      expiresAt: Date.now() + (r.data.expires_in || 3600) * 1000,
+      userId: r.data.user && r.data.user.id
+    });
+    return { ok: true, data: r.data.user };
+  }
+
+  async refreshSession() {
+    if (!this.session || !this.session.refreshToken) return { ok: false, error: 'Keine Sitzung' };
+    const r = await this._auth('/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: this._headers(),
+      body: { refresh_token: this.session.refreshToken }
+    });
+    if (!r.ok) { this.setSession(null); return r; }
+    this.setSession({
+      accessToken: r.data.access_token,
+      refreshToken: r.data.refresh_token,
+      expiresAt: Date.now() + (r.data.expires_in || 3600) * 1000,
+      userId: r.data.user && r.data.user.id
+    });
+    return { ok: true };
+  }
+
+  /* Access-Token bei Bedarf (60 s Puffer) erneuern. */
+  async ensureToken() {
+    if (!this.loggedIn) return false;
+    if (this.session.expiresAt - Date.now() > 60 * 1000) return true;
+    const r = await this.refreshSession();
+    return r.ok;
+  }
+
+  async signOut() {
+    if (this.loggedIn) {
+      await this._auth('/logout', { method: 'POST' }).catch(() => {});
+    }
+    this.setSession(null);
+    return { ok: true };
+  }
+
+  async updatePassword(newPassword) {
+    if (!(await this.ensureToken())) return { ok: false, error: 'Nicht angemeldet' };
+    return this._auth('/user', { method: 'PUT', body: { password: String(newPassword || '') } });
+  }
+
+  /* REST mit gültigem Token; bei 401 einmal Token erneuern und wiederholen. */
+  async rest(path, opts) {
+    opts = opts || {};
+    if (this.loggedIn) await this.ensureToken();
+    let r = await this._rest(path, opts);
+    if (r.status === 401 && this.session && this.session.refreshToken) {
+      const rr = await this.refreshSession();
+      if (rr.ok) r = await this._rest(path, opts);
+    }
+    return r;
+  }
+
+  _q(params) {
+    const parts = [];
+    Object.keys(params || {}).forEach(k => { if (params[k] != null) parts.push(k + '=' + encodeURIComponent(params[k])); });
+    return parts.length ? '?' + parts.join('&') : '';
+  }
+
+  /* ---------------- Fachliche Zugriffe ---------------- */
+
+  async getMyAccount() {
+    if (!this.loggedIn) return { ok: false, error: 'Nicht angemeldet' };
+    const r = await this.rest('/accounts' + this._q({ select: '*', auth_user_id: 'eq.' + this.session.userId }));
+    if (!r.ok) return r;
+    const row = Array.isArray(r.data) ? r.data[0] : null;
+    if (!row) return { ok: false, error: 'Kein Konto gefunden' };
+    return { ok: true, data: row };
+  }
+
+  async listAccounts() {
+    return this.rest('/accounts' + this._q({ select: 'id,username,display_name,avatar_path,is_admin,created_at,updated_at', order: 'id.asc' }));
+  }
+
+  async updateMyAccount(patch) {
+    return this.rest('/accounts' + this._q({ auth_user_id: 'eq.' + this.session.userId }), {
+      method: 'PATCH', body: patch, headersExtra: { Prefer: 'return=representation' }
+    });
+  }
+
+  async getSettings(accountId) {
+    const r = await this.rest('/account_settings' + this._q({ select: '*', account_id: 'eq.' + accountId }));
+    if (!r.ok) return r;
+    return { ok: true, data: Array.isArray(r.data) ? (r.data[0] || null) : null };
+  }
+
+  async upsertSettings(accountId, settingsObj) {
+    const cur = await this.getSettings(accountId);
+    const version = (cur.ok && cur.data ? (cur.data.version || 1) : 0) + 1;
+    return this.rest('/account_settings' + this._q({ on_conflict: 'account_id' }), {
+      method: 'POST',
+      body: { account_id: accountId, settings: settingsObj, version },
+      headersExtra: { Prefer: 'resolution=merge-duplicates,return=representation' }
+    });
+  }
+
+  async getMySecurity() {
+    const r = await this.rest('/account_security' + this._q({ select: '*' }));
+    if (!r.ok) return r;
+    return { ok: true, data: Array.isArray(r.data) ? (r.data[0] || null) : null };
+  }
+
+  async upsertMySecurity(accountId, patch) {
+    return this.rest('/account_security' + this._q({ on_conflict: 'account_id' }), {
+      method: 'POST',
+      body: Object.assign({ account_id: accountId }, patch),
+      headersExtra: { Prefer: 'resolution=merge-duplicates,return=representation' }
+    });
+  }
+
+  async deleteSecurity(accountId) {
+    return this.rest('/account_security' + this._q({ account_id: 'eq.' + accountId }), { method: 'DELETE' });
+  }
+
+  async listPresence() {
+    return this.rest('/presence' + this._q({ select: '*' }));
+  }
+
+  async upsertPresence(accountId, patch) {
+    return this.rest('/presence' + this._q({ on_conflict: 'account_id' }), {
+      method: 'POST',
+      body: Object.assign({ account_id: accountId }, patch),
+      headersExtra: { Prefer: 'resolution=merge-duplicates' }
+    });
+  }
+
+  /* Tipp-Anzeige: Partner sieht „schreibt gerade …" (Presence-Zeile). */
+  async setTyping(accountId, partnerId) {
+    return this.upsertPresence(accountId, {
+      typing_to: partnerId || null,
+      typing_at: partnerId ? new Date().toISOString() : null
+    });
+  }
+
+  /* Admin-Protokoll: Aktionen des Administrators nachvollziehbar halten. */
+  async logAdminAction(adminId, action, target, detail) {
+    return this.rest('/admin_actions', {
+      method: 'POST',
+      body: { admin_id: adminId, action, target: target || null, detail: detail || null },
+      headersExtra: { Prefer: 'return=minimal' }
+    });
+  }
+
+  async listAdminActions(limit) {
+    return this.rest('/admin_actions' + this._q({
+      select: '*', order: 'created_at.desc', limit: String(limit || 100)
+    }));
+  }
+
+  async listDevices(accountId) {
+    const params = { select: '*', order: 'last_seen_at.desc' };
+    if (accountId) params.account_id = 'eq.' + accountId;
+    return this.rest('/devices' + this._q(params));
+  }
+
+  async upsertDevice(row) {
+    return this.rest('/devices' + this._q({ on_conflict: 'account_id,device_key' }), {
+      method: 'POST',
+      body: row,
+      headersExtra: { Prefer: 'resolution=merge-duplicates,return=representation' }
+    });
+  }
+
+  async deleteDevice(id) {
+    return this.rest('/devices' + this._q({ id: 'eq.' + id }), { method: 'DELETE' });
+  }
+
+  async listChats() {
+    return this.rest('/chats' + this._q({ select: '*' }));
+  }
+
+  async listMessages(chatId, limit) {
+    return this.rest('/messages' + this._q({
+      select: '*', chat_id: 'eq.' + chatId,
+      order: 'created_at.desc', limit: String(limit || 300)
+    }));
+  }
+
+  async insertMessage(row) {
+    return this.rest('/messages', {
+      method: 'POST', body: row,
+      headersExtra: { Prefer: 'return=representation' }
+    });
+  }
+
+  /* Nachrichten an mich als zugestellt markieren. */
+  async markDelivered(chatId, myAccountId) {
+    return this.rest('/messages' + this._q({
+      chat_id: 'eq.' + chatId,
+      sender_account_id: 'neq.' + myAccountId,
+      delivered_at: 'is.null'
+    }), { method: 'PATCH', body: { delivered_at: new Date().toISOString() } });
+  }
+
+  /* Nachrichten des Partners in diesem Chat als gelesen markieren. */
+  async markRead(chatId, myAccountId) {
+    const now = new Date().toISOString();
+    return this.rest('/messages' + this._q({
+      chat_id: 'eq.' + chatId,
+      sender_account_id: 'neq.' + myAccountId,
+      read_at: 'is.null'
+    }), { method: 'PATCH', body: { read_at: now, delivered_at: now } });
+  }
+
+  async listSuggestions() {
+    return this.rest('/suggestions' + this._q({ select: '*', order: 'created_at.desc', limit: '200' }));
+  }
+
+  async insertSuggestion(row) {
+    return this.rest('/suggestions', {
+      method: 'POST', body: row,
+      headersExtra: { Prefer: 'return=representation' }
+    });
+  }
+
+  async updateSuggestion(id, patch) {
+    return this.rest('/suggestions' + this._q({ id: 'eq.' + id }), {
+      method: 'PATCH', body: patch,
+      headersExtra: { Prefer: 'return=representation' }
+    });
+  }
+
+  async rpc(name, args) {
+    if (this.loggedIn) await this.ensureToken();
+    return this._rest('/rpc/' + name, { method: 'POST', body: args || {} });
+  }
+
+  /* ---------------- Storage (private Buckets, signierte URLs) ---------------- */
+
+  async storageUpload(bucket, pathName, base64, contentType) {
+    if (!(await this.ensureToken())) return { ok: false, error: 'Nicht angemeldet' };
+    const buf = Buffer.from(String(base64 || ''), 'base64');
+    let res;
+    try {
+      res = await this.fetchImpl(this.url + '/storage/v1/object/' + bucket + '/' + pathName, {
+        method: 'POST',
+        headers: {
+          apikey: this.anonKey,
+          Authorization: 'Bearer ' + this.session.accessToken,
+          'Content-Type': contentType || 'application/octet-stream',
+          'x-upsert': 'true'
+        },
+        body: buf
+      });
+    } catch (e) {
+      return { ok: false, offline: true, status: 0, error: 'Server nicht erreichbar' };
+    }
+    const text = await res.text().catch(() => '');
+    let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+    if (!res.ok) return { ok: false, status: res.status, error: (data && data.message) || ('HTTP ' + res.status), data };
+    return { ok: true, data };
+  }
+
+  async storageSignedUrl(bucket, pathName, expiresIn) {
+    if (this.loggedIn) await this.ensureToken();
+    const r = await this._storage('/object/sign/' + bucket + '/' + pathName, {
+      method: 'POST', body: { expiresIn: expiresIn || 604800 }
+    });
+    if (!r.ok) return r;
+    const signed = r.data && r.data.signedURL ? r.data.signedURL : '';
+    return { ok: true, data: { url: signed ? (this.url + '/storage/v1' + signed) : '' } };
+  }
+}
+
+module.exports = { Backend, loginEmail, ACCOUNT_IDS };
