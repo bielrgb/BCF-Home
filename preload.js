@@ -33,6 +33,14 @@ contextBridge.exposeInMainWorld('bcfAPI', {
   // Anhaengen an eine Support-Nachricht bzw. zum Vormerken ohne Login).
   getLogTail: (maxLines) => ipcRenderer.invoke('diag:logTail', { maxLines: maxLines || 500 }),
   checkForUpdates: () => ipcRenderer.send('check-for-updates'),
+  // Display-Erkennung (ab 1.11.0, Punkt 13): echtes Display des
+  // Geraets aus dem Main-Prozess (Electron screen) – Aufloesung,
+  // Skalierung, Laptop/PC-Heuristik fuer die Auto-Anpassung.
+  displayInfo: () => ipcRenderer.invoke('app:displayInfo'),
+  // App-Version (ab 1.11.0): echte Version aus dem Main-Prozess
+  // (app.getVersion() = package.json) – u. a. fuer die Start-Animation,
+  // damit dort nie eine hart eingetragene Nummer stehen muss.
+  getVersion: () => ipcRenderer.invoke('app:getVersion'),
   notify: (title, body) => ipcRenderer.invoke('app:notify', { title, body }),
   relaunch: () => ipcRenderer.send('app-relaunch'),
   sendTheme: (theme) => ipcRenderer.send('ui-theme', theme),
@@ -108,6 +116,11 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     feedUnreact: (postId, emoji) => ipcRenderer.invoke('backend:feedUnreact', { postId, emoji }),
     uploadFeedImage: (fileName, base64, contentType) => ipcRenderer.invoke('backend:uploadFeedImage', { fileName, base64, contentType }),
     feedImageUrl: (path) => ipcRenderer.invoke('backend:feedImageUrl', { path }),
+    // Feeds-Erweiterung (ab 1.11.0): Bearbeiten/Anpinnen, News-Posts,
+    // Admin „Feeds leeren" (nur Konto b, Main prueft Admin-Recht).
+    feedUpdatePost: (id, patch) => ipcRenderer.invoke('backend:feedUpdatePost', { id, patch }),
+    feedNewsPost: (n) => ipcRenderer.invoke('backend:feedNewsPost', n || {}),
+    feedClear: () => ipcRenderer.invoke('backend:feedClear'),
     // Admin bearbeitet fremde Konten (ab 1.10.0, nur Konto b).
     memorySave: (entry) => ipcRenderer.invoke('backend:memorySave', entry || {}),
     memoryDelete: (id) => ipcRenderer.invoke('backend:memoryDelete', { id }),

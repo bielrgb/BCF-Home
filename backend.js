@@ -353,6 +353,51 @@ class Backend {
     return r;
   }
 
+  /* ---------- 1.11.0: Feeds-Erweiterung (feeds-update-schema.sql) ----------
+     pinned / edited_at / kind / source / link + UPDATE-Rechte.
+     Fehlen die Spalten noch (SQL nicht ausgefuehrt), melden die
+     Methoden ehrlich { ok:false, missing:true, updateMissing:true } –
+     der Feed laeuft dann im 1.10.0-Stand weiter (Posten, Reagieren,
+     Kommentieren, Loeschen), nur Anpinnen/Bearbeiten/News-Posts
+     warten auf die SQL-Datei. */
+  _missingColumn(r) {
+    return !!r && (r.status === 400 || r.status === 404) &&
+      /PGRST204|42703|column .* does not exist|could not find the .* column|schema cache/i.test(String(r.error || '') + ' ' + JSON.stringify((r && r.data) || ''));
+  }
+
+  async probeFeedColumns() {
+    const r = await this.rest('/feed_posts' + this._q({ select: 'id,pinned,edited_at,kind,source,link', limit: '1' }));
+    if (!r.ok && (this._missingTable(r) || this._missingColumn(r))) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
+  async updateFeedPost(id, patch) {
+    const r = await this.rest('/feed_posts' + this._q({ id: 'eq.' + id }), {
+      method: 'PATCH', body: patch, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && (this._missingTable(r) || this._missingColumn(r))) return { ok: false, missing: true, updateMissing: true, error: r.error };
+    // Leeres Ergebnis = RLS hat den Zugriff verweigert (nicht mein Post
+    // und kein Admin) ODER feeds-update-schema.sql fehlt (keine
+    // UPDATE-Policy) – beides ehrlich als missing melden.
+    if (r.ok && Array.isArray(r.data) && r.data.length === 0) {
+      return { ok: false, missing: true, updateMissing: true, error: 'Kein Zugriff (RLS) oder UPDATE-Rechte fehlen (feeds-update-schema.sql)' };
+    }
+    return r;
+  }
+
+  /* Admin „Feeds leeren" (1.11.0): loescht ALLE Posts serverseitig.
+     Kommentare/Reaktionen fallen per ON DELETE CASCADE mit weg.
+     PostgREST verlangt einen Filter – „id ungleich Nil-UUID" trifft
+     jede Zeile. Die RLS-Delete-Policy des Admins (feeds-schema.sql)
+     erlaubt das nur dem Admin-Konto. */
+  async deleteAllFeedPosts() {
+    const r = await this.rest('/feed_posts' + this._q({ id: 'neq.00000000-0000-0000-0000-000000000000' }), {
+      method: 'DELETE', headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingTable(r)) return { ok: false, missing: true, error: r.error };
+    return r;
+  }
+
   async updateMyAccount(patch) {
     return this.rest('/accounts' + this._q({ auth_user_id: 'eq.' + this.session.userId }), {
       method: 'PATCH', body: patch, headersExtra: { Prefer: 'return=representation' }
@@ -705,6 +750,29 @@ class Backend {
     let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
     if (!res.ok) return { ok: false, status: res.status, error: (data && data.message) || ('HTTP ' + res.status), data };
     return { ok: true, data };
+  }
+
+  /* Storage-Objekte auflisten (1.11.0, fuer die Feed-Bild-Aufraeumung
+     beim Auto-Loeschen und bei „Feeds leeren"). */
+  async storageList(bucket, prefix) {
+    if (!(await this.ensureToken())) return { ok: false, error: 'Nicht angemeldet' };
+    const r = await this._storage('/object/list/' + bucket, {
+      method: 'POST', body: { prefix: prefix || '', limit: 1000, offset: 0, sortBy: { column: 'name', order: 'asc' } }
+    });
+    return r;
+  }
+
+  /* Storage-Objekte loeschen (1.11.0). Die Storage-Policies regeln,
+     wer darf: eigene Dateien jeder, Feed-Bilder zusaetzlich der Admin
+     (bcf_feedimages_delete_admin). */
+  async storageRemove(bucket, paths) {
+    if (!(await this.ensureToken())) return { ok: false, error: 'Nicht angemeldet' };
+    const list = (paths || []).filter(Boolean);
+    if (!list.length) return { ok: true, data: [] };
+    const r = await this._storage('/object/' + bucket, {
+      method: 'DELETE', body: { prefixes: list }
+    });
+    return r;
   }
 
   async storageSignedUrl(bucket, pathName, expiresIn) {

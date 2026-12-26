@@ -412,7 +412,7 @@ async function load(){
   // ---------- Rundnachrichten (ab 1.6.0) ----------
   if(bcasts){
     html += '<div class="card"><h3>📣 Rundnachrichten (' + bcasts.length + ')</h3>'
-      + '<p style="font-size:13px;color:var(--muted)">Eine Nachricht an ALLE Konten (auch an dich selbst). Sie erscheint bei jedem als Pop-up bei den ersten drei App-Starts nach dem Senden – live, wenn die App gerade läuft, plus Windows-Benachrichtigung. Senden darf nur der Admin (Server-RLS).</p>'
+      + '<p style="font-size:13px;color:var(--muted)">Eine Nachricht an ALLE Konten (auch an dich selbst). Sie erscheint bei jedem Konto genau EINMAL als Pop-up (neues Design) und lässt sich nur über den Bestätigen-Button schließen – live, wenn die App gerade läuft, plus Windows-Benachrichtigung. Senden darf nur der Admin (Server-RLS).</p>'
       + '<label class="lbl">✉️ Neue Rundnachricht</label>'
       + '<textarea class="inp" id="bcText" rows="3" maxlength="1000" placeholder="Deine Nachricht an alle …"></textarea>'
       + '<div class="actions"><button class="btn small" id="bcSend">📣 An alle senden</button></div>'

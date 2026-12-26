@@ -183,7 +183,11 @@ function createMainWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      // 1.11.0, Punkt 9: Browser-Bereich nutzt <webview> (abgegrenzte
+      // Gast-Seiten ohne Node-Zugriff, eigenes webPreferences-Profil
+      // im Renderer gesetzt).
+      webviewTag: true
     }
   });
   attachDiag(mainWindow, 'Hauptfenster');
@@ -479,7 +483,7 @@ ipcMain.on('app-relaunch', () => {
      verschlüsselt im userData-Ordner gespeichert – niemals das
      Passwort. Gespeichert wird nur, wenn der Nutzer „Anmeldung
      merken" gewählt hat; sonst gilt die Sitzung nur für diesen Lauf.
-   - Login-Schutz: Nach 5 Fehlversuchen greift eine Sperre
+   - Login-Schutz: Nach 10 Fehlversuchen greift eine Sperre
      (30 s, danach jeweils verdoppelt, max. 5 Min) – zusätzlich zu den
      Rate-Limits von Supabase Auth selbst.
    - Geräte: Jede Installation hat eine eigene Geräte-ID. Der Admin
@@ -568,8 +572,8 @@ function guardFail(username) {
   const g = all[username] || { fails: 0 };
   g.fails = (g.fails || 0) + 1;
   let lockSec = 0;
-  if (g.fails >= 5) {
-    const over = Math.min(g.fails - 5, 4);
+  if (g.fails >= 10) {
+    const over = Math.min(g.fails - 10, 4);
     lockSec = Math.min(30 * Math.pow(2, over), 300);
     g.lockedUntil = Date.now() + lockSec * 1000;
   }
@@ -588,7 +592,7 @@ function guardReset(username) {
 /* Beim App-Start aktive Zeit-Sperren aufheben (1.1.1): Wer die App neu
    startet, soll nicht von einer alten Sperre ausgesperrt werden. Der
    Fehlversuch-Zähler bleibt bestehen – ein weiterer Fehlversuch ab
-   Zähler 5 sperrt sofort wieder. So blockiert die Sperre nach einem
+   Zähler 10 sperrt sofort wieder. So blockiert die Sperre nach einem
    Neustart nie fälschlich, schützt aber weiter vor Dauer-Raten. */
 function clearLoginLocksOnStart() {
   try {
@@ -654,14 +658,52 @@ async function buildPull(light) {
   if (fp.missing) {
     out.feedsMissing = true;
   } else if (fp.ok) {
+    let posts = fp.data || [];
+    // 1.11.0: Sind die Erweiterungs-Spalten (pinned/kind/…) schon da?
+    // Fehlt feeds-update-schema.sql, meldet der Pull ehrlich
+    // feedUpdateMissing – Anpinnen/Bearbeiten/News-Posts warten dann
+    // sichtbar auf die SQL, der Rest des Feeds laeuft normal weiter.
+    const probe = await loggedStep('Pull: probeFeedColumns', backend.probeFeedColumns());
+    out.feedUpdateMissing = !probe.ok;
+    // 1.11.0: 30-Tage-Auto-Loeschen (clientseitig beim Laden, einmal
+    // pro Sitzung): Posts aelter als 30 Tage werden serverseitig
+    // entfernt – Kommentare/Reaktionen fallen per CASCADE mit weg,
+    // eigene Bilder werden aus dem Storage geraeumt. Angepinnte
+    // Posts sind AUSGENOMMEN. Die RLS begrenzt ehrlich: Normalnutzer
+    // loeschen nur ihre eigenen abgelaufenen Posts, der Admin (b)
+    // alle. Serverseitig gibt es ohne neue SQL keinen besseren Weg
+    // (kein Cron im Projekt) – deshalb hier, transparent geloggt.
+    if (!feedCleanupDone) {
+      feedCleanupDone = true;
+      try {
+        const all = await backend.listFeedPosts(500);
+        if (all.ok) {
+          const cutoff = Date.now() - FEED_MAX_AGE_MS;
+          const expired = (all.data || []).filter(p => feedPostExpired(p, cutoff) && (currentAccountId === 'b' || p.account_id === currentAccountId));
+          const deletedIds = new Set();
+          for (const p of expired) {
+            const dr = await backend.deleteFeedPost(p.id).catch(() => ({ ok: false }));
+            if (dr.ok) {
+              deletedIds.add(p.id);
+              if (p.image_path && !/^https?:\/\//i.test(p.image_path)) {
+                await backend.storageRemove('feed-images', [p.image_path]).catch(() => {});
+              }
+              diagLog('FEED', 'Auto-Loeschen (30 Tage): Post entfernt (' + p.id + ')');
+            }
+          }
+          if (deletedIds.size) posts = posts.filter(p => !deletedIds.has(p.id));
+        }
+      } catch (e) { /* Aufraeumen ist Zusatz – nie den Pull blockieren */ }
+    }
     const [fc, fr] = await Promise.all([
       loggedStep('Pull: listFeedComments', backend.listFeedComments(500)),
       loggedStep('Pull: listFeedReactions', backend.listFeedReactions(1000))
     ]);
-    const posts = fp.data || [];
-    // Signierte URLs fuer die Feed-Bilder (privater Bucket).
+    // Signierte URLs fuer die Feed-Bilder (privater Bucket). Externe
+    // http-Bilder (News-Posts) werden direkt durchgereicht.
     for (const p of posts) {
       if (p.image_path) {
+        if (/^https?:\/\//i.test(p.image_path)) { p.image_url = p.image_path; continue; }
         const u = await loggedStep('Pull: storageSignedUrl (Feed-Bild)', backend.storageSignedUrl('feed-images', p.image_path, 604800));
         if (u.ok && u.data.url) p.image_url = u.data.url;
       }
@@ -1069,12 +1111,28 @@ ipcMain.handle('backend:feedDeletePost', async (_e, args) => {
   return { ok: true };
 });
 
+/* Kommentar-Spam-Schutz (1.11.0): Mindestabstand zwischen zwei
+   Kommentaren + kein identischer Doppel-Kommentar am selben Post.
+   Der Renderer zeigt dieselben Regeln freundlich an; hier im Main
+   wird sie verbindlich durchgesetzt (pro Sitzung/Konto). */
+let lastFeedComment = { at: 0, postId: '', text: '' };
+const FEED_COMMENT_MIN_GAP_MS = 3000;
+const FEED_COMMENT_DUP_MS = 60000;
 ipcMain.handle('backend:feedComment', async (_e, args) => {
   const n = needLogin(); if (n) return n;
   const text = String((args && args.text) || '').trim().slice(0, 1000);
   if (!text) return { ok: false, error: 'Der Kommentar ist leer' };
-  const r = await backend.insertFeedComment({ post_id: String((args && args.postId) || ''), account_id: currentAccountId, text });
+  const postId = String((args && args.postId) || '');
+  const now = Date.now();
+  if (lastFeedComment.postId === postId && lastFeedComment.text === text && now - lastFeedComment.at < FEED_COMMENT_DUP_MS) {
+    return { ok: false, spam: true, error: 'Denselben Kommentar hast du gerade schon geschickt (Spam-Schutz)' };
+  }
+  if (now - lastFeedComment.at < FEED_COMMENT_MIN_GAP_MS) {
+    return { ok: false, spam: true, error: 'Bitte kurz warten, bevor du wieder kommentierst (Spam-Schutz)' };
+  }
+  const r = await backend.insertFeedComment({ post_id: postId, account_id: currentAccountId, text });
   if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  lastFeedComment = { at: Date.now(), postId, text };
   const row = Array.isArray(r.data) ? r.data[0] : null;
   return { ok: true, comment: row };
 });
@@ -1110,6 +1168,111 @@ ipcMain.handle('backend:feedImageUrl', async (_e, args) => {
   if (!r.ok) return { ok: false, error: r.error };
   return { ok: true, url: r.data && r.data.url };
 });
+
+/* ---------- 1.11.0: Feeds-Erweiterung (Bearbeiten, Anpinnen, News,
+   Feeds leeren) – braucht feeds-update-schema.sql fuer die neuen
+   Spalten/Rechte; ohne die SQL melden die Handler ehrlich
+   updateMissing statt so zu tun, als haette es geklappt. ---------- */
+const FEED_MAX_AGE_MS = 30 * 24 * 3600 * 1000;
+let feedCleanupDone = false;
+function feedPostExpired(p, cutoff) {
+  if (!p || p.pinned) return false; // Angepinnte sind ausgenommen
+  const t = new Date(p.created_at).getTime();
+  return Number.isFinite(t) && t < (cutoff || (Date.now() - FEED_MAX_AGE_MS));
+}
+
+ipcMain.handle('backend:feedUpdatePost', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const id = String((args && args.id) || '');
+  const pin = (args && args.patch) || {};
+  const patch = {};
+  if (typeof pin.text === 'string') {
+    patch.text = pin.text.trim().slice(0, 2000);
+    patch.edited_at = new Date().toISOString();
+  }
+  if (typeof pin.pinned === 'boolean') patch.pinned = pin.pinned;
+  if (!Object.keys(patch).length) return { ok: false, error: 'Nichts zu ändern' };
+  const r = await backend.updateFeedPost(id, patch);
+  if (!r.ok) return { ok: false, missing: !!r.missing, updateMissing: !!r.updateMissing, error: r.error };
+  diagLog('FEED', 'Post aktualisiert: ' + id + ' (' + Object.keys(patch).join(', ') + ')');
+  return { ok: true, post: Array.isArray(r.data) ? r.data[0] : null };
+});
+
+ipcMain.handle('backend:feedNewsPost', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const title = String((args && args.title) || '').trim().slice(0, 2000);
+  const link = String((args && args.link) || '').trim().slice(0, 1000);
+  const source = String((args && args.source) || 'News').trim().slice(0, 160);
+  const img = String((args && args.img) || '').trim().slice(0, 1000);
+  if (!title || !/^https?:\/\//i.test(link)) return { ok: false, error: 'News ohne Titel oder Link' };
+  const r = await backend.insertFeedPost({
+    account_id: currentAccountId, text: title,
+    image_path: /^https?:\/\//i.test(img) ? img : null,
+    kind: 'news', source, link
+  });
+  // Unique-Index auf (link) bei News: existiert der Artikel schon als
+  // News-Post, ist das KEIN Fehler – nur kein zweiter Eintrag.
+  if (!r.ok && r.status === 409) return { ok: true, duplicate: true };
+  if (!r.ok) return { ok: false, missing: !!r.missing, updateMissing: !r.missing && backend._missingColumn(r), error: r.error };
+  diagLog('FEED', 'News-Post erstellt: ' + title.slice(0, 60));
+  return { ok: true, post: Array.isArray(r.data) ? r.data[0] : null };
+});
+
+ipcMain.handle('backend:feedClear', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const r = await backend.deleteAllFeedPosts();
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error };
+  const count = Array.isArray(r.data) ? r.data.length : 0;
+  // Feed-Bilder im Storage mit aufraeumen (Ordner je Konto).
+  let imgCount = 0;
+  try {
+    for (const acc of ACCOUNT_IDS) {
+      const lr = await backend.storageList('feed-images', acc);
+      if (lr.ok && Array.isArray(lr.data)) {
+        const paths = lr.data.filter(o => o && o.id && o.name).map(o => acc + '/' + o.name);
+        if (paths.length) {
+          const rr = await backend.storageRemove('feed-images', paths);
+          if (rr.ok) imgCount += paths.length;
+        }
+      }
+    }
+  } catch (e) { /* Bilder-Aufraeumen ist Zusatz – Posts sind die Hauptsache */ }
+  await backend.logAdminAction('b', 'feed_clear', null, 'Feed komplett geleert: ' + count + ' Posts gelöscht' + (imgCount ? ', ' + imgCount + ' Bilder entfernt' : '')).catch(() => {});
+  diagLog('FEED', 'Feed durch Admin geleert: ' + count + ' Posts, ' + imgCount + ' Bilder');
+  return { ok: true, count, images: imgCount };
+});
+
+/* ---------- 1.11.0, Punkt 13: Display-Erkennung ----------
+   Der Launcher erkennt bei jedem Start selbst, worauf er laeuft:
+   primaeres Display (Aufloesung in CSS-Pixeln = Arbeitsflaeche),
+   Skalierungsfaktor und ob es das eingebaute Display ist (Laptop-
+   Heuristik: internes Display = Laptop, externes = PC/Monitor).
+   Der Renderer leitet daraus die Groessen-Stufe (S/M/L/XL) ab und
+   passt Layout + Chat-Kaestchen an; der manuelle Zoom (UI-Skalierung)
+   kommt als eigene Ebene obendrauf und bleibt unveraendert. */
+function displayInfoPayload() {
+  try {
+    const d = screen.getPrimaryDisplay();
+    const wa = d.workAreaSize || d.size || { width: 0, height: 0 };
+    return {
+      ok: true,
+      width: wa.width || 0,
+      height: wa.height || 0,
+      scaleFactor: d.scaleFactor || 1,
+      internal: d.internal === true,
+      kind: d.internal === true ? 'laptop' : 'pc',
+      displays: screen.getAllDisplays().length
+    };
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e) };
+  }
+}
+ipcMain.handle('app:displayInfo', async () => displayInfoPayload());
+
+/* App-Version fuer die Oberflaeche (ab 1.11.0, Start-Animation):
+   app.getVersion() liest die echte Version aus der package.json –
+   die Anzeige im Splash kommt damit immer aus dem Build selbst. */
+ipcMain.handle('app:getVersion', () => app.getVersion());
 
 /* ---------- 1.10.0: Admin bearbeitet ein fremdes Konto ----------
    Nur Konto b (needAdmin). JEDE Aenderung wird mit altem und neuem
@@ -1284,12 +1447,16 @@ ipcMain.handle('backend:changePassword', async (_e, args) => {
 
 ipcMain.handle('backend:sendMessage', async (_e, args) => {
   const n = needLogin(); if (n) return n;
-  const r = await backend.insertMessage({
+  // Punkt 15 (1.11.0): Der Sende-Pfad steht im Diagnose-Log (Schritt,
+  // Dauer, Ergebnis – KEINE Nachrichteninhalte), damit ein haengender
+  // Versand kuenftig sofort sichtbar ist statt still zu versanden.
+  if (!args.chatId) diagLog('CHAT', 'sendMessage OHNE chatId aufgerufen – Nachricht kann nicht raus (chatIds-Abgleich fehlt?)');
+  const r = await loggedStep('Chat: insertMessage', backend.insertMessage({
     chat_id: args.chatId,
     sender_account_id: currentAccountId,
     body: String(args.body || '').slice(0, 4000),
     client_message_id: args.clientId || null
-  });
+  }));
   if (!r.ok) return { ok: false, offline: !!r.offline, error: r.error };
   return { ok: true, message: Array.isArray(r.data) ? r.data[0] : r.data };
 });
@@ -2057,6 +2224,19 @@ ipcMain.handle('gmail:getBody', async (_e, args) => {
 
 
 // --- App-Start -----------------------------------------------------------
+
+/* 1.11.0, Punkt 9: Links, die eine eingebettete Browser-Ansicht
+   (webview) in einem NEUEN Fenster öffnen will, gehen stattdessen
+   in den echten Standard-Browser – keine fremden Fenster aus der
+   App heraus, die Gast-Seite bleibt abgegrenzt. */
+app.on('web-contents-created', (e, contents) => {
+  if (contents.getType() === 'webview') {
+    contents.setWindowOpenHandler(({ url }) => {
+      if (/^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
+      return { action: 'deny' };
+    });
+  }
+});
 
 app.whenReady().then(() => {
   // Sitzungs-Trennlinie im Diagnose-Log: neuer App-Start ist klar erkennbar.
