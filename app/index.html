@@ -1795,7 +1795,7 @@ details.bg-group:not([open ]) summary::after{transform:rotate(-90deg)}
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.13.1</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.13.2</div>
 <script>
 
 /* =====================================================================
@@ -2007,7 +2007,7 @@ details.bg-group:not([open ]) summary::after{transform:rotate(-90deg)}
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.13.1';
+const VERSION = '1.13.2';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2251,12 +2251,16 @@ function chatBgDef(s){
   }
   return BACKGROUNDS[ix] || BACKGROUNDS[0];
 }
-/* ---------- Grüße (32, nach Tageszeit) ---------- */
+/* ---------- Grüße (82, nach Tageszeit) ----------
+   1.13.2 (Biel): +50 neue Saetze, „auf Freunde angelegt" – der
+   Freunde-Kreis steht im Mittelpunkt (zusammen zocken, Nachtschicht,
+   Wochenende, Kaffee, „die anderen sind schon da"). Wie bisher:
+   kurz, ein Emoji, {n} = Anzeigename, keine echten Namen im Text. */
 const GREETINGS = {
-  morgen:['Guten Morgen, {n}! ☀️','Morgen, {n}! Gut geschlafen? 🌅','Guten Morgen, {n}! Bereit für den Tag? 💪','Moin, {n}! ☕','Guten Morgen, {n}! Schön, dass du da bist 🌞','Morgen, {n}! Neuer Tag, neues Glück 🍀','Guten Morgen, {n}! Alles im Griff? ✌️','Moin Moin, {n}! 🐓'],
-  tag:['Guten Tag, {n}! 👋','Hallo, {n}! Wie läuft der Tag? 😊','Guten Tag, {n}! Alles klar bei dir? ✌️','Hi, {n}! Schön, dass du reinschaust 👋','Guten Tag, {n}! Bereit? 🚀','Hallo, {n}! Was steht an? 📋','Servus, {n}! 👋','Guten Tag, {n}! Weiter geht\u2019s 💪'],
-  abend:['Guten Abend, {n}! 🌆','Abend, {n}! Tag geschafft? 😌','Guten Abend, {n}! Alles erledigt? ✅','Hi, {n}! Schönen Abend dir 🌇','Guten Abend, {n}! Zeit zum Durchatmen 🛋️','Abend, {n}! Wie war dein Tag? 🌙','Guten Abend, {n}! Noch kurz reinschauen? 👀','Servus am Abend, {n}! 🍻'],
-  nacht:['Noch wach, {n}? 🌙','Gute Nacht, {n}! Nicht mehr lange machen 😴','Hi, {n}! Nachtschicht? 🦉','Noch kurz da, {n}? 🌌','Gute Nacht, {n}! Morgen ist auch noch ein Tag ⭐','Spät dran, {n}! Alles ruhig? 🌃','Nacht, {n}! Pass auf dich auf 🌙','Hallo Nachteule {n}! 🦉']
+  morgen:['Guten Morgen, {n}! ☀️','Morgen, {n}! Gut geschlafen? 🌅','Guten Morgen, {n}! Bereit für den Tag? 💪','Moin, {n}! ☕','Guten Morgen, {n}! Schön, dass du da bist 🌞','Morgen, {n}! Neuer Tag, neues Glück 🍀','Guten Morgen, {n}! Alles im Griff? ✌️','Moin Moin, {n}! 🐓','Morgen, {n}! Schon wach oder noch im Traum? 😴','Hey {n}, gut aus dem Bett gekommen? 🛏️','Morgen, {n}! Kaffee schon am Start? ☕','Guten Morgen, {n}! Die Runde wartet schon 🎮','Moin, {n}! Frühschicht oder gemütlich? 🌤️','Morgen, {n}! Heute wird gut, versprochen ✌️','Hey {n}, erst mal wach werden 🥱','Guten Morgen, {n}! Sonne oder Regen bei dir? 🌦️','Morgen, {n}! Frühstück nicht vergessen 🥐','Moin, {n}! Bereit für die Runde heute Abend? 🎮','Guten Morgen, {n}! Gut gelaunt aufgewacht? 😄','Hey {n}, neuer Tag, gleiche coole Runde 😎'],
+  tag:['Guten Tag, {n}! 👋','Hallo, {n}! Wie läuft der Tag? 😊','Guten Tag, {n}! Alles klar bei dir? ✌️','Hi, {n}! Schön, dass du reinschaust 👋','Guten Tag, {n}! Bereit? 🚀','Hallo, {n}! Was steht an? 📋','Servus, {n}! 👋','Guten Tag, {n}! Weiter geht\u2019s 💪','Hey {n}, Mittagspause schon gehabt? 🥪','Hallo, {n}! Wie läufts auf der Arbeit? 💼','Hi, {n}! Feierabend schon in Sicht? 👀','Guten Tag, {n}! Kaffee Nummer zwei? ☕','Hey {n}, alles easy bei dir? ✌️','Hallo, {n}! Schon Pläne für heute Abend? 🎮','Hi, {n}! Die anderen sind auch schon da 👋','Guten Tag, {n}! Kurze Pause gefällig? 🛋️','Hey {n}, Wetter passt heute, oder? 🌤️','Hallo, {n}! Was gibts Neues bei dir? 💬','Hi, {n}! Halbzeit für heute geschafft? ⏰','Servus, {n}! Gut durchgekommen bisher? 💪','Hey {n}, heute Abend Runde wie immer? 🎲'],
+  abend:['Guten Abend, {n}! 🌆','Abend, {n}! Tag geschafft? 😌','Guten Abend, {n}! Alles erledigt? ✅','Hi, {n}! Schönen Abend dir 🌇','Guten Abend, {n}! Zeit zum Durchatmen 🛋️','Abend, {n}! Wie war dein Tag? 🌙','Guten Abend, {n}! Noch kurz reinschauen? 👀','Servus am Abend, {n}! 🍻','Abend, {n}! Feierabend, endlich 🎉','Hey {n}, heute Abend zocken? 🎮','Guten Abend, {n}! Die Runde sammelt sich schon 🕹️','Abend, {n}! Was läuft heute bei dir? 📺','Hi, {n}! Erst mal was essen? 🍕','Guten Abend, {n}! Bereit für die Runde? 🎲','Abend, {n}! Langer Tag gewesen? 😮‍💨','Hey {n}, die anderen warten schon im Chat 💬','Guten Abend, {n}! Couch oder Controller? 🎮','Abend, {n}! Schön, dass du da bist 🤗','Hi, {n}! Heute noch was vor? 🌇','Servus, {n}! Feierabend-Modus an 🛋️','Hey {n}, bereit für ein paar Runden? 🏆'],
+  nacht:['Noch wach, {n}? 🌙','Gute Nacht, {n}! Nicht mehr lange machen 😴','Hi, {n}! Nachtschicht? 🦉','Noch kurz da, {n}? 🌌','Gute Nacht, {n}! Morgen ist auch noch ein Tag ⭐','Spät dran, {n}! Alles ruhig? 🌃','Nacht, {n}! Pass auf dich auf 🌙','Hallo Nachteule {n}! 🦉','Hey {n}, heute Nachtschicht? 🦉','Nacht, {n}! Die anderen sind auch noch wach 🌙','Hi, {n}! Letzte Runde für heute? 🎮','Noch wach, {n}? Der Chat schläft auch nicht 💬','Gute Nacht gleich, {n}! Schlaf gut nachher 😴','Hey {n}, Nachteule wie immer 🦉','Nacht, {n}! Morgen ausschlafen? 🛏️','Hi, {n}! Stille Nacht, coole Runde 🌌','Noch da, {n}? Kaffee oder Bett? ☕','Gute Nacht, {n}! Träum was Schönes 🌠','Spät dran, {n}! Einer geht noch, oder? 🎲','Nacht, {n}! Pass auf dich auf, Nachtschwärmer 🌃']
 };
 function greetingFor(name){
   const h = new Date().getHours();
@@ -3859,7 +3863,15 @@ function go(view){
   else renderStart(c);
   wireAddrSwitcher(c);
   applyTips(c);
-  playClick(uget('settings',{}).clickTone||0);
+  /* 1.13.2 (Biel): KEIN playClick mehr am Ende von go(). Der Gruss
+     oben (Startseiten-Hero + Ansichts-Koepfe) wird bei JEDEM Render
+     per Zufall neu gezogen – dieser Schluss-Klick lief exakt beim
+     Wechsel des Willkommens-Satzes mit und war der Ton, den Biel
+     beim Switchen der Saetze hoerte. Ansichts-Wechsel (und damit
+     jeder Gruss-Wechsel) sind jetzt still. Alle anderen Sound-Pfade
+     bleiben unveraendert: Konto-Karten-Klick an der Anmeldung, die
+     erzwungenen Hoerproben in den Ton-Einstellungen, Chat-Tipptoene
+     und Chat-Toene laufen exakt wie bisher (weiterhin Opt-in). */
 }
 /* ---------- Glocke ---------- */
 function updateBellBadge(){
@@ -10105,6 +10117,20 @@ function setAccounts(b, s){
   wireSvcDisconnect(b);
   refreshSvcStatus();
 }
+/* 1.13.2: Fest eingebaute Rueckfall-Liste fuer „Version wechseln"
+   (Einstellungen → Updates). Greift, wenn die GitHub-API nicht
+   antwortet (z. B. HTTP 403 durch ihr Raten-Limit – Biels Screenshot:
+   leerer Fehler-Kasten statt Liste). Die Download-Links zeigen
+   direkt auf die Release-Dateien (releases/download/…) und laufen
+   OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
+   aelteste streichen. Stand dieser Liste: 1.13.2 bis 1.11.0. */
+const FALLBACK_RELEASES = [
+  { ver:'1.13.2', date:'2026-12-27' },
+  { ver:'1.13.1', date:'2026-12-26' },
+  { ver:'1.13.0', date:'2026-12-26' },
+  { ver:'1.12.0', date:'2026-12-26' },
+  { ver:'1.11.0', date:'2026-12-26' }
+];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
   <div class="rowline"><span>📦 Installierte Version</span><span>BCF-Home ${VERSION}</span></div>
@@ -10127,6 +10153,39 @@ async function setUpdates(b, s){
   const repoBtn = b.querySelector('#updRepo'); if(repoBtn) repoBtn.addEventListener('click', ()=>window.open('https://github.com/bielrgb/BCF-Home','_blank'));
   const relBtn = b.querySelector('#updRel'); if(relBtn) relBtn.addEventListener('click', ()=>window.open('https://github.com/bielrgb/BCF-Home/releases','_blank'));
   const list = b.querySelector('#relList');
+  const cmpVer = (a, b)=>{ const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((pa[i]||0) !== (pb[i]||0)) return (pa[i]||0) - (pb[i]||0); } return 0; };
+  /* Versions-Verlauf (ab 1.12.0, Biel-Wunsch): Jede Version ist
+     eine aufklappbare Karte. Der Kopf ist die bisherige Zeile
+     (Version, Marke, Datum, Installieren-Knopf). Ein Klick auf
+     den Kopf – NICHT auf den Installieren-Knopf, der bleibt der
+     Versions-Wechsel – klappt darunter die echten Release-Notes
+     genau dieser Version auf. Hat ein Release keine Notizen
+     hinterlegt, sagt die Karte das ehrlich. Akkordeon: immer
+     nur eine Karte offen.
+     1.13.2: Das Rendern + Verdrahten steht jetzt in EINER Funktion
+     (renderRelCards) und wird vom Live-Abruf UND von der
+     eingebauten Rueckfall-Liste genutzt – gleiche Karten, gleiche
+     Knoepfe, nur die Datenquelle wechselt. */
+  const renderRelCards = (items)=>{
+    list.innerHTML = items.map(it=>{
+      const isCurrent = it.ver === VERSION;
+      const isNewer = !isCurrent && cmpVer(it.ver, VERSION) > 0;
+      return `<div class="ver-card"><div class="font-row ver-head" data-verhead role="button" tabindex="0" aria-expanded="false" title="Verlauf dieser Version ansehen"><span><b>Version ${esc(it.ver)}</b> ${isCurrent? '<span class="pill gruen">Installiert ✅</span>':(isNewer? '<span class="pill orange">Neu ⬆️</span>':'')}<br><span style="color:var(--muted);font-size:12px">${new Date(it.date).toLocaleDateString('de-DE')} · ${esc(it.name||'')}</span></span>
+      <span class="ver-right">${it.exeUrl? (isCurrent? '<span style="color:var(--muted);font-size:12.5px">Aktuelle Version</span>' : `<button class="btn small" data-rel="${esc(it.exeUrl)}">⬇️ Diese Version installieren</button>`) : '<span style="color:var(--muted);font-size:12.5px">Kein Installer angehängt</span>'}<span class="ver-chev" aria-hidden="true">▾</span></span></div>
+      <div class="ver-notes hidden"><div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">🆕 Was war neu in Version ${esc(it.ver)}:</div>${it.notes}</div></div>`;
+    }).join('');
+    list.querySelectorAll('[data-rel]').forEach(btn=>btn.addEventListener('click', ()=>{ window.open(btn.dataset.rel, '_blank'); toast('⬇️ Installer lädt herunter – danach einfach starten'); }));
+    const toggleVer = (head)=>{
+      const card = head.closest('.ver-card'); if(!card) return;
+      const wasOpen = card.classList.contains('open');
+      list.querySelectorAll('.ver-card.open').forEach(c=>{ c.classList.remove('open'); const n = c.querySelector('.ver-notes'); if(n) n.classList.add('hidden'); const h = c.querySelector('[data-verhead]'); if(h) h.setAttribute('aria-expanded','false'); });
+      if(!wasOpen){ card.classList.add('open'); const n = card.querySelector('.ver-notes'); if(n) n.classList.remove('hidden'); head.setAttribute('aria-expanded','true'); }
+    };
+    list.querySelectorAll('[data-verhead]').forEach(head=>{
+      head.addEventListener('click', (e)=>{ if(e.target.closest('[data-rel]')) return; toggleVer(head); });
+      head.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleVer(head); } });
+    });
+  };
   try{
     /* Frischer Abruf bei JEDEM Öffnen der Liste, ohne HTTP-Cache
        (cache:'no-store') – es gibt bewusst keinen lokalen Zwischen-
@@ -10144,45 +10203,34 @@ async function setUpdates(b, s){
        (live gemeldet 26.12.). Neuere Versionen bekommen jetzt eine
        „Neu ⬆️"-Marke und ihren Installieren-Button. */
     const sorted = rels.slice().sort((a,b)=> new Date(b.published_at) - new Date(a.published_at));
-    const shown = sorted.slice(0, 6);
-    const cmpVer = (a, b)=>{ const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((pa[i]||0) !== (pb[i]||0)) return (pa[i]||0) - (pb[i]||0); } return 0; };
-    /* Versions-Verlauf (ab 1.12.0, Biel-Wunsch): Jede Version ist
-       eine aufklappbare Karte. Der Kopf ist die bisherige Zeile
-       (Version, Marke, Datum, Installieren-Knopf). Ein Klick auf
-       den Kopf – NICHT auf den Installieren-Knopf, der bleibt der
-       Versions-Wechsel – klappt darunter die echten Release-Notes
-       genau dieser Version auf (rel.body vom GitHub-Release,
-       komplett, nichts erfunden). Hat ein Release keine Notizen
-       hinterlegt, sagt die Karte das ehrlich. Akkordeon: immer
-       nur eine Karte offen. */
-    list.innerHTML = shown.map(rel=>{
+    renderRelCards(sorted.slice(0, 6).map(rel=>{
       const exe = (rel.assets||[]).find(a=>/\.exe$/i.test(a.name));
-      const ver = (rel.tag_name||'').replace(/^v/,'');
-      const isCurrent = ver === VERSION;
-      const isNewer = !isCurrent && cmpVer(ver, VERSION) > 0;
-      const notes = (rel.body && String(rel.body).trim())
-        ? releaseNotesHTML(rel.body, 200)
-        : '<p style="font-size:13.5px;color:var(--muted)">ℹ️ Für diese Version sind auf GitHub keine Release-Notes hinterlegt – es gibt keinen gespeicherten Verlaufstext zu ihr.</p>';
-      return `<div class="ver-card"><div class="font-row ver-head" data-verhead role="button" tabindex="0" aria-expanded="false" title="Verlauf dieser Version ansehen"><span><b>Version ${esc(ver)}</b> ${isCurrent? '<span class="pill gruen">Installiert ✅</span>':(isNewer? '<span class="pill orange">Neu ⬆️</span>':'')}<br><span style="color:var(--muted);font-size:12px">${new Date(rel.published_at).toLocaleDateString('de-DE')} · ${esc(rel.name||'')}</span></span>
-      <span class="ver-right">${exe? (isCurrent? '<span style="color:var(--muted);font-size:12.5px">Aktuelle Version</span>' : `<button class="btn small" data-rel="${esc(exe.browser_download_url)}">⬇️ Diese Version installieren</button>`) : '<span style="color:var(--muted);font-size:12.5px">Kein Installer angehängt</span>'}<span class="ver-chev" aria-hidden="true">▾</span></span></div>
-      <div class="ver-notes hidden"><div style="font-size:12.5px;color:var(--muted);margin-bottom:4px">🆕 Was war neu in Version ${esc(ver)}:</div>${notes}</div></div>`;
-    }).join('');
-    list.querySelectorAll('[data-rel]').forEach(btn=>btn.addEventListener('click', ()=>{ window.open(btn.dataset.rel, '_blank'); toast('⬇️ Installer lädt herunter – danach einfach starten'); }));
-    const toggleVer = (head)=>{
-      const card = head.closest('.ver-card'); if(!card) return;
-      const wasOpen = card.classList.contains('open');
-      list.querySelectorAll('.ver-card.open').forEach(c=>{ c.classList.remove('open'); const n = c.querySelector('.ver-notes'); if(n) n.classList.add('hidden'); const h = c.querySelector('[data-verhead]'); if(h) h.setAttribute('aria-expanded','false'); });
-      if(!wasOpen){ card.classList.add('open'); const n = card.querySelector('.ver-notes'); if(n) n.classList.remove('hidden'); head.setAttribute('aria-expanded','true'); }
-    };
-    list.querySelectorAll('[data-verhead]').forEach(head=>{
-      head.addEventListener('click', (e)=>{ if(e.target.closest('[data-rel]')) return; toggleVer(head); });
-      head.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleVer(head); } });
-    });
+      return {
+        ver: (rel.tag_name||'').replace(/^v/,''),
+        date: rel.published_at,
+        name: rel.name || '',
+        exeUrl: exe ? exe.browser_download_url : '',
+        notes: (rel.body && String(rel.body).trim())
+          ? releaseNotesHTML(rel.body, 200)
+          : '<p style="font-size:13.5px;color:var(--muted)">ℹ️ Für diese Version sind auf GitHub keine Release-Notes hinterlegt – es gibt keinen gespeicherten Verlaufstext zu ihr.</p>'
+      };
+    }));
   }catch(e){
-    /* Ehrlich statt stiller Altliste: Scheitert der Abruf, steht hier
-       KEINE veraltete Liste, sondern die Fehlermeldung + der echte
-       Fehler (z. B. „GitHub HTTP 403") zur Diagnose. */
-    list.innerHTML = `<div class="card"><b>ℹ️ Releases gerade nicht ladbar</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">Alle Versionen (1.0.0 bis ${VERSION}) liegen als Release auf GitHub. Öffne sie direkt:</p><p style="font-size:12px;color:var(--muted);margin-top:4px">Fehler: ${esc((e && e.message) || 'Unbekannt')}</p><hr class="sep"><button class="btn small" onclick="window.open('https://github.com/bielrgb/BCF-Home/releases','_blank')">🔗 GitHub Releases öffnen</button></div>`;
+    /* 1.13.2 (Biel): KEIN Fehler-Kasten mehr. Faellt die GitHub-API
+       aus (z. B. „GitHub HTTP 403" durch ihr Raten-Limit), steht hier
+       still die fest eingebaute Liste der aktuellen Versionen
+       (FALLBACK_RELEASES) mit DIREKTEN Installer-Links
+       (releases/download/… – die laufen ohne API, der Wechsel
+       funktioniert also trotzdem). Nur der Verlaufstext ist dann
+       ehrlich als gerade nicht geladen beschriftet, weil er live
+       von GitHub kommt und nichts erfunden wird. */
+    renderRelCards(FALLBACK_RELEASES.map(f=>({
+      ver: f.ver,
+      date: f.date,
+      name: 'BCF-Home ' + f.ver,
+      exeUrl: 'https://github.com/bielrgb/BCF-Home/releases/download/v' + f.ver + '/BCF-Home-Setup-' + f.ver + '.exe',
+      notes: '<p style="font-size:13.5px;color:var(--muted)">ℹ️ Der Verlaufstext wird live von GitHub geladen und ist gerade nicht verfügbar – der Installer dieser Version lädt über den Button oben ganz normal.</p>'
+    })));
   }
 }
 /* ---------- Einstellungen → Hintergrund (1.13.0, Biel) ----------
