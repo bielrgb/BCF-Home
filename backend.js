@@ -18,7 +18,10 @@
      wird zusätzlich in den Datenbank-Funktionen geprüft.
    ===================================================================== */
 
-const ACCOUNT_IDS = ['b', 'c', 'f', 'edin'];
+/* Feste Konto-Liste der App (seit 1.1.4 fünf Konten: b, c, f, edin,
+   m). Dient als Fallback/Validierung – die sichtbare Konto-Liste
+   kommt im verbundenen Modus immer vom Server (listAccounts). */
+const ACCOUNT_IDS = ['b', 'c', 'f', 'edin', 'm'];
 
 /* Sichtbarer Benutzername -> technische Login-Kennung für Supabase Auth.
    Das ist KEIN Passwort und kein Geheimnis, nur eine feste Zuordnung. */

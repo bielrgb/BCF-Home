@@ -318,7 +318,7 @@ try {
 } catch (e) { /* ohne Config läuft die App rein lokal weiter */ }
 
 const backend = new Backend({ url: backendCfg.url, anonKey: backendCfg.anonKey });
-let currentAccountId = null;   // 'b' | 'c' | 'f' | 'edin' | null
+let currentAccountId = null;   // 'b' | 'c' | 'f' | 'edin' | 'm' | null
 let sessionRemember = false;   // nur dann wird die Session auf Platte gelegt
 
 function userFile(name) { return path.join(app.getPath('userData'), name); }

@@ -25,7 +25,9 @@ Version.
 
 ## Verbundene Version (1.1.0)
 
-Ab 1.1.0 hängen die vier Konten an einem eigenen Supabase-Server
+Ab 1.1.0 hängen die Konten an einem eigenen Supabase-Server
+(seit 1.1.4 fünf Konten: B, C, F, E und M – Konto M wird serverseitig
+per markus-account.sql angelegt)
 (EU/Frankfurt, Free-Plan): Server-Login mit serverseitig gehashten
 Passwörtern, eigene Einstellungen/Profilbilder/verbundene Accounts pro
 Profil – synchron auf allen Geräten –, echte Chats zwischen den PCs,
@@ -77,7 +79,7 @@ automatisch nachgesendet.
   eigenständig unter `app/` (Startseite, E-Mail, Labels, Chats, Projekte,
   Einstellungen mit Themen/Schriftarten/Tönen/Effekten/Info). Zustand wird
   lokal pro Konto im Gerät gespeichert (localStorage).
-- **Profil-Trennung (ab 1.0.11):** Jedes der vier Profile (B, C, F, E) hat
+- **Profil-Trennung (ab 1.0.11):** Jedes der fünf Profile (B, C, F, E, M) hat
   seinen eigenen, getrennten Bereich: eigene Einstellungen, eigenes
   Profilbild, eigener Anzeigename, eigene verbundene Dienste, eigene
   Entwürfe, eigene Chat-Töne, eigene Sidebar-Reihenfolge – alles wird pro
