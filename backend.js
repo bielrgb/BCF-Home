@@ -608,6 +608,55 @@ class Backend {
     });
   }
 
+  /* ---------------- Support-TICKETS (ab 1.22.0) ----------------
+     Eigener Bereich „🎫 Support Tickets" in der App – auf derselben
+     Tabelle "suggestions" (kind='support') wie bisher, KEINE zweite
+     Datenquelle. Der Server braucht dafuer die Migration
+     support-tickets-schema.sql (Spalten category/ticket_status/
+     ticket_pinned/ticket_no, Tabelle support_replies, RLS):
+     - Nutzer lesen per RLS nur ihre eigenen, NICHT geschlossenen
+       Tickets (geschlossen = fuer den Nutzer ausgeblendet; der
+       Admin sieht per Admin-Policy weiter alles inkl. Verlauf).
+     - Der Verlauf liegt in "support_replies"; schreiben duerfen
+       Ticket-Eigentümer + Admin, der Status nur der Admin. */
+  async listMyTickets(accountId) {
+    return this.rest('/suggestions' + this._q({
+      select: '*', kind: 'eq.support',
+      sender_account_id: 'eq.' + accountId,
+      order: 'created_at.desc', limit: '200'
+    }));
+  }
+
+  async listTicketReplies(ticketId) {
+    return this.rest('/support_replies' + this._q({
+      select: '*', ticket_id: 'eq.' + ticketId,
+      order: 'created_at.asc', limit: '500'
+    }));
+  }
+
+  /* Nur die Meta-Daten aller Antworten zu einer Liste von Tickets
+     (fuer Karten-Anzeige: Anzahl, letzte Aktivitaet, letzter Autor). */
+  async listRepliesMeta(ticketIds) {
+    const ids = (ticketIds || []).filter(Boolean);
+    if (!ids.length) return { ok: true, data: [] };
+    return this.rest('/support_replies' + this._q({
+      select: 'ticket_id,author_account_id,created_at,is_status',
+      ticket_id: 'in.(' + ids.join(',') + ')',
+      order: 'created_at.asc', limit: '2000'
+    }));
+  }
+
+  async insertTicketReply(row) {
+    // return=representation ist hier ok: Anders als bei "suggestions"
+    // gibt es auf "support_replies" eine SELECT-Policy fuer die
+    // Beteiligten (Eigentümer + Admin), die neue Zeile ist also fuer
+    // den Verfasser lesbar.
+    return this.rest('/support_replies', {
+      method: 'POST', body: row,
+      headersExtra: { Prefer: 'return=representation' }
+    });
+  }
+
   async rpc(name, args) {
     if (this.loggedIn) await this.ensureToken();
     return this._rest('/rpc/' + name, { method: 'POST', body: args || {} });
