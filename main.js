@@ -3,8 +3,42 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const { spawn, execFile } = require('child_process');
 const { autoUpdater } = require('electron-updater');
 const { isBlockedUrl } = require('./adblock-list');
+
+/* =====================================================================
+   1.25.0 (Biel): ADMIN-ZWEITFENSTER – eigener Prozess, eigene Daten.
+   ---------------------------------------------------------------------
+   Der Admin kann aus dem Hauptfenster ein ZWEITES, eigenstaendiges
+   App-Fenster oeffnen (Button oben in der Titelleiste), um dort mit
+   einem anderen Konto (z. B. zum Testen) parallel zu arbeiten –
+   ohne sich im Hauptfenster abzumelden.
+   Architektur (EHRLICH, keine Spiegelung): Ein zweites Fenster im
+   SELBEN Prozess wuerde sich Backend-Sitzung, currentAccountId und
+   die Session-Datei mit dem Hauptfenster teilen – eine Anmeldung
+   dort wuerde die Haupt-Anmeldung kapern. Deshalb startet der
+   Button einen EIGENEN App-Prozess mit dem Flag --bcf-zweitfenster
+   und einem EIGENEN userData-Ordner (bcf-home-zweit daneben):
+   eigene Session-Datei (bcf-session.bin), eigenes localStorage,
+   eigene Geraete-Identitaet, eigene Einstellungen – komplett
+   getrennt und dauerhaft: Die Anmeldung im Zweitfenster bleibt
+   ueber seine eigene „Angemeldet bleiben"-Ablage bestehen, bis man
+   sich DORT bewusst abmeldet. Der Updater laeuft NUR im
+   Hauptfenster (checkForUpdates ist in der Zweit-Instanz ein
+   No-Op). Schliessen des Zweitfensters beendet nur diesen Prozess.
+   Kommunikation Haupt<->Zweit laeuft ueber zwei kleine Dateien in
+   einem gemeinsamen Ordner (bcf-home-zweit-shared): status.json
+   (Zweit meldet: offen, PID, Konto) und anordnen.json (Haupt bittet
+   um Nebeneinander-Anordnung, Zweit reagiert per Herzschlag).
+   ===================================================================== */
+const SECOND_INSTANCE = process.argv.includes('--bcf-zweitfenster');
+if (SECOND_INSTANCE) {
+  try { app.setPath('userData', path.join(path.dirname(app.getPath('userData')), 'bcf-home-zweit')); } catch (e) {}
+}
+const ZWEIT_SHARED_DIR = path.join(path.dirname(app.getPath('userData')), 'bcf-home-zweit-shared');
+const ZWEIT_STATUS_FILE = path.join(ZWEIT_SHARED_DIR, 'status.json');
+const ZWEIT_ARRANGE_FILE = path.join(ZWEIT_SHARED_DIR, 'anordnen.json');
 
 /* =====================================================================
    DIAGNOSE-LOG (seit 1.1.1)
@@ -97,8 +131,9 @@ diagLog('START', 'Main-Prozess geladen · BCF-Home ' + app.getVersion() + ' · '
 
 // Update-Quelle: GitHub-Releases (bielrgb / BCF-Home, siehe package.json
 // unter "build.publish"). Geprüft wird bei JEDEM Start und danach alle
-// 60 Sekunden im Hintergrund – ein neu veröffentlichtes Update wird also
-// auch bei laufender App praktisch sofort gefunden.
+// 30 Sekunden im Hintergrund (Intervall seit 1.25.0 halbiert, Biel) –
+// ein neu veröffentlichtes Update wird also auch bei laufender App
+// praktisch sofort gefunden.
 // Ablauf (seit 1.0.12): Sobald ein Update da ist, lädt es von selbst
 // herunter (autoDownload bleibt). Danach startet die App aber NICHT mehr
 // von selbst neu: main.js meldet der Oberfläche per IPC „update-ready",
@@ -133,6 +168,21 @@ let updateAutoCloseTimer = null;
    Funktion und wird vom Logik-Test direkt geprüft. */
 let updateWindowVersion = ''; // Version, die das Fenster zeigt/zeigte
 let updateDismissedVersion = '';
+/* 1.25.0 (Biel): Die Ja/Nein-Anfrage kommt SOFORT bei update-available
+   (nicht erst nach dem vollen Download). Dafuer merkt sich der Main:
+   - updatePromptSentFor: Version, fuer die die Anfrage in DIESER
+     Sitzung schon raus ist (kein Doppel-Aufploppen ueber die Events
+     available -> downloaded hinweg; die Persistenz ueber Sitzungen
+     laeuft weiter ueber updateDismissedVersion).
+   - updateDownloadReady/updateReadyVersionMain: Download fertig?
+     Die per „Ja" frueh geoeffnete Anzeige startet im Lade-Zustand
+     und wird bei update-downloaded per state 'ready' umgeschaltet.
+   - updatePanelOpen: Anzeige ist offen (nur dann wird umgeschaltet,
+     nie etwas neu geoeffnet). */
+let updatePromptSentFor = '';
+let updateDownloadReady = false;
+let updateReadyVersionMain = '';
+let updatePanelOpen = false;
 try {
   const d = JSON.parse(fs.readFileSync(userFile('bcf-update-dismissed.json'), 'utf8'));
   if (d && d.version) updateDismissedVersion = String(d.version);
@@ -170,13 +220,23 @@ function appIcon() {
 }
 
 function createMainWindow() {
+  /* 1.25.0 (Biel): Rahmenlos (frame:false) – die native Windows-
+     Titelleiste ist weg, die App zeichnet oben ihren eigenen
+     Glas-Balken (Zieh-Fläche + eigene Fenster-Knöpfe per IPC,
+     siehe app/index.html #winBar und die win:*-Kanaele unten).
+     Fenstertitel bleibt „BCF-Home" (Taskleiste/Alt+Tab).
+     Das Zweitfenster (eigene Instanz) bekommt zusaetzlich seine
+     zuletzt gespeicherte Position/Groesse zurueck. */
+  const zb = SECOND_INSTANCE ? zweitLoadBounds() : null;
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 800,
+    width: zb ? zb.width : 1280,
+    height: zb ? zb.height : 800,
+    ...(zb && typeof zb.x === 'number' && typeof zb.y === 'number' ? { x: zb.x, y: zb.y } : {}),
     minWidth: 960,
     minHeight: 600,
     backgroundColor: '#04060c',
     autoHideMenuBar: true,
+    frame: false,
     icon: appIcon(),
     title: 'BCF-Home',
     webPreferences: {
@@ -191,7 +251,20 @@ function createMainWindow() {
   });
   attachDiag(mainWindow, 'Hauptfenster');
   diagLog('FENSTER', 'Hauptfenster erstellt, lade Oberfläche');
-  mainWindow.loadFile(path.join(__dirname, 'app', 'index.html'));
+  /* 1.25.0: Maximiert-Zustand an die Oberflaeche melden (der eigene
+     Maximieren-Knopf wechselt sein Symbol ▢/❐). */
+  const sendMaxState = () => { try { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('window-max-state', mainWindow.isMaximized()); } catch (e) {} };
+  mainWindow.on('maximize', sendMaxState);
+  mainWindow.on('unmaximize', sendMaxState);
+  if (SECOND_INSTANCE) {
+    /* Zweitfenster: Position/Groesse merken + Status „zu" melden –
+       beendet nur diese Instanz, das Hauptfenster laeuft weiter. */
+    mainWindow.on('close', () => { zweitSaveBounds(); zweitWriteStatus(false); });
+  }
+  /* Die Zweit-Instanz meldet sich per URL-Marker (?zweit=1), damit
+     die Oberflaeche ihre Kennung („🪟 Zweitfenster · …") zeigen und
+     den Oeffnen-Button ausblenden kann. */
+  mainWindow.loadFile(path.join(__dirname, 'app', 'index.html'), SECOND_INSTANCE ? { query: { zweit: '1' } } : undefined);
 }
 
 // --- Update-Anzeige in der App (ab 1.22.0, Biel) -----------------------
@@ -217,7 +290,12 @@ function openUpdatePanel(version) {
   }
   if (version) updateWindowVersion = String(version);
   clearUpdateAutoClose();
-  sendUpdatePanel({ state: 'open', version: String(version || '') });
+  updatePanelOpen = true;
+  /* 1.25.0: Die Anzeige weiss beim Oeffnen, ob der Download schon
+     fertig ist (downloaded) – sonst startet sie im Lade-Zustand mit
+     Fortschrittsbalken und wird bei update-downloaded per 'ready'
+     umgeschaltet. */
+  sendUpdatePanel({ state: 'open', version: String(version || ''), downloaded: !!(updateDownloadReady && updateReadyVersionMain === String(version || '')) });
   if (version) {
     fetchReleaseNotes(version).then(hit => {
       sendUpdatePanel({ state: 'notes', version: String(version), notes: hit ? (hit.notes || '') : '', date: hit ? (hit.date || '') : '' });
@@ -252,6 +330,10 @@ async function fetchReleaseNotes(version) {
    ab 1.22.0 ersetzt durch sendUpdatePanel ans Hauptfenster.) */
 
 function checkForUpdates() {
+  /* 1.25.0: Im ZWEITFENSTER laeuft KEIN Update-Ablauf – keine
+     Pruefung, kein Download, keine Anfragen/Anzeigen. Der Updater
+     ist allein Sache des Hauptfensters. */
+  if (SECOND_INSTANCE) return;
   if (app.isPackaged) {
     diagLog('UPDATE', 'Update-Prüfung gestartet');
     autoUpdater.checkForUpdates().catch((e) => {
@@ -263,29 +345,49 @@ function checkForUpdates() {
 // --- Update-Ablauf -------------------------------------------------------
 
 autoUpdater.on('update-available', (info) => {
-  diagLog('UPDATE', 'Update verfügbar: Version ' + (info && info.version) + ' – Download startet automatisch');
-  /* 1.12.0 (Biel): Das Update-Fenster oeffnet sich NICHT mehr sofort.
-     Erst wenn der Download fertig ist, kommt die kleine Ja/Nein-
-     Anfrage in der Oberflaeche („Moechtest du updaten?") – erst bei
-     „Ja" oeffnet sich das Update-Fenster (siehe update-downloaded
-     und der IPC-Kanal update-prompt-answer). */
+  const v = info && info.version ? String(info.version) : '';
+  diagLog('UPDATE', 'Update verfügbar: Version ' + v + ' – Download startet automatisch');
+  if (v) updateWindowVersion = v;
+  /* 1.25.0 (Biel): Die Ja/Nein-Anfrage kommt SOFORT bei
+     update-available – der Nutzer soll nicht erst auf den vollen
+     Download (~104 MB) warten, bis er ueberhaupt etwas sieht. Der
+     Download laeuft wie bisher automatisch im Hintergrund weiter.
+     Einmal pro Version und Sitzung (updatePromptSentFor); wer hier
+     „Nein" sagt, ist ueber die Persistenz (bcf-update-dismissed.json
+     / shouldOpenUpdateWindow) auch bei update-downloaded ruhig
+     gestellt – es kommt KEINE zweite Anfrage. */
+  if (v && updatePromptSentFor !== v && shouldOpenUpdateWindow(v, updateDismissedVersion)) {
+    updatePromptSentFor = v;
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('update-prompt', { version: v, downloaded: false });
+    }
+  }
 });
 autoUpdater.on('update-not-available', (info) => {
   diagLog('UPDATE', 'Kein Update verfügbar (installiert ist aktuell, Server meldet ' + (info && info.version) + ')');
 });
 
-// Download-Fortschritt (seit 1.12.0 ohne Anzeige): Der Download laeuft
-// still im Hintergrund; erst wenn er FERTIG ist, kommt die Ja/Nein-
-// Anfrage. Der Fortschritt wird nur gedrosselt ins Log geschrieben.
+// Download-Fortschritt: Der Download laeuft automatisch im
+// Hintergrund. Das Loggen bleibt gedrosselt; ZUSAETZLICH wird der
+// Fortschritt seit 1.25.0 ans Hauptfenster durchgereicht – die per
+// fruehem „Ja" geoeffnete Update-Anzeige zeigt ihn als Lade-Zustand
+// („Wird geladen … X %" + Balken). Ist die Anzeige zu, ignoriert die
+// Oberflaeche die Meldung einfach.
 let lastSentPercent = -1;
 autoUpdater.on('download-progress', (progress) => {
   const p = Math.round(progress.percent);
   if (p === lastSentPercent) return;
   lastSentPercent = p;
   if (p % 25 === 0) diagLog('UPDATE', 'Download-Fortschritt: ' + p + ' %');
+  sendUpdatePanel({ state: 'progress', version: updateWindowVersion, percent: p });
 });
 autoUpdater.on('update-downloaded', (info) => {
   if (info && info.version) updateWindowVersion = String(info.version);
+  /* 1.25.0: Download-Ende merken – die schon offene Anzeige wird
+     unten in den Bereit-Zustand umgeschaltet, und ein spaetes
+     Oeffnen der Anzeige startet direkt als „bereit". */
+  updateDownloadReady = true;
+  updateReadyVersionMain = info && info.version ? String(info.version) : '';
   diagLog('UPDATE', 'Update ' + (info && info.version) + ' fertig heruntergeladen – wartet auf „Jetzt neu starten"');
 
   // Download ist fertig – aber KEIN automatischer Neustart mehr (seit
@@ -301,7 +403,19 @@ autoUpdater.on('update-downloaded', (info) => {
        ein schon geladenes Update wartet (der Download-Event feuert
        dann erneut), aber nie doppelt fuer eine beantwortete Version. */
     if (shouldOpenUpdateWindow(info.version, updateDismissedVersion)) {
-      mainWindow.webContents.send('update-prompt', { version: info.version });
+      /* 1.25.0: Kam die Anfrage schon bei update-available, ist sie
+         entweder beantwortet (dann ist shouldOpenUpdateWindow bei
+         „Nein" falsch bzw. die Anzeige bei „Ja" schon offen und die
+         Oberflaeche dedupliziert) oder sie steht noch offen – dann
+         frischt dieses erneute Senden nur ihren Text auf („ist
+         heruntergeladen"), es ploppt nichts neu auf. */
+      updatePromptSentFor = String(info.version);
+      mainWindow.webContents.send('update-prompt', { version: info.version, downloaded: true });
+    }
+    /* 1.25.0: Ist die Anzeige per fruehem „Ja" schon offen, NUR den
+       Zustand auf „bereit" wechseln – nichts neu oeffnen. */
+    if (updatePanelOpen) {
+      sendUpdatePanel({ state: 'ready', version: updateReadyVersionMain });
     }
   }
   // Update-Anzeige (Regel ab 1.1.7, Biels Wunsch): Sie schließt sich
@@ -332,6 +446,7 @@ ipcMain.on('install-update', () => {
    bcf-update-dismissed.json). */
 ipcMain.on('update-panel-later', (_e, args) => {
   const version = String((args && args.version) || updateWindowVersion || '');
+  updatePanelOpen = false;
   diagLog('UPDATE', 'Update-Anzeige per „Später" geschlossen (Version ' + version + ') – nur der Button unten links bleibt');
   if (version) dismissUpdateWindowFor(version);
 });
@@ -340,7 +455,7 @@ autoUpdater.on('error', (err) => {
   // Fehler bei Prüfung/Download (z. B. kein Netz beim Start) bleiben
   // still – die App startet normal weiter, es gibt KEINEN
   // Auto-Neustart. Der Fehler steht im Diagnose-Log; beim nächsten
-  // 60-Sekunden-Check wird es erneut versucht.
+  // 30-Sekunden-Check wird es erneut versucht.
   const msg = err == null ? 'unbekannt' : err.message;
   diagLog('UPDATE', 'Update-Fehler: ' + msg);
   console.error('Update-Fehler:', msg);
@@ -351,6 +466,78 @@ autoUpdater.on('error', (err) => {
 // Button „🔄 Jetzt neu starten" unten links in der App).
 ipcMain.on('check-for-updates', () => {
   checkForUpdates();
+});
+
+/* =====================================================================
+   1.25.0 (Biel): Eigene Fenster-Knöpfe + Zweitfenster-Kanäle.
+   Die rahmenlose Titelleiste der Oberfläche (app/index.html #winBar)
+   steuert ihr Fenster per IPC – die Kanäle wirken immer auf das
+   Fenster des ABSENDERS (Haupt- und Zweitfenster teilen sich die
+   Schale, aber nie die Sitzung).
+   ===================================================================== */
+function winOfSender(e) { try { return BrowserWindow.fromWebContents(e.sender); } catch (err) { return null; } }
+ipcMain.on('win:minimize', (e) => { const w = winOfSender(e); if (w) w.minimize(); });
+ipcMain.on('win:toggleMaximize', (e) => { const w = winOfSender(e); if (!w) return; if (w.isMaximized()) w.unmaximize(); else w.maximize(); });
+ipcMain.on('win:close', (e) => { const w = winOfSender(e); if (w) w.close(); });
+
+/* Zweitfenster öffnen – NUR Admin (Konto b, serverseitig hier im
+   Main geprueft) und NUR aus dem Hauptfenster. Laeuft es schon,
+   holt der Aufruf es stattdessen in den Vordergrund. */
+ipcMain.handle('app:openSecondWindow', async () => {
+  if (SECOND_INSTANCE) return { ok: false, error: 'Das hier ist schon das Zweitfenster.' };
+  if (currentAccountId !== 'b') return { ok: false, error: 'Nur für den Admin.' };
+  const st = zweitReadStatus();
+  if (st.open) { await focusSecondWindowPid(st.pid); return { ok: true, focused: true }; }
+  try {
+    const args = [];
+    if (!app.isPackaged) args.push(app.getAppPath());
+    args.push('--bcf-zweitfenster');
+    const child = spawn(process.execPath, args, { detached: true, stdio: 'ignore' });
+    child.unref();
+    diagLog('ZWEIT', 'Zweitfenster-Prozess gestartet (PID ' + child.pid + ', eigener userData-Ordner bcf-home-zweit)');
+    return { ok: true, started: true };
+  } catch (e) {
+    return { ok: false, error: 'Start fehlgeschlagen: ' + (e && e.message ? e.message : e) };
+  }
+});
+ipcMain.handle('app:secondWindowStatus', async () => zweitReadStatus());
+
+/* 1.25.0: Performance-Scan (Einstellungen → Grafik) – echte Werte
+   aus dem Main-Prozess: Speicher aller App-Prozesse (Summe der
+   Working Sets) + freier Plattenplatz am App-Ordner + RAM. */
+ipcMain.handle('app:perfInfo', async () => {
+  try {
+    const metrics = app.getAppMetrics();
+    const totalMB = Math.round(metrics.reduce((sum, m) => sum + (m.memory ? m.memory.workingSetSize : 0), 0) / 1024);
+    let disk = null;
+    try {
+      const st = fs.statfsSync(app.getPath('userData'));
+      disk = { freeGB: Math.round(st.bavail * st.bsize / 1073741824 * 10) / 10, totalGB: Math.round(st.blocks * st.bsize / 1073741824 * 10) / 10 };
+    } catch (e) { /* Plattenplatz ist ein Zusatzwert */ }
+    return { ok: true, totalMB, disk, freeRamGB: Math.round(os.freemem() / 1073741824 * 10) / 10, totalRamGB: Math.round(os.totalmem() / 1073741824 * 10) / 10 };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+});
+ipcMain.handle('app:focusSecondWindow', async () => {
+  const st = zweitReadStatus();
+  if (!st.open) return { ok: false, error: 'Das Zweitfenster ist nicht offen.' };
+  const okF = await focusSecondWindowPid(st.pid);
+  return okF ? { ok: true } : { ok: false, error: 'Konnte das Zweitfenster nicht nach vorne holen.' };
+});
+/* Nebeneinander: Hauptfenster auf die linke Bildschirmhälfte, das
+   Zweitfenster reagiert per Herzschlag auf die Anordnen-Datei und
+   legt sich auf die rechte Hälfte. */
+ipcMain.handle('app:arrangeWindows', async () => {
+  if (SECOND_INSTANCE) return { ok: false, error: 'Anordnen geht nur aus dem Hauptfenster.' };
+  try {
+    const wa = screen.getPrimaryDisplay().workArea;
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMaximized()) mainWindow.unmaximize();
+      mainWindow.setBounds({ x: wa.x, y: wa.y, width: Math.floor(wa.width / 2), height: wa.height });
+    }
+    fs.mkdirSync(ZWEIT_SHARED_DIR, { recursive: true });
+    fs.writeFileSync(ZWEIT_ARRANGE_FILE, JSON.stringify({ at: Date.now() }), 'utf8');
+    return { ok: true };
+  } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 });
 
 /* 1.12.0 (Biel): Antwort auf die Ja/Nein-Anfrage in der Oberflaeche.
@@ -457,6 +644,50 @@ function loadSessionFromDisk() {
   } catch (e) { return null; }
 }
 backend.onSession = () => saveSessionToDisk();
+
+/* ---------------- Zweitfenster-Helfer (1.25.0) ----------------------
+   Status-Datei: NUR die Zweit-Instanz schreibt sie (Herzschlag alle
+   2 s + beim Schliessen), das Hauptfenster liest sie fuer die
+   Offen-Anzeige im Titelleisten-Button. Fenster-Position/-Groesse
+   des Zweitfensters liegt in SEINEM userData (Extra: oeffnet wieder
+   wie zuletzt geschlossen). */
+function zweitWriteStatus(open) {
+  if (!SECOND_INSTANCE) return;
+  try {
+    fs.mkdirSync(ZWEIT_SHARED_DIR, { recursive: true });
+    fs.writeFileSync(ZWEIT_STATUS_FILE, JSON.stringify({ open: !!open, pid: process.pid, account: open ? (currentAccountId || null) : null, at: Date.now() }), 'utf8');
+  } catch (e) { /* Status ist Komfort, kein Muss */ }
+}
+function zweitReadStatus() {
+  try {
+    const s = JSON.parse(fs.readFileSync(ZWEIT_STATUS_FILE, 'utf8'));
+    if (!s || !s.open || !s.pid) return { open: false };
+    let alive = false;
+    try { process.kill(s.pid, 0); alive = true; } catch (e) { alive = false; }
+    if (!alive) return { open: false };
+    return { open: true, pid: s.pid, account: s.account || null, at: s.at || 0 };
+  } catch (e) { return { open: false }; }
+}
+function zweitLoadBounds() {
+  try {
+    const b = JSON.parse(fs.readFileSync(userFile('bcf-zweit-fenster.json'), 'utf8'));
+    if (b && b.width >= 960 && b.height >= 600) return b;
+  } catch (e) {}
+  return null;
+}
+function zweitSaveBounds() {
+  if (!SECOND_INSTANCE || !mainWindow || mainWindow.isDestroyed()) return;
+  try {
+    const b = mainWindow.getBounds();
+    fs.writeFileSync(userFile('bcf-zweit-fenster.json'), JSON.stringify(b), 'utf8');
+  } catch (e) {}
+}
+function focusSecondWindowPid(pid) {
+  return new Promise((resolve) => {
+    if (process.platform !== 'win32' || !pid) return resolve(false);
+    execFile('powershell.exe', ['-NoProfile', '-Command', 'try { (New-Object -ComObject WScript.Shell).AppActivate(' + Number(pid) + ') | Out-Null; exit 0 } catch { exit 1 }'], { windowsHide: true }, (err) => resolve(!err));
+  });
+}
 
 /* Geräte-Identität dieser Installation (kein Personen-Bezug). */
 function deviceIdentity() {
@@ -1542,6 +1773,7 @@ function openFriendsWindow(data) {
     minHeight: 380,
     backgroundColor: '#16181a',
     autoHideMenuBar: true,
+    frame: false, /* 1.25.0: gleiche Glas-Titelleiste wie überall */
     icon: appIcon(),
     title: 'Freunde – BCF-Home',
     webPreferences: {
@@ -2005,6 +2237,7 @@ ipcMain.handle('backend:openAdmin', async () => {
     minHeight: 600,
     backgroundColor: '#16181a',
     autoHideMenuBar: true,
+    frame: false, /* 1.25.0: gleiche Glas-Titelleiste wie überall */
     icon: appIcon(),
     title: 'BCF-Home · Admin Panel',
     webPreferences: {
@@ -2421,6 +2654,57 @@ ipcMain.handle('backend:adminSetTicketPinned', async (_e, args) => {
     return { ok: false, error: r.error };
   }
   await backend.logAdminAction(currentAccountId, 'ticket_pin', null, args && args.pinned ? 'Ticket angepinnt' : 'Ticket-Pin gelöst').catch(() => {});
+  return { ok: true };
+});
+
+/* ---------------- Papierkorb (1.25.0, nur Admin) -------------------
+   Geschlossene Tickets lassen sich in den Papierkorb verschieben
+   (Soft-Delete ueber ticket_trashed, Status bleibt 'geschlossen' –
+   fuer den Ticket-Ersteller aendert sich nichts, er sieht
+   geschlossene Tickets per RLS ohnehin nicht). Wiederherstellen
+   bringt sie als geschlossene Tickets zurueck; „Endgueltig
+   loeschen" entfernt Zeile + Verlauf (CASCADE) – nur aus dem
+   Papierkorb. Server-Voraussetzung: ticket-papierkorb-schema.sql
+   (Spalten + DELETE-Policies). Fehlt sie, melden die Handler ehrlich
+   { missing:true } mit dem Datei-Hinweis. */
+const TRASH_SQL_HINT = 'Dafür muss zuerst die Datei ticket-papierkorb-schema.sql im Supabase-Dashboard ausgeführt werden.';
+
+ipcMain.handle('backend:adminTrashTicket', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const ticketId = String((args && args.ticketId) || '');
+  if (!ticketId) return { ok: false, error: 'Kein Ticket angegeben' };
+  const r = await backend.trashTicket(ticketId);
+  if (!r.ok) {
+    if (r.trashMissing) return { ok: false, missing: true, error: TRASH_SQL_HINT };
+    return { ok: false, error: r.error };
+  }
+  await backend.logAdminAction(currentAccountId, 'ticket_trash', null, 'Ticket in den Papierkorb verschoben').catch(() => {});
+  return { ok: true };
+});
+
+ipcMain.handle('backend:adminRestoreTicket', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const ticketId = String((args && args.ticketId) || '');
+  if (!ticketId) return { ok: false, error: 'Kein Ticket angegeben' };
+  const r = await backend.restoreTicket(ticketId);
+  if (!r.ok) {
+    if (r.trashMissing) return { ok: false, missing: true, error: TRASH_SQL_HINT };
+    return { ok: false, error: r.error };
+  }
+  await backend.logAdminAction(currentAccountId, 'ticket_restore', null, 'Ticket aus dem Papierkorb wiederhergestellt').catch(() => {});
+  return { ok: true };
+});
+
+ipcMain.handle('backend:adminDeleteTicketForever', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const ticketId = String((args && args.ticketId) || '');
+  if (!ticketId) return { ok: false, error: 'Kein Ticket angegeben' };
+  const r = await backend.deleteTicketForever(ticketId);
+  if (!r.ok) {
+    if (r.trashMissing) return { ok: false, missing: true, error: TRASH_SQL_HINT };
+    return { ok: false, error: r.error };
+  }
+  await backend.logAdminAction(currentAccountId, 'ticket_delete_forever', null, 'Ticket ENDGÜLTIG gelöscht (samt Verlauf)').catch(() => {});
   return { ok: true };
 });
 
@@ -2861,9 +3145,35 @@ app.whenReady().then(() => {
     .catch(() => {});
   // Bei jedem Start die installierte Version gegen GitHub prüfen.
   checkForUpdates();
-  // Zusätzlich alle 60 Sekunden im Hintergrund prüfen, damit ein neu
-  // veröffentlichtes Update auch bei laufender App praktisch sofort aufploppt.
-  setInterval(checkForUpdates, 60 * 1000);
+  // Zusätzlich alle 30 Sekunden im Hintergrund prüfen (1.25.0, Biel:
+  // schneller finden), damit ein neu veröffentlichtes Update auch bei
+  // laufender App praktisch sofort aufploppt.
+  setInterval(checkForUpdates, 30 * 1000);
+  /* 1.25.0: ZWEITFENSTER-Herzschlag (nur in der Zweit-Instanz):
+     Status-Datei frisch halten (offen + aktuelles Konto fuer die
+     Anzeige im Hauptfenster) und auf die Nebeneinander-Anordnung
+     reagieren (rechte Bildschirmhaelfte). */
+  if (SECOND_INSTANCE) {
+    zweitWriteStatus(true);
+    let lastArrange = 0;
+    try { lastArrange = JSON.parse(fs.readFileSync(ZWEIT_ARRANGE_FILE, 'utf8')).at || 0; } catch (e) {}
+    setInterval(() => {
+      zweitWriteStatus(true);
+      try {
+        const a = JSON.parse(fs.readFileSync(ZWEIT_ARRANGE_FILE, 'utf8'));
+        if (a && a.at && a.at > lastArrange) {
+          lastArrange = a.at;
+          const wa = screen.getPrimaryDisplay().workArea;
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            if (mainWindow.isMaximized()) mainWindow.unmaximize();
+            mainWindow.setBounds({ x: wa.x + Math.floor(wa.width / 2), y: wa.y, width: wa.width - Math.floor(wa.width / 2), height: wa.height });
+            mainWindow.focus();
+          }
+        }
+      } catch (e) { /* keine Anordnung offen – normal */ }
+    }, 2000);
+    diagLog('ZWEIT', 'Zweit-Instanz bereit (eigener userData: ' + app.getPath('userData') + ')');
+  }
 });
 
 /* Beim Schließen der App den Status ehrlich auf „Offline" fallen lassen:
