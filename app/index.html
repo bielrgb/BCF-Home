@@ -1502,7 +1502,7 @@ body.gfx-fx-off{--sh-soft:none;--sh-card:none;--sh-pop:none;--sh-accent:none}
 body.gfx-fx-off .card,body.gfx-fx-off .acct-card,body.gfx-fx-off .bc-card{box-shadow:none}
 /* Renderqualitaet „Schnell": kein Backdrop-Blur (groesster
    Performance-Fresser auf schwachen Geraeten/Laptops) */
-body.gfx-fast .chat-np,body.gfx-fast .np-panel,body.gfx-fast .np-info .extra-card,body.gfx-fast .np-input .chat-inputbar,body.gfx-fast .bc-card,body.gfx-fast .login-wrap .acct-card,body.gfx-fast .login-wrap .login-form{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.gfx-fast .chat-np,body.gfx-fast .np-panel,body.gfx-fast .np-info .extra-card,body.gfx-fast .np-input .chat-inputbar,body.gfx-fast .bc-card,body.gfx-fast .login-wrap .acct-card,body.gfx-fast .login-wrap .login-form,body.gfx-fast .login-wrap .login-mini-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Glas-Unschärfe-Stärke (Regler): ueberschreibt die Standard-Blur
    der wichtigsten Glas-Flächen mit dem gewaehlten Wert */
 body.glass-on.gfx-blur-set .chat-np,body.glass-on.gfx-blur-set .np-panel,body.glass-on.gfx-blur-set .np-info .extra-card,body.glass-on.gfx-blur-set .np-input .chat-inputbar,body.glass-on.gfx-blur-set .bc-card{-webkit-backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important;backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important}
@@ -1674,6 +1674,17 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
 .adm-red{background:rgba(229,72,77,.16);color:#ff7b72}
 .adm-case{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface2)}
 .adm-case-meta{font-size:12.5px;color:var(--muted);margin-bottom:5px}
+/* 1.21.3: „Was kommt"-Editor im Admin Panel (Reiter Projekte) –
+   Punkte-Liste links, Live-Vorschau des Anmelde-Fensters rechts
+   (Vorschau = echtes Fenster-Markup auf dem Standard-Hintergrund,
+   damit Biel vor dem Speichern genau sieht, was rauskommt). */
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:980px){.cs-grid{grid-template-columns:1fr}}
+.cs-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.cs-row .inp{flex:1;min-width:0}
+.cs-row .btn{flex:none;padding-left:10px;padding-right:10px}
+.cs-preview{border:1px solid var(--border);border-radius:22px;padding:18px;background:#04060c url("assets/bg/bg-skyline-05.jpg") center/cover no-repeat}
+.cs-preview .login-mini-card{box-shadow:0 14px 34px rgba(0,0,0,.4)}
 .adm-editgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:900px){.adm-editgrid{grid-template-columns:1fr}}
 .btn.danger{background:rgba(229,72,77,.14);color:#ff7b72;border:1px solid rgba(229,72,77,.45)}
@@ -1773,6 +1784,23 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
 #pinGate .card{position:relative;z-index:1}
 .login-card{background:var(--surface);border:1px solid var(--border);border-radius:26px;box-shadow:0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);padding:26px 30px 22px;max-width:880px;width:100%;text-align:center}
 body.glass-on .login-card{background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%)}
+/* 1.21.3 (Biel): Zwei Glas-Kaesten UNTER der Anmelde-Karte, in
+   derselben Breite (880 px) und im selben Glas wie die Karte:
+   links die Handy-Info, rechts das Update-Fenster mit den
+   kommenden Sachen. Inhalt des Update-Fensters = dieselbe
+   zentrale Liste wie „🔮 Was kommt" auf der Startseite
+   (app_info.coming_soon) – keine zweite Liste. Bei kleinen
+   Fenstern scrollt die Anmelde-Schicht wie bisher sauber
+   vertikal, seitlich wird nichts abgeschnitten. */
+.login-extras{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:880px;margin-top:14px}
+.login-mini-card{background:var(--surface);border:1px solid var(--border);border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07);padding:16px 20px 14px;text-align:left;min-width:0}
+body.glass-on .login-mini-card{background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%)}
+.login-mini-head{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:800;margin-bottom:6px}
+.login-mini-badge{margin-left:auto;background:var(--accent);color:#171310;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;letter-spacing:.02em;white-space:nowrap}
+.login-mini-txt{font-size:13.5px;line-height:1.5}
+.login-mini-sub{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:4px}
+@media (max-width:640px){ .login-extras{grid-template-columns:1fr} }
+@media (max-height:820px){ .login-mini-card{padding:12px 16px 10px} .login-mini-head{font-size:14.5px;margin-bottom:4px} }
 @media (max-width:1240px){
   .home-row.r1,.home-row.r2{grid-template-columns:1fr}
   .qs-grid{grid-template-columns:repeat(3,1fr)}
@@ -2056,7 +2084,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.21.2</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.21.3</div>
 <script>
 
 /* =====================================================================
@@ -2268,7 +2296,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.21.2';
+const VERSION = '1.21.3';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2478,16 +2506,66 @@ function waPatternSVG(stroke){
   // 1.15.0: Eigenes Doodle-Muster als VEKTOR (SVG) – damit auf jeder
   // Aufloesung gestochen scharf, praktisch „schaerfer als Full HD"
   // (ein Rasterbild wuerde bei 150%-Skalierung weich). Kachel 240px.
-  const shapes = "<g fill='none' stroke='" + stroke + "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'>"
-    + "<path d='M22 28l3.4 6.8 7.5 1.1-5.4 5.3 1.3 7.4L22 45.2l-6.8 3.4 1.3-7.4-5.4-5.3 7.5-1.1z'/>"
-    + "<circle cx='72' cy='22' r='7'/><path d='M122 16c6 0 10 4.4 10 9.8 0 6.8-10 13.7-10 13.7s-10-6.9-10-13.7C112 20.4 116 16 122 16z'/>"
-    + "<path d='M28 96c8-2.2 14.5 1.8 16.5 8-6.5 2.2-14.5-1.8-16.5-8z'/><circle cx='94' cy='76' r='4'/>"
-    + "<path d='M142 68l10 10m0-10l-10 10'/><path d='M50 128c5-8 15.5-8 20.5 0-5 8-15.5 8-20.5 0z'/><circle cx='60' cy='128' r='3'/>"
-    + "<path d='M116 116h24l-4.5 14h-15z'/><path d='M22 158c6.5-4.2 12.5-4.2 19 0'/><circle cx='162' cy='94' r='3'/>"
-    + "<path d='M150 148l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.6-5 2.6.9-5.6-4-4 5.6-.8z'/><path d='M84 158c3-5 9.5-5 12.5 0'/>"
-    + "<path d='M158 30c1.5 4.5 1.5 9 0 13-4-2.5-6-5.5-6-9.5 2-1 4-2.2 6-3.5z'/><circle cx='34' cy='66' r='2.6'/>"
-    + "<path d='M96 100v14m0-14c3.5 0 6 2 6 5s-2.5 5-6 5'/><path d='M130 156c4-1 8 1 9 5-4 1-8-1-9-5z'/></g>";
-  return "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 180 180'>" + shapes + "</svg>");
+  // 1.21.3 (Biel-Test): Muster komplett neu und DICHTER gebaut –
+  // vorher nur ~20 duenne Formen auf der Kachel. Dazu ZWEI Fehler,
+  // die es unsichtbar machten: (1) Die URL stand als url("...") in
+  // style="..."-Attributen und wurde vom HTML-Parser bei url("
+  // abgeschnitten (Haupt-Ursache, s. unten am return). (2) Der
+  // Hintergrund lag nur auf dem Aussenrahmen (#chatStage), die
+  // Nachrichten-Flaeche (.np-panel) deckte ihn mit eigener
+  // Glas-Flaeche + Blur zu. Jetzt: ~38 Doodles (Stern, Herz, Note,
+  // Kamera, Smiley, Mond, Blume, Schluessel, Blitz, Glocke, Anker,
+  // Krone, Geschenk u. a.) wie beim echten WhatsApp-Hintergrund,
+  // quotenfreie URI, und der Hintergrund liegt in renderChats
+  // direkt auf der Nachrichten-Flaeche #chatMsgs.
+  const D = [
+    // Reihe 1
+    "<g transform='translate(28,30)'><path d='M0-10 L2.9-3.8 L9.5-2.9 L4.6 2 L5.7 8.6 L0 5.3 L-5.7 8.6 L-4.6 2 L-9.5-2.9 L-2.9-3.8 Z'/></g>",
+    "<g transform='translate(88,28)'><path d='M2.5-8.5 V3.5 M2.5-8.5 L9-6.5 V5'/><circle cx='-0.5' cy='4.5' r='3.2'/><circle cx='6' cy='6' r='3.2'/></g>",
+    "<circle cx='148' cy='30' r='8'/><circle cx='148' cy='30' r='3'/>",
+    "<g transform='translate(205,31)'><path d='M0 7.5 C-10 0.5 -6.5-7.5 -2.6-7.5 C-0.9-7.5 0-6.2 0-5 C0-6.2 0.9-7.5 2.6-7.5 C6.5-7.5 10 0.5 0 7.5 Z'/></g>",
+    // Reihe 2
+    "<g transform='translate(30,90)'><path d='M-10-7.5 H10 V4.5 H-3.5 L-7.5 9 V4.5 H-10 Z'/></g>",
+    "<g transform='translate(90,90)'><path d='M-10-5 H10 V7.5 H-10 Z'/><path d='M-3.5-5 L-2-8.5 H3.5 L5-5'/><circle cx='0' cy='1' r='3.6'/></g>",
+    "<g transform='translate(150,90)'><path d='M0-9 C6.5-6.5 8.5 0.5 0 9 C-8.5 0.5 -6.5-6.5 0-9 Z'/><path d='M0-6.5 V6.5'/></g>",
+    "<g transform='translate(208,90)'><circle r='8.5'/><circle cx='-3' cy='-2' r='1.1'/><circle cx='3' cy='-2' r='1.1'/><path d='M-4 2.5 Q0 6 4 2.5'/></g>",
+    // Reihe 3
+    "<g transform='translate(28,150)'><path d='M-10.5 0.5 L10.5-7.5 L4 9 L1.8 2.2 Z'/><path d='M1.8 2.2 L10.5-7.5'/></g>",
+    "<g transform='translate(90,150)'><path d='M6.5-8.5 A10 10 0 1 0 6.5 8.5 A8 8 0 1 1 6.5-8.5 Z'/></g>",
+    "<g transform='translate(150,150)'><path d='M-4.5-9.5 H4.5 V9.5 H-4.5 Z'/><path d='M-1.5 6.2 H1.5'/></g>",
+    "<g transform='translate(207,150)'><circle r='2.4'/><circle cx='0' cy='-5.8' r='3.1'/><circle cx='5.5' cy='-1.8' r='3.1'/><circle cx='3.4' cy='4.7' r='3.1'/><circle cx='-3.4' cy='4.7' r='3.1'/><circle cx='-5.5' cy='-1.8' r='3.1'/></g>",
+    // Reihe 4
+    "<g transform='translate(30,208)'><circle cx='-3.5' cy='0' r='4.2'/><path d='M0-1 L9.5-7'/><path d='M5.8-3.8 L8-1.2'/></g>",
+    "<g transform='translate(90,208)'><path d='M1.5-9.5 L-5.5 1 H-0.5 L-2 9.5 L5.5-2 H0.5 Z'/></g>",
+    "<g transform='translate(150,208)'><path d='M0-9.5 C3.2-3.2 6.2 1 6.2 4.2 A6.2 6.6 0 1 1 -6.2 4.2 C-6.2 1 -3.2-3.2 0-9.5 Z'/></g>",
+    "<g transform='translate(207,208)'><path d='M-6.5 3.5 C-6.5-4 -3.5-7 0-7 C3.5-7 6.5-4 6.5 3.5 L8 6 H-8 Z'/><circle cx='0' cy='8.6' r='1.7'/></g>",
+    // Fueller dazwischen (kleine Sterne, Plus, Kreise, Zickzack, Sonne, Auge, Krone, Tasse, Anker, Geschenk)
+    "<g transform='translate(58,60)'><path d='M-4 0 H4 M0-4 V4'/></g>",
+    "<circle cx='178' cy='58' r='2.6'/>",
+    "<g transform='translate(120,60)'><path d='M-8 1 L-4-2.8 L0 1 L4-2.8 L8 1'/></g>",
+    "<g transform='translate(60,122)'><circle r='7.5'/><path d='M-7.5 0 H-11 M7.5 0 H11 M0-7.5 V-11 M0 7.5 V11 M-5.3-5.3 L-8-8 M5.3-5.3 L8-8 M-5.3 5.3 L-8 8 M5.3 5.3 L8 8'/></g>",
+    "<g transform='translate(180,122)'><path d='M-9.5 0 C-4.5-6.5 4.5-6.5 9.5 0 C4.5 6.5-4.5 6.5-9.5 0 Z'/><circle r='2.9'/></g>",
+    "<circle cx='118' cy='118' r='2.4'/>",
+    "<g transform='translate(58,180)'><path d='M-8.5 5.5 L-9.5-4.5 L-3.5 0 L0-6.5 L3.5 0 L9.5-4.5 L8.5 5.5 Z'/></g>",
+    "<g transform='translate(120,182)'><path d='M-7.5-4 H5 V2.5 A3.6 3.6 0 0 1 1.4 6 H-3.9 A3.6 3.6 0 0 1 -7.5 2.5 Z'/><path d='M5-2 C9.5-2 9.5 3.2 5.4 3.6'/><path d='M-3.5-7 C-4.5-8.8 -2.8-9.8 -3.5-11.5 M0.5-7 C-0.5-8.8 1.2-9.8 0.5-11.5'/></g>",
+    "<circle cx='178' cy='180' r='2.6'/>",
+    "<g transform='translate(232,60)'><path d='M0-4 L1.2-1.2 L4 0 L1.2 1.2 L0 4 L-1.2 1.2 L-4 0 L-1.2-1.2 Z'/></g>",
+    "<g transform='translate(12,122)'><path d='M0-4 L1.2-1.2 L4 0 L1.2 1.2 L0 4 L-1.2 1.2 L-4 0 L-1.2-1.2 Z'/></g>",
+    "<g transform='translate(120,232)'><path d='M-4 0 H4 M0-4 V4'/></g>",
+    "<circle cx='58' cy='232' r='2.4'/>",
+    "<circle cx='205' cy='118' r='2.2'/>"
+  ];
+  const shapes = "<g fill='none' stroke='" + stroke + "' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>" + D.join('') + "</g>";
+  /* WICHTIG (1.21.3, die eigentliche Haupt-Ursache seit 1.10.0):
+     Die URI wird zusaetzlich von ' ( ) befreit (%27/%28/%29).
+     Vorher stand sie in chatBgDef als url("data:...") mit DOPPELTEN
+     Anfuehrungszeichen – und alle Einbau-Stellen sitzen in
+     style="..."-Attributen mit doppelten Zeichen: Der HTML-Parser
+     hat das style-Attribut exakt bei url(" beendet, die Grafik-URL
+     wurde abgeschnitten (berechnetes background-image: url("")) –
+     das Muster konnte NIRGENDWO rendern, egal auf welcher Flaeche.
+     Jetzt: quotenfreie URI + url('...') mit Einfach-Zeichen. */
+  return "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'>" + shapes + "</svg>").replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29');
 }
 /* ---------- 1.15.0: Chat-Design (nur Chat-Bereich, pro Konto) ---------- */
 const CHAT_FONTS = ['Atkinson Hyperlegible','Segoe UI','Inter','Roboto','Open Sans','Montserrat','Nunito','Rubik','Verdana','Tahoma','Calibri','Georgia'];
@@ -2543,11 +2621,15 @@ function chatBgDef(s){
     // gewaehlte App-Hintergrundbild auch im Chat nutzen.
     if(s.chatBgMode === 'launcher'){
       const lb = bgImageById(s.bgImage);
-      return { name: 'Launcher-Hintergrund', wa: false, css: '#0b141a url("assets/bg/' + lb.file + '") center/cover no-repeat' };
+      return { name: 'Launcher-Hintergrund', wa: false, css: "#0b141a url('assets/bg/" + lb.file + "') center/cover no-repeat" };
     }
     const base = light ? '#ece5dd' : '#0b141a';
-    const stroke = light ? 'rgba(60,50,40,0.24)' : 'rgba(255,255,255,0.19)';
-    return { name: 'WhatsApp-Muster (Standard)', wa: true, css: base + ' url("' + waPatternSVG(stroke) + '") repeat' };
+    /* 1.21.3: Striche klar sichtbar (0.32/0.30 statt 0.19/0.24) –
+       Biel: „nur dunkelblau ohne Muster". Zusammen mit der dichteren
+       Kachel und der direkten Lage auf der Nachrichten-Flaeche
+       (renderChats) ist das Muster jetzt wie beim Original erkennbar. */
+    const stroke = light ? 'rgba(60,50,40,0.30)' : 'rgba(255,255,255,0.32)';
+    return { name: 'WhatsApp-Muster (Standard)', wa: true, css: base + " url('" + waPatternSVG(stroke) + "') repeat" };
   }
   return BACKGROUNDS[ix] || BACKGROUNDS[0];
 }
@@ -3484,11 +3566,20 @@ function showLogin(){
         </div>`; }).join('')}
     </div>
     <div class="login-form">
-      <label class="lbl">🔑 Passwort für <b id="loginWho" style="${fxNameStyleAttr(loginSel, loginFxFor(loginSel))}">${esc(loginFullName(loginSel))}</b></label>
+      <label class="lbl" id="loginPwLabel">🔑 Passwort für <b id="loginWho" style="${fxNameStyleAttr(loginSel, loginFxFor(loginSel))}">${esc(loginFullName(loginSel))}</b></label>
       <input class="inp" id="loginPw" type="password" placeholder="Passwort eingeben" value="${esc(remembered)}">
-      <label class="checkline"><input type="checkbox" id="loginRem" ${remembered?'checked':''}> <span>Anmeldung auf diesem PC merken 💾</span></label>
+      <label class="checkline" id="loginRemRow"><input type="checkbox" id="loginRem" ${remembered?'checked':''}> <span>Anmeldung auf diesem PC merken 💾</span></label>
       <button class="btn" id="loginBtn" style="width:100%">Anmelden ➡️</button>
       <p id="loginErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden">❌ Falsches Passwort. Bitte nochmal versuchen.</p>
+      <div id="pwResetBox" class="hidden" style="margin-top:4px">
+        <p style="font-size:13.5px;line-height:1.55">🔑 <b>Für dieses Konto wurde ein Passwort-Reset ausgelöst.</b> Vergib jetzt dein neues Passwort – danach wirst du direkt angemeldet. Der Administrator sieht dein Passwort nicht.</p>
+        <label class="lbl">🔑 Neues Passwort (mind. 6 Zeichen)</label>
+        <input class="inp" id="pwResetNew1" type="password" placeholder="Neues Passwort" autocomplete="new-password">
+        <label class="lbl">🔁 Neues Passwort wiederholen</label>
+        <input class="inp" id="pwResetNew2" type="password" placeholder="Neues Passwort wiederholen" autocomplete="new-password">
+        <button class="btn" id="pwResetBtn" type="button" style="width:100%;margin-top:10px">Neues Passwort setzen & anmelden ➡️</button>
+        <p id="pwResetErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden"></p>
+      </div>
       <p style="color:var(--muted);font-size:12px;margin-top:10px;text-align:center">🔒 Anmeldung über euren privaten Server (EU) · Nur für BCF</p>
       <p style="color:var(--muted);font-size:12px;margin-top:4px;text-align:center"><span class="conn-line"><span class="ampel muted" id="loginAmpel"></span><span id="loginSrv">Server wird geprüft …</span></span></p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
@@ -3500,6 +3591,7 @@ function showLogin(){
       <p style="color:var(--muted);font-size:12px;margin-top:8px;text-align:center">🛟 <b>Lokal weiter</b> = Notfall-Einstieg: nur Daten auf diesem Gerät, kein Server-Abgleich.</p>
     </div>
    </div>
+   ${loginExtrasHTML()}
   </div>`);
   startLayerClock();
   // Server-Gesundheits-Check (1.1.1): ehrliche kleine Zeile mit
@@ -3558,8 +3650,55 @@ function showLogin(){
       $('#loginRem').checked = !!LS.get('remember_'+loginSel, '');
       $('#loginErr').classList.add('hidden');
       playClick(uget0('clickTone'));
+      refreshPwReset();
     });
   });
+  /* 1.21.3 (Biel): Erzwungene Neu-Vergabe nach sicherem Reset.
+     Steht fuer das gewaehlte Konto ein ausgeloester Reset offen
+     (Server-Markierung, s. passwort-reset-sicher-schema.sql), zeigt
+     die Anmeldung statt des normalen Passwort-Felds die Neu-Vergabe:
+     Der Nutzer setzt SEIN neues Passwort selbst; danach laeuft die
+     normale Anmeldung damit. Fehler/kein Server = normale Anmeldung
+     (der Ablauf darf die Anmeldung nie blockieren). */
+  const pwResetBoxEl = document.getElementById('pwResetBox');
+  function setPwResetMode(pending){
+    if(!pwResetBoxEl) return;
+    pwResetBoxEl.classList.toggle('hidden', !pending);
+    ['loginPwLabel','loginPw','loginRemRow','loginBtn'].forEach(id=>{
+      const el = document.getElementById(id); if(el) el.classList.toggle('hidden', pending);
+    });
+    if(pending) $('#loginErr').classList.add('hidden');
+  }
+  async function refreshPwReset(){
+    const api = window.bcfAPI && window.bcfAPI.backend;
+    if(!api || !api.pwResetStatus){ setPwResetMode(false); return; }
+    try{
+      const r = await api.pwResetStatus(acctCfg(loginSel).username);
+      setPwResetMode(!!(r && r.ok && r.pending));
+    }catch(e){ setPwResetMode(false); }
+  }
+  const pwResetBtnEl = document.getElementById('pwResetBtn');
+  if(pwResetBtnEl) pwResetBtnEl.addEventListener('click', async ()=>{
+    const errEl = document.getElementById('pwResetErr');
+    const showErr = (t)=>{ errEl.textContent = '❌ ' + t; errEl.classList.remove('hidden'); };
+    const p1 = document.getElementById('pwResetNew1').value;
+    const p2 = document.getElementById('pwResetNew2').value;
+    if(p1.length < 6){ showErr('Passwort zu kurz (mind. 6 Zeichen).'); return; }
+    if(p1 !== p2){ showErr('Die beiden Passwörter sind nicht gleich.'); return; }
+    const api = window.bcfAPI && window.bcfAPI.backend;
+    if(!api || !api.pwResetComplete){ showErr('Gerade keine Server-Verbindung möglich.'); return; }
+    pwResetBtnEl.disabled = true;
+    let r = null;
+    try{ r = await api.pwResetComplete(acctCfg(loginSel).username, p1); }catch(e){ r = null; }
+    pwResetBtnEl.disabled = false;
+    if(!r || !r.ok){ showErr((r && r.error) || 'Das Setzen hat nicht geklappt. Bitte ggf. ein neues „Passwort Hilfe"-Ticket erstellen.'); return; }
+    errEl.classList.add('hidden');
+    toast('🔑 Neues Passwort gesetzt – du wirst angemeldet');
+    setPwResetMode(false);
+    $('#loginPw').value = p1;
+    doLogin();
+  });
+  refreshPwReset();
   const doLogin = async ()=>{
     const pw = $('#loginPw').value;
     const err = $('#loginErr');
@@ -5208,12 +5347,40 @@ function renderStart(c){
   loadStartUpdates();
 }
 /* 1.19.0: „🔮 Was kommt" – die Punkte kommen aus der zentralen
-   App-Info (app_info.coming_soon, ein Punkt pro Zeile). Der Admin
-   pflegt sie im Info-Bereich der Einstellungen – sie gelten sofort
-   fuer alle Konten, ganz ohne neues Release. Die Punkte bleiben
-   ORANGE (nur „Was ist neu" ist gruen). */
+   App-Info (app_info.coming_soon, ein Punkt pro Zeile). Sie gelten
+   sofort fuer alle Konten, ganz ohne neues Release. Die Punkte
+   bleiben ORANGE (nur „Was ist neu" ist gruen).
+   1.21.3: Gepflegt werden sie jetzt im Admin Panel (Reiter
+   „👑 Hauptprojekte & Info") – dort mit Live-Vorschau. Dieselbe
+   Liste steht auch im Update-Fenster an der Anmeldung (unten). */
 function comingSoonItems(){
   try{ return String(effectiveAppInfo().coming_soon || '').split('\n').map(s=>s.trim()).filter(Boolean); }catch(e){ return []; }
+}
+/* 1.21.3 (Biel): Update-Fenster im Anmelde-Bereich – zeigt DIESELBE
+   zentrale Liste wie das „🔮 Was kommt"-Kaestchen der Startseite
+   (comingSoonItems(), app_info.coming_soon). EINE Quelle, keine
+   zweite Liste. Diese Render-Funktion nutzt auch die Live-Vorschau
+   im Admin Panel – Vorschau und echtes Fenster sind dadurch immer
+   gleich. items-Parameter nur fuer die Vorschau (Entwurf). */
+function updateBoxHTML(items){
+  const list = Array.isArray(items) ? items : comingSoonItems();
+  return `<div class="login-mini-card login-update-box">
+    <div class="login-mini-head">🆕 Update — Das kommt als Nächstes</div>
+    ${list.length ? list.map(t=>`<div class="wk-row"><span class="wk-dot"></span><div class="wk-t">${esc(t)}</div></div>`).join('') : '<p style="font-size:13.5px;color:var(--muted)">Gerade ist nichts angekündigt.</p>'}
+  </div>`;
+}
+/* 1.21.3 (Biel): Handy-Info-Karte im Anmelde-Bereich – schoenes
+   rundes Glas wie alles dort, Orange nur als Akzent (Badge). */
+function loginHandyHTML(){
+  return `<div class="login-mini-card login-handy-box">
+    <div class="login-mini-head">📱 Handy-Webversion <span class="login-mini-badge">Bald verfügbar</span></div>
+    <div class="login-mini-txt">Die Handy-Webversion von <b>BCF-Home</b> kommt bald!</div>
+    <div class="login-mini-sub">Dann hast du BCF-Home auch unterwegs auf dem Handy dabei — direkt im Browser, ganz ohne Installation.</div>
+  </div>`;
+}
+/* 1.21.3: Die zwei Zusatz-Kaesten unter der Anmelde-Karte. */
+function loginExtrasHTML(){
+  return `<div class="login-extras">${loginHandyHTML()}${updateBoxHTML()}</div>`;
 }
 function schnellstartTiles(){
   const tiles = [
@@ -8435,6 +8602,12 @@ function renderChats(c){
   cleanupLegacyChatLayout();
   const s = uget('settings', {});
   const bg = chatBgDef(s); // 1.10.0: Standard = WhatsApp-Muster, bis der Nutzer selbst einen Hintergrund wählt
+  // 1.21.3-Fix: bg.css steht NICHT mehr nur auf dem Aussenrahmen
+  // (#chatStage) – dort lag darueber die mittlere .np-panel-Flaeche
+  // mit eigenem Glas-Hintergrund + Blur, das Muster war im Chat
+  // unsichtbar („nur dunkelblau"). Jetzt traegt die Nachrichten-
+  // Flaeche #chatMsgs den Hintergrund SELBST (beide talkBody-Zweige);
+  // der Rahmen behaelt ihn zusaetzlich fuer die Zwischenraeume.
   const partners = ACCOUNTS.filter(a=>a.id!==currentUser);
   const isAdmin = currentUser==='b';
   const sugg = LS.get('suggestions', []);
@@ -8472,7 +8645,7 @@ function renderChats(c){
   if(panel){
     const items = sugg.slice().reverse();
     talkHead = `<span class="pavatar"><span class="avatar-fallback" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:19px">🛡️</span></span><span class="th-names"><span class="hname">Administrator Panel</span><span class="hstat" style="color:var(--muted)">💡 Vorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</span></span>${settingsToggleBtn}`;
-    talkBody = `<div class="chat-msgs np-msgs" id="chatMsgs" style="font-family:${fontFam}">
+    talkBody = `<div class="chat-msgs np-msgs" id="chatMsgs" style="font-family:${fontFam};background:${bg.css}">
         ${items.length? items.map(sg=>{
           const isSupp = sg.kind==='support';
           const stateTxt = sg.state==='new' ? ' · 🆕 Neu' : sg.state==='read' ? ' · 👀 Gelesen' : sg.state==='done' ? ' · ✅ Erledigt' : '';
@@ -8493,7 +8666,7 @@ function renderChats(c){
       </div>`;
   } else {
     talkHead = `<span class="th-profile" id="chatHeadProfile" title="Profilinfo von ${esc(displayName(chatPartner))} ansehen"><span class="pavatar">${avatarHTML(chatPartner,40)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><span class="th-names"><span class="hname">${esc(displayName(chatPartner))} ${rankBadgeHTML(chatPartner)}</span><span class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</span></span></span>${settingsToggleBtn}`;
-    talkBody = `<div class="chat-msgs np-msgs" id="chatMsgs" style="font-family:${fontFam}">
+    talkBody = `<div class="chat-msgs np-msgs" id="chatMsgs" style="font-family:${fontFam};background:${bg.css}">
         ${chatTalkHTML(chatPartner)}
       </div>`;
     talkFoot = `<div class="chat-inputbar">${(chatQuote && chatQuote.partner===chatPartner)? `<div class="quote-bar"><span class="qb-ic">↩️</span><span class="qb-tx"><b>${esc(chatQuote.name)}</b><br><span>${esc(chatQuote.text)}</span></span><button class="qb-x" id="quoteCancel" title="Zitat entfernen">✕</button></div>` : ''}<div class="chat-inputrow">
@@ -9246,13 +9419,13 @@ function renderSettings(c, tab){
 let adminTab = 'uebersicht';
 let adminDataCache = null;
 let adminGatesCache = null;
-const ADMIN_START_PASSWORD = '12345'; // Startpasswort wie im externen Panel
+/* 1.21.3: Das fruehere feste ADMIN_START_PASSWORD ist ENTFERNT – es gibt kein Startpasswort mehr, das der Admin kennt oder setzen kann. */
 const ADMIN_TABS = [
   ['uebersicht','🧭 Übersicht'], ['support','🆘 Support'], ['freigaben','🔐 Login-Freigaben'],
   ['rundnachrichten','📣 Rundnachrichten'], ['nutzer','👥 Nutzer & Rang'],
   ['projekte','👑 Hauptprojekte & Info'], ['versionen','🔢 Versionen']
 ];
-const ADMIN_ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet', broadcast_delete:'🗑️ Rundnachricht gelöscht', rank_change:'🎖️ Rang geändert', status_change:'🟢 Status geändert', name_change:'✎ Name geändert' };
+const ADMIN_ACT_LABELS = { password_reset_trigger:'🔑 Passwort-Reset per Ticket ausgelöst (Nutzer vergibt neues Passwort selbst)', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet', broadcast_delete:'🗑️ Rundnachricht gelöscht', rank_change:'🎖️ Rang geändert', status_change:'🟢 Status geändert', name_change:'✎ Name geändert' };
 function adminStatusOf(p){
   if(!p) return ['#8d8172','Offline',''];
   const seen = new Date(p.last_seen_at).getTime();
@@ -9324,12 +9497,13 @@ function adminTabSupport(b){
   <div class="card"><h4 style="font-size:15px;margin-bottom:6px">🆘 Support & Vorschläge (${list.length})</h4>
   <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Alles, was über „Verbesserung vorschlagen" und den Support-Knopf ankommt – mit Absender und Status. Antworten laufen wie bisher über die Chats (Administrator Panel).</p>
   ${list.length ? list.map(s=>`<div class="adm-case">
-    <div class="adm-case-meta">👤 ${esc(displayName(s.sender_account_id))} · ${new Date(s.created_at).toLocaleString('de-DE')} · ${kindLabel(s.kind)} · ${statePill(s.state)}</div>
+    <div class="adm-case-meta">👤 ${esc(displayName(s.sender_account_id))} · ${new Date(s.created_at).toLocaleString('de-DE')} · ${kindLabel(s.kind)} · ${statePill(s.state)}${isPwHelpTicket(s) ? ' · <span class="adm-pill adm-orange">🔑 Passwort Hilfe</span>' : ''}</div>
     ${s.subject ? `<div style="font-weight:700">${esc(s.subject)}</div>` : ''}
     ${s.body ? `<div style="white-space:pre-wrap">${esc(s.body)}</div>` : ''}
     ${s.audio_url ? `<audio controls src="${esc(s.audio_url)}" style="width:100%;max-width:320px;height:38px;margin-top:6px"></audio>` : ''}
     ${s.attachment_url ? `<div style="margin-top:6px"><a href="${esc(s.attachment_url)}" target="_blank" style="color:var(--accent)">📎 Anhang öffnen</a></div>` : ''}
-    <div style="display:flex;gap:8px;margin-top:8px">
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      ${isPwHelpTicket(s) && s.state !== 'done' ? `<button class="btn small" data-sugg-pwreset="${s.id}">🔑 Passwort sicher zurücksetzen</button>` : ''}
       ${s.state === 'new' ? `<button class="btn small ghost" data-sugg-read="${s.id}">👀 Als gelesen markieren</button>` : ''}
       ${s.state !== 'done' ? `<button class="btn small ghost" data-sugg-done="${s.id}">✅ Als erledigt markieren</button>` : ''}
       <button class="btn small ghost" data-sugg-chat="${esc(s.sender_account_id)}">💬 Im Chat antworten</button>
@@ -9344,6 +9518,25 @@ function adminTabSupport(b){
   };
   b.querySelectorAll('[data-sugg-read]').forEach(x=>x.addEventListener('click', ()=>setState(x.dataset.suggRead, 'read')));
   b.querySelectorAll('[data-sugg-done]').forEach(x=>x.addEventListener('click', ()=>setState(x.dataset.suggDone, 'done')));
+  /* 1.21.3 (Biel, Sicherheits-Regel): Der Reset-Knopf existiert NUR
+     an einem offenen „Passwort Hilfe"-Ticket (s. Rendering oben) –
+     nirgendwo sonst, auch nicht in der Nutzer-Verwaltung. Gesendet
+     wird ausschliesslich die TICKET-ID; welches Konto betroffen ist,
+     entscheidet der Server aus dem Ticket. Der Admin sieht dabei
+     kein Passwort: Das Konto wird ueberall abgemeldet und vergibt
+     an seiner Anmeldung selbst ein neues Passwort. */
+  b.querySelectorAll('[data-sugg-pwreset]').forEach(x=>x.addEventListener('click', ()=>{
+    const t = (adminDataCache.suggestions || []).find(sg=>String(sg.id) === String(x.dataset.suggPwreset));
+    const wer = t ? displayName(t.sender_account_id) : 'das Konto des Tickets';
+    confirmDialog('🔑 Passwort sicher zurücksetzen',
+      'Der Reset wird für ' + wer + ' ausgelöst (Konto aus diesem Ticket). Das Konto wird aus allen Logins geworfen und muss beim nächsten Anmelden SELBST ein neues Passwort vergeben. Du siehst dabei kein Passwort – weder ein altes noch ein neues.',
+      'Reset auslösen', async ()=>{
+        if(!api || !api.adminTriggerPasswordReset){ toast('❌ Keine Server-Verbindung'); return; }
+        const r = await api.adminTriggerPasswordReset(x.dataset.suggPwreset);
+        if(r && r.ok){ toast('🔑 Reset ausgelöst – ' + wer + ' vergibt beim nächsten Anmelden selbst ein neues Passwort'); adminReload($('#content')); }
+        else toast('❌ ' + ((r && r.error) || 'Reset fehlgeschlagen'));
+      });
+  }));
   b.querySelectorAll('[data-sugg-chat]').forEach(x=>x.addEventListener('click', ()=>{ chatPartner = 'admin'; go('chats'); }));
 }
 function adminTabFreigaben(b){
@@ -9424,11 +9617,7 @@ function adminTabNutzer(b){
     </div>
     <div style="margin-top:10px"><button class="btn small" data-nu-save="${a.id}">💾 Name / Rang / Status speichern</button> <span style="font-size:12.5px;color:var(--muted)" data-nu-msg="${a.id}"></span></div>
     <hr class="sep">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <input type="password" class="inp" style="max-width:260px" data-nu-pw="${a.id}" placeholder="Neues Passwort (mind. 4 Zeichen)" autocomplete="new-password">
-      <button class="btn small" data-nu-pwset="${a.id}">🔑 Passwort setzen</button>
-      <button class="btn small ghost" data-nu-pwstart="${a.id}">⏮️ Auf Startpasswort zurücksetzen</button>
-    </div>
+    <div style="font-size:12.5px;color:var(--muted);line-height:1.55">🔑 <b>Passwort:</b> Setzt der Admin nie selbst (Sicherheits-Regel 1.21.3). Zurücksetzen geht nur, wenn der Nutzer ein Support-Ticket der Kategorie „Passwort Hilfe" schickt – dann erscheint der Reset-Knopf an genau diesem Ticket (Reiter 🆘 Support). Der Nutzer vergibt sein neues Passwort danach selbst an der Anmeldung.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn small danger" data-nu-reset="${a.id}">↩️ Daten zurücksetzen (Einstellungen + PIN)</button>
       <button class="btn small danger" data-nu-pin="${a.id}">🔢 Nur PIN zurücksetzen</button>
@@ -9463,22 +9652,10 @@ function adminTabNutzer(b){
       }catch(e){ msg(id, '⚠️ Fehler: ' + (e && e.message || e)); }
     });
   }));
-  const pwFlow = async (id, pw)=>{
-    if(!api || !api.adminResetPassword){ toast('❌ Keine Server-Verbindung'); return; }
-    const r = await api.adminResetPassword(id, pw);
-    toast(r && r.ok ? '🔑 Passwort für ' + displayName(id) + ' gesetzt – Sitzungen widerrufen' : '❌ ' + ((r && r.error) || 'Fehler'));
-    if(r && r.ok) adminReload($('#content'));
-  };
-  b.querySelectorAll('[data-nu-pwset]').forEach(x=>x.addEventListener('click', ()=>{
-    const id = x.dataset.nuPwset;
-    const pw = b.querySelector('[data-nu-pw="' + id + '"]').value;
-    if(!pw || pw.length < 4){ toast('⚠️ Bitte ein Passwort mit mind. 4 Zeichen eingeben'); return; }
-    confirmDialog('🔑 Passwort setzen', 'Das Passwort für ' + displayName(id) + ' wird geändert. Das Konto wird aus allen Logins geworfen und muss sich neu anmelden.', 'Passwort setzen', ()=>pwFlow(id, pw));
-  }));
-  b.querySelectorAll('[data-nu-pwstart]').forEach(x=>x.addEventListener('click', ()=>{
-    const id = x.dataset.nuPwstart;
-    confirmDialog('⏮️ Startpasswort', 'Das Passwort für ' + displayName(id) + ' wird auf das Startpasswort zurückgesetzt. Das Konto wird aus allen Logins geworfen.', 'Zurücksetzen', ()=>pwFlow(id, ADMIN_START_PASSWORD));
-  }));
+  /* 1.21.3: pwFlow + Passwort-Knöpfe ENTFERNT (Biels Sicherheits-
+     Regel: Der Admin setzt nie ein Passwort und setzt auch keins
+     ohne Anfrage zurueck. Reset nur am „Passwort Hilfe"-Ticket im
+     Support-Reiter, s. adminTabSupport.) */
   b.querySelectorAll('[data-nu-reset]').forEach(x=>x.addEventListener('click', ()=>{
     const id = x.dataset.nuReset;
     confirmDialog('↩️ Daten zurücksetzen', 'Einstellungen von ' + displayName(id) + ' werden auf Standard gesetzt und der PIN-Schutz gelöscht.', 'Zurücksetzen', async ()=>{
@@ -9526,8 +9703,23 @@ function adminTabProjekte(b){
     <div style="margin-top:10px"><button class="btn small" id="admMpCreate">👑 Hauptprojekt anlegen</button></div>
   </div>` : '<p style="font-size:13.5px;color:var(--muted)">⚠️ Die Server-Tabelle <b>main_projects</b> fehlt noch. Führe die Datei <b>main-projects-schema.sql</b> im Supabase-Dashboard aus (SQL Editor → einfügen → Run).</p>'}
   </div>
-  <div class="card"><h4 style="font-size:15px;margin-bottom:6px">ℹ️ Zentrale Info-Texte</h4>
-    <p style="font-size:13.5px;color:var(--muted);margin-bottom:10px">Die Info-Texte für alle (inkl. 🔮 „Was kommt" auf der Startseite) pflegst du im bestehenden Editor unter Einstellungen → Info – dort steht alles wie bisher, nichts doppelt.</p>
+  <div class="card"><h4 style="font-size:15px;margin-bottom:6px">🆕 Update-Fenster pflegen (Anmeldung + Startseite)</h4>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Diese Punkte stehen im <b>Update-Fenster an der Anmeldung</b> UND im Kästchen <b>„🔮 Was kommt"</b> auf der Startseite — <b>eine gemeinsame Liste</b> (zentrale App-Info, <i>coming_soon</i>). Hier bearbeiten, rechts in der Vorschau prüfen, dann speichern — gilt sofort für alle, ganz ohne neues Update. Punkte hinzufügen, ändern, löschen und per Pfeilen sortieren (max. 600 Zeichen gesamt).</p>
+    ${appInfoState.available ? '' : '<p style="font-size:12.5px;color:#ffd23e;margin-bottom:8px">⚠️ Die Server-Tabelle <b>app_info</b> fehlt noch – führe die Datei <b>main-projects-schema.sql</b> im Supabase-Dashboard aus. Bis dahin wird nichts zentral gespeichert.</p>'}
+    <div class="cs-grid">
+      <div>
+        <div id="csList"></div>
+        <button class="btn small ghost" id="csAdd" type="button">➕ Punkt hinzufügen</button>
+        <div style="margin-top:12px"><button class="btn" id="csSave" type="button">💾 Für alle speichern</button></div>
+      </div>
+      <div>
+        <div class="lbl" style="margin-top:0">👀 Live-Vorschau — so sieht das Update-Fenster an der Anmeldung aus</div>
+        <div class="cs-preview" id="csPreview"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card"><h4 style="font-size:15px;margin-bottom:6px">ℹ️ Übrige Info-Texte</h4>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:10px">Die übrigen Info-Texte für alle (Titel, Zeilen, Fußzeile …) pflegst du weiter im Editor unter Einstellungen → Info. Nur die „Was kommt"-Liste ist hierher ins Panel gezogen (mit Vorschau) — sie wird dort nicht mehr doppelt geführt, der Wert bleibt beim Speichern dort unverändert erhalten.</p>
     <button class="btn small" id="admGoInfo">ℹ️ Info-Texte bearbeiten</button>
   </div>`;
   const api = BAPI();
@@ -9558,6 +9750,39 @@ function adminTabProjekte(b){
     toast(r && r.ok ? '👑 Hauptprojekt angelegt' : '❌ ' + ((r && r.error) || 'Fehler'));
     if(r && r.ok) adminReload($('#content'));
   });
+  /* 1.21.3: „Was kommt"-Editor mit Live-Vorschau (s. o.). Eine
+     Quelle: app_info.coming_soon. Speichern laeuft ueber denselben
+     serverseitigen Weg wie alle Admin-Aktionen (adminSaveAppInfo,
+     main.js prueft needAdmin, Server per RLS) – das Panel ist nur
+     fuer Konto b sichtbar (renderAdmin-Sperre). */
+  const csListEl = b.querySelector('#csList');
+  const csPrevEl = b.querySelector('#csPreview');
+  if(csListEl && csPrevEl){
+    let csItems = comingSoonItems().slice();
+    const csClean = ()=>csItems.map(s=>String(s).trim()).filter(Boolean);
+    const csPreview = ()=>{ csPrevEl.innerHTML = updateBoxHTML(csClean()); };
+    const csRender = ()=>{
+      csListEl.innerHTML = csItems.length ? csItems.map((t,i)=>`<div class="cs-row"><input class="inp" data-cs-inp="${i}" value="${esc(t)}" maxlength="160" placeholder="Neuer Punkt …"><button class="btn small ghost" type="button" data-cs-up="${i}" title="Nach oben">⬆️</button><button class="btn small ghost" type="button" data-cs-down="${i}" title="Nach unten">⬇️</button><button class="btn small ghost" type="button" data-cs-del="${i}" title="Löschen">🗑️</button></div>`).join('') : '<p style="font-size:13px;color:var(--muted);margin-bottom:8px">Noch keine Punkte — füge unten den ersten hinzu.</p>';
+      csListEl.querySelectorAll('[data-cs-inp]').forEach(inp=>inp.addEventListener('input', ()=>{ csItems[+inp.dataset.csInp] = inp.value; csPreview(); }));
+      csListEl.querySelectorAll('[data-cs-up]').forEach(x=>x.addEventListener('click', ()=>{ const i = +x.dataset.csUp; if(i > 0){ [csItems[i-1], csItems[i]] = [csItems[i], csItems[i-1]]; csRender(); } }));
+      csListEl.querySelectorAll('[data-cs-down]').forEach(x=>x.addEventListener('click', ()=>{ const i = +x.dataset.csDown; if(i < csItems.length - 1){ [csItems[i+1], csItems[i]] = [csItems[i], csItems[i+1]]; csRender(); } }));
+      csListEl.querySelectorAll('[data-cs-del]').forEach(x=>x.addEventListener('click', ()=>{ csItems.splice(+x.dataset.csDel, 1); csRender(); }));
+      csPreview();
+    };
+    csRender();
+    const csAdd = b.querySelector('#csAdd');
+    if(csAdd) csAdd.addEventListener('click', ()=>{ csItems.push(''); csRender(); const inps = csListEl.querySelectorAll('[data-cs-inp]'); const last = inps[inps.length - 1]; if(last) last.focus(); });
+    const csSave = b.querySelector('#csSave');
+    if(csSave) csSave.addEventListener('click', async ()=>{
+      if(!api || !api.adminSaveAppInfo){ toast('❌ Keine Server-Verbindung'); return; }
+      if(!appInfoState.available && appInfoState.missing){ toast('❌ Server-Tabelle app_info fehlt – zuerst die SQL-Datei ausführen'); return; }
+      const items = csClean();
+      const data = Object.assign({}, effectiveAppInfo(), { coming_soon: items.join('\n') });
+      const r = await api.adminSaveAppInfo(data);
+      if(r && r.ok){ applyAppInfo(data); csItems = items.slice(); csRender(); toast('🆕 Update-Fenster gespeichert – gilt sofort für alle'); }
+      else toast('❌ Speichern fehlgeschlagen: ' + ((r && r.error) || 'Server-Fehler'));
+    });
+  }
   const goInfo = b.querySelector('#admGoInfo');
   if(goInfo) goInfo.addEventListener('click', ()=>go('settings-info'));
 }
@@ -10694,6 +10919,20 @@ async function flushSuggestionOutbox(){
    keine E-Mails.
    ===================================================================== */
 const SUPPORT_ADMIN_EMAIL = 'biel20092@gmail.com';
+/* 1.21.3 (Biel): Support-Kategorie „Passwort Hilfe" + SICHERER
+   Passwort-Reset. Die Kategorie reist als Betreff-Markierung mit
+   (keine zweite Liste, kein neues Feld noetig – der Betreff geht
+   schon heute Ende-zu-Ende durch Warteschlange und Server). Nur
+   an Tickets mit dieser Markierung zeigt das Admin Panel die
+   Aktion „Passwort sicher zuruecksetzen"; serverseitig nimmt die
+   Funktion admin_trigger_password_reset die Konto-ID AUS dem
+   Ticket (passwort-reset-sicher-schema.sql) – ohne offenes
+   Passwort-Hilfe-Ticket desselben Kontos geht nichts, und der
+   Admin sieht zu keinem Zeitpunkt ein Passwort. */
+const PW_HELP_PREFIX = '🔑 Passwort Hilfe';
+function isPwHelpTicket(sg){
+  return !!sg && sg.kind === 'support' && String(sg.subject || '').indexOf(PW_HELP_PREFIX) === 0;
+}
 function supportQueueGet(){ return LS.get('supportQueue', []); }
 function supportQueueAdd(entry){
   const q = supportQueueGet(); q.push(entry); LS.set('supportQueue', q);
@@ -10748,6 +10987,14 @@ function openSupportModal(fromLogin){
       : `<input class="inp" value="${esc(displayName(currentUser))}" disabled>`}
     <label class="lbl">🏷️ Dein Name</label>
     <input class="inp" id="supName" value="${esc(acctCfg(startAcct).displayName || ACCOUNTS.find(a=>a.id===startAcct).full)}">
+    <label class="lbl">🗂️ Kategorie</label>
+    <select class="inp" id="supCat" style="width:100%">
+      <option value="allgemein">📌 Allgemeine Anfrage</option>
+      <option value="passwort">🔑 Passwort Hilfe (vergessen / komme nicht rein)</option>
+      <option value="problem">🐞 Problem melden</option>
+      <option value="sonstiges">💬 Sonstiges</option>
+    </select>
+    <p id="supPwHint" class="hidden" style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">🔑 Bei Passwort-Hilfe löst der Administrator nur den Reset aus – dein <b>neues Passwort vergibst du danach selbst</b> hier an der Anmeldung. Er sieht dein Passwort nie.</p>
     <label class="lbl">📌 Betreff</label>
     <input class="inp" id="supSubject" placeholder="Worum geht es?">
     <label class="lbl">✉️ Nachricht</label>
@@ -10807,15 +11054,24 @@ function openSupportModal(fromLogin){
       wrap.querySelector('#supName').value = acctCfg(id).displayName || ACCOUNTS.find(a=>a.id===id).full;
     });
   }
+  const supCatEl = wrap.querySelector('#supCat');
+  if(supCatEl) supCatEl.addEventListener('change', ()=>{
+    wrap.querySelector('#supPwHint').classList.toggle('hidden', supCatEl.value !== 'passwort');
+  });
   wrap.querySelector('#supCancel').addEventListener('click', ()=>wrap.remove());
   wrap.querySelector('#supBug').addEventListener('click', ()=>{ wrap.remove(); openBugReportModal(fromLogin); });
   wrap.querySelector('#supSend').addEventListener('click', async ()=>{
     const from = fromLogin ? wrap.querySelector('#supAcct').value : currentUser;
     const body = wrap.querySelector('#supBody').value.trim();
     if(!body && !supAudio){ msg('❌ Bitte eine Nachricht schreiben oder eine Sprachnotiz aufnehmen.', false); return; }
+    // 1.21.3: Kategorie wird als Betreff-Markierung vorangestellt –
+    // nur „Passwort Hilfe" ist maschinenlesbar (isPwHelpTicket).
+    const cat = wrap.querySelector('#supCat') ? wrap.querySelector('#supCat').value : 'allgemein';
+    const rawSubj = wrap.querySelector('#supSubject').value.trim();
+    const catPrefix = cat === 'passwort' ? PW_HELP_PREFIX : cat === 'problem' ? '🐞 Problem' : cat === 'sonstiges' ? '💬 Sonstiges' : '';
     const entry = {
       from, name: wrap.querySelector('#supName').value.trim(),
-      subject: wrap.querySelector('#supSubject').value.trim(),
+      subject: catPrefix ? (rawSubj ? catPrefix + ' – ' + rawSubj : catPrefix) : rawSubj,
       body, audio: supAudio ? supAudio.dataUrl : null, dur: supAudio ? supAudio.dur : 0,
       report: false, time: new Date().toLocaleString('de-DE')
     };
@@ -11746,11 +12002,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'1.21.3', date:'2026-12-27' },
   { ver:'1.21.2', date:'2026-12-27' },
   { ver:'1.21.1', date:'2026-12-27' },
   { ver:'1.21.0', date:'2026-12-27' },
-  { ver:'1.20.0', date:'2026-12-27' },
-  { ver:'1.17.0', date:'2026-12-27' }
+  { ver:'1.20.0', date:'2026-12-27' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
@@ -12075,7 +12331,7 @@ function setInfo(b, s){
     ${fld('aiFirstVersion','🥇 Erste Version', ai.first_version, 24)}
     ${fld('aiCreated','📅 Erstellt', ai.created_label, 60)}
     ${fld('aiDesign','🎨 Logo & Design', ai.design_label, 80)}
-    <label class="lbl">🔮 „Was kommt" auf der Startseite (ein Punkt pro Zeile – gilt sofort für alle, ohne Update)</label><textarea class="inp" id="aiComing" rows="3" maxlength="600">${esc(ai.coming_soon || '')}</textarea>
+    <p style="font-size:12.5px;color:var(--muted);margin:2px 0 6px">🔮 „Was kommt" (Update-Fenster an der Anmeldung + Startseite) pflegst du jetzt im <b>Admin Panel → 👑 Hauptprojekte &amp; Info</b> — dort mit Live-Vorschau. Der Wert wird hier nicht mehr doppelt geführt und bleibt beim Speichern unverändert erhalten.</p>
     <label class="lbl">🚫 „Bewusst ohne"-Text</label><textarea class="inp" id="aiWithout" rows="3" maxlength="1200">${esc(ai.without_text)}</textarea>
     ${fld('aiFooter','© Fußzeile', ai.footer_text, 240)}
     <div style="margin-top:12px"><button class="btn" id="aiSave">💾 Für alle speichern</button></div>
@@ -12118,7 +12374,7 @@ function setInfo(b, s){
       audience: b.querySelector('#aiAudience').value, app_name: b.querySelector('#aiAppName').value,
       version_label: b.querySelector('#aiVersionLabel').value, first_version: b.querySelector('#aiFirstVersion').value,
       created_label: b.querySelector('#aiCreated').value, design_label: b.querySelector('#aiDesign').value,
-      coming_soon: b.querySelector('#aiComing').value,
+      coming_soon: (effectiveAppInfo().coming_soon || ''), // 1.21.3: wird im Admin Panel gepflegt – hier nur unveraendert erhalten
       without_text: b.querySelector('#aiWithout').value, footer_text: b.querySelector('#aiFooter').value
     };
     const r = await api.adminSaveAppInfo(data);
