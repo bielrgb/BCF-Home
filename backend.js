@@ -385,6 +385,19 @@ class Backend {
     return r;
   }
 
+  /* Admin-Top-Pin (1.12.0-Vorbereitung): alle bisherigen Top-Pins
+     loesen, bevor ein neuer gesetzt wird – es gibt hoechstens EINEN
+     (die DB sichert das zusaetzlich per Unique-Index ab). Fehlt die
+     Spalte top_pinned noch (aktualisierte feeds-update-schema.sql
+     nicht ausgefuehrt), kommt ehrlich updateMissing zurueck. */
+  async clearFeedTopPins(exceptId) {
+    const r = await this.rest('/feed_posts' + this._q({ top_pinned: 'eq.true', id: 'neq.' + exceptId }), {
+      method: 'PATCH', body: { top_pinned: false }, headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && (this._missingTable(r) || this._missingColumn(r))) return { ok: false, missing: true, updateMissing: true, error: r.error };
+    return r;
+  }
+
   /* Admin „Feeds leeren" (1.11.0): loescht ALLE Posts serverseitig.
      Kommentare/Reaktionen fallen per ON DELETE CASCADE mit weg.
      PostgREST verlangt einen Filter – „id ungleich Nil-UUID" trifft
@@ -448,6 +461,30 @@ class Backend {
       body: Object.assign({ account_id: accountId }, patch),
       headersExtra: { Prefer: 'resolution=merge-duplicates' }
     });
+  }
+
+  /* 1.16.0: Oeffentliche Profil-Gestaltung (public_profiles).
+     Fehlt die Tabelle (SQL nicht gelaufen), kommt ehrlich
+     { ok:false, missing:true } zurueck – die App laeuft dann mit
+     lokalem Fallback weiter und zeigt das offen an. */
+  _pubFxMissing(r) {
+    return !r.ok && (r.status === 404 || /public_profiles|PGRST205|does not exist|relation/i.test(String(r.error || '') + ' ' + JSON.stringify(r.data || '')));
+  }
+  async getPublicProfile(accountId) {
+    const r = await this.rest('/public_profiles' + this._q({ select: 'fx,updated_at', account_id: 'eq.' + accountId }));
+    if (!r.ok) return { ok: false, missing: this._pubFxMissing(r), error: r.error || 'Abruf fehlgeschlagen' };
+    const row = Array.isArray(r.data) ? r.data[0] : null;
+    if (!row) return { ok: true, data: null };
+    return { ok: true, data: { fx: row.fx || {}, updatedAt: row.updated_at || null } };
+  }
+  async setPublicProfile(accountId, fx) {
+    const r = await this.rest('/public_profiles' + this._q({ on_conflict: 'account_id' }), {
+      method: 'POST',
+      body: { account_id: accountId, fx: fx || {}, updated_at: new Date().toISOString() },
+      headersExtra: { Prefer: 'resolution=merge-duplicates' }
+    });
+    if (!r.ok) return { ok: false, missing: this._pubFxMissing(r), error: r.error || 'Speichern fehlgeschlagen' };
+    return { ok: true };
   }
 
   /* Tipp-Anzeige: Partner sieht „schreibt gerade …" (Presence-Zeile). */
