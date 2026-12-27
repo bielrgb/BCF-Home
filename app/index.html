@@ -148,6 +148,29 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .nav-item .cnt{background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
 .nav-item .mute-ic{font-size:12px;color:var(--muted)}
 .nav-item.fixed{cursor:pointer}
+/* ---------- 1.24.0 (Biel): Sidebar-Icons pochen sanft ----------
+   Alle Icons der linken Leiste – feste Punkte, Gruppen-Punkte,
+   eigene Punkte und die Marken-SVGs (Spotify/Steam/Xbox) – bekommen
+   ein weiches Pulsieren: NUR transform (scale), kein Layout-Wackeln,
+   der Text daneben bleibt ruhig. Leicht versetzte Delays
+   (nth-child), damit es nicht roboterhaft im Gleichschritt pocht.
+   Laeuft ueber die bestehende Grafik-Einstellung: body.gfx-anim-off
+   killt ALLE Animationen (!important-Regel), gfx-anim-reduced
+   kuerzt sie auf .01s – bei „Animationen aus/reduziert" pocht
+   nichts. Zusaetzlich respektiert die Reduced-Motion-Regel unten
+   die System-Einstellung. Reine CSS-Keyframes, keine JS-Timer. */
+@keyframes bcfIconPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+#sidebar .nav-item .ic{animation:bcfIconPulse 2.4s ease-in-out infinite;transform-origin:center}
+#sidebar .nav-item:nth-child(2n) .ic{animation-delay:-.8s}
+#sidebar .nav-item:nth-child(3n) .ic{animation-delay:-1.6s}
+#sidebar .nav-item:nth-child(4n) .ic{animation-delay:-.4s}
+#sidebar .nav-item:nth-child(5n) .ic{animation-delay:-1.2s}
+/* 1.24.0: Grosses rotes Warn-Ausrufezeichen im einmaligen
+   Passwort-Warn-Fenster – pocht staerker und schneller als die
+   Sidebar-Icons und traegt einen roten Puls-Ring, damit es
+   auffaellt. Farbe fest Rot (Warnung), Rest im App-Design. */
+@keyframes bcfPwWarn{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(229,72,77,.45)}50%{transform:scale(1.13);box-shadow:0 0 0 12px rgba(229,72,77,0)}}
+.pw-warn-ic{width:76px;height:76px;margin:4px auto 12px;border-radius:50%;background:var(--red);color:#fff;font-size:46px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;animation:bcfPwWarn 1.1s ease-in-out infinite}
 /* 1.12.0: Sidebar-Gruppen (Biel): kleine dezente Ueberschriften,
    „E-Mail Labels" als eingerueckter Unterpunkt unter „E-Mail".
    Die Aufteilung kommt aus dem Layout-Modell (Einstellungen →
@@ -605,7 +628,7 @@ label.lbl{margin:16px 0 7px}
 .modal-wrap.bcf-out{opacity:0;transition:opacity .13s ease}
 .modal-wrap.bcf-out .card{transform:scale(.97);transition:transform .13s ease}
 @media (prefers-reduced-motion: reduce){
-  #content.bcf-enter>*,#ctxMenu,.status-menu,.emoji-pop,#profileCard,#bellPanel,.modal-wrap,.modal-wrap .card,.mf-who,.wn-dot,#bellBtn{animation:none!important}
+  #content.bcf-enter>*,#ctxMenu,.status-menu,.emoji-pop,#profileCard,#bellPanel,.modal-wrap,.modal-wrap .card,.mf-who,.wn-dot,#bellBtn,#sidebar .nav-item .ic,.pw-warn-ic{animation:none!important}
   .qs-tile,.svc-news-item,.mail-item,.label-item,.news-big,.news-small,.bell-entry,.fpill,.mf-rchip,.mf-act,.tool-btn,.icon-btn,.nav-item .ic{transition:none!important}
 }
 .sdot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
@@ -1643,8 +1666,14 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
 #sideBrand img{width:46px;height:46px;border-radius:14px;border:1px solid var(--border);background:var(--surface2);flex:none}
 #sideBrand .sb-t{font-size:17px;font-weight:800;line-height:1.15}
 #sideBrand .sb-s{font-size:12px;color:var(--muted);margin-top:2px}
-/* Kurze orange Linie unter der festen Gruppe (Startseite/Feeds/Chats) */
-.nav-sep{height:2px;width:44px;background:var(--accent);border-radius:2px;margin:10px 12px 4px;opacity:.85}
+/* 1.24.0: Glas-Balken statt oranger Linie (Biel: „einen schöneren Balken
+   nach dem Glas-Design unseres Launchers"): abgerundeter Frosted-Glass-
+   Trenner über die Gruppen-Breite, zu den Raendern weich auslaufend,
+   dezentes inneres Gluehen und nur ein hauchfeiner warmer Schimmer in
+   der Mitte – KEIN Voll-Orange mehr. Sitzt unter der festen Gruppe
+   (Schale) und ueber JEDER Gruppen-Ueberschrift (renderNav). */
+.nav-glass-sep{height:8px;margin:14px 10px 2px;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.13) 16%,rgba(255,176,102,.16) 50%,rgba(255,255,255,.13) 84%,transparent),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.14);-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%)}
+.nav-glass-sep + .nav-group-h{margin-top:6px}
 /* Top-Leiste: Titel/Datum, Suche, Wetter, Glocke */
 #topTitleBox{min-width:0;flex:none}
 #topTitle{font-size:19px;font-weight:800;line-height:1.15;white-space:nowrap}
@@ -1780,6 +1809,7 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
 .updov-brand{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:700;white-space:nowrap}
 .updov-ver{font-size:21px;font-weight:800;line-height:1.2;white-space:nowrap}
 .updov-badge{margin-left:auto;flex:none;background:var(--green);color:#0c2416;font-size:11px;font-weight:800;letter-spacing:.05em;padding:4px 11px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.updov-badge.warn{background:var(--red);color:#fff}
 .updov-card h1{font-size:17.5px;line-height:1.35;margin-top:14px}
 .updov-lead{font-size:13.5px;line-height:1.55;color:var(--text);margin-top:6px}
 .updov-rows{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;flex:none;margin-top:14px}
@@ -2209,7 +2239,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.23.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.24.0</div>
 <script>
 
 /* =====================================================================
@@ -2421,7 +2451,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.23.0';
+const VERSION = '1.24.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -4125,11 +4155,20 @@ function showLogin(){
     toast('🔑 Neues Passwort gesetzt – du wirst angemeldet');
     setPwResetMode(false);
     $('#loginPw').value = p1;
+    /* 1.24.0: doLogin merkt sich das EINGEGEBENE Passwort nur als
+       Ja/Nein fuer das Passwort-Warn-Fenster – das hier neu gesetzte
+       Passwort ist nie das Standard-Passwort (mind. 6 Zeichen), also
+       erscheint das Warn-Fenster nach dieser Neu-Vergabe nicht. */
     doLogin();
   });
   refreshPwReset();
   const doLogin = async ()=>{
     const pw = $('#loginPw').value;
+    /* 1.24.0: Sitzungs-Merker fuer das Passwort-Warn-Fenster – nur
+       das Ja/Nein, ob dieses Anmelden mit dem Standard-Passwort
+       lief. Das Passwort selbst wird NIRGENDS zusaetzlich
+       gespeichert oder protokolliert (nur dieser Boolean). */
+    loginWithDefaultPw = (pw === '12345');
     const err = $('#loginErr');
     const remember = $('#loginRem').checked;
     if(window.bcfAPI && window.bcfAPI.log){ try{ window.bcfAPI.log('doLogin: Anmelden geklickt (Konto ' + loginSel + ')'); }catch(e){} }
@@ -4290,7 +4329,9 @@ function defaultNav(){
   // Reihenfolge = Biels Standard-Aufteilung (1.12.0): E-Mail + Labels,
   // Browser + Erinnerungen, Schnellstart, Wetter, Projekte, dann die
   // Social-Gruppe. „Chats" steht nur der Vollstaendigkeit halber hier
-  // (wird als fester Punkt gefiltert, s. mergeNavWithDefaults).
+  // (wird als fester Punkt gefiltert, s. mergeNavWithDefaults) –
+  // seit 1.24.0 gilt dasselbe fuer „Support Tickets" (Biel: Support
+  // ist wichtig, feste Kachel direkt unter Chats, nie bewegbar).
   return [
     {id:'chats', icon:'💬', text:'Chats', drag:true},
     {id:'email', icon:'✉️', text:'E-Mail', drag:true},
@@ -4341,6 +4382,7 @@ function mergeNavWithDefaults(stored, defaults){
     if(n.id === 'start') return; // „Startseite" ist fest oben verankert – NIE Teil der ziehbaren Liste, kein Punkt kann an ihre Stelle rutschen
     if(n.id === 'feeds') return; // „Feeds" (1.10.0) ist ebenfalls fest verankert (direkt unter Startseite) – NIE Teil der ziehbaren Liste
     if(n.id === 'chats') return; // „Chats" ist seit 1.12.0 ebenfalls FEST oben verankert (Biel: Startseite/Feeds/Chats fest) – die Aufteilung der uebrigen Punkte regelt das Layout-Modell weiter unten
+    if(n.id === 'tickets') return; // „Support Tickets" ist seit 1.24.0 ebenfalls FEST verankert – direkt unter „Chats" (Biel: Support ist wichtig, nie bewegbar) – wie Chats kein Teil der ziehbaren Liste
     if(seen.has(n.id)) return;
     const d = defById[n.id];
     if(d){
@@ -4359,10 +4401,11 @@ function mergeNavWithDefaults(stored, defaults){
     }
     // Unbekannte fremde IDs werden verworfen.
   });
-  defs.forEach(d=>{ if(d && d.id && !seen.has(d.id) && d.id !== 'chats') out.push({ id: d.id, icon: d.icon, text: d.text, drag: true }); });
+  defs.forEach(d=>{ if(d && d.id && !seen.has(d.id) && d.id !== 'chats' && d.id !== 'tickets') out.push({ id: d.id, icon: d.icon, text: d.text, drag: true }); });
   // „Chats" ist seit 1.12.0 fest oben verankert (s. o.) und taucht in
   // der flachen Liste gar nicht mehr auf – sein Ungelesen-Zaehler
-  // haengt am festen Eintrag in der Shell (#chatBadge).
+  // haengt am festen Eintrag in der Shell (#chatBadge). Seit 1.24.0
+  // gilt dasselbe fuer „Support Tickets" (Zaehler am #ticketBadge).
   return out;
 }
 /* PURE-NAV-ENDE */
@@ -4371,11 +4414,13 @@ function mergeNavWithDefaults(stored, defaults){
    ---------------------------------------------------------------------
    EIN Datenmodell fuer die linke Leiste: eine geordnete Liste von
    Bloecken. Ein Block ist eine Gruppe mit Ueberschrift (name) oder
-   ein loser Block ohne Ueberschrift (name ''). Die drei festen
-   Punkte Startseite/Feeds/Chats stehen NICHT im Modell – sie sind
-   in der Shell fest verankert und nie verschiebbar.
+   ein loser Block ohne Ueberschrift (name ''). Die vier festen
+   Punkte Startseite/Feeds/Chats/Support Tickets stehen NICHT im
+   Modell – sie sind in der Shell fest verankert und nie
+   verschiebbar (Support Tickets seit 1.24.0, Biel: „das ist
+   Support, das ist wichtig").
    STANDARD (von Biel vorgegeben, 26.12.2026 ~20:55):
-     1. fest oben: Startseite, Feeds, Chats
+     1. fest oben: Startseite, Feeds, Chats, Support Tickets (1.24.0)
      2. Gruppe „E-Mail": E-Mail + Labels (Unterpunkt)
      3. Gruppe „Werkzeuge": Browser + Erinnerungen (weit oben)
      4. Schnellstart (gleich danach, weit oben)
@@ -4395,7 +4440,7 @@ function mergeNavWithDefaults(stored, defaults){
 function navDefaultLayout(){
   return [
     { id:'mail',      name:'E-Mail',      items:['email','labels'] },
-    { id:'werkzeuge', name:'Werkzeuge',   items:['browser','erinnerungen','tickets','schnellstart','wetter','projekte'] },
+    { id:'werkzeuge', name:'Werkzeuge',   items:['browser','erinnerungen','schnellstart','wetter','projekte'] },
     { id:'social',    name:'Social Media', items:['instagram','spotify','steam','xbox'] }
   ];
 }
@@ -4414,7 +4459,7 @@ function migrateNavLayout(flatIds){
   layout.forEach(b=>b.items.forEach(id=>known.add(id)));
   const rest = layout.find(b=>b.id === 'werkzeuge');
   (Array.isArray(flatIds) ? flatIds : []).forEach(id=>{
-    if(!known.has(id) && id !== 'start' && id !== 'feeds' && id !== 'chats'){ rest.items.push(id); known.add(id); }
+    if(!known.has(id) && id !== 'start' && id !== 'feeds' && id !== 'chats' && id !== 'tickets'){ rest.items.push(id); known.add(id); }
   });
   return layout;
 }
@@ -4600,6 +4645,9 @@ function enterApp(userId){
   LS.set('launches_'+userId, launches);
   if(!LS.get('welcomed_'+userId, false)){ showWelcome(); }
   else { showWhatsNew(); }
+  /* 1.24.0: Einmaliges Passwort-Warn-Fenster pruefen (kommt erst
+     nach allen Pflicht-Fenstern dran, s. handlePwHintAfterLogin). */
+  handlePwHintAfterLogin();
   backendOnEnter();
   loadWeather();
   loadNews();
@@ -4677,7 +4725,8 @@ function renderShell(){
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
         <div class="nav-item fixed ${currentView==='feeds'?'active':''}" data-nav="feeds"><span class="ic">📰</span><span class="tx">Feeds</span><span class="cnt hidden" id="feedBadge">0</span></div>
         <div class="nav-item fixed ${currentView==='chats'?'active':''}" data-nav="chats"><span class="ic">💬</span><span class="tx">Chats</span><span class="cnt hidden" id="chatBadge">0</span></div>
-        <div class="nav-sep"></div>
+        <div class="nav-item fixed ${currentView==='tickets'?'active':''}" data-nav="tickets"><span class="ic">🎫</span><span class="tx">Support Tickets</span><span class="cnt hidden" id="ticketBadge">0</span></div>
+        <div class="nav-glass-sep"></div>
         <div id="navList"></div>
         <div id="ownBox"><h4>Eigene Punkte</h4>
           <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Eigene Bereiche anlegen – sie erscheinen oben in der Liste und lassen sich wie alles ziehen.</p>
@@ -4717,6 +4766,11 @@ function renderShell(){
   // Chats (1.12.0): ebenfalls FEST oben verankert (Biel: Startseite,
   // Feeds, Chats fest) – Klick wie gehabt, Zaehler pflegt renderNav.
   document.querySelector('[data-nav="chats"]').addEventListener('click', ()=>go('chats'));
+  // Support Tickets (1.24.0): ebenfalls FEST verankert, direkt unter
+  // Chats (Biel: „das ist Support, das ist wichtig") – nicht ziehbar,
+  // nicht verschiebbar, nicht ausblendbar; Klick wie gehabt auf den
+  // Ticket-Bereich, Zaehler pflegt renderNav (#ticketBadge).
+  document.querySelector('[data-nav="tickets"]').addEventListener('click', ()=>go('tickets'));
   // Sidebar-Breite: gespeichert, mit der Maus ziehbar (280–380 px).
   // 1.14.1: Harte Mindestbreite SIDEBAR_MIN_W – in Electron ausgemessen:
   // Bei 280 px passt die Profil-Leiste unten komplett (Avatar 40 +
@@ -5109,6 +5163,12 @@ function renderNav(){
   // Ungelesen-Zaehler am FESTEN Chats-Eintrag oben (#chatBadge).
   const cb = $('#chatBadge');
   if(cb){ cb.textContent = unreadChats; cb.classList.toggle('hidden', unreadChats === 0); }
+  /* 1.24.0: Ungelesene Admin-Antworten an eigenen Tickets als
+     Zaehler am FESTEN Tickets-Eintrag direkt unter Chats
+     (#ticketBadge, Stand aus refreshTicketSignals/
+     applyTicketSignals – die rufen bei Aenderung renderNav). */
+  const tbadge = $('#ticketBadge');
+  if(tbadge){ const tc = (typeof ticketUnreadCount !== 'undefined' && ticketUnreadCount > 0) ? ticketUnreadCount : 0; tbadge.textContent = tc; tbadge.classList.toggle('hidden', tc === 0); }
   /* 1.18.0: Eigene Gruppen (cg_) sind ebenfalls Zieh-Bloecke – gleiches
      weiches Zieh-Verhalten wie Social Media/Werkzeuge. */
   const DRAG_BLOCKS = ['mail','werkzeuge','social'].concat(layout.filter(b=>String(b.id).indexOf('cg_')===0).map(b=>b.id));
@@ -5116,16 +5176,16 @@ function renderNav(){
     const item = meta[id]; if(!item) return '';
     let cnt = '';
     if(id === 'email' && unreadMails > 0) cnt = `<span class="cnt">${unreadMails}</span>`;
-    /* 1.22.0: Ungelesene Admin-Antworten an eigenen Tickets als
-       Zähler an der Tickets-Kachel (Stand aus refreshTicketSignals). */
-    if(id === 'tickets' && typeof ticketUnreadCount !== 'undefined' && ticketUnreadCount > 0) cnt = `<span class="cnt">${ticketUnreadCount}</span>`;
+    /* Tickets-Badge (1.22.0) haengt seit 1.24.0 am FESTEN Eintrag
+       in der Shell (#ticketBadge, s. oben) – die Tickets-Kachel ist
+       kein Layout-Punkt mehr und laeuft hier nicht mehr durch. */
     const muteIc = muted[id] && id !== 'schnellstart' ? '<span class="mute-ic">🔕</span>' : '';
     // „E-Mail Labels" ist der eingerueckte Unterpunkt von „E-Mail".
     const sub = id === 'labels' ? ' sub' : '';
     const drag = DRAG_BLOCKS.includes(blockId) ? ` draggable="true" data-dragblock="${blockId}"` : '';
     return `<div class="nav-item${sub} ${currentView===id?'active':''}" data-nav="${id}"${drag}><span class="ic">${item.icon}</span><span class="tx">${esc(item.text)}</span>${muteIc}${cnt}</div>`;
   };
-  $('#navList').innerHTML = layout.map(b=>{
+  $('#navList').innerHTML = layout.map((b, bi)=>{
     const items = (b.items || []).map(id=>itemHTML(id, b.id)).join('');
     const isCg = String(b.id).indexOf('cg_')===0;
     if(!items && !isCg) return '';
@@ -5136,6 +5196,11 @@ function renderNav(){
       head = isCg
         ? `<div class="nav-group-h cg-h">${b.icon ? `<span class="cg-hic">${esc(b.icon)}</span>` : ''}<span class="cg-hname">${esc(b.name)}</span><span class="cg-tools"><button type="button" data-cgadd="${b.id}" data-tip="Link hinzufügen">➕</button><button type="button" data-cgedit="${b.id}" data-tip="Gruppe umbenennen">✎</button><button type="button" data-cgdel="${b.id}" data-tip="Gruppe löschen">🗑️</button></span></div>`
         : `<div class="nav-group-h">${esc(b.name)}</div>`;
+      /* 1.24.0: Glas-Balken ueber jeder Gruppen-Ueberschrift. Die erste
+         Gruppe bekommt ihren Balken aus der Schale (fester .nav-glass-sep
+         unter dem festen Block), alle weiteren hier – so steht ueber
+         jeder Ueberschrift genau EIN Balken, nie zwei. */
+      if(bi > 0) head = '<div class="nav-glass-sep"></div>' + head;
     }
     return head + items;
   }).join('') + '<div class="nav-item cg-newgroup"><span class="ic">➕</span><span class="tx">Gruppe anlegen</span></div>';
@@ -7634,11 +7699,18 @@ function escTop(){
     if(window.bcfAPI && window.bcfAPI.updatePanelLater) window.bcfAPI.updatePanelLater(updatePanelVersion);
     return true;
   }
+  // Passwort-Warn-Fenster (1.24.0): ESC wirkt wie „Später" – der
+  // Knopf setzt das Einmalig-Flag, das Fenster kommt nicht wieder.
+  if(document.getElementById('pwHintOverlay')){
+    const nb = document.querySelector('#pwHintNo'); if(nb){ nb.click(); return true; }
+  }
   const wraps = [...document.querySelectorAll('.modal-wrap')].filter(w => !ESC_MODAL_KEEP.includes(w.id));
   if(wraps.length){
     const top = wraps[wraps.length - 1];
     // Update-Anfrage: ESC wirkt wie „Nein" (Version unterdrueckt).
     if(top.id === 'updatePromptModal'){ const nb = top.querySelector('#upNo'); if(nb){ nb.click(); return true; } }
+    // Passwort-Warn-Fenster (1.24.0): ESC wirkt wie „Später" (einmalig,
+    // Flag wird gesetzt, Fenster kommt nicht wieder).
     escCloseModalWrap(top); return true;
   }
   const ep = document.querySelector('.emoji-pop');
@@ -12798,10 +12870,10 @@ function layoutEditorHTML(){
      ${(b.items||[]).map(id=>{ const m = meta[id]; if(!m) return ''; return `<div class="nav-item led-item" data-leditem="${id}"><span class="ic">${m.icon}</span><span class="tx">${esc(m.text)}</span><span class="led-btns"><button data-ledup="${id}" title="Nach oben">▲</button><button data-leddown="${id}" title="Nach unten">▼</button><select data-ledmove="${id}" title="In eine andere Gruppe verschieben">${blockOptions(b.id)}</select></span></div>`; }).join('')}
    </div>`).join('');
   return `<div class="led-box">
-    ${fixedRow('🏠','Startseite')}${fixedRow('📰','Feeds')}${fixedRow('💬','Chats')}
+    ${fixedRow('🏠','Startseite')}${fixedRow('📰','Feeds')}${fixedRow('💬','Chats')}${fixedRow('🎫','Support Tickets')}
     ${blocks}
   </div>
-  <p style="font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.55">↕️ Kacheln per Ziehen oder mit den Pfeil-Knöpfen sortieren, über die Auswahl rechts an jeder Kachel in eine andere Gruppe verschieben (z. B. Browser in „Social Media"), Gruppen-Reihenfolge über die Pfeile am Gruppen-Kopf oder per Ziehen am Gruppen-Kopf ändern. Die drei festen Punkte oben bleiben immer fest. <b>Nach dem Speichern startet BCF-Home neu</b>, damit die neue Leiste sauber lädt.</p>
+  <p style="font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.55">↕️ Kacheln per Ziehen oder mit den Pfeil-Knöpfen sortieren, über die Auswahl rechts an jeder Kachel in eine andere Gruppe verschieben (z. B. Browser in „Social Media"), Gruppen-Reihenfolge über die Pfeile am Gruppen-Kopf oder per Ziehen am Gruppen-Kopf ändern. Die vier festen Punkte oben bleiben immer fest. <b>Nach dem Speichern startet BCF-Home neu</b>, damit die neue Leiste sauber lädt.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
     <button class="btn" id="ledSave">💾 Speichern &amp; neu starten</button>
     <button class="btn ghost" id="ledCancel">↩️ Abbrechen</button>
@@ -13262,11 +13334,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'1.24.0', date:'2026-12-27' },
   { ver:'1.23.0', date:'2026-12-27' },
   { ver:'1.22.0', date:'2026-12-27' },
   { ver:'1.21.3', date:'2026-12-27' },
-  { ver:'1.21.2', date:'2026-12-27' },
-  { ver:'1.21.1', date:'2026-12-27' }
+  { ver:'1.21.2', date:'2026-12-27' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
@@ -13547,6 +13619,11 @@ function setKonto(b, s){
     if(pw){
       entry.password = pw;
       backendChangePassword(pw);
+      /* 1.24.0: Passwort wurde in dieser Sitzung geaendert – das
+         Passwort-Warn-Fenster hat ab sofort Ruhe (Sitzungs-Merker
+         zuruecksetzen; beim naechsten Anmelden entscheidet das
+         dann eingegebene Passwort). */
+      loginWithDefaultPw = false;
       // Auf diesem PC gemerktes Passwort mitziehen, sonst füllt der Login
       // weiter das alte Passwort ein und die Anmeldung schlägt fehl.
       if(LS.get('remember_'+currentUser, '')) LS.set('remember_'+currentUser, pw);
@@ -13710,6 +13787,106 @@ if(window.bcfAPI && window.bcfAPI.onUpdatePrompt){
   window.bcfAPI.onUpdatePrompt((data)=>{
     showUpdatePrompt((data && data.version) || updateReadyVersion || 'neu');
   });
+}
+
+/* =====================================================================
+   1.24.0 (Biel): Passwort-Warn-Fenster bei Standard-Passwort.
+   Regel (Biel woertlich): „Für alle Profile dann bitte, die immer
+   das Passwort 12345 benutzen, anzeigen lassen — sobald sie es
+   ändern, dann nicht mehr erscheinen lassen."
+   - Ausloeser ist das Standard-Passwort selbst: Das Fenster kommt
+     bei JEDEM Anmelden, bei dem das eingegebene Passwort „12345"
+     war (Sitzungs-Merker loginWithDefaultPw, in doLogin gesetzt –
+     nur ein Boolean, das Passwort selbst wird NIRGENDS zusaetzlich
+     gespeichert oder protokolliert, KEIN Server-Flag).
+   - Meldet sich das Profil mit einem anderen Passwort an,
+     erscheint das Fenster nie. Auch nach einer Passwort-Aenderung
+     in der laufenden Sitzung ist Ruhe (Merker wird im Konto-
+     Speichern zurueckgesetzt; nach der erzwungenen Neu-Vergabe an
+     der Anmeldung ist das neue Passwort nie „12345").
+   - „Später" (und ESC, s. escTop) schliesst NUR fuer dieses
+     Anmelden – beim naechsten Anmelden mit weiterhin „12345"
+     kommt das Fenster wieder. Erst das Aendern schaltet es ab.
+   - Form: In-App-Overlay exakt wie die Update-Anzeige 1.22.0
+     (Neon-Rand-Glas, .updov-Klassen) mit grossem rotem animiertem
+     Ausrufezeichen (.pw-warn-ic). Kein Klick-daneben-Schluss.
+   - „Führ mich hin" bringt den Nutzer direkt in die Einstellungen
+     → Konto & Profil, Passwort-Feld fokussiert (Bestandsweg
+     setKonto – nichts Neues erfunden).
+   - Reihenfolge: NIE mit Pflicht-Fenstern stapeln – das Fenster
+     wartet, bis Willkommen/Was-ist-neu/Update-Anfrage/Update-
+     Anzeige/PIN/Login-Freigabe geschlossen sind (Warte-Schleife).
+   ===================================================================== */
+let loginWithDefaultPw = false;
+let pwHintTimer = null;
+function pwHintBlockerOpen(){
+  return ['welcomeModal','wnModal','updatePromptModal','updatePanelOverlay','loginGateModal','pinGate'].some(id=>document.getElementById(id));
+}
+function showPwHint(){
+  if(document.getElementById('pwHintOverlay')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'updov-wrap'; wrap.id = 'pwHintOverlay';
+  wrap.innerHTML = `<div class="updov-card">
+    <div class="updov-split">
+      <div class="updov-left">
+        <div class="updov-head">
+          <img src="assets/logo.png" alt="BCF">
+          <div>
+            <div class="updov-brand">BCF-Home · Sicherheit</div>
+            <div class="updov-ver">Passwort ändern</div>
+          </div>
+          <span class="updov-badge warn">⚠️ Wichtig</span>
+        </div>
+        <div class="pw-warn-ic" aria-hidden="true">!</div>
+        <h1>🔑 Bitte ändere dein Passwort</h1>
+        <p class="updov-lead">Du bist mit dem <b>Standard-Passwort „12345"</b> angemeldet – das ist bei jedem Konto gleich und leicht zu erraten.</p>
+        <div class="updov-rows">
+          <div class="updov-row"><span>🔑 Standard-Passwort</span><span>12345</span></div>
+          <div class="updov-row"><span>🛡️ Deine Aufgabe</span><span>Eigenes Passwort setzen</span></div>
+          <div class="updov-row"><span>👤 Verantwortung</span><span>Liegt bei dir</span></div>
+        </div>
+        <div class="updov-actions">
+          <button class="btn" id="pwHintYes" style="flex:1">🔑 Führ mich hin</button>
+          <button class="btn ghost" id="pwHintNo">Später</button>
+        </div>
+      </div>
+      <div class="updov-right">
+        <div class="updov-notes">
+          <div class="notes-title">📝 So einfach geht's</div>
+          <div class="note-line">• <b>1.</b> Auf „Führ mich hin" klicken – du landest direkt bei „Konto &amp; Profil".</div>
+          <div class="note-line">• <b>2.</b> Neues Passwort zweimal eintippen.</div>
+          <div class="note-line">• <b>3.</b> Auf „💾 Speichern" tippen – fertig. Das neue Passwort gilt sofort auf allen Geräten.</div>
+          <div class="note-line" style="margin-top:9px">Warum? Das Standard-Passwort <b>12345</b> ist für alle gleich. Wer es kennt, könnte sich in dein Konto einloggen. Mit einem eigenen Passwort bist du auf der sicheren Seite – und ab dann bist du selbst dafür verantwortlich.</div>
+        </div>
+      </div>
+    </div>
+    <div class="updov-foot">🔔 <b>Solange du 12345 nutzt, kommt diese Meldung bei jedem Anmelden.</b><br><span style="color:var(--muted)">„Später" schließt sie nur für dieses Mal. Sobald du dein Passwort geändert hast, erscheint sie nie wieder. Ändern geht jederzeit in den Einstellungen unter „Konto & Profil".</span></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#pwHintNo').addEventListener('click', ()=>{ wrap.remove(); });
+  wrap.querySelector('#pwHintYes').addEventListener('click', ()=>{
+    wrap.remove();
+    go('settings-konto');
+    setTimeout(()=>{ const f = document.getElementById('kPw'); if(f){ f.focus(); try{ f.scrollIntoView({ block:'center' }); }catch(e){} } }, 150);
+    toast('🔑 Hier tippst du dein neues Passwort ein – danach unten auf „💾 Speichern" tippen.');
+  });
+}
+function schedulePwHint(){
+  if(pwHintTimer) return;
+  let tries = 0;
+  pwHintTimer = setInterval(()=>{
+    tries++;
+    if(!currentUser || !loginWithDefaultPw || tries > 600){ clearInterval(pwHintTimer); pwHintTimer = null; return; }
+    if(pwHintBlockerOpen()) return;
+    clearInterval(pwHintTimer); pwHintTimer = null;
+    showPwHint();
+  }, 700);
+}
+function handlePwHintAfterLogin(){
+  // Nur wer sich mit dem Standard-Passwort angemeldet hat,
+  // bekommt das Fenster – alle anderen haben Ruhe.
+  if(!loginWithDefaultPw) return;
+  schedulePwHint();
 }
 
 /* =====================================================================
