@@ -1572,6 +1572,62 @@ ipcMain.handle('browser:clearServiceSession', async (_e, args) => {
 });
 
 /* =====================================================================
+   SPOTIFY-EINBETTUNG (1.21.0, Biel) – eigene Session PRO LAUNCHER-KONTO
+   ---------------------------------------------------------------------
+   Dauer-Regel (Biel, 27.12.2026): Jede Dienst-Verbindung ist pro
+   Launcher-Konto individuell getrennt – eigene Session, kein
+   Vermischen. Der Spotify-Bereich bettet die Spotify-Webseite in
+   einem <webview> mit Partition „persist:spotify-<konto>" ein; hier
+   liegen Status-Pruefung und Abmelden (Session loeschen) fuer genau
+   diese Partition. Das Muster (Partition pro Dienst + Konto) ist die
+   Vorlage fuer spaetere Einbettungen (Steam/Xbox folgen spaeter).
+   Die Konto-ID wird streng bereinigt (nur a-z/0-9, max. 12 Zeichen),
+   damit aus dem Renderer keine fremde Partition angesprochen wird.
+   ===================================================================== */
+function spotifyPartitionName(account) {
+  const a = String(account || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+  return a ? 'persist:spotify-' + a : null;
+}
+function spotifySessionFor(account) {
+  const p = spotifyPartitionName(account);
+  return p ? session.fromPartition(p) : null;
+}
+ipcMain.handle('browser:spotifyStatus', async (_e, args) => {
+  const ses = spotifySessionFor(args && args.account);
+  if (!ses) return { ok: false, loggedIn: false, error: 'Konto fehlt' };
+  try {
+    const cookies = await ses.cookies.get({});
+    // Spotify setzt nach der Anmeldung das Session-Cookie „sp_dc".
+    const loggedIn = cookies.some(c => c.name === 'sp_dc' && serviceDomainMatch(c.domain, SERVICE_COOKIE_DOMAINS.spotify));
+    return { ok: true, loggedIn };
+  } catch (e) {
+    return { ok: false, loggedIn: false, error: 'Statusprüfung fehlgeschlagen' };
+  }
+});
+ipcMain.handle('browser:clearSpotifySession', async (_e, args) => {
+  const ses = spotifySessionFor(args && args.account);
+  if (!ses) return { ok: false, error: 'Konto fehlt' };
+  let removed = 0;
+  try {
+    const cookies = await ses.cookies.get({});
+    for (const c of cookies) {
+      const host = String(c.domain || '').replace(/^\./, '');
+      const url = (c.secure ? 'https://' : 'http://') + host + (c.path || '/');
+      try { await ses.cookies.remove(url, c.name); removed++; } catch (e) { /* einzelnes Cookie evtl. schon weg */ }
+    }
+    try {
+      await ses.clearStorageData({ storages: ['localstorage', 'indexdb', 'cachestorage', 'serviceworkers', 'shadercache', 'websql', 'filesystem'] });
+    } catch (e) { /* Speicher evtl. leer */ }
+    if (ses.cookies.flushStore) await ses.cookies.flushStore().catch(() => {});
+  } catch (e) {
+    diagLog('BROWSER', 'Spotify-Session loeschen FEHLER: ' + String((e && e.message) || e));
+    return { ok: false, error: 'Löschen fehlgeschlagen' };
+  }
+  diagLog('BROWSER', 'Spotify-Session getrennt (Konto ' + String(args && args.account) + ', ' + removed + ' Cookies gelöscht)');
+  return { ok: true, removed };
+});
+
+/* =====================================================================
    FREUNDE-FENSTER (1.12.0-Vorbereitung) – wie die Steam-Freundesliste
    ---------------------------------------------------------------------
    Eigenes kleines Electron-Fenster (app/friends.html) – ausdruecklich
