@@ -55,7 +55,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
    schnitt die alte Zentrierung den Anfang oben ab („WILLKOMMEN BEI"
    halb unter der Fensterkante, Biels Foto). margin:auto zentriert
    bei Platz und laesst sonst sauber von oben scrollen. */
-.layer>*{margin:auto}
+.layer>*{margin:auto;max-width:100%}
 .layer .card{max-width:560px;width:100%}
 .layer h1{font-size:26px;margin:12px 0 8px}
 .layer p{color:#d8cbbd;line-height:1.6;font-size:14px}
@@ -88,16 +88,22 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 /* 1.11.0, Punkt 11: Login breiter, damit alle fuenf Profil-Karten
    (M/B/C/F/E) in EINER Reihe stehen – kleiner und besser verteilt
    statt 3+2-umbrochen wie auf Biels Foto. */
-.login-wrap{max-width:1020px;width:100%;text-align:center}
-.login-wrap .willkommen{font-size:17px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
-.login-wrap .bigbrand{font-size:52px;font-weight:800;margin:2px 0 6px}
-.login-wrap .tagline{color:var(--muted);font-size:15px;margin-bottom:26px}
-.acct-cards{display:flex;gap:16px;justify-content:center;margin-bottom:20px;flex-wrap:nowrap}
-.acct-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px 10px;width:158px;flex:0 1 158px;min-width:0;cursor:pointer;transition:.15s}
+/* 1.21.2 (Biel): Anmelde-Karte insgesamt kleiner + sicher eingepasst.
+   Vorher lief die bis 1060 px breite Karte bei kleineren Fenstern
+   und mit UI-Zoom (125 %) oben links aus dem Fenster heraus und
+   wurde rechts abgeschnitten (Biels Foto). Jetzt: Karte max. 880 px,
+   Profil-Kaertchen einheitlich 136 px, Reihe darf im Notfall
+   umbrechen statt rauszulaufen. */
+.login-wrap{max-width:920px;width:100%;text-align:center}
+.login-wrap .willkommen{font-size:16px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.login-wrap .bigbrand{font-size:42px;font-weight:800;margin:2px 0 6px}
+.login-wrap .tagline{color:var(--muted);font-size:15px;margin-bottom:18px}
+.acct-cards{display:flex;gap:12px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.acct-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 8px;width:136px;flex:0 1 136px;min-width:0;cursor:pointer;transition:.15s}
 .acct-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.28)}
 .acct-card.sel{border-color:rgba(255,255,255,.45);box-shadow:0 0 0 1px rgba(255,255,255,.22),0 14px 34px rgba(0,0,0,.4)}
-.acct-card img,.acct-card .avatar-fallback{width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:25px;font-weight:800;color:var(--accent)}
-.acct-card .nm{font-weight:700;font-size:16px}
+.acct-card img,.acct-card .avatar-fallback{width:50px;height:50px;border-radius:50%;object-fit:cover;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:21px;font-weight:800;color:var(--accent)}
+.acct-card .nm{font-weight:700;font-size:15px}
 .acct-card .un{color:var(--muted);font-size:12px}
 .login-form{max-width:340px;margin:0 auto;text-align:left}
 /* ---------- Hauptlayout ---------- */
@@ -1549,9 +1555,13 @@ body.gfx-icons-gross .np-admin-ic{width:48px;height:48px}
 .bubble.them{border-bottom-left-radius:7px}
 .bubble .bmeta{font-size:11px;opacity:.85}
 .bubble .ticks{font-size:11.5px;letter-spacing:.5px;opacity:.95}
-/* Anmelde-Fenster etwas groesser (Biel-Wunsch) */
-.login-wrap{max-width:1140px}
-.login-wrap .acct-card{width:172px;flex-basis:172px}
+/* 1.21.2 (Biel, ersetzt den alten „etwas groesser"-Wunsch):
+   Anmelde-Fenster wieder kleiner + sicher eingepasst – die Werte
+   hier haben die Basis-Regeln ueberschrieben und die Karte auf
+   1140 px / Profil-Karten auf 172 px aufgeblasen, bis sie aus
+   dem Fenster hing. Jetzt einheitlich: Huelle 920 px, Karten 136 px. */
+.login-wrap{max-width:920px}
+.login-wrap .acct-card{width:136px;flex-basis:136px}
 /* Laptop-Groessen: kompaktere Abstaende unter den Schwellen, damit
    bei 1366x768 und 1280x720 (auch mit 125 % UI-Zoom) alles voll-
    staendig passt – keine abgeschnittenen Karten, keine Ueberlage-
@@ -1734,10 +1744,34 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
 .qs-tile .qi svg{width:28px;height:28px;display:block}
 .qs-tile .qn{font-size:15px;font-weight:800}
 .qs-tile .qs{font-size:12px;color:var(--muted);line-height:1.35}
-/* Anmeldung: zentrierte Glas-Karte wie die Vorlage */
-.login-logo{width:92px;height:92px;border-radius:22px;margin-bottom:14px}
-.login-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;width:100%;margin:auto}
-.login-card{background:var(--surface);border:1px solid var(--border);border-radius:26px;box-shadow:0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);padding:34px 40px 30px;max-width:1060px;width:100%;text-align:center}
+/* Anmeldung: zentrierte Glas-Karte wie die Vorlage.
+   1.21.2: kleiner (max. 880 px statt 1060 px) und mit weniger
+   Innenabstand, damit sie bei jedem Fenster + UI-Zoom komplett
+   sichtbar bleibt – nichts haengt mehr aus dem Fenster. */
+.login-logo{width:68px;height:68px;border-radius:18px;margin-bottom:10px}
+.login-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;width:100%;margin:auto;position:relative;z-index:1}
+/* 1.21.2 (Biel): Weiche Blasen-Animation NUR im Anmelde-Fenster
+   (Profil-Auswahl + PIN-Gate) – ruhig und hochwertig wie die
+   PS5-Profil-Anmeldung: wenige grosse, stark geblurrte Blasen
+   schweben langsam ueber dem Hintergrund-Foto. Nur transform
+   wird animiert, keine Klickflaechen, keine Layout-Aenderung.
+   Nach der Anmeldung ersetzt die App-Shell die Schicht – die
+   Blasen sind dann komplett weg. „Animationen aus"
+   (body.gfx-anim-off, globale Regel) und Reduced Motion lassen
+   die Blasen still stehen. */
+.login-bubbles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.login-bubbles i{position:absolute;border-radius:50%;filter:blur(26px);opacity:.45}
+.login-bubbles .b1{width:340px;height:340px;left:-80px;top:4%;background:radial-gradient(circle at 35% 35%,rgba(96,150,255,.55),rgba(96,150,255,0) 70%);animation:bubbleFloat 36s ease-in-out infinite alternate}
+.login-bubbles .b2{width:260px;height:260px;right:6%;top:10%;background:radial-gradient(circle at 35% 35%,rgba(140,110,255,.5),rgba(140,110,255,0) 70%);animation:bubbleFloat2 30s ease-in-out infinite alternate}
+.login-bubbles .b3{width:420px;height:420px;right:-120px;bottom:-140px;background:radial-gradient(circle at 35% 35%,rgba(70,200,190,.42),rgba(70,200,190,0) 70%);animation:bubbleFloat 44s ease-in-out infinite alternate-reverse}
+.login-bubbles .b4{width:200px;height:200px;left:16%;bottom:8%;background:radial-gradient(circle at 35% 35%,rgba(190,120,255,.45),rgba(190,120,255,0) 70%);animation:bubbleFloat2 26s ease-in-out infinite alternate-reverse}
+.login-bubbles .b5{width:150px;height:150px;left:44%;top:-50px;background:radial-gradient(circle at 35% 35%,rgba(120,200,255,.5),rgba(120,200,255,0) 70%);animation:bubbleFloat 24s ease-in-out infinite alternate}
+.login-bubbles .b6{width:180px;height:180px;right:26%;bottom:16%;background:radial-gradient(circle at 35% 35%,rgba(255,150,90,.34),rgba(255,150,90,0) 70%);animation:bubbleFloat2 32s ease-in-out infinite alternate}
+@keyframes bubbleFloat{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(36px,-54px,0) scale(1.07)}}
+@keyframes bubbleFloat2{from{transform:translate3d(0,0,0) scale(1.04)}to{transform:translate3d(-30px,40px,0) scale(.97)}}
+@media (prefers-reduced-motion: reduce){ .login-bubbles i{animation:none!important} }
+#pinGate .card{position:relative;z-index:1}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:26px;box-shadow:0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);padding:26px 30px 22px;max-width:880px;width:100%;text-align:center}
 body.glass-on .login-card{background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%)}
 @media (max-width:1240px){
   .home-row.r1,.home-row.r2{grid-template-columns:1fr}
@@ -1755,13 +1789,26 @@ body.glass-on .login-card{background:linear-gradient(155deg,rgba(255,255,255,.07
   #sideBrand{padding-top:12px}
   /* Anmeldung kompakt, damit die Glas-Karte bei 1366x768 (und
      1280x720) komplett ohne Scrollen passt */
-  .login-logo{width:58px;height:58px;border-radius:16px;margin-bottom:8px}
-  .login-card{padding:20px 30px 16px}
-  .login-wrap .bigbrand{font-size:38px}
-  .login-wrap .tagline{margin-bottom:12px}
-  .login-wrap .acct-cards{margin-bottom:12px}
-  .login-wrap .acct-card{padding:10px 6px}
-  .login-wrap .acct-card img,.login-wrap .acct-card .avatar-fallback{width:44px;height:44px;font-size:19px}
+  .login-logo{width:48px;height:48px;border-radius:14px;margin-bottom:4px}
+  .login-card{padding:12px 22px 10px}
+  .login-wrap .bigbrand{font-size:32px;margin:0 0 2px}
+  .login-wrap .tagline{margin-bottom:6px}
+  .login-wrap .acct-cards{margin-bottom:8px}
+  .login-wrap .acct-card{padding:6px 5px}
+  .login-wrap .acct-card img,.login-wrap .acct-card .avatar-fallback{width:38px;height:38px;font-size:16px}
+  /* 1.21.2: Formular-Abstaende kompakt, damit die Karte auch bei
+     1280x720 komplett ohne Scrollen passt (vorher 33 px zu hoch) */
+  .login-form .lbl{margin:8px 0 4px}
+  .login-form .checkline{margin:6px 0}
+}
+/* 1.21.2: Schmale Fenster (bis 1080 px, z. B. Mindestbreite oder
+   UI-Zoom auf dem Laptop): Anmeldung noch etwas kompakter, damit
+   Karte + alle fuenf Profile sicher mit Rand im Fenster stehen. */
+@media (max-width:1080px){
+  .login-card{padding:22px 20px 18px}
+  .login-wrap .bigbrand{font-size:36px}
+  .login-logo{width:58px;height:58px;border-radius:16px}
+  .login-wrap .acct-card{width:124px;flex-basis:124px}
 }
 /* =====================================================================
    1.13.0 – ECHTES GLAS (Biels freigegebene Design-Vorschau, 1:1):
@@ -2009,7 +2056,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.21.1</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.21.2</div>
 <script>
 
 /* =====================================================================
@@ -2221,7 +2268,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.21.1';
+const VERSION = '1.21.2';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -3387,6 +3434,31 @@ function agbText(){
   return t + '<p><b>Ende der AGB.</b> Danke fürs Lesen! 🎉</p>';
 }
 /* ---------- 3) Login ---------- */
+/* 1.21.2 (Biel): Am Anmelde-Fenster stehen die AUSGESCHRIEBENEN
+   Vornamen an den Profil-Kaestchen (nicht nur die Anfangsbuchstaben)
+   – ausdruecklicher Wunsch von Biel fuer genau diesen Bildschirm. */
+function loginFullName(id){ const a = ACCOUNTS.find(x=>x.id===id); return a ? (a.full || a.name) : id; }
+/* 1.21.2 (Biel): Die Namensfarbe aus der Profil-Gestaltung gilt
+   auch schon am Anmelde-Fenster. Quelle sind dieselben Profildaten
+   wie in der App: zuerst der lokale Spiegel der oeffentlichen
+   Gestaltung (pubFx, wie bei der Partner-Karte), dann die lokal
+   gespeicherten Einstellungen des Kontos auf diesem Geraet.
+   EHRLICH: Liegt fuer ein Konto auf diesem Geraet keine Farbe vor
+   (nie hier angemeldet/gepflegt), bleibt es bei der Standardfarbe. */
+function loginFxFor(id){
+  let fx = null;
+  try{ const e = pubFxAll()[id]; if(e && e.fx) fx = e.fx; }catch(_){}
+  if(!fx || !fx.nameColor){
+    try{ const s = LS.get('u_' + id + '_settings', {}) || {}; if(s.profileFx) fx = Object.assign({}, fx || {}, s.profileFx); }catch(_){}
+  }
+  return Object.assign({}, PROFILE_FX_DEFAULTS, fx || {});
+}
+/* 1.21.2 (Biel): Blasen-Schicht fuers Anmelde-Fenster (Profil-
+   Auswahl + PIN-Gate). Wird NUR dort eingebaut; die App-Shell
+   ersetzt die Schicht nach der Anmeldung komplett. */
+function loginBubblesHTML(){
+  return `<div class="login-bubbles" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i><i class="b6"></i></div>`;
+}
 let loginSel = null;
 function showLogin(){
   if(window.bcfAPI && window.bcfAPI.log){ try{ window.bcfAPI.log('Boot: Login-Anzeige gezeigt'); }catch(e){} }
@@ -3396,6 +3468,7 @@ function showLogin(){
   loginSel = last;
   const remembered = LS.get('remember_'+last, '');
   layer(`${brandTop()}
+  ${loginBubblesHTML()}
   <div class="login-wrap">
    <div class="login-card">
     <img class="login-logo" src="assets/logo.png" alt="BCF">
@@ -3404,14 +3477,14 @@ function showLogin(){
     <div class="tagline">Eure News, Wetter und Projekte. Alles an einem Ort.</div>
     <p style="color:var(--muted);font-size:13px;margin-bottom:10px">👤 Wähle dein Konto</p>
     <div class="acct-cards">
-      ${order.map(a=>`<div class="acct-card ${a.id===loginSel?'sel':''}" data-acct="${a.id}">
-          ${avatarHTML(a.id, 60)}
-          <div class="nm">${esc(loginName(a.id))}</div>
+      ${order.map(a=>{ const fx = loginFxFor(a.id); return `<div class="acct-card ${a.id===loginSel?'sel':''}" data-acct="${a.id}">
+          ${avatarHTML(a.id, 50)}
+          <div class="nm${fxNameClass(a.id, fx)}" style="${fxNameStyleAttr(a.id, fx)}">${esc(a.full || a.name)}</div>
           <div class="un">@${esc(acctCfg(a.id).username)}</div>
-        </div>`).join('')}
+        </div>`; }).join('')}
     </div>
     <div class="login-form">
-      <label class="lbl">🔑 Passwort für <b id="loginWho">${esc(loginName(loginSel))}</b></label>
+      <label class="lbl">🔑 Passwort für <b id="loginWho" style="${fxNameStyleAttr(loginSel, loginFxFor(loginSel))}">${esc(loginFullName(loginSel))}</b></label>
       <input class="inp" id="loginPw" type="password" placeholder="Passwort eingeben" value="${esc(remembered)}">
       <label class="checkline"><input type="checkbox" id="loginRem" ${remembered?'checked':''}> <span>Anmeldung auf diesem PC merken 💾</span></label>
       <button class="btn" id="loginBtn" style="width:100%">Anmelden ➡️</button>
@@ -3480,7 +3553,7 @@ function showLogin(){
     c.addEventListener('click', ()=>{
       loginSel = c.dataset.acct;
       document.querySelectorAll('.acct-card').forEach(x=>x.classList.toggle('sel', x.dataset.acct===loginSel));
-      $('#loginWho').textContent = loginName(loginSel);
+      const whoEl = $('#loginWho'); whoEl.textContent = loginFullName(loginSel); whoEl.setAttribute('style', fxNameStyleAttr(loginSel, loginFxFor(loginSel)));
       $('#loginPw').value = LS.get('remember_'+loginSel, '');
       $('#loginRem').checked = !!LS.get('remember_'+loginSel, '');
       $('#loginErr').classList.add('hidden');
@@ -10913,7 +10986,7 @@ function showPinGate(userId, done){
   if(old) old.remove();
   const wrap = document.createElement('div');
   wrap.className = 'layer'; wrap.id = 'pinGate'; wrap.style.zIndex = '300';
-  wrap.innerHTML = `<div class="card" style="max-width:400px;width:100%;text-align:center;padding:28px 26px">
+  wrap.innerHTML = loginBubblesHTML() + `<div class="card" style="max-width:400px;width:100%;text-align:center;padding:28px 26px">
     <div style="font-size:44px">🔢</div>
     <h3 style="font-size:21px;margin:8px 0 4px">PIN eingeben</h3>
     <p style="color:var(--muted);font-size:13.5px">Dein PIN-Schutz ist an. Bitte gib deine PIN ein, um in dein Profil zu kommen.</p>
@@ -11673,11 +11746,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'1.21.2', date:'2026-12-27' },
   { ver:'1.21.1', date:'2026-12-27' },
   { ver:'1.21.0', date:'2026-12-27' },
   { ver:'1.20.0', date:'2026-12-27' },
-  { ver:'1.17.0', date:'2026-12-27' },
-  { ver:'1.14.0', date:'2026-12-27' }
+  { ver:'1.17.0', date:'2026-12-27' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
