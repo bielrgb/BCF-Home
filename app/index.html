@@ -265,10 +265,17 @@ select.inp{width:auto}
 .send-btn{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-text);border:0;font-size:19px;flex:none;cursor:pointer}
 /* Einstellungen */
 .settings-layout{display:flex;gap:18px;align-items:flex-start}
-.set-rail{width:210px;flex:none;display:flex;flex-direction:column;gap:3px}
+/* 1.22.0 (Biel): Die linke Einstellungs-Liste bleibt IMMER sichtbar –
+   sie haftet oben im Scroll-Bereich (sticky), rechts scrollt nur der
+   Inhalt. Bei kleinen Fenstern scrollt die Liste in sich selbst,
+   bleibt aber an Ort und Stelle. Gilt fuer alle Einstellungs-Tabs. */
+.set-rail{width:210px;flex:none;display:flex;flex-direction:column;gap:3px;position:sticky;top:12px;max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
 .set-rail button{background:none;border:0;color:var(--text);text-align:left;padding:10px 12px;border-radius:10px;font-size:14px}
 .set-rail button:hover{background:var(--surface2)}
 .set-rail button.sel{background:var(--surface2);outline:2px solid var(--accent);outline-offset:-2px;font-weight:700}
+.set-rail button.drag-src{opacity:.45}
+.set-rail button.drag-over-top{box-shadow:inset 0 2px 0 var(--accent)}
+.set-rail button.drag-over-bot{box-shadow:inset 0 -2px 0 var(--accent)}
 .set-body{flex:1;min-width:0}
 .set-body h3{font-size:18px;margin-bottom:6px}
 .set-body h4.sub{font-size:15px;margin:20px 0 8px}
@@ -639,7 +646,7 @@ label.lbl{margin:16px 0 7px}
 .news-small .sm2{display:block;color:var(--muted);font-size:12px;margin-top:4px}
 .dev-row{display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--border);border-radius:11px;margin-bottom:9px;background:var(--surface);flex-wrap:wrap}
 .warn-x{font-size:74px;font-weight:900;color:var(--red);text-align:center;line-height:1;text-shadow:0 6px 24px rgba(255,82,82,.45)}
-#bellList{overflow-y:auto;max-height:56vh;display:flex;flex-direction:column;gap:2px;padding-right:2px}
+#bellList{overflow-y:auto;min-height:0;max-height:56vh;display:flex;flex-direction:column;gap:2px;padding-right:2px}
 
 /* 1.1.0 – Chats Feinschliff: Liste, Kopf, Blasen, Eingabe */
 .chat-layout{gap:24px}
@@ -1499,19 +1506,34 @@ body[data-display="xl"] #content{padding:36px 42px 64px}
 /* Effekt-Qualitaet: reduziert = flachere Schatten, aus = keine */
 body.gfx-fx-reduced{--sh-soft:0 2px 8px rgba(0,0,0,.16);--sh-card:0 4px 14px rgba(0,0,0,.20);--sh-pop:0 8px 20px rgba(0,0,0,.26);--sh-accent:0 4px 12px rgba(0,0,0,.22)}
 body.gfx-fx-off{--sh-soft:none;--sh-card:none;--sh-pop:none;--sh-accent:none}
-body.gfx-fx-off .card,body.gfx-fx-off .acct-card,body.gfx-fx-off .bc-card{box-shadow:none}
+body.gfx-fx-off .card,body.gfx-fx-off .acct-card,body.gfx-fx-off .bc-card,body.gfx-fx-off .kachel,body.gfx-fx-off .toast,body.gfx-fx-off #bellPanel,body.gfx-fx-off #ctxMenu,body.gfx-fx-off .status-menu,body.gfx-fx-off .cpanel,body.gfx-fx-off .chat-list,body.gfx-fx-off .chat-window,body.gfx-fx-off .chat-partner,body.gfx-fx-off .chat-empty,body.gfx-fx-off .mail-item,body.gfx-fx-off .label-item,body.gfx-fx-off .news-big,body.gfx-fx-off .news-small,body.gfx-fx-off .chat-talk,body.gfx-fx-off .extra-card,body.gfx-fx-off .login-card,body.gfx-fx-off #sidebar,body.gfx-fx-off #topbar,body.gfx-fx-off #sidebarFooter{box-shadow:none}
 /* Renderqualitaet „Schnell": kein Backdrop-Blur (groesster
    Performance-Fresser auf schwachen Geraeten/Laptops) */
-body.gfx-fast .chat-np,body.gfx-fast .np-panel,body.gfx-fast .np-info .extra-card,body.gfx-fast .np-input .chat-inputbar,body.gfx-fast .bc-card,body.gfx-fast .login-wrap .acct-card,body.gfx-fast .login-wrap .login-form,body.gfx-fast .login-wrap .login-mini-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.gfx-fast .chat-np,body.gfx-fast .np-panel,body.gfx-fast .np-info .extra-card,body.gfx-fast .np-input .chat-inputbar,body.gfx-fast .bc-card,body.gfx-fast .login-wrap .acct-card,body.gfx-fast .login-wrap .login-form,body.gfx-fast .login-wrap .login-mini-card,body.gfx-fast .card,body.gfx-fast .kachel,body.gfx-fast .acct-card,body.gfx-fast .apply-bar,body.gfx-fast .toast,body.gfx-fast #bellPanel,body.gfx-fast #ctxMenu,body.gfx-fast .status-menu,body.gfx-fast .cpanel,body.gfx-fast .chat-list,body.gfx-fast .chat-window,body.gfx-fast .chat-partner,body.gfx-fast .chat-empty,body.gfx-fast .mail-item,body.gfx-fast .label-item,body.gfx-fast .news-big,body.gfx-fast .news-small,body.gfx-fast .chat-head,body.gfx-fast .chat-inputbar,body.gfx-fast .chat-talk,body.gfx-fast .extra-card,body.gfx-fast .talk-head,body.gfx-fast .login-card,body.gfx-fast #sidebar,body.gfx-fast #topbar,body.gfx-fast #sidebarFooter,body.gfx-fast #content,body.gfx-fast .bubble.them,body.gfx-fast .pv-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Glas-Unschärfe-Stärke (Regler): ueberschreibt die Standard-Blur
-   der wichtigsten Glas-Flächen mit dem gewaehlten Wert */
-body.glass-on.gfx-blur-set .chat-np,body.glass-on.gfx-blur-set .np-panel,body.glass-on.gfx-blur-set .np-info .extra-card,body.glass-on.gfx-blur-set .np-input .chat-inputbar,body.glass-on.gfx-blur-set .bc-card{-webkit-backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important;backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important}
+   der wichtigsten Glas-Flächen mit dem gewaehlten Wert.
+   1.22.0-Fix (Biel-Screenshot): Frueher standen hier nur fuenf
+   Chat-Flächen – Sidebar, Karten, Content usw. nutzten feste Werte,
+   der Regler wirkte dadurch praktisch nirgends. Jetzt laufen ALLE
+   Haupt-Glasflächen ueber die Variable; die bisherigen Abstände
+   bleiben per calc erhalten (26er-Flächen = Wert + 4, 18er = Wert − 4),
+   bei Standard 22 sieht also alles exakt aus wie vorher. Im
+   Schnell-Modus (gfx-fast) bleibt der Blur wie gehabt ganz aus. */
+body.glass-on.gfx-blur-set:not(.gfx-fast) .chat-np,body.glass-on.gfx-blur-set:not(.gfx-fast) .np-panel,body.glass-on.gfx-blur-set:not(.gfx-fast) .np-info .extra-card,body.glass-on.gfx-blur-set:not(.gfx-fast) .np-input .chat-inputbar,body.glass-on.gfx-blur-set:not(.gfx-fast) .bc-card,body.glass-on.gfx-blur-set:not(.gfx-fast) .card,body.glass-on.gfx-blur-set:not(.gfx-fast) .kachel,body.glass-on.gfx-blur-set:not(.gfx-fast) .acct-card,body.glass-on.gfx-blur-set:not(.gfx-fast) .apply-bar,body.glass-on.gfx-blur-set:not(.gfx-fast) .toast,body.glass-on.gfx-blur-set:not(.gfx-fast) #bellPanel,body.glass-on.gfx-blur-set:not(.gfx-fast) #ctxMenu,body.glass-on.gfx-blur-set:not(.gfx-fast) .status-menu,body.glass-on.gfx-blur-set:not(.gfx-fast) .cpanel,body.glass-on.gfx-blur-set:not(.gfx-fast) .chat-list,body.glass-on.gfx-blur-set:not(.gfx-fast) .chat-window,body.glass-on.gfx-blur-set:not(.gfx-fast) .chat-partner,body.glass-on.gfx-blur-set:not(.gfx-fast) .chat-empty,body.glass-on.gfx-blur-set:not(.gfx-fast) .mail-item,body.glass-on.gfx-blur-set:not(.gfx-fast) .label-item,body.glass-on.gfx-blur-set:not(.gfx-fast) .news-big,body.glass-on.gfx-blur-set:not(.gfx-fast) .news-small,body.glass-on.gfx-blur-set:not(.gfx-fast) .chat-head,body.glass-on.gfx-blur-set:not(.gfx-fast) .chat-inputbar,body.glass-on.gfx-blur-set:not(.gfx-fast) .chat-talk,body.glass-on.gfx-blur-set:not(.gfx-fast) .extra-card,body.glass-on.gfx-blur-set:not(.gfx-fast) .talk-head,body.glass-on.gfx-blur-set:not(.gfx-fast) .login-wrap .acct-card,body.glass-on.gfx-blur-set:not(.gfx-fast) .login-wrap .login-form{-webkit-backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important;backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important}
+body.glass-on.gfx-blur-set:not(.gfx-fast) #sidebar,body.glass-on.gfx-blur-set:not(.gfx-fast) #topbar,body.glass-on.gfx-blur-set:not(.gfx-fast) #sidebarFooter,body.glass-on.gfx-blur-set:not(.gfx-fast) #content,body.glass-on.gfx-blur-set:not(.gfx-fast) .login-card{-webkit-backdrop-filter:blur(calc(var(--gfxBlur,22px) + 4px)) saturate(155%)!important;backdrop-filter:blur(calc(var(--gfxBlur,22px) + 4px)) saturate(155%)!important}
+body.glass-on.gfx-blur-set:not(.gfx-fast) .bubble.them{-webkit-backdrop-filter:blur(max(0px,calc(var(--gfxBlur,22px) - 4px))) saturate(150%)!important;backdrop-filter:blur(max(0px,calc(var(--gfxBlur,22px) - 4px))) saturate(150%)!important}
 /* Animationen reduziert/aus */
 body.gfx-anim-reduced *{transition-duration:.01s!important;animation-duration:.01s!important}
 body.gfx-anim-off *{animation:none!important;transition:none!important}
 /* Icon-Größe: Sidebar-Symbole + Chat-Blasen */
 body.gfx-icons-small .nav-item .ic{font-size:14px}
 body.gfx-icons-gross .nav-item .ic{font-size:21px}
+/* 1.22.0: Beispiel-Symbole in der Grafik-Live-Vorschau reagieren wie
+   die echten Sidebar-Symbole auf die Icon-Größe (14/17/21 px). */
+.pv-ic{font-size:17px;line-height:1}
+body.gfx-icons-small .pv-ic{font-size:14px}
+body.gfx-icons-gross .pv-ic{font-size:21px}
+.pv-card{box-shadow:var(--sh-card)}
 body.gfx-icons-small .np-admin-ic{width:36px;height:36px}
 body.gfx-icons-gross .np-admin-ic{width:48px;height:48px}
 /* ---------- Start-Animation / Splash (ab 1.11.0) ----------
@@ -1674,6 +1696,78 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
 .adm-red{background:rgba(229,72,77,.16);color:#ff7b72}
 .adm-case{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface2)}
 .adm-case-meta{font-size:12.5px;color:var(--muted);margin-bottom:5px}
+/* =====================================================================
+   1.22.0: Support-TICKETS (eigener Bereich) – Karten, Verlauf-Blasen,
+   Filter-Chips. Dunkles Rauchglas wie überall, Orange nur Akzent.
+   Liste + Verlauf zweigeteilt; auf Laptop-Breite (<=980 px) stapelt
+   der Verlauf unter die Liste (zurück per „← Zurück"-Knopf), damit
+   Liste, Verlauf und Eingabe immer gut erreichbar bleiben.
+   ===================================================================== */
+.tk-grey{background:rgba(142,163,196,.16);color:var(--muted)}
+.tk-modes{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tk-mode{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.tk-mode.sel{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.tk-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.tk-chip{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.tk-chip.sel{background:var(--surface);color:var(--text);border-color:var(--accent)}
+.tk-grid{display:grid;grid-template-columns:370px 1fr;gap:16px;align-items:start}
+@media (max-width:980px){.tk-grid{grid-template-columns:1fr}.tk-grid.tk-hasopen .tk-listcol{display:none}}
+.tk-card{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),var(--surface);cursor:pointer;position:relative}
+.tk-card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.tk-card.sel{border-color:var(--accent)}
+.tk-card .tk-subj{font-weight:700;font-size:14.5px;line-height:1.35;margin:5px 0 4px}
+.tk-card .tk-meta{font-size:12px;color:var(--muted);line-height:1.5}
+.tk-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:1px}
+.tk-pin{position:absolute;top:9px;right:11px;font-size:14px}
+.tk-thread{display:flex;flex-direction:column;gap:9px;max-height:52vh;overflow-y:auto;padding:4px 2px}
+.tk-msg{max-width:82%;border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.tk-msg .tk-mhead{font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:700}
+.tk-msg.them{align-self:flex-start;background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:5px}
+.tk-msg.me{align-self:flex-end;background:color-mix(in srgb,var(--accent) 17%,var(--surface2));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--border));border-bottom-right-radius:5px}
+.tk-statusline{align-self:center;font-size:12px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px 13px}
+.tk-replyrow{display:flex;gap:9px;margin-top:12px;align-items:flex-end}
+.tk-replyrow textarea{flex:1;resize:vertical;min-height:44px}
+.tk-attprev{display:flex;align-items:center;gap:10px;margin-top:9px}
+.tk-attprev img{width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid var(--border)}
+.tk-detailatt{max-width:340px;width:100%;border-radius:12px;border:1px solid var(--border);margin-top:8px}
+/* =====================================================================
+   1.22.0: Update-Anzeige IN der App (Overlay) – die freigegebene
+   Neon-Rand-Umrandung des alten Update-Fensters (1.13.1) 1:1 als
+   Karte im Hauptfenster: NUR diese Umrandung, kein Fenster-Rahmen,
+   keine Titelleiste. Links Kopf/Infos/Knöpfe, rechts die
+   Änderungsliste als eigene Glas-Fläche (scrollt innen).
+   ===================================================================== */
+.fmt-bar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+.fmt-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:28px;height:26px;padding:0 7px;font-size:13px;cursor:pointer;line-height:1}
+.fmt-btn:hover{border-color:var(--accent)}
+.fmt-sep{width:1px;height:18px;background:var(--border);margin:0 3px}
+.fmt-swatch{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.35);cursor:pointer;padding:0;flex:none}
+.fmt-swatch:hover{transform:scale(1.2)}
+.updov-wrap{position:fixed;inset:0;background:rgba(2,4,10,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:24px}
+.updov-card{background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 72%,transparent);border:1px solid rgba(255,122,26,.8);border-radius:22px;box-shadow:0 0 0 1px rgba(255,122,26,.30),0 0 36px rgba(255,122,26,.40),0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);padding:20px 22px 18px;width:100%;max-width:880px;height:100%;max-height:660px;display:flex;flex-direction:column;color:var(--text)}
+.updov-split{display:flex;gap:18px;flex:1 1 auto;min-height:0}
+.updov-left{width:312px;flex:none;display:flex;flex-direction:column;min-height:0}
+.updov-right{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:0}
+@media (max-width:680px){.updov-split{flex-direction:column;overflow-y:auto}.updov-left{width:auto}.updov-right{min-height:220px}}
+.updov-head{display:flex;align-items:center;gap:14px;min-height:52px;flex:none}
+.updov-head img{width:52px;height:52px;border-radius:13px;border:1px solid var(--border);background:var(--surface2)}
+.updov-brand{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:700;white-space:nowrap}
+.updov-ver{font-size:21px;font-weight:800;line-height:1.2;white-space:nowrap}
+.updov-badge{margin-left:auto;flex:none;background:var(--green);color:#0c2416;font-size:11px;font-weight:800;letter-spacing:.05em;padding:4px 11px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.updov-card h1{font-size:17.5px;line-height:1.35;margin-top:14px}
+.updov-lead{font-size:13.5px;line-height:1.55;color:var(--text);margin-top:6px}
+.updov-rows{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;flex:none;margin-top:14px}
+.updov-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:4px 0;align-items:center}
+.updov-row span:first-child{color:var(--muted);white-space:nowrap}
+.updov-row span:last-child{font-weight:700;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.updov-actions{flex:none;display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:16px}
+.updov-notes{background:color-mix(in srgb,var(--surface2) 55%,transparent);border:1px solid var(--border);border-radius:12px;padding:12px 14px;flex:1 1 auto;min-height:0;overflow-y:auto}
+.updov-notes .notes-title{font-weight:700;font-size:13.5px;margin-bottom:7px}
+.updov-notes .note-line{font-size:13px;line-height:1.5}
+.updov-notes .notes-date{font-size:11.5px;color:var(--muted);margin-top:7px}
+.updov-notes .np-text{font-size:13px;line-height:1.55;color:var(--muted)}
+.updov-foot{margin-top:16px;flex:none;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.55}
+.updov-foot b{color:var(--accent)}
 /* 1.21.3: „Was kommt"-Editor im Admin Panel (Reiter Projekte) –
    Punkte-Liste links, Live-Vorschau des Anmelde-Fensters rechts
    (Vorschau = echtes Fenster-Markup auf dem Standard-Hintergrund,
@@ -2084,7 +2178,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.21.3</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.22.0</div>
 <script>
 
 /* =====================================================================
@@ -2296,7 +2390,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.21.3';
+const VERSION = '1.22.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2471,6 +2565,15 @@ const CHAT_TONES = ['Standard','Ping','Glocke','Tropfen','Vogel','Harfe','Blase'
 const BG_CATS = [
  ['Farben',200],['iPhone-Stil',210],['Samsung-Stil',160],['Muster',280],['Natur',120],['Dunkel',240],['Verläufe',320],['Pastell',340]
 ];
+/* 1.22.0 (Biel): Fuenf NEUE Chat-Hintergrund-Kategorien à 20 = +100.
+   Sie werden in buildBackgrounds() ANS ENDE angehaengt (Indizes
+   122–221): Die gespeicherte Auswahl der Nutzer ist ein INDEX
+   (settings.chatBg) – die Indizes 0–121 duerfen sich deshalb nie
+   verschieben, sonst zeigt eine alte Auswahl ploetzlich ein anderes
+   Bild. Neue Kategorien deshalb niemals in BG_CATS einreihen. */
+const BG_CATS2 = [
+ ['Nordlicht','aurora',150],['Tiefsee','tiefsee',205],['Galaxie','galaxie',275],['Glut & Kohle','glut',22],['Morgengrauen','dawn',18]
+];
 function buildBackgrounds(){
   const out = [];
   BG_CATS.forEach(([cat, baseHue])=>{
@@ -2489,7 +2592,28 @@ function buildBackgrounds(){
   });
   out.push({cat:'Farben', name:'BCF Orange', css:'linear-gradient(150deg,#3a2412,#ff7a1a)'});
   out.push({cat:'Dunkel', name:'BCF Kohle', css:'linear-gradient(150deg,#101214,#232629)'});
-  return out; // 8*15 + 2 = 122
+  /* 1.22.0: +100 neue Chat-Hintergründe (5 Kategorien à 20) – bewusst
+     HIER angehaengt, damit die Indizes 0–121 unveraendert bleiben
+     (siehe Kommentar an BG_CATS2). Mehrschichtige Verläufe (Licht-
+     flecken/Nebel ueber dunkler Basis), damit sie sich vom bisherigen
+     reinen Farbverlauf-Set abheben; Text bleibt auf den dunklen
+     Basen lesbar. */
+  const bgRnd = (n)=>{ const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  BG_CATS2.forEach(([cat, kind, baseHue], ci)=>{
+    for(let i=0;i<20;i++){
+      const n = ci*100 + i;
+      const h = (baseHue + i*7) % 360, h2 = (h + 50) % 360;
+      const x1 = Math.round(bgRnd(n+1)*76+12), y1 = Math.round(bgRnd(n+2)*52+6), x2 = Math.round(bgRnd(n+3)*76+12), y2 = Math.round(bgRnd(n+4)*56+24);
+      let css;
+      if(kind==='aurora') css = `radial-gradient(ellipse 90% 55% at ${x1}% ${y1}%, hsla(${h},85%,55%,.50), transparent 60%), radial-gradient(ellipse 70% 45% at ${x2}% ${y2}%, hsla(${h2},85%,60%,.35), transparent 65%), linear-gradient(170deg, #04070f, #0a1c30 70%, #071222)`;
+      else if(kind==='tiefsee') css = `radial-gradient(circle at ${x1}% ${y1}%, hsla(${h},90%,60%,.40), transparent 42%), radial-gradient(circle at ${x2}% ${y2}%, hsla(${h2},85%,55%,.28), transparent 48%), linear-gradient(180deg, #04101f, #02060f)`;
+      else if(kind==='galaxie') css = `radial-gradient(ellipse 60% 40% at ${x1}% ${y1}%, hsla(${h},80%,60%,.45), transparent 65%), radial-gradient(ellipse 50% 38% at ${x2}% ${y2}%, hsla(${h2},85%,62%,.35), transparent 60%), radial-gradient(circle at ${Math.round(bgRnd(n+5)*86+7)}% ${Math.round(bgRnd(n+6)*36+6)}%, hsla(45,90%,80%,.20), transparent 30%), linear-gradient(160deg, #07040f, #0d0718 60%, #040309)`;
+      else if(kind==='glut') css = `radial-gradient(circle at ${x1}% ${y2}%, hsla(${h},95%,55%,.42), transparent 45%), radial-gradient(circle at ${x2}% ${y1}%, hsla(${h2},90%,50%,.26), transparent 50%), linear-gradient(165deg, #0d0a08, #17100b 65%, #080605)`;
+      else css = `linear-gradient(165deg, hsl(${h},45%,${16+(i%4)*3}%), hsl(${h2},50%,${30+(i%4)*4}%) 75%, hsl(${h},40%,${20+(i%3)*4}%))`;
+      out.push({cat, name: cat+' '+(i+1), css});
+    }
+  });
+  return out; // 122 bisherige + 100 neue = 222
 }
 const BACKGROUNDS = buildBackgrounds();
 /* ---------- WhatsApp-Chat-Hintergrund als STANDARD (1.10.0, Punkt 3c) --
@@ -2900,6 +3024,10 @@ const SERVICES = ['Gmail','Instagram','Spotify','YouTube','Discord','Twitch','Xb
 /* ---------- News (Live-Versuch, sonst ehrlicher Hinweis) ---------- */
 let NEWS_ITEMS = [];
 let NEWS_IDX = 0, newsTimer = null;
+/* 1.22.0: Rotations-Versatz der Startseiten-News, Zeitpunkt des
+   letzten erfolgreichen Live-Abrufs und (falls gerade kein Live-
+   Abruf moeglich war) der Zeitstempel des gezeigten Cache-Stands. */
+let homeNewsOffset = 0, NEWS_LOADED_AT = 0, NEWS_FROM_CACHE_AT = 0;
 </script>
 
 <script>
@@ -2923,6 +3051,68 @@ function playChatTone(idx, force){ const s = currentUser? uget('settings', {}) :
 /* ---------- Helfer ---------- */
 const $ = (sel)=>document.querySelector(sel);
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* ---------- Text-Formatierung (1.22.0, Biel) ----------
+   Ueberall, wo Nutzer schreiben (Chats, Feed, Tickets, Rundnachrichten),
+   gehen: **fett**, *kursiv*, __unterstrichen__, ~~durchgestrichen~~
+   und [color=name]…[/color] fuer die Farbe. SICHERHEIT: Es wird IMMER
+   zuerst escapet, erst danach werden NUR diese fuenf Muster ersetzt –
+   fremdes HTML/CSS bleibt Text. Bei der Farbe kommen ausschliesslich
+   die Paletten-Werte unten durch (Name oder exakter Hex-Wert); die
+   Palette enthaelt nur helle, auf dunklem Glas gut lesbare Farben –
+   das ist zugleich der Kontrast-Schutz. Der Farbwert im erzeugten
+   HTML stammt immer aus dieser Liste, nie aus der Nutzereingabe. */
+const FMT_COLORS = { rot:'#ff6b6b', orange:'#ff9f43', gelb:'#ffd93d', gruen:'#6bcb77', tuerkis:'#4dd0e1', blau:'#54a0ff', lila:'#a55eea', pink:'#fd79a8', weiss:'#f5f6fa', grau:'#b2bec3' };
+function fmtColorHex(v){
+  const k = String(v || '').trim().toLowerCase();
+  if(FMT_COLORS[k]) return FMT_COLORS[k];
+  for(const n in FMT_COLORS){ if(FMT_COLORS[n] === k) return FMT_COLORS[n]; }
+  return null;
+}
+function fmtText(s){
+  let t = esc(s);
+  t = t.replace(/\[color=([a-zA-Z0-9#]+)\]([\s\S]*?)\[\/color\]/g, (m, v, inner)=>{
+    const hex = fmtColorHex(v);
+    return hex ? '<span style="color:' + hex + '">' + inner + '</span>' : m;
+  });
+  t = t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  t = t.replace(/__([^_]+)__/g, '<u>$1</u>');
+  t = t.replace(/~~([^~]+)~~/g, '<s>$1</s>');
+  t = t.replace(/\*([^*]+)\*/g, '<i>$1</i>');
+  return t;
+}
+/* Format-Leiste (Knöpfe + Farb-Palette) fuer Schreib-Felder: formatiert
+   die Markierung im Feld bzw. fuegt die Zeichen um die Markierung. */
+function fmtBarHTML(forSel){
+  const sw = Object.keys(FMT_COLORS).map(n=>'<button type="button" class="fmt-swatch" data-fmtcolor="' + n + '" title="Farbe: ' + n + '" style="background:' + FMT_COLORS[n] + '"></button>').join('');
+  return '<div class="fmt-bar"' + (forSel ? ' data-fmt-for="' + forSel + '"' : '') + '><button type="button" class="fmt-btn" data-fmt="b" title="Fett (**Text**)"><b>B</b></button><button type="button" class="fmt-btn" data-fmt="i" title="Kursiv (*Text*)"><i>I</i></button><button type="button" class="fmt-btn" data-fmt="u" title="Unterstrichen (__Text__)"><u>U</u></button><button type="button" class="fmt-btn" data-fmt="s" title="Durchgestrichen (~~Text~~)"><s>S</s></button><span class="fmt-sep"></span>' + sw + '</div>';
+}
+function fmtWrapField(ta, kind, colorName){
+  if(!ta) return;
+  const pairs = { b:['**','**'], i:['*','*'], u:['__','__'], s:['~~','~~'] };
+  const pr = kind === 'color' ? ['[color=' + colorName + ']', '[/color]'] : pairs[kind];
+  if(!pr) return;
+  const a = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+  const b = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
+  const sel = ta.value.slice(a, b);
+  ta.value = ta.value.slice(0, a) + pr[0] + sel + pr[1] + ta.value.slice(b);
+  ta.focus();
+  try{ ta.setSelectionRange(a + pr[0].length, a + pr[0].length + sel.length); }catch(e){}
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
+/* Eine zentrale Delegation fuer alle Format-Leisten der App:
+   mousedown (vor dem Fokus-Verlust des Feldes) formatiert die
+   Markierung im Ziel-Feld der Leiste (data-fmt-for). */
+document.addEventListener('mousedown', (e)=>{
+  const btn = e.target && e.target.closest ? e.target.closest('[data-fmt],[data-fmtcolor]') : null;
+  if(!btn) return;
+  const bar = btn.closest('.fmt-bar'); if(!bar) return;
+  const sel = bar.getAttribute('data-fmt-for');
+  const ta = sel ? document.querySelector(sel) : null;
+  if(!ta) return;
+  e.preventDefault();
+  if(btn.dataset.fmtcolor) fmtWrapField(ta, 'color', btn.dataset.fmtcolor);
+  else fmtWrapField(ta, btn.dataset.fmt);
+});
 function toast(msg){
   const t = document.createElement('div'); t.className='toast'; t.textContent = msg;
   document.body.appendChild(t); setTimeout(()=>t.remove(), 3200);
@@ -3109,7 +3299,11 @@ function pfDecoHTML(fx, size){
    (pro Konto, settings.bgImage). Die Bilder liegen in
    app/assets/bg/ und werden auch im Screenshot-/Vorschau-Modus
    relativ geladen.
-   1.14.0: Hintergrund-Paket – 150 Bilder in 10 Richtungen à 15
+   1.14.0: Hintergrund-Paket – 150 Bilder in 10 Richtungen à 15.
+   1.22.0: +100 Bilder in 10 NEUEN Richtungen à 10 (Polarlichter,
+   Vulkan, Wüste, Tiefsee, Herbst, Winter, Gewitter, Kristalle,
+   Synthwave, Planeten) = 250 Bilder in 20 Gruppen. Bestehende
+   IDs/Auswahl unveraendert, die neuen Gruppen haengen hinten an.
    (die fuenf Bilder aus 1.13.0 sind je Richtung das erste). Alle
    neu erzeugten Bilder sind prozedural gerendert (eigene
    Erzeugung, lizenzsauber) und dunkel gehalten, damit Glas und
@@ -3125,6 +3319,16 @@ const BG_GROUPS = [
   { id:'abstrakt', name:'Abstrakte Verläufe', icon:'🎨' },
   { id:'gaming', name:'Gaming & Tech', icon:'🎮' },
   { id:'sonnenuntergang', name:'Sonnenuntergang', icon:'🌇' },
+  { id:'polarlicht', name:'Polarlichter', icon:'🌠' },
+  { id:'vulkan', name:'Vulkan & Lava', icon:'🌋' },
+  { id:'wueste', name:'Wüste bei Nacht', icon:'🏜️' },
+  { id:'tiefsee', name:'Tiefsee-Leuchten', icon:'🪼' },
+  { id:'herbst', name:'Herbstwald', icon:'🍂' },
+  { id:'winter', name:'Winter & Eis', icon:'❄️' },
+  { id:'gewitter', name:'Gewitter & Blitze', icon:'⛈️' },
+  { id:'kristall', name:'Kristalle', icon:'💎' },
+  { id:'synthwave', name:'Retro-Synthwave', icon:'🕹️' },
+  { id:'planeten', name:'Planeten & Monde', icon:'🪐' },
 ];
 const BG_IMAGES = [
   // Stadt-Bokeh
@@ -3287,6 +3491,116 @@ const BG_IMAGES = [
   { id:'sonnenuntergang-13', name:'Spätlicht', file:'bg-sonnenuntergang-13.jpg', group:'sonnenuntergang' },
   { id:'sonnenuntergang-14', name:'Nachtbeginn', file:'bg-sonnenuntergang-14.jpg', group:'sonnenuntergang' },
   { id:'sonnenuntergang-15', name:'Feierabend', file:'bg-sonnenuntergang-15.jpg', group:'sonnenuntergang' },
+  // Polarlichter (1.22.0, neu)
+  { id:'polarlicht-01', name:'Grünes Leuchten', file:'bg-polarlicht-01.jpg', group:'polarlicht' },
+  { id:'polarlicht-02', name:'Himmelsvorhang', file:'bg-polarlicht-02.jpg', group:'polarlicht' },
+  { id:'polarlicht-03', name:'Nordlicht-Band', file:'bg-polarlicht-03.jpg', group:'polarlicht' },
+  { id:'polarlicht-04', name:'Aurora-Wellen', file:'bg-polarlicht-04.jpg', group:'polarlicht' },
+  { id:'polarlicht-05', name:'Licht über Bergen', file:'bg-polarlicht-05.jpg', group:'polarlicht' },
+  { id:'polarlicht-06', name:'Polarlicht-Nacht', file:'bg-polarlicht-06.jpg', group:'polarlicht' },
+  { id:'polarlicht-07', name:'Tanzende Farben', file:'bg-polarlicht-07.jpg', group:'polarlicht' },
+  { id:'polarlicht-08', name:'Grüne Schleier', file:'bg-polarlicht-08.jpg', group:'polarlicht' },
+  { id:'polarlicht-09', name:'Aurora-Tief', file:'bg-polarlicht-09.jpg', group:'polarlicht' },
+  { id:'polarlicht-10', name:'Sternenlicht', file:'bg-polarlicht-10.jpg', group:'polarlicht' },
+  // Vulkan & Lava (1.22.0, neu)
+  { id:'vulkan-01', name:'Lavastrom', file:'bg-vulkan-01.jpg', group:'vulkan' },
+  { id:'vulkan-02', name:'Glutkegel', file:'bg-vulkan-02.jpg', group:'vulkan' },
+  { id:'vulkan-03', name:'Feuerberg', file:'bg-vulkan-03.jpg', group:'vulkan' },
+  { id:'vulkan-04', name:'Magma-Nacht', file:'bg-vulkan-04.jpg', group:'vulkan' },
+  { id:'vulkan-05', name:'Asche & Glut', file:'bg-vulkan-05.jpg', group:'vulkan' },
+  { id:'vulkan-06', name:'Vulkan-Ausbruch', file:'bg-vulkan-06.jpg', group:'vulkan' },
+  { id:'vulkan-07', name:'Glühender Gipfel', file:'bg-vulkan-07.jpg', group:'vulkan' },
+  { id:'vulkan-08', name:'Lavafluss', file:'bg-vulkan-08.jpg', group:'vulkan' },
+  { id:'vulkan-09', name:'Feuerregen', file:'bg-vulkan-09.jpg', group:'vulkan' },
+  { id:'vulkan-10', name:'Rauch & Glut', file:'bg-vulkan-10.jpg', group:'vulkan' },
+  // Wüste bei Nacht (1.22.0, neu)
+  { id:'wueste-01', name:'Dünenmeer', file:'bg-wueste-01.jpg', group:'wueste' },
+  { id:'wueste-02', name:'Mondwüste', file:'bg-wueste-02.jpg', group:'wueste' },
+  { id:'wueste-03', name:'Kaktus-Nacht', file:'bg-wueste-03.jpg', group:'wueste' },
+  { id:'wueste-04', name:'Sand & Sterne', file:'bg-wueste-04.jpg', group:'wueste' },
+  { id:'wueste-05', name:'Stille Dünen', file:'bg-wueste-05.jpg', group:'wueste' },
+  { id:'wueste-06', name:'Wüstennacht', file:'bg-wueste-06.jpg', group:'wueste' },
+  { id:'wueste-07', name:'Goldener Sand', file:'bg-wueste-07.jpg', group:'wueste' },
+  { id:'wueste-08', name:'Einsame Düne', file:'bg-wueste-08.jpg', group:'wueste' },
+  { id:'wueste-09', name:'Nachtkarawane', file:'bg-wueste-09.jpg', group:'wueste' },
+  { id:'wueste-10', name:'Sternensand', file:'bg-wueste-10.jpg', group:'wueste' },
+  // Tiefsee-Leuchten (1.22.0, neu)
+  { id:'tiefsee-01', name:'Quallenlicht', file:'bg-tiefsee-01.jpg', group:'tiefsee' },
+  { id:'tiefsee-02', name:'Tiefenblau', file:'bg-tiefsee-02.jpg', group:'tiefsee' },
+  { id:'tiefsee-03', name:'Leuchtplankton', file:'bg-tiefsee-03.jpg', group:'tiefsee' },
+  { id:'tiefsee-04', name:'Abgrund', file:'bg-tiefsee-04.jpg', group:'tiefsee' },
+  { id:'tiefsee-05', name:'Lichtstrahlen', file:'bg-tiefsee-05.jpg', group:'tiefsee' },
+  { id:'tiefsee-06', name:'Neon-Qualle', file:'bg-tiefsee-06.jpg', group:'tiefsee' },
+  { id:'tiefsee-07', name:'Stille Tiefe', file:'bg-tiefsee-07.jpg', group:'tiefsee' },
+  { id:'tiefsee-08', name:'Blaues Leuchten', file:'bg-tiefsee-08.jpg', group:'tiefsee' },
+  { id:'tiefsee-09', name:'Tiefsee-Nacht', file:'bg-tiefsee-09.jpg', group:'tiefsee' },
+  { id:'tiefsee-10', name:'Schwebende Lichter', file:'bg-tiefsee-10.jpg', group:'tiefsee' },
+  // Herbstwald (1.22.0, neu)
+  { id:'herbst-01', name:'Blätterfall', file:'bg-herbst-01.jpg', group:'herbst' },
+  { id:'herbst-02', name:'Rostwald', file:'bg-herbst-02.jpg', group:'herbst' },
+  { id:'herbst-03', name:'Herbstglut', file:'bg-herbst-03.jpg', group:'herbst' },
+  { id:'herbst-04', name:'Warme Bäume', file:'bg-herbst-04.jpg', group:'herbst' },
+  { id:'herbst-05', name:'Blättertanz', file:'bg-herbst-05.jpg', group:'herbst' },
+  { id:'herbst-06', name:'Oktoberwald', file:'bg-herbst-06.jpg', group:'herbst' },
+  { id:'herbst-07', name:'Goldlaub', file:'bg-herbst-07.jpg', group:'herbst' },
+  { id:'herbst-08', name:'Dämmerwald', file:'bg-herbst-08.jpg', group:'herbst' },
+  { id:'herbst-09', name:'Herbstabend', file:'bg-herbst-09.jpg', group:'herbst' },
+  { id:'herbst-10', name:'Laub & Licht', file:'bg-herbst-10.jpg', group:'herbst' },
+  // Winter & Eis (1.22.0, neu)
+  { id:'winter-01', name:'Schneegipfel', file:'bg-winter-01.jpg', group:'winter' },
+  { id:'winter-02', name:'Tannen im Schnee', file:'bg-winter-02.jpg', group:'winter' },
+  { id:'winter-03', name:'Eisnacht', file:'bg-winter-03.jpg', group:'winter' },
+  { id:'winter-04', name:'Winterstille', file:'bg-winter-04.jpg', group:'winter' },
+  { id:'winter-05', name:'Frostberge', file:'bg-winter-05.jpg', group:'winter' },
+  { id:'winter-06', name:'Schneefall', file:'bg-winter-06.jpg', group:'winter' },
+  { id:'winter-07', name:'Mondschnee', file:'bg-winter-07.jpg', group:'winter' },
+  { id:'winter-08', name:'Kalte Nacht', file:'bg-winter-08.jpg', group:'winter' },
+  { id:'winter-09', name:'Winterwald', file:'bg-winter-09.jpg', group:'winter' },
+  { id:'winter-10', name:'Eisblau', file:'bg-winter-10.jpg', group:'winter' },
+  // Gewitter & Blitze (1.22.0, neu)
+  { id:'gewitter-01', name:'Blitzschlag', file:'bg-gewitter-01.jpg', group:'gewitter' },
+  { id:'gewitter-02', name:'Sturmnacht', file:'bg-gewitter-02.jpg', group:'gewitter' },
+  { id:'gewitter-03', name:'Gewitterwolken', file:'bg-gewitter-03.jpg', group:'gewitter' },
+  { id:'gewitter-04', name:'Wetterleuchten', file:'bg-gewitter-04.jpg', group:'gewitter' },
+  { id:'gewitter-05', name:'Regen & Blitz', file:'bg-gewitter-05.jpg', group:'gewitter' },
+  { id:'gewitter-06', name:'Dunkle Wolken', file:'bg-gewitter-06.jpg', group:'gewitter' },
+  { id:'gewitter-07', name:'Blitz überm Land', file:'bg-gewitter-07.jpg', group:'gewitter' },
+  { id:'gewitter-08', name:'Unwetter', file:'bg-gewitter-08.jpg', group:'gewitter' },
+  { id:'gewitter-09', name:'Elektrische Nacht', file:'bg-gewitter-09.jpg', group:'gewitter' },
+  { id:'gewitter-10', name:'Sturmfront', file:'bg-gewitter-10.jpg', group:'gewitter' },
+  // Kristalle (1.22.0, neu)
+  { id:'kristall-01', name:'Violette Splitter', file:'bg-kristall-01.jpg', group:'kristall' },
+  { id:'kristall-02', name:'Kristallfeld', file:'bg-kristall-02.jpg', group:'kristall' },
+  { id:'kristall-03', name:'Eissplitter', file:'bg-kristall-03.jpg', group:'kristall' },
+  { id:'kristall-04', name:'Leuchtkristalle', file:'bg-kristall-04.jpg', group:'kristall' },
+  { id:'kristall-05', name:'Prisma-Nacht', file:'bg-kristall-05.jpg', group:'kristall' },
+  { id:'kristall-06', name:'Kristallgarten', file:'bg-kristall-06.jpg', group:'kristall' },
+  { id:'kristall-07', name:'Türkis-Splitter', file:'bg-kristall-07.jpg', group:'kristall' },
+  { id:'kristall-08', name:'Funkelnde Spitzen', file:'bg-kristall-08.jpg', group:'kristall' },
+  { id:'kristall-09', name:'Kristalltiefe', file:'bg-kristall-09.jpg', group:'kristall' },
+  { id:'kristall-10', name:'Edelstein-Licht', file:'bg-kristall-10.jpg', group:'kristall' },
+  // Retro-Synthwave (1.22.0, neu)
+  { id:'synthwave-01', name:'Gitter-Horizont', file:'bg-synthwave-01.jpg', group:'synthwave' },
+  { id:'synthwave-02', name:'Neonsonne', file:'bg-synthwave-02.jpg', group:'synthwave' },
+  { id:'synthwave-03', name:'Retro-Fahrt', file:'bg-synthwave-03.jpg', group:'synthwave' },
+  { id:'synthwave-04', name:'Synth-Sonnenuntergang', file:'bg-synthwave-04.jpg', group:'synthwave' },
+  { id:'synthwave-05', name:'Rasterwelt', file:'bg-synthwave-05.jpg', group:'synthwave' },
+  { id:'synthwave-06', name:'Pinkes Gitter', file:'bg-synthwave-06.jpg', group:'synthwave' },
+  { id:'synthwave-07', name:'Achtziger-Nacht', file:'bg-synthwave-07.jpg', group:'synthwave' },
+  { id:'synthwave-08', name:'Laser-Horizont', file:'bg-synthwave-08.jpg', group:'synthwave' },
+  { id:'synthwave-09', name:'Vapor-Sonne', file:'bg-synthwave-09.jpg', group:'synthwave' },
+  { id:'synthwave-10', name:'Endlos-Gitter', file:'bg-synthwave-10.jpg', group:'synthwave' },
+  // Planeten & Monde (1.22.0, neu)
+  { id:'planeten-01', name:'Ringplanet', file:'bg-planeten-01.jpg', group:'planeten' },
+  { id:'planeten-02', name:'Ferner Riese', file:'bg-planeten-02.jpg', group:'planeten' },
+  { id:'planeten-03', name:'Nebel & Planet', file:'bg-planeten-03.jpg', group:'planeten' },
+  { id:'planeten-04', name:'Mondbegleiter', file:'bg-planeten-04.jpg', group:'planeten' },
+  { id:'planeten-05', name:'Gasriese', file:'bg-planeten-05.jpg', group:'planeten' },
+  { id:'planeten-06', name:'Streifenplanet', file:'bg-planeten-06.jpg', group:'planeten' },
+  { id:'planeten-07', name:'Eisplanet', file:'bg-planeten-07.jpg', group:'planeten' },
+  { id:'planeten-08', name:'Violetter Riese', file:'bg-planeten-08.jpg', group:'planeten' },
+  { id:'planeten-09', name:'Planetennacht', file:'bg-planeten-09.jpg', group:'planeten' },
+  { id:'planeten-10', name:'Weltenrand', file:'bg-planeten-10.jpg', group:'planeten' },
 ];
 /* 1.21.1 (Biel): Standard-Hintergrund fuer alle = „Stadt bei Nacht"
    (skyline-05, Nacht-Skyline mit Mond – sein Screenshot). Der
@@ -3871,6 +4185,7 @@ function defaultNav(){
     {id:'schnellstart', icon:'⚡', text:'Schnellstart', drag:true},
     {id:'wetter', icon:'🌦️', text:'Wetter', drag:true},
     {id:'projekte', icon:'📂', text:'Projekte', drag:true},
+    {id:'tickets', icon:'🎫', text:'Support Tickets', drag:true},
     {id:'instagram', icon:'📸', text:'Instagram', drag:true},
     {id:'spotify', icon:ICON_SPOTIFY, text:'Spotify', drag:true},
     {id:'steam', icon:ICON_STEAM, text:'Steam', drag:true},
@@ -3965,7 +4280,7 @@ function mergeNavWithDefaults(stored, defaults){
 function navDefaultLayout(){
   return [
     { id:'mail',      name:'E-Mail',      items:['email','labels'] },
-    { id:'werkzeuge', name:'Werkzeuge',   items:['browser','erinnerungen','schnellstart','wetter','projekte'] },
+    { id:'werkzeuge', name:'Werkzeuge',   items:['browser','erinnerungen','tickets','schnellstart','wetter','projekte'] },
     { id:'social',    name:'Social Media', items:['instagram','spotify','steam','xbox'] }
   ];
 }
@@ -4358,6 +4673,44 @@ function renderShell(){
       if(currentView === 'chats') renderChats($('#content')); else go('chats');
     });
   }
+  /* 1.22.0: Aktionen aus dem Rechtsklick-Menü des Freunde-Fensters –
+     dieselben Funktionen wie im Chat-Kontextmenü der App selbst,
+     danach frischen Datenstand ans Fenster schieben. */
+  if(window.friendsAPI && !window.__friendsExtraWired){
+    window.__friendsExtraWired = true;
+    const fapi = window.friendsAPI;
+    if(fapi.onPinChat) fapi.onPinChat((d)=>{
+      const id = d && d.id; if(!id) return;
+      let pt = chatPinnedList();
+      const has = pt.includes(id);
+      pt = has ? pt.filter(x=>x !== id) : pt.concat(id);
+      uset('chatPinnedTop', pt);
+      if(currentView === 'chats') renderChats($('#content'));
+      toast(has ? '📌 Anheftung gelöst' : '📌 Chat oben angeheftet (nur auf diesem Gerät)');
+      pushFriendsUpdate();
+    });
+    if(fapi.onMuteChat) fapi.onMuteChat((d)=>{
+      const id = d && d.id; if(!id) return;
+      const mm = uget('muted', {});
+      mm['chat_' + id] = !mm['chat_' + id];
+      uset('muted', mm);
+      toast(mm['chat_' + id] ? '🔕 Chat stummschaltet' : '🔔 Stummschaltung aufgehoben');
+      pushFriendsUpdate();
+    });
+    if(fapi.onRemind) fapi.onRemind((d)=>{
+      const id = d && d.id; if(!id) return;
+      const ns = uget('notifs', []);
+      ns.unshift({ id:'rem_' + Date.now(), icon:'⏰', title:'Erinnerung', text: displayName(id) + ' eine Nachricht schicken', time:'Jetzt', view:'chats', read:false, prio:false });
+      uset('notifs', ns);
+      updateBellBadge();
+      toast('⏰ Erinnerung gesetzt');
+      pushFriendsUpdate();
+    });
+    if(fapi.onSetStatus) fapi.onSetStatus((d)=>{
+      const st = d && d.status;
+      if(st && ['online','away','busy','invisible'].includes(st)){ setMyStatus(st); pushFriendsUpdate(); }
+    });
+  }
   /* Download-Meldung aus dem Browser-Bereich (1.12.0). */
   if(window.bcfAPI && window.bcfAPI.browser && window.bcfAPI.browser.onDownloadDone && !window.__dlWired){
     window.__dlWired = true;
@@ -4648,6 +5001,9 @@ function renderNav(){
     const item = meta[id]; if(!item) return '';
     let cnt = '';
     if(id === 'email' && unreadMails > 0) cnt = `<span class="cnt">${unreadMails}</span>`;
+    /* 1.22.0: Ungelesene Admin-Antworten an eigenen Tickets als
+       Zähler an der Tickets-Kachel (Stand aus refreshTicketSignals). */
+    if(id === 'tickets' && typeof ticketUnreadCount !== 'undefined' && ticketUnreadCount > 0) cnt = `<span class="cnt">${ticketUnreadCount}</span>`;
     const muteIc = muted[id] && id !== 'schnellstart' ? '<span class="mute-ic">🔕</span>' : '';
     // „E-Mail Labels" ist der eingerueckte Unterpunkt von „E-Mail".
     const sub = id === 'labels' ? ' sub' : '';
@@ -4739,6 +5095,7 @@ const VIEW_TITLES = {
   wetter:['Wetter','Wetter für deinen Ort'], schnellstart:['Schnellstart','Deine wichtigsten Bereiche'],
   instagram:['Instagram','News & dein Profil'], steam:['Steam','News & dein Konto'],
   xbox:['Xbox','News & dein Konto'], spotify:['Spotify','News & deine Musik'],
+  tickets:['Support Tickets','Deine Anfragen an den Administrator – mit Verlauf & Status'],
   admin:['Admin Panel','Nur für den Administrator']
 };
 function updateTopTitle(view){
@@ -4804,6 +5161,7 @@ function go(view){
   else if(view==='schnellstart') renderSchnellstart(c);
   else if(view==='browser') renderBrowser(c);
   else if(view==='projekte') renderProjekte(c);
+  else if(view==='tickets') renderTickets(c);
   else if(view==='wetter') renderWetter(c);
   else if(view.startsWith('settings')) renderSettings(c, view.replace('settings-','').replace('settings','allgemein') || 'allgemein');
   else if(view==='admin') renderAdmin(c);
@@ -4853,10 +5211,16 @@ function toggleBell(force){
   const br = bellBtnEl ? bellBtnEl.getBoundingClientRect() : null;
   const pw = p.offsetWidth || 440;
   p.style.left = Math.max(8, (br ? br.right : innerWidth - 16) - pw) + 'px';
-  p.style.top = ((br ? br.bottom : 64) + 10) + 'px';
+  const topPx = (br ? br.bottom : 64) + 10;
+  p.style.top = topPx + 'px';
+  // Hoehen-Fix (1.22.0, Biels Screenshot): Die Panel-Hoehe wird beim
+  // Oeffnen fest auf den Platz unter der Glocke begrenzt – das Panel
+  // endet damit IMMER mit 16 px Abstand zum unteren Fensterrand und
+  // laeuft nie mehr unten raus. Die alte rAF-Korrektur mass das Panel
+  // mitten in der Pop-in-Animation (skaliert) und griff deshalb zu kurz.
+  p.style.maxHeight = Math.max(220, innerHeight - topPx - 16) + 'px';
   requestAnimationFrame(()=>{
     let r = p.getBoundingClientRect();
-    if(r.bottom > innerHeight - 8) p.style.top = Math.max(8, innerHeight - r.height - 8) + 'px';
     if(r.right > innerWidth - 8) p.style.left = Math.max(8, innerWidth - r.width - 8) + 'px';
     const bl = p.querySelector('#bellList');
     if(bl) bl.scrollTop = bl.scrollHeight;
@@ -4930,7 +5294,7 @@ function showCtx(x, y, kind, id, extra){
     const pinnedTop = chatPinnedList().includes(id);
     const hiddenCnt = chatHiddenFor(id).length;
     items.push(['💬 Chat öffnen', ()=>{ chatPartner = id; chatSettingsOpen = false; if(currentView==='chats') renderChats($('#content')); else go('chats'); }]);
-    if(unread > 0) items.push(['✅ Als gelesen markieren', ()=>{ const rd = uget('chatRead', {}); rd[id] = msgs.filter(mm=>mm.from!==currentUser).length; uset('chatRead', rd); const fu = chatForceUnread(); delete fu[id]; uset('chatForceUnread', fu); updateBellBadge(); renderNav(); if(currentView==='chats') renderChats($('#content')); }]);
+    if(unread > 0) items.push(['✅ Als gelesen markieren', ()=>{ const rd = uget('chatRead', {}); rd[id] = msgs.filter(mm=>mm.from!==currentUser).length; uset('chatRead', rd); markChatReadLocal(id); const fu = chatForceUnread(); delete fu[id]; uset('chatForceUnread', fu); updateBellBadge(); renderNav(); if(currentView==='chats') renderChats($('#content')); }]);
     else items.push(['📩 Als ungelesen markieren', ()=>{ const fu = chatForceUnread(); fu[id] = 1; uset('chatForceUnread', fu); updateBellBadge(); renderNav(); if(currentView==='chats') renderChats($('#content')); toast('📩 Chat als ungelesen markiert (nur auf diesem Gerät)'); }]);
     items.push([pinnedTop? '📌 Anheftung lösen' : '📌 Chat oben anheften', ()=>{ let pt = chatPinnedList(); pt = pinnedTop? pt.filter(xx=>xx!==id) : pt.concat(id); uset('chatPinnedTop', pt); if(currentView==='chats') renderChats($('#content')); toast(pinnedTop? '📌 Anheftung gelöst' : '📌 Chat oben angeheftet (nur auf diesem Gerät)'); }]);
     items.push([muted['chat_'+id]?'🔔 Stummschaltung aufheben':'🔕 Chat stummschalten', ()=>{ const mm=uget('muted',{}); mm['chat_'+id]=!mm['chat_'+id]; uset('muted',mm); toast('🔕 Einstellung gespeichert'); }]);
@@ -5111,48 +5475,150 @@ async function loadWeather(manual){
   if(manual) toast(WEATHER.live? '🌦️ Wetter aktualisiert (live)' : '🌦️ Kein Live-Abruf möglich – Stand wird gezeigt');
   if(currentView==='wetter') renderWetter($('#content'));
 }
-/* ---------- News (Live-Versuch über rss2json, sonst ehrlich) ---------- */
-async function loadNews(){
-  // Breite Themen-Mischung: Nachrichten/Welt, Sport, Technik, Wirtschaft, Kultur/Gesellschaft
-  const FEEDS = [
-    ['Nachrichten', 'https://www.tagesschau.de/xml/rss2/'],
-    ['Sport', 'https://www.sportschau.de/sportschauindex100~rss2.xml'],
-    ['Technik', 'https://www.heise.de/rss/heise-atom.xml'],
-    ['Wirtschaft & Gesellschaft', 'https://newsfeed.zeit.de/index'],
-    ['Kultur & Wissen', 'https://rss.sueddeutsche.de/rss/Topthemen']
-  ];
-  const groups = [];
-  for(const [cat, url] of FEEDS){
-    try{
-      const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url));
-      const j = await r.json();
-      if(j.items){
-        // Nur News mit echtem Artikelbild (aus dem Artikel selbst, kein Platzhalter)
-        const withImg = j.items
-          .map(it=>({ title: it.title, link: it.link, img: (it.enclosure && it.enclosure.link) || it.thumbnail || '', src: (j.feed? j.feed.title : 'News') + ' · ' + cat, date: it.pubDate, cat }))
-          .filter(it=> it.img && /^https?:\/\//.test(it.img));
-        if(withImg.length) groups.push(withImg);
-      }
-    }catch(e){}
-  }
-  // Gleichmäßig mischen: reihum je ein Artikel pro Themenbereich
+/* ---------- News (1.22.0: mehr Quellen, Frische-Gedaechtnis, Rotation) ----------
+   Elf Feeds in fuenf Kategorien ueber rss2json (alle am 27.12.2026
+   ueber genau diesen Weg geprueft; der BR-Bayern-Feed liess sich
+   ueber rss2json nicht abrufen und ist deshalb nicht dabei).
+   Pool: bis zu 18 Meldungen, reihum gemischt, doppelte Links/Titel
+   fliegen raus, hoechstens 6 Meldungen ohne Bild (📰-Symbol).
+   Meldungen, die in den letzten 24 h schon auf der Startseite
+   standen (newsSeen, nur auf diesem Geraet), ruecken ans Pool-Ende –
+   oben steht fast immer Neues. Faellt ein Feed aus, fuellen die
+   anderen auf; fallen alle aus, zeigt die Startseite den letzten
+   guten Stand mit Zeitstempel statt einer toten Fehlermeldung. */
+const NEWS_FEEDS = [
+  ['Nachrichten', 'https://www.tagesschau.de/xml/rss2/'],
+  ['Nachrichten', 'https://www.zdf.de/rss/zdf/nachrichten'],
+  ['Nachrichten', 'https://www.deutschlandfunk.de/nachrichten.353.de.rss'],
+  ['Nachrichten', 'https://www.faz.net/rss/aktuell/'],
+  ['Sport', 'https://www.sportschau.de/sportschauindex100~rss2.xml'],
+  ['Sport', 'https://newsfeed.kicker.de/news/aktuell'],
+  ['Technik', 'https://www.heise.de/rss/heise-atom.xml'],
+  ['Technik', 'https://rss.golem.de/rss.php?feed=ATOM1.0'],
+  ['Wirtschaft & Gesellschaft', 'https://newsfeed.zeit.de/index'],
+  ['Wirtschaft & Gesellschaft', 'https://www.n-tv.de/rss'],
+  ['Kultur & Wissen', 'https://rss.sueddeutsche.de/rss/Topthemen']
+];
+const NEWS_POOL_MAX = 18, NEWS_NOIMG_MAX = 6;
+function newsSeenMap(){
+  try{
+    const raw = LS.get('newsSeen', {}) || {};
+    const now = Date.now(), out = {};
+    Object.keys(raw).forEach(k=>{ if(now - raw[k] < 24 * 3600 * 1000) out[k] = raw[k]; });
+    return out;
+  }catch(e){ return {}; }
+}
+function newsMarkSeen(items){
+  try{
+    const m = newsSeenMap(), now = Date.now();
+    (items || []).forEach(it=>{ if(it && it.link) m[it.link] = now; });
+    const keys = Object.keys(m).sort((a, b)=>m[b] - m[a]).slice(0, 200);
+    const out = {}; keys.forEach(k=>{ out[k] = m[k]; });
+    LS.set('newsSeen', out);
+  }catch(e){}
+}
+function newsCacheSave(items){
+  try{ LS.set('newsCache', { at: Date.now(), items: (items || []).slice(0, NEWS_POOL_MAX) }); }catch(e){}
+}
+function newsCacheLoad(){
+  try{ const c = LS.get('newsCache', null); return (c && Array.isArray(c.items) && c.items.length) ? c : null; }catch(e){ return null; }
+}
+function mixNewsPool(allItems, seen){
+  const byCat = {};
+  (allItems || []).forEach(it=>{ (byCat[it.cat] = byCat[it.cat] || []).push(it); });
+  const pools = Object.keys(byCat).map(cat=>byCat[cat].slice());
   const mixed = [];
-  let added = true;
-  while(added && mixed.length<12){
+  let noImg = 0, added = true;
+  while(added && mixed.length < NEWS_POOL_MAX){
     added = false;
-    for(const g of groups){ if(g.length){ mixed.push(g.shift()); added = true; if(mixed.length>=12) break; } }
+    for(const g of pools){
+      if(!g.length) continue;
+      let idx = 0;
+      if(!g[0].img && noImg >= NEWS_NOIMG_MAX){ idx = g.findIndex(x=>x.img); if(idx < 0) continue; }
+      const it = g.splice(idx, 1)[0];
+      if(!it.img) noImg++;
+      mixed.push(it); added = true;
+      if(mixed.length >= NEWS_POOL_MAX) break;
+    }
   }
-  NEWS_ITEMS = mixed;
-  if(!NEWS_ITEMS.length){
-    NEWS_ITEMS = [{ title:'News konnten gerade nicht live geladen werden', link:'', img:'', src:'Hinweis', date:'' }];
+  const fresh = mixed.filter(it=>!seen[it.link]);
+  const old = mixed.filter(it=>seen[it.link]);
+  return fresh.concat(old);
+}
+async function loadNews(){
+  const seen = newsSeenMap();
+  const results = await Promise.all(NEWS_FEEDS.map(async ([cat, url])=>{
+    try{
+      const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url));
+      const j = await r.json();
+      if(!j || !Array.isArray(j.items)) return [];
+      const srcName = (j.feed && j.feed.title) || 'News';
+      return j.items
+        .map(it=>({ title: String(it.title || '').trim(), link: it.link || '', img: (it.enclosure && it.enclosure.link) || it.thumbnail || '', src: srcName + ' · ' + cat, date: it.pubDate || '', cat }))
+        .filter(it=>it.title && /^https?:\/\//.test(it.link));
+    }catch(e){ return []; }
+  }));
+  const allItems = [], seenLink = new Set(), seenTitle = new Set();
+  results.flat().forEach(it=>{
+    const tl = it.title.toLowerCase();
+    if(seenLink.has(it.link) || seenTitle.has(tl)) return;
+    seenLink.add(it.link); seenTitle.add(tl);
+    allItems.push(it);
+  });
+  const mixed = mixNewsPool(allItems, seen);
+  if(mixed.length){
+    NEWS_ITEMS = mixed;
+    NEWS_LOADED_AT = Date.now();
+    NEWS_FROM_CACHE_AT = 0;
+    newsCacheSave(mixed);
+  } else {
+    const cache = newsCacheLoad();
+    if(cache){ NEWS_ITEMS = cache.items; NEWS_FROM_CACHE_AT = cache.at; }
+    else NEWS_ITEMS = [{ title:'News konnten gerade nicht live geladen werden', link:'', img:'', src:'Hinweis', date:'' }];
   }
   NEWS_IDX = 0;
+  homeNewsOffset = 0;
   showNewsItem();
-  // 1.12.1 (Design-Fix): Kein News-Ticker mehr in der Top-Leiste –
-  // die News stehen als Top-News-Karte auf der Startseite. Darum
-  // auch kein Wechsel-Timer mehr (showNewsItem bleibt als sicherer
-  // No-op ohne Ticker-Elemente bestehen).
   clearInterval(newsTimer);
+  newsStartTicker();
+  try{ if(currentView === 'start') refreshHomeNewsList(); }catch(e){}
+}
+/* Rotation + Auto-Aktualisierung: Alle 25 s wandert das sichtbare
+   3er-Fenster der Startseiten-News weiter (kein Dauer-Repeat der
+   gleichen drei), und alle 8 Minuten wird der Pool live neu geholt.
+   Laeuft nur, solange die App offen ist; gerendert wird nur, wenn
+   die Startseite gerade zu sehen ist. */
+let newsTickerOn = false;
+function newsStartTicker(){
+  if(newsTickerOn) return;
+  newsTickerOn = true;
+  setInterval(()=>{
+    try{
+      if(NEWS_LOADED_AT && (Date.now() - NEWS_LOADED_AT > 8 * 60 * 1000)) loadNews();
+      if(currentView === 'start' && !homeNewsOpen && NEWS_ITEMS.length > 3){
+        homeNewsOffset = (homeNewsOffset + 3) % NEWS_ITEMS.length;
+        refreshHomeNewsList();
+      }
+    }catch(e){}
+  }, 25000);
+}
+function homeNewsRow(n){
+  return `<button class="tn-row" data-link="${esc(n.link || '')}"><span class="tn-ic">${n.img ? `<img src="${esc(n.img)}" alt="">` : '📰'}</span><span class="tn-t">${esc(n.title)}</span><span class="tn-m">${esc(n.src || 'News')}${n.date ? ' · ' + new Date(n.date).toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' }) : ''}</span></button>`;
+}
+function newsWindowItems(){
+  if(NEWS_ITEMS.length <= 3) return NEWS_ITEMS.slice();
+  const out = [];
+  for(let i = 0; i < 3; i++) out.push(NEWS_ITEMS[(homeNewsOffset + i) % NEWS_ITEMS.length]);
+  return out;
+}
+function refreshHomeNewsList(){
+  const box = document.getElementById('homeNewsList');
+  if(!box) return;
+  const items = homeNewsOpen ? NEWS_ITEMS : newsWindowItems();
+  box.innerHTML = (NEWS_FROM_CACHE_AT ? `<p style="color:var(--muted);font-size:12px;padding:2px 0 6px">⏳ Gerade kein Live-Abruf möglich – Stand ${new Date(NEWS_FROM_CACHE_AT).toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit' })} Uhr, wird automatisch erneut versucht.</p>` : '')
+    + (items.length ? items.map(homeNewsRow).join('') : '<p style="color:var(--muted);font-size:13.5px;padding:8px 0">📰 News werden geladen …</p>');
+  box.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.link) window.open(b.dataset.link, '_blank'); }));
+  newsMarkSeen(items);
 }
 function showNewsItem(){
   const it = NEWS_ITEMS[NEWS_IDX]; if(!it) return;
@@ -5292,8 +5758,8 @@ function renderStart(c){
   if(!pills.length) pills.push('<span class="wpill static">✅ Alles auf dem neuesten Stand</span>');
   const wxDays = WEATHER && WEATHER.daily && WEATHER.daily.length
     ? (WEATHER.daily.length > 4 ? WEATHER.daily.slice(1, 5) : WEATHER.daily.slice(0, 4)) : [];
-  const newsShown = homeNewsOpen ? NEWS_ITEMS : NEWS_ITEMS.slice(0, 3);
-  const tnRow = (n)=>`<button class="tn-row" data-link="${esc(n.link||'')}"><span class="tn-ic">${n.img?`<img src="${esc(n.img)}" alt="">`:'📰'}</span><span class="tn-t">${esc(n.title)}</span><span class="tn-m">${esc(n.src||'News')}${n.date?' · '+new Date(n.date).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):''}</span></button>`;
+  const newsShown = homeNewsOpen ? NEWS_ITEMS : newsWindowItems();
+  const tnRow = homeNewsRow;
   c.innerHTML = `
   <div class="home-rows">
     <div class="home-row r1">
@@ -5311,7 +5777,7 @@ function renderStart(c){
     <div class="home-row r2">
       <div class="card">
         <div class="wcard-head">📰 Top-News <button class="all-link" id="homeNewsAll">${homeNewsOpen? 'Weniger anzeigen' : 'Alle ansehen'}</button><button class="all-link" id="startNewsRefresh" title="News aktualisieren">🔄</button></div>
-        <div id="homeNewsList">${NEWS_ITEMS.length? newsShown.map(tnRow).join('') : '<p style="color:var(--muted);font-size:13.5px;padding:8px 0">📰 News werden geladen …</p>'}</div>
+        <div id="homeNewsList">${NEWS_FROM_CACHE_AT? `<p style="color:var(--muted);font-size:12px;padding:2px 0 6px">⏳ Gerade kein Live-Abruf möglich – Stand ${new Date(NEWS_FROM_CACHE_AT).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr, wird automatisch erneut versucht.</p>` : ''}${NEWS_ITEMS.length? newsShown.map(tnRow).join('') : '<p style="color:var(--muted);font-size:13.5px;padding:8px 0">📰 News werden geladen …</p>'}</div>
       </div>
       <div class="card">
         <div class="wcard-head">✨ Was ist neu</div>
@@ -5335,6 +5801,9 @@ function renderStart(c){
     </div>
   </div>`;
   c.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click', ()=>{ if(b.dataset.link) window.open(b.dataset.link,'_blank'); }));
+  /* 1.22.0: Gezeigte News als „gesehen" merken – beim naechsten
+     Laden ruecken sie ans Pool-Ende (Frische-Gedaechtnis). */
+  newsMarkSeen(newsShown);
   c.querySelectorAll('[data-hero-go]').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.heroGo)));
   const hup = c.querySelector('#heroUpdatePill');
   if(hup) hup.addEventListener('click', ()=>{
@@ -7016,7 +7485,65 @@ function openImgLightbox(src, caption){
   document.body.appendChild(ov);
 }
 function closeImgLightbox(){ const ov = document.getElementById('imgLightbox'); if(ov) ov.remove(); }
-document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeImgLightbox(); });
+/* ---------- ESC-Manager (1.22.0, Biel) ----------
+   ESC schliesst immer das OBERSTE offene Element – eins nach dem
+   anderen, in Stapel-Reihenfolge (nicht alles auf einmal). Grenzen:
+   Pflicht-Ablaeufe sind keine Overlays und bleiben unberuehrt –
+   Login-Ebene inkl. erzwungener Passwort-Neuvergabe (#pwResetBox),
+   PIN-Gate, Login-Freigabe und die Lese-Bestaetigung (welcomeModal).
+   Die App wird per ESC nie beendet oder abgemeldet. In Textfeldern
+   ohne offenes Overlay loest ESC nur den Fokus, Text bleibt stehen. */
+const ESC_MODAL_KEEP = ['welcomeModal', 'loginGateModal'];
+function escCloseModalWrap(wrap){
+  if(!wrap) return;
+  // Der eigene Abbrechen-/Schliessen-Knopf des Dialogs hat Vorrang –
+  // er fuehrt die app-eigene Aufraeum-Logik aus (z. B. Aufnahme stoppen).
+  const btns = [...wrap.querySelectorAll('button')];
+  const cancel = wrap.querySelector('#cdCancel') || btns.find(b => {
+    const label = (b.textContent || '').replace(/[^\p{L} ]/gu, '').trim();
+    return ['Abbrechen', 'Schließen', 'Schliessen', 'Später', 'Nein'].includes(label) || b.classList.contains('x');
+  });
+  if(cancel){ cancel.click(); return; }
+  if(document.body.classList.contains('gfx-anim-off')){ wrap.remove(); return; }
+  wrap.classList.add('bcf-out'); setTimeout(()=>wrap.remove(), 140);
+}
+function escTop(){
+  // Stapel von oben nach unten (z-Index / DOM-Stapel).
+  if(document.getElementById('imgLightbox')){ closeImgLightbox(); return true; }
+  if(document.getElementById('profileCard')){ closeProfileCard(); return true; }
+  // Update-Anzeige: ESC wirkt wie „Später" (Version unterdrueckt,
+  // blinkender Neustart-Knopf unten links bleibt) – bewusstes
+  // Schliessen durch den Nutzer, kein automatisches Schliessen.
+  if(document.getElementById('updatePanelOverlay')){
+    hideUpdatePanel();
+    if(window.bcfAPI && window.bcfAPI.updatePanelLater) window.bcfAPI.updatePanelLater(updatePanelVersion);
+    return true;
+  }
+  const wraps = [...document.querySelectorAll('.modal-wrap')].filter(w => !ESC_MODAL_KEEP.includes(w.id));
+  if(wraps.length){
+    const top = wraps[wraps.length - 1];
+    // Update-Anfrage: ESC wirkt wie „Nein" (Version unterdrueckt).
+    if(top.id === 'updatePromptModal'){ const nb = top.querySelector('#upNo'); if(nb){ nb.click(); return true; } }
+    escCloseModalWrap(top); return true;
+  }
+  const ep = document.querySelector('.emoji-pop');
+  if(ep){ ep.remove(); return true; }
+  const cm = document.getElementById('ctxMenu');
+  if(cm && !cm.classList.contains('hidden')){ hideCtx(); return true; }
+  const sm = document.getElementById('statusMenu');
+  if(sm && !sm.classList.contains('hidden')){ sm.classList.add('hidden'); return true; }
+  const bp = document.getElementById('bellPanel');
+  if(bp && !bp.classList.contains('hidden')){ toggleBell(false); return true; }
+  return false;
+}
+document.addEventListener('keydown', (e)=>{
+  if(e.key !== 'Escape') return;
+  // Eingabe-eigene ESC-Ablaeufe (Top-Suche, Status-Menue) haben Vorrang.
+  if(e.target && e.target.closest && (e.target.id === 'topSearchInp' || e.target.closest('#statusMenu'))) return;
+  if(escTop()){ e.preventDefault(); return; }
+  const t = e.target;
+  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) t.blur();
+});
 function feedPostText(p){ return (p && (p.text || p.body)) || ''; }
 function feedCommentText(cm){ return (cm && (cm.text || cm.body)) || ''; }
 /* 1.17.1 (Biel): „Wer hat reagiert?" – Liste aller Reagierenden eines
@@ -7063,7 +7590,7 @@ function feedPostHTML(p){
       <span style="flex:none">${avatarHTML(cm.account_id, 30)}</span>
       <div class="mc-main">
         <div class="mc-head"><b>${esc(displayName(cm.account_id))}</b> <span class="mc-time">${esc(feedTimeLabel(cm.created_at))}</span>${cm.account_id === currentUser || currentUser === 'b' ? `<button class="btn ghost small" data-fcdel="${cm.id}" title="Kommentar löschen" style="float:right;padding:0 6px">✕</button>` : ''}</div>
-        <div class="mc-text">${esc(feedCommentText(cm))}</div>
+        <div class="mc-text">${fmtText(feedCommentText(cm))}</div>
       </div>
     </div>`).join('');
   const editing = feedEditingId === p.id;
@@ -7089,7 +7616,7 @@ function feedPostHTML(p){
     </div>
     ${editing ? `<div class="mf-edit"><textarea class="inp" data-feditinp="${p.id}" rows="3" maxlength="2000" style="width:100%;resize:vertical">${esc(feedPostText(p))}</textarea>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" data-fesave="${p.id}">💾 Speichern</button><button class="btn small ghost" data-fecancel="1">Abbrechen</button></div></div>`
-    : `${feedPostText(p) ? `<div class="mf-body">${esc(feedPostText(p))}</div>` : ''}
+    : `${feedPostText(p) ? `<div class="mf-body">${fmtText(feedPostText(p))}</div>` : ''}
     ${p.image_url ? `<img class="feed-img mf-img" src="${esc(p.image_url)}" alt="${isNews ? 'News-Bild' : 'Feed-Bild'}" data-caption="${esc(p.caption || '')}" title="Klicken zum Groß-Ansehen">` : ''}
     ${p.caption ? `<div class="mf-caption">${esc(p.caption)}</div>` : ''}
     ${isNews && p.link ? `<a class="feed-link mf-link" href="${esc(p.link)}" target="_blank" rel="noopener">🔗 Artikel bei ${esc(p.source || 'der Quelle')} lesen</a>` : ''}`}
@@ -7100,9 +7627,10 @@ function feedPostHTML(p){
     ${palette}
     ${whoOpen ? feedWhoHTML(p) : ''}
     ${open ? `<div class="mf-comments">${commentsHTML || '<p style="font-size:13px;color:var(--muted)">Noch keine Kommentare – schreib den ersten.</p>'}
+      ${fmtBarHTML('#fcinp_' + p.id)}
       <div class="mf-cform">
         <span style="flex:none">${avatarHTML(currentUser, 30)}</span>
-        <input class="inp" data-fcinp="${p.id}" placeholder="💬 Kommentar schreiben …" maxlength="1000" style="flex:1">
+        <input class="inp" id="fcinp_${p.id}" data-fcinp="${p.id}" placeholder="💬 Kommentar schreiben …" maxlength="1000" style="flex:1">
         <button class="btn small" data-fcsend="${p.id}">Senden</button>
       </div>
       <div class="mf-cerr" data-fcerr="${p.id}" role="alert"></div></div>` : ''}
@@ -7133,6 +7661,7 @@ function renderFeeds(c){
     <div style="display:flex;gap:11px;align-items:flex-start">
       <span>${avatarHTML(currentUser, 42)}</span>
       <div style="flex:1;min-width:0">
+        ${fmtBarHTML('#feedText')}
         <textarea class="inp" id="feedText" rows="2" maxlength="2000" placeholder="✍️ Was gibt's Neues? Text posten …" style="width:100%;resize:vertical"></textarea>
         <div id="feedImgChip" style="margin-top:8px"></div>
         <div style="display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap">
@@ -8524,8 +9053,28 @@ function chatForceUnread(){ return uget('chatForceUnread', {}); }
 function chatUnreadFor(pid, msgs){
   const fu = chatForceUnread()[pid];
   if(fu != null) return fu;
+  /* Gelesen-Fix (1.22.0, Biel): Im Server-Modus gilt der SERVER-Stand
+     (messages.read_at, bei jedem Pull in chatUnreadSrv abgelegt) –
+     gelesen ist gelesen, auch nach Neustart und auf anderen Geraeten.
+     Das alte reine Zaehl-Modell (chatRead) liess den Ungelesen-Status
+     zurueckkommen, sobald die Pull-Zaehlung (letzte 300 Nachrichten)
+     und der lokale Stand auseinanderliefen: applyChatPull klemmte den
+     Gelesen-Zaehler per Math.min auf die Pull-Menge, spaet synchroni-
+     sierte alte Nachrichten tauchten dadurch wieder als ungelesen auf.
+     Das Zaehl-Modell bleibt nur noch Rueckfall fuer den Offline-Modus. */
+  if(typeof BE !== 'undefined' && BE.mode === 'server'){
+    const srv = uget('chatUnreadSrv', {});
+    if(srv[pid] != null) return srv[pid];
+  }
   const incoming = (msgs||[]).filter(m=>m.from!==currentUser).length;
   return Math.max(0, incoming - (uget('chatRead', {})[pid]||0));
+}
+/* Optimistisch lokal als gelesen markieren (Server-Modus): Badge ist
+   sofort weg, backendMarkRead meldet es an den Server (read_at),
+   der naechste Pull bestaetigt den Stand dann aus den Server-Daten. */
+function markChatReadLocal(pid){
+  const srv = uget('chatUnreadSrv', {});
+  if(srv[pid] !== 0){ srv[pid] = 0; uset('chatUnreadSrv', srv); }
 }
 function chatPinnedList(){ return uget('chatPinnedTop', []); }
 function chatPinsFor(pid){ return (uget('chatPins', {})[pid]) || []; }
@@ -8649,7 +9198,7 @@ function renderChats(c){
         ${items.length? items.map(sg=>{
           const isSupp = sg.kind==='support';
           const stateTxt = sg.state==='new' ? ' · 🆕 Neu' : sg.state==='read' ? ' · 👀 Gelesen' : sg.state==='done' ? ' · ✅ Erledigt' : '';
-          return `<div class="bubble them"><div class="bname">${isSupp? '🆘 Support · ' : ''}${esc(displayName(sg.from))} · ${esc(sg.time||'')}${stateTxt}</div>${sg.subject? `<div style="font-weight:700;margin-bottom:2px">${esc(sg.subject)}</div>` : ''}${sg.text? esc(sg.text) : ''}${sg.audio? `<audio controls src="${sg.audio}"></audio><div style="font-size:11.5px;opacity:.75;margin-top:3px">🎙️ Sprachnotiz</div>` : ''}${sg.att? `<div style="margin-top:5px"><a href="${sg.att}" target="_blank" style="color:var(--accent);font-weight:600">📄 Logdatei öffnen</a></div>` : (sg.hasAtt? '<div style="font-size:11.5px;opacity:.75;margin-top:3px">📄 Logdatei angehängt</div>' : '')}</div>`;
+          return `<div class="bubble them"><div class="bname">${isSupp? '🆘 Support · ' : ''}${esc(displayName(sg.from))} · ${esc(sg.time||'')}${stateTxt}</div>${sg.subject? `<div style="font-weight:700;margin-bottom:2px">${esc(sg.subject)}</div>` : ''}${sg.text? fmtText(sg.text) : ''}${sg.audio? `<audio controls src="${sg.audio}"></audio><div style="font-size:11.5px;opacity:.75;margin-top:3px">🎙️ Sprachnotiz</div>` : ''}${sg.att? `<div style="margin-top:5px"><a href="${sg.att}" target="_blank" style="color:var(--accent);font-weight:600">📄 Logdatei öffnen</a></div>` : (sg.hasAtt? '<div style="font-size:11.5px;opacity:.75;margin-top:3px">📄 Logdatei angehängt</div>' : '')}</div>`;
         }).join('') : '<div class="chat-empty">📭 Noch keine Einträge<br><span style="font-size:13px">Vorschläge kommen über Einstellungen → Allgemein → 💡 Verbesserung vorschlagen, Support-Anfragen über den 🆘 Support-Button – als Text oder Sprachnotiz.</span></div>'}
       </div>`;
     talkFoot = `<div class="chat-inputbar"><p class="chat-note">${BE.mode==='server' ? 'ℹ️ Verbunden: Vorschläge und Support-Anfragen kommen über euren Server hier an – von allen Geräten der fünf Konten. Als gelesen/erledigt markierst du sie im Admin-Fenster (Einstellungen → Allgemein → Admin Panel).' : 'ℹ️ Offline/lokal: Einträge liegen auf diesem Gerät; der Versand an den PC des Administrators läuft über die verbundene Version.'}</p></div>`;
@@ -8669,7 +9218,7 @@ function renderChats(c){
     talkBody = `<div class="chat-msgs np-msgs" id="chatMsgs" style="font-family:${fontFam};background:${bg.css}">
         ${chatTalkHTML(chatPartner)}
       </div>`;
-    talkFoot = `<div class="chat-inputbar">${(chatQuote && chatQuote.partner===chatPartner)? `<div class="quote-bar"><span class="qb-ic">↩️</span><span class="qb-tx"><b>${esc(chatQuote.name)}</b><br><span>${esc(chatQuote.text)}</span></span><button class="qb-x" id="quoteCancel" title="Zitat entfernen">✕</button></div>` : ''}<div class="chat-inputrow">
+    talkFoot = `<div class="chat-inputbar">${fmtBarHTML('#chatInp')}${(chatQuote && chatQuote.partner===chatPartner)? `<div class="quote-bar"><span class="qb-ic">↩️</span><span class="qb-tx"><b>${esc(chatQuote.name)}</b><br><span>${esc(chatQuote.text)}</span></span><button class="qb-x" id="quoteCancel" title="Zitat entfernen">✕</button></div>` : ''}<div class="chat-inputrow">
         <span class="chat-tools"><button class="tool-btn" id="chatEmojiBtn" title="Emoji einfügen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.2 14.2c.9 1.3 2.2 2 3.8 2s2.9-.7 3.8-2"/><line x1="9" y1="9.4" x2="9.01" y2="9.4" stroke-width="2.6"/><line x1="15" y1="9.4" x2="15.01" y2="9.4" stroke-width="2.6"/></svg></button><button class="tool-btn" id="chatAttachBtn" title="Datei anhängen (max. 10 MB, keine .exe)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 12.6l-8.2 8.2a5.4 5.4 0 0 1-7.6 0 5.4 5.4 0 0 1 0-7.6L13 5a3.6 3.6 0 0 1 5.1 5.1l-8.2 8.2a1.8 1.8 0 0 1-2.5-2.5l7.4-7.4"/></svg></button></span>
         <input class="inp" id="chatInp" placeholder="Nachricht an ${esc(displayName(chatPartner))} …">
         <input type="file" id="chatFileInp" class="hidden">
@@ -8772,6 +9321,7 @@ function renderChats(c){
       const fu = chatForceUnread(); if(fu[chatPartner] != null){ delete fu[chatPartner]; uset('chatForceUnread', fu); }
     }
     updateBellBadge(); renderNav();
+    markChatReadLocal(chatPartner);
     backendMarkRead(chatPartner);
   }
   c.querySelectorAll('[data-partner]').forEach(b=>{
@@ -8951,7 +9501,7 @@ function bubbleHTML(m, pid, pins, quotes){
     text = nl >= 0 ? text.slice(nl + 1) : '';
   }
   const pinned = !!(key && (pins || []).includes(key));
-  return `<div class="bubble ${mine?'me':'them'}${pinned?' pinned':''}"${key? ` data-mkey="${esc(key)}"` : ''}>${reactBarHTML(m)}${quoteHTML}<div>${esc(text)}</div>${m.audio? `<audio controls src="${m.audio}"></audio>` : ''}${attachmentHTML(m)}${reactionChipsHTML(m, pid)}<div class="bmeta">${pinned? '<span class="pin-chip" title="Angepinnt">📌</span>' : ''}<span>${esc(m.time||'')}</span>${ticks}</div></div>`;
+  return `<div class="bubble ${mine?'me':'them'}${pinned?' pinned':''}"${key? ` data-mkey="${esc(key)}"` : ''}>${reactBarHTML(m)}${quoteHTML}<div>${fmtText(text)}</div>${m.audio? `<audio controls src="${m.audio}"></audio>` : ''}${attachmentHTML(m)}${reactionChipsHTML(m, pid)}<div class="bmeta">${pinned? '<span class="pin-chip" title="Angepinnt">📌</span>' : ''}<span>${esc(m.time||'')}</span>${ticks}</div></div>`;
 }
 </script>
 
@@ -9138,7 +9688,7 @@ function showNextBroadcast(){
   wrap.innerHTML = `<div class="bc-card" role="dialog" aria-modal="true" aria-label="Nachricht vom Admin">
     <div class="bc-head"><img src="assets/logo.png" alt="BCF"><div><div class="bc-kicker">📣 Rundnachricht</div><h3>Nachricht vom Admin</h3></div></div>
     <div class="bc-body">
-      <div class="bc-msg">${esc(bc.body)}</div>
+      <div class="bc-msg">${fmtText(bc.body)}</div>
       <div class="bc-time">📅 ${new Date(bc.created_at).toLocaleDateString('de-DE')}, ${new Date(bc.created_at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</div>
     </div>
     <div class="bc-foot">
@@ -9332,6 +9882,22 @@ const SET_TABS = [
   ['allgemein','Allgemein'],['darstellung','Darstellung'],['grafik','Grafik'],['hintergrund','Hintergrund'],['chats','Chats'],['toene','Töne'],
   ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['serverstatus','Serverstatus'],['konto','Konto & Profil'],['geraete','Geräte'],['info','Info']
 ];
+/* 1.22.0 (Biel): Die linke Einstellungs-Liste laesst sich per Ziehen
+   frei sortieren – alle 13 Punkte, keiner ausgenommen. Reihenfolge
+   liegt in settings.settingsTabOrder (pro Konto, Server-Sync wie
+   navLayout). Heilung wie beim Nav-Layout: gespeicherte Reihenfolge
+   zaehlt, unbekannte IDs fallen raus, fehlende (z. B. neue Tabs)
+   haengen sich in Standard-Reihenfolge an – keine Kachel kann
+   verschwinden. */
+function healSetTabOrder(stored){
+  const defs = SET_TABS.map(t=>t[0]);
+  const out = [];
+  if(Array.isArray(stored)) stored.forEach(id=>{ if(defs.includes(id) && !out.includes(id)) out.push(id); });
+  defs.forEach(id=>{ if(!out.includes(id)) out.push(id); });
+  return out;
+}
+function setTabOrderNow(){ const s = uget('settings', null); return healSetTabOrder(s && s.settingsTabOrder); }
+function setTabsOrdered(){ const byId = {}; SET_TABS.forEach(t=>{ byId[t[0]] = t; }); return setTabOrderNow().map(id=>byId[id]).filter(Boolean); }
 let pendingSettings = null;
 /* ---------- 1.12.0: Einstellungs-Suche ----------
    Suchfeld oben in den Einstellungen („Wonach suchst du?"):
@@ -9364,10 +9930,40 @@ function renderSettings(c, tab){
   <h2 class="vt">⚙️ Einstellungen</h2><p class="vsub">Alles wird pro Konto gespeichert und wirkt sofort – auch auf dem Login-Bildschirm. Kein Neustart nötig.</p>
   <div style="margin:0 0 14px"><input class="inp" id="setSearch" placeholder="🔎 Wonach suchst du?" autocomplete="off" style="max-width:460px"><div id="setSearchHits" style="display:grid;gap:6px;margin-top:8px;max-width:460px"></div></div>
   <div class="settings-layout">
-    <div class="set-rail">${SET_TABS.map(t=>`<button data-stab="${t[0]}" class="${tab===t[0]?'sel':''}">${t[1]}</button>`).join('')}</div>
+    <div class="set-rail">${setTabsOrdered().map(t=>`<button data-stab="${t[0]}" class="${tab===t[0]?'sel':''}" title="Ziehen zum Sortieren">${t[1]}</button>`).join('')}<div style="margin-top:12px;display:grid;gap:7px"><span style="font-size:11.5px;color:var(--muted);line-height:1.45">↕️ Punkte per Ziehen sortieren – wird pro Konto gespeichert.</span><button class="btn ghost" id="setRailReset" style="padding:7px 10px;font-size:12.5px">↺ Standard-Reihenfolge</button></div></div>
     <div class="set-body" id="setBody"></div>
   </div>`;
   c.querySelectorAll('[data-stab]').forEach(b=>b.addEventListener('click', ()=>renderSettings(c, b.dataset.stab)));
+  /* 1.22.0: Ziehen in der Einstellungs-Liste (gleiches Verhalten wie
+     beim Sidebar-Sortieren: Quelle halbtransparent, orange Linie oben/
+     unten zeigt die Zielposition). Ziehen wird erst per mousedown
+     scharf geschaltet, damit normale Klicks unveraendert bleiben.
+     Beim Loslassen: neue Reihenfolge heilen, pro Konto speichern
+     (saveSettings = Server-Sync) und die Liste neu zeichnen – der
+     offene Tab bleibt offen. */
+  let setDragId = null;
+  c.querySelectorAll('.set-rail [data-stab]').forEach(btn=>{
+    btn.addEventListener('mousedown', ()=>{ btn.draggable = true; });
+    btn.addEventListener('dragstart', (e)=>{ setDragId = btn.dataset.stab; btn.classList.add('drag-src'); try{ e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', setDragId); }catch(_e){} });
+    btn.addEventListener('dragend', ()=>{ btn.draggable = false; setDragId = null; c.querySelectorAll('.set-rail .drag-src,.set-rail .drag-over-top,.set-rail .drag-over-bot').forEach(x=>x.classList.remove('drag-src','drag-over-top','drag-over-bot')); });
+    btn.addEventListener('dragover', (e)=>{ if(!setDragId || setDragId === btn.dataset.stab) return; e.preventDefault(); const r = btn.getBoundingClientRect(); const top = (e.clientY - r.top) < r.height / 2; btn.classList.toggle('drag-over-top', top); btn.classList.toggle('drag-over-bot', !top); btn.dataset.dropPos = top ? 'before' : 'after'; });
+    btn.addEventListener('dragleave', ()=>{ btn.classList.remove('drag-over-top','drag-over-bot'); });
+    btn.addEventListener('drop', (e)=>{
+      if(!setDragId) return;
+      e.preventDefault();
+      const dragId = setDragId, targetId = btn.dataset.stab, pos = btn.dataset.dropPos || 'before';
+      setDragId = null;
+      if(dragId === targetId){ renderSettings(c, tab); return; }
+      const ord = setTabOrderNow().filter(id=>id !== dragId);
+      let idx = ord.indexOf(targetId); if(idx < 0) idx = ord.length;
+      if(pos === 'after') idx += 1;
+      ord.splice(idx, 0, dragId);
+      saveSettings({ settingsTabOrder: ord });
+      renderSettings(c, tab);
+    });
+  });
+  const railReset = c.querySelector('#setRailReset');
+  if(railReset) railReset.addEventListener('click', ()=>{ saveSettings({ settingsTabOrder: healSetTabOrder(null) }); renderSettings(c, tab); toast('↺ Einstellungs-Reihenfolge: Standard wiederhergestellt'); });
   const searchInp = c.querySelector('#setSearch'), hitsBox = c.querySelector('#setSearchHits');
   if(searchInp && hitsBox) searchInp.addEventListener('input', ()=>{
     const hits = settingsSearchHits(searchInp.value);
@@ -9401,6 +9997,511 @@ function renderSettings(c, tab){
   else if(tab==='geraete') setGeraete(body, s);
   else if(tab==='info') setInfo(body, s);
 }
+/* =====================================================================
+   SUPPORT-TICKETS (1.22.0, Biel) – eigener Bereich „🎫 Support Tickets"
+   ---------------------------------------------------------------------
+   Ein richtiges Ticket-System auf dem BESTEHENDEN Support-Backend:
+   Tickets sind Zeilen in "suggestions" (kind='support'), der Verlauf
+   liegt in "support_replies" – Admin Panel (Reiter 🆘 Support) und
+   dieser Bereich teilen sich EIN System, eine Datenquelle.
+   - Nutzer sehen NUR ihre eigenen Tickets (Server-RLS) und koennen
+     Tickets aufmachen + im Verlauf antworten. Geschlossene Tickets
+     sind fuer Nutzer ausgeblendet (Server-RLS + Filter hier) –
+     der Admin behaelt sie inkl. komplettem Verlauf.
+   - Nur der Admin (Konto b) sieht hier zusaetzlich den Eingang
+     („📥 Eingehende Tickets"): alle Tickets, antworten, Status
+     aendern (nur Admin, serverseitig erzwungen), anpinnen, filtern,
+     suchen – und der sichere Passwort-Reset (1.21.3) laeuft auch von
+     hier, nur am „Passwort Hilfe"-Ticket.
+   - Server-Voraussetzung: support-tickets-schema.sql. Fehlt sie,
+     zeigt der Bereich das ehrlich an (missing-Meldung vom Main).
+   Das bisherige Support-/Memo-Verfahren (Knopf + Formular) bleibt
+   unveraendert bestehen – Tickets kommen als Bereich DAZU.
+   ===================================================================== */
+const TICKET_CATS = [
+  ['allgemein','📌 Allgemeine Anfrage'],
+  ['passwort','🔑 Passwort Hilfe (vergessen / komme nicht rein)'],
+  ['problem','🐞 Problem melden'],
+  ['sonstiges','💬 Sonstiges']
+];
+const TICKET_CAT_LABEL = { allgemein:'📌 Allgemein', passwort:'🔑 Passwort Hilfe', problem:'🐞 Problem', sonstiges:'💬 Sonstiges' };
+const TICKET_STATUSES = [
+  ['offen','Offen','adm-orange'],
+  ['in_bearbeitung','In Bearbeitung','adm-blue'],
+  ['beantwortet','Beantwortet','adm-green'],
+  ['geschlossen','Geschlossen','tk-grey']
+];
+const TICKET_STATUS_LABEL = { offen:'Offen', in_bearbeitung:'In Bearbeitung', beantwortet:'Beantwortet', geschlossen:'Geschlossen' };
+const TICKET_STATUS_CLASS = { offen:'adm-orange', in_bearbeitung:'adm-blue', beantwortet:'adm-green', geschlossen:'tk-grey' };
+let ticketsMode = 'mine';           // 'mine' | 'inbox' (inbox nur Admin)
+let ticketsFilterStatus = 'alle';
+let ticketsFilterCat = 'alle';
+let ticketsSearch = '';
+let ticketOpenId = null;
+let ticketsMineCache = null;        // {tickets:[], meta:{}} | {missing,error}
+let ticketsInboxCache = null;       // {tickets:[], meta:{}} aus adminData
+let ticketRepliesCache = {};        // ticketId -> replies[]
+let ticketUnreadCount = 0;
+
+function ticketCategoryOf(t){
+  if(t && TICKET_CAT_LABEL[t.category]) return t.category;
+  if(isPwHelpTicket(t)) return 'passwort';
+  const s = String((t && t.subject) || '');
+  if(s.indexOf('🐞 Problem') === 0 || s.indexOf('🐞 Fehler') === 0) return 'problem';
+  if(s.indexOf('💬 Sonstiges') === 0) return 'sonstiges';
+  return 'allgemein';
+}
+function ticketSubjectClean(t){
+  let s = String((t && t.subject) || '').trim();
+  ['🔑 Passwort Hilfe','🐞 Problem','🐞 Fehler-Bericht','💬 Sonstiges'].forEach(p=>{
+    if(s.indexOf(p) === 0) s = s.slice(p.length).replace(/^\s*–\s*/, '').trim();
+  });
+  return s || '(ohne Betreff)';
+}
+function ticketStatusOf(t){
+  if(!t) return 'offen';
+  if(t.state === 'done') return 'geschlossen';
+  if(TICKET_STATUS_LABEL[t.ticket_status]) return t.ticket_status;
+  return t.state === 'read' ? 'in_bearbeitung' : 'offen';
+}
+function ticketStatusPill(t){
+  const st = ticketStatusOf(t);
+  return `<span class="adm-pill ${TICKET_STATUS_CLASS[st]}">${TICKET_STATUS_LABEL[st]}</span>`;
+}
+function ticketNoLabel(t){
+  return (t && t.ticket_no) ? '#' + t.ticket_no : '#' + String((t && t.id) || '').slice(0, 6);
+}
+function fmtTicketWhen(iso){
+  if(!iso) return '–';
+  return new Date(iso).toLocaleString('de-DE', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+function fmtWaitSince(iso){
+  if(!iso) return '';
+  const ms = Date.now() - new Date(iso).getTime();
+  if(ms < 0) return 'gerade eben';
+  const min = Math.floor(ms / 60000);
+  if(min < 2) return 'gerade eben';
+  if(min < 60) return 'seit ' + min + ' Min.';
+  const h = Math.floor(min / 60);
+  if(h < 24) return 'seit ' + h + ' Std.';
+  const d = Math.floor(h / 24);
+  return 'seit ' + d + (d === 1 ? ' Tag' : ' Tagen');
+}
+/* Letzte Aktivitaet eines Tickets aus der Antwort-Meta (Main) –
+   ohne Antworten gilt die Erstellungszeit, Absender = Ersteller. */
+function ticketLastInfo(t, meta){
+  const m = (meta && t) ? meta[t.id] : null;
+  if(m && m.lastAt) return { at: m.lastAt, by: m.lastBy || t.sender_account_id, count: m.count || 0 };
+  return { at: t ? t.created_at : null, by: t ? t.sender_account_id : null, count: 0 };
+}
+function ticketIsUnread(t, meta){
+  if(!t || ticketsMode !== 'mine') return false;
+  const li = ticketLastInfo(t, meta);
+  if(!li.by || li.by === currentUser) return false;
+  const seen = uget('ticketSeen', {});
+  return !seen[t.id] || String(li.at || '') > String(seen[t.id]);
+}
+function markTicketSeen(id){
+  const cache = ticketsMineCache;
+  if(!cache || !cache.tickets) return;
+  const t = cache.tickets.find(x=>x.id === id); if(!t) return;
+  const li = ticketLastInfo(t, cache.meta);
+  const seen = uget('ticketSeen', {});
+  seen[id] = li.at || new Date().toISOString();
+  uset('ticketSeen', seen);
+  applyTicketSignals(cache.tickets, cache.meta || {});
+}
+/* Ungelesen-Zähler (Kachel-Badge) + Glocken-Eintrag bei neuer
+   Admin-Antwort – aus denselben Daten wie die Ticket-Liste. */
+function applyTicketSignals(tickets, meta){
+  const seen = uget('ticketSeen', {});
+  const bellSeen = uget('ticketBellSeen', {});
+  let unread = 0, bellChanged = false;
+  (tickets || []).forEach(t=>{
+    const m = (meta || {})[t.id];
+    if(!m || !m.lastBy || m.lastBy === currentUser) return;
+    const lastAt = m.lastAt || t.created_at;
+    if(seen[t.id] && String(lastAt) <= String(seen[t.id])) return;
+    unread++;
+    if(bellSeen[t.id] !== lastAt){
+      bellSeen[t.id] = lastAt; bellChanged = true;
+      const ns = uget('notifs', []);
+      ns.unshift({ id:'tk_' + t.id + '_' + String(lastAt).replace(/\D/g, ''), icon:'🎫', title:'Antwort auf dein Ticket', text: ticketSubjectClean(t) + ' – der Administrator hat geantwortet.', time:'Jetzt', view:'tickets', read:false, prio:false });
+      uset('notifs', ns);
+    }
+  });
+  uset('ticketBellSeen', bellSeen);
+  if(bellChanged) updateBellBadge();
+  const changed = unread !== ticketUnreadCount;
+  ticketUnreadCount = unread;
+  if(changed) renderNav();
+}
+let ticketSignalsAt = 0;
+async function refreshTicketSignals(){
+  if(BE.mode !== 'server' || !currentUser) return;
+  const now = Date.now();
+  if(now - ticketSignalsAt < 45000) return;
+  ticketSignalsAt = now;
+  const api = BAPI(); if(!api || !api.myTickets) return;
+  let r = null;
+  try{ r = await api.myTickets(); }catch(e){ return; }
+  if(r && r.ok) applyTicketSignals(r.tickets || [], r.meta || {});
+}
+
+/* ---------- Daten laden ---------- */
+async function loadMineTickets(){
+  const api = BAPI();
+  if(BE.mode !== 'server' || !api || !api.myTickets){
+    ticketsMineCache = { error: 'Tickets brauchen die Server-Verbindung – du bist gerade lokal/offline unterwegs. Verbinde dich und öffne den Bereich dann erneut.' };
+    return;
+  }
+  let r = null;
+  try{ r = await api.myTickets(); }catch(e){ r = null; }
+  if(!r){ ticketsMineCache = { error: 'Die Tickets konnten nicht geladen werden (keine Antwort vom Server).' }; return; }
+  if(!r.ok){
+    ticketsMineCache = r.missing ? { missing: true, error: r.error } : { error: r.error || 'Die Tickets konnten nicht geladen werden.' };
+    return;
+  }
+  // Zweite Schutzschicht (die erste ist die Server-RLS): Geschlossene
+  // Tickets werden in der Nutzer-Ansicht NIE gezeigt.
+  const tickets = (r.tickets || []).filter(t=>ticketStatusOf(t) !== 'geschlossen');
+  ticketsMineCache = { tickets, meta: r.meta || {} };
+  applyTicketSignals(ticketsMineCache.tickets, ticketsMineCache.meta);
+}
+async function loadInboxTickets(){
+  await adminLoadData();
+  if(!adminDataCache){ ticketsInboxCache = { error: 'Die Panel-Daten kommen vom Server – sie sind nur im verbundenen Modus verfügbar.' }; return; }
+  const tickets = (adminDataCache.suggestions || []).filter(s=>s.kind === 'support');
+  ticketsInboxCache = { tickets, meta: adminDataCache.ticketMeta || {} };
+}
+async function loadTicketReplies(id){
+  const api = BAPI();
+  if(!api || !api.ticketReplies){ ticketRepliesCache[id] = []; return; }
+  let r = null;
+  try{ r = await api.ticketReplies(id); }catch(e){ r = null; }
+  ticketRepliesCache[id] = (r && r.ok && Array.isArray(r.replies)) ? r.replies : [];
+}
+
+/* ---------- Bereich rendern ---------- */
+function renderTickets(c){
+  const admin = isAdminUser();
+  if(ticketsMode === 'inbox' && !admin) ticketsMode = 'mine';
+  c.innerHTML = `<h2 class="vt">🎫 Support Tickets</h2>
+  <p class="vsub">Deine Anfragen an den Administrator – als richtige Tickets mit Verlauf und Status, kein Live-Chat. Das bisherige Support-Formular (Knopf unten links) bleibt daneben bestehen.</p>
+  ${admin ? `<div class="tk-modes">
+    <button class="tk-mode ${ticketsMode==='mine'?'sel':''}" id="tkModeMine">🎫 Meine Tickets</button>
+    <button class="tk-mode ${ticketsMode==='inbox'?'sel':''}" id="tkModeInbox">📥 Eingehende Tickets</button>
+  </div>` : ''}
+  <div id="tkBody"><p style="color:var(--muted);font-size:14px">⏳ Tickets werden geladen …</p></div>`;
+  const mm = c.querySelector('#tkModeMine'), mi = c.querySelector('#tkModeInbox');
+  if(mm) mm.addEventListener('click', ()=>{ ticketsMode = 'mine'; ticketOpenId = null; renderTickets(c); });
+  if(mi) mi.addEventListener('click', ()=>{ ticketsMode = 'inbox'; ticketOpenId = null; renderTickets(c); });
+  (ticketsMode === 'inbox' ? loadInboxTickets() : loadMineTickets()).then(()=>{ if(currentView === 'tickets') paintTickets(c); });
+}
+function ticketCardHTML(t, meta, inbox){
+  const li = ticketLastInfo(t, meta);
+  const st = ticketStatusOf(t);
+  const unread = ticketIsUnread(t, meta);
+  let wait = '';
+  if(st !== 'geschlossen'){
+    if(inbox) wait = li.by === t.sender_account_id ? `⏳ Wartet auf Admin · ${fmtWaitSince(li.at)}` : `✉️ Wartet auf Nutzer · ${fmtWaitSince(li.at)}`;
+    else wait = li.by === currentUser ? `⏳ Wartet auf Antwort · ${fmtWaitSince(li.at)}` : `💬 Antwort vom Administrator ist da`;
+  }
+  return `<div class="tk-card ${ticketOpenId===t.id?'sel':''}" data-tkopen="${esc(t.id)}">
+    ${t.ticket_pinned ? '<span class="tk-pin" title="Angepinnt">📌</span>' : ''}
+    <div>${unread ? '<span class="tk-dot" title="Ungelesene Antwort"></span>' : ''}<span class="adm-pill ${TICKET_STATUS_CLASS[st]}">${TICKET_STATUS_LABEL[st]}</span> <span class="adm-pill tk-grey">${esc(TICKET_CAT_LABEL[ticketCategoryOf(t)])}</span> <span style="color:var(--muted);font-size:12px">${esc(ticketNoLabel(t))}</span></div>
+    <div class="tk-subj">${esc(ticketSubjectClean(t))}</div>
+    <div class="tk-meta">${inbox ? '👤 ' + esc(displayName(t.sender_account_id)) + ' · ' : ''}🕐 Erstellt: ${fmtTicketWhen(t.created_at)}<br>💬 ${li.count} Antwort${li.count===1?'':'en'} · Letzte Aktivität: ${fmtTicketWhen(li.at)}${wait ? '<br>' + wait : ''}</div>
+  </div>`;
+}
+function paintTickets(c){
+  const body = c.querySelector('#tkBody'); if(!body) return;
+  const inbox = ticketsMode === 'inbox';
+  const cache = inbox ? ticketsInboxCache : ticketsMineCache;
+  if(!cache){ body.innerHTML = '<p style="color:var(--muted)">⏳ Tickets werden geladen …</p>'; return; }
+  if(cache.missing){
+    body.innerHTML = `<div class="card"><h4 style="font-size:15px;margin-bottom:8px">🗄️ Ticket-System ist auf dem Server noch nicht eingerichtet</h4>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.6">${esc(cache.error || '')}<br><br>Bis dahin läuft der Support wie bisher über den Support-Knopf (Formular + Memo) – deine Nachrichten gehen nicht verloren.</p></div>`;
+    return;
+  }
+  if(cache.error){
+    body.innerHTML = `<div class="card"><p style="font-size:14px">⚠️ ${esc(cache.error)}</p><div style="margin-top:10px"><button class="btn small" id="tkRetry">🔄 Erneut versuchen</button></div></div>`;
+    const rt = body.querySelector('#tkRetry');
+    if(rt) rt.addEventListener('click', ()=>renderTickets(c));
+    return;
+  }
+  let list = (cache.tickets || []).slice();
+  const meta = cache.meta || {};
+  if(inbox){
+    if(ticketsFilterStatus !== 'alle') list = list.filter(t=>ticketStatusOf(t) === ticketsFilterStatus);
+    if(ticketsFilterCat !== 'alle') list = list.filter(t=>ticketCategoryOf(t) === ticketsFilterCat);
+    if(ticketsSearch){
+      const q = ticketsSearch.toLowerCase();
+      list = list.filter(t=>ticketSubjectClean(t).toLowerCase().includes(q) || String(t.body || '').toLowerCase().includes(q) || displayName(t.sender_account_id).toLowerCase().includes(q));
+    }
+  }
+  list.sort((a, b2)=>{
+    if(inbox && !!b2.ticket_pinned !== !!a.ticket_pinned) return a.ticket_pinned ? -1 : 1;
+    const la = ticketLastInfo(a, meta).at || a.created_at, lb = ticketLastInfo(b2, meta).at || b2.created_at;
+    return String(lb).localeCompare(String(la));
+  });
+  const counts = {};
+  (cache.tickets || []).forEach(t=>{ const s = ticketStatusOf(t); counts[s] = (counts[s] || 0) + 1; });
+  const toolbar = inbox ? `
+    <div class="tk-chips">
+      <button class="tk-chip ${ticketsFilterStatus==='alle'?'sel':''}" data-tkchip="alle">Alle (${(cache.tickets || []).length})</button>
+      ${TICKET_STATUSES.map(([v, l])=>`<button class="tk-chip ${ticketsFilterStatus===v?'sel':''}" data-tkchip="${v}">${l} (${counts[v] || 0})</button>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <select class="inp" id="tkCatFilter" style="flex:1;min-width:150px">
+        <option value="alle">🗂️ Alle Kategorien</option>
+        ${TICKET_CATS.map(([v, l])=>`<option value="${v}" ${ticketsFilterCat===v?'selected':''}>${esc(l)}</option>`).join('')}
+      </select>
+      <input class="inp" id="tkSearch" style="flex:2;min-width:170px" placeholder="🔎 Tickets durchsuchen …" value="${esc(ticketsSearch)}">
+    </div>`
+    : `<div style="margin-bottom:12px"><button class="btn" id="tkNew">➕ Neues Ticket</button></div>`;
+  const emptyHTML = inbox
+    ? '<div class="card"><p style="font-size:14px">📭 Keine Tickets gefunden.</p><p style="font-size:13px;color:var(--muted);margin-top:5px">Mit den Filtern oben findest du ältere und geschlossene Tickets wieder – hier geht nichts verloren.</p></div>'
+    : `<div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:34px">🎫</div><p style="font-size:15px;font-weight:700;margin:8px 0 4px">Noch keine Tickets — leg los 🎫</p><p style="font-size:13px;color:var(--muted)">Erstelle dein erstes Ticket: Betreff, Kategorie und Nachricht genügen. Der Administrator antwortet dir direkt hier im Verlauf.</p><div style="margin-top:12px"><button class="btn" id="tkNew2">➕ Ticket erstellen</button></div></div>`;
+  const open = ticketOpenId ? (cache.tickets || []).find(t=>t.id === ticketOpenId) : null;
+  body.innerHTML = `<div class="tk-grid ${open ? 'tk-hasopen' : ''}">
+    <div class="tk-listcol">${toolbar}${list.length ? list.map(t=>ticketCardHTML(t, meta, inbox)).join('') : emptyHTML}</div>
+    <div class="tk-detailcol" id="tkDetail">${open ? '<div class="card"><p style="color:var(--muted)">⏳ Verlauf wird geladen …</p></div>' : '<div class="card"><p style="color:var(--muted);font-size:14px">👈 Wähle links ein Ticket, um den Verlauf zu sehen.</p></div>'}</div>
+  </div>`;
+  body.querySelectorAll('[data-tkopen]').forEach(el=>el.addEventListener('click', ()=>{
+    ticketOpenId = el.dataset.tkopen;
+    paintTickets(c);
+    loadTicketReplies(ticketOpenId).then(()=>{ if(currentView === 'tickets' && ticketOpenId) paintTicketDetail(c); });
+    if(ticketsMode === 'mine') markTicketSeen(ticketOpenId);
+  }));
+  body.querySelectorAll('[data-tkchip]').forEach(el=>el.addEventListener('click', ()=>{ ticketsFilterStatus = el.dataset.tkchip; paintTickets(c); }));
+  const cf = body.querySelector('#tkCatFilter');
+  if(cf) cf.addEventListener('change', ()=>{ ticketsFilterCat = cf.value; paintTickets(c); });
+  const se = body.querySelector('#tkSearch');
+  if(se) se.addEventListener('input', ()=>{ ticketsSearch = se.value; const pos = se.selectionStart; paintTickets(c); const nse = body.querySelector('#tkSearch'); if(nse){ nse.focus(); try{ nse.setSelectionRange(pos, pos); }catch(e){} } });
+  const nw = body.querySelector('#tkNew'); if(nw) nw.addEventListener('click', openTicketCreateModal);
+  const nw2 = body.querySelector('#tkNew2'); if(nw2) nw2.addEventListener('click', openTicketCreateModal);
+  if(open) loadTicketReplies(open.id).then(()=>{ if(currentView === 'tickets' && ticketOpenId === open.id) paintTicketDetail(c); });
+}
+
+/* ---------- Ticket-Verlauf (Detail) ---------- */
+function paintTicketDetail(c){
+  const box = c.querySelector('#tkDetail'); if(!box) return;
+  const inbox = ticketsMode === 'inbox';
+  const cache = inbox ? ticketsInboxCache : ticketsMineCache;
+  const t = cache && (cache.tickets || []).find(x=>x.id === ticketOpenId);
+  if(!t){ box.innerHTML = '<div class="card"><p style="color:var(--muted);font-size:14px">👈 Wähle links ein Ticket, um den Verlauf zu sehen.</p></div>'; return; }
+  const replies = ticketRepliesCache[t.id] || [];
+  const st = ticketStatusOf(t);
+  const closed = st === 'geschlossen';
+  const bubble = (mine, label, when, bodyHtml)=>{
+    return `<div class="tk-msg ${mine ? 'me' : 'them'}"><div class="tk-mhead">${esc(label)} · ${fmtTicketWhen(when)}</div>${bodyHtml}</div>`;
+  };
+  let thread = bubble(t.sender_account_id === currentUser, inbox ? displayName(t.sender_account_id) : 'Du', t.created_at, fmtText(t.body || '(Sprachnachricht / Anhang)'));
+  if(t.audio_url) thread += `<div class="tk-msg ${t.sender_account_id === currentUser ? 'me' : 'them'}"><audio controls src="${esc(t.audio_url)}" style="width:100%;max-width:320px;height:38px"></audio></div>`;
+  if(t.attachment_url){
+    const isImg = /\.(png|jpe?g|webp|gif)$/i.test(String(t.attachment_path || ''));
+    thread += isImg
+      ? `<div class="tk-msg ${t.sender_account_id === currentUser ? 'me' : 'them'}"><div class="tk-mhead">📎 Screenshot</div><a href="${esc(t.attachment_url)}" target="_blank"><img class="tk-detailatt" src="${esc(t.attachment_url)}" alt="Ticket-Anhang"></a></div>`
+      : `<div class="tk-msg ${t.sender_account_id === currentUser ? 'me' : 'them'}">📎 <a href="${esc(t.attachment_url)}" target="_blank" style="color:var(--accent)">Anhang öffnen</a></div>`;
+  }
+  replies.forEach(r=>{
+    if(r.is_status){
+      thread += `<div class="tk-statusline">🔄 ${esc(r.body)} · ${fmtTicketWhen(r.created_at)}</div>`;
+    } else {
+      const mine = r.author_account_id === currentUser;
+      const label = mine ? 'Du' : (r.author_account_id === t.sender_account_id ? displayName(r.author_account_id) : '🛡️ Administrator');
+      thread += bubble(mine, label, r.created_at, fmtText(r.body));
+    }
+  });
+  const adminBar = inbox ? `<div class="card" style="margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div style="flex:1;min-width:170px"><label class="lbl">📌 Status (nur Admin)</label>
+      <select class="inp" id="tkStatusSel" style="width:100%">${TICKET_STATUSES.map(([v, l])=>`<option value="${v}" ${st===v?'selected':''}>${l}</option>`).join('')}</select></div>
+      <button class="btn small" id="tkStatusSave">💾 Status speichern</button>
+      <button class="btn small ghost" id="tkPin">${t.ticket_pinned ? '📍 Pin lösen' : '📌 Anpinnen'}</button>
+      ${isPwHelpTicket(t) && !closed ? '<button class="btn small" id="tkPwReset">🔑 Passwort sicher zurücksetzen</button>' : ''}
+    </div>
+    ${closed ? '<p style="font-size:12.5px;color:var(--muted);margin-top:9px;line-height:1.55">⚪ Dieses Ticket ist <b>geschlossen</b> – für den Nutzer ist es ausgeblendet, hier bleibt der komplette Verlauf erhalten. Wieder öffnen: anderen Status wählen und speichern – dann ist es für den Nutzer samt Verlauf zurück.</p>' : ''}
+  </div>` : '';
+  box.innerHTML = `<div style="margin-bottom:10px"><button class="btn small ghost" id="tkBack">← Zurück zur Liste</button></div>
+  <div class="card">
+    <div>${ticketStatusPill(t)} <span class="adm-pill tk-grey">${esc(TICKET_CAT_LABEL[ticketCategoryOf(t)])}</span> <span style="color:var(--muted);font-size:12.5px">Ticket ${esc(ticketNoLabel(t))}</span>${t.ticket_pinned ? ' <span title="Angepinnt">📌</span>' : ''}</div>
+    <h3 style="font-size:17px;margin:8px 0 4px">${esc(ticketSubjectClean(t))}</h3>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">${inbox ? '👤 ' + esc(displayName(t.sender_account_id)) + ' · ' : ''}🕐 Erstellt: ${fmtTicketWhen(t.created_at)}</div>
+    ${adminBar}
+    <div class="tk-thread" id="tkThread">${thread}</div>
+    ${closed ? '' : `<div class="tk-replyrow">
+      <div style="flex:1;min-width:200px">${fmtBarHTML('#tkReplyText')}<textarea class="inp" id="tkReplyText" rows="2" placeholder="✍️ Antwort schreiben … (Enter = senden, Shift+Enter = neue Zeile)" style="width:100%"></textarea></div>
+      <button class="btn" id="tkReplySend">📨 Senden</button>
+    </div>
+    <p style="font-size:11.5px;color:var(--muted);margin-top:6px">✍️ Dein Entwurf wird automatisch auf diesem Gerät gespeichert.</p>`}
+  </div>`;
+  const th = box.querySelector('#tkThread'); if(th) th.scrollTop = th.scrollHeight;
+  const back = box.querySelector('#tkBack');
+  if(back) back.addEventListener('click', ()=>{ ticketOpenId = null; paintTickets(c); });
+  const ta = box.querySelector('#tkReplyText');
+  if(ta){
+    const drafts = uget('ticketDrafts', {});
+    if(drafts[t.id]) ta.value = drafts[t.id];
+    ta.addEventListener('input', ()=>{
+      const d = uget('ticketDrafts', {});
+      if(ta.value) d[t.id] = ta.value; else delete d[t.id];
+      uset('ticketDrafts', d);
+    });
+    ta.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendTicketReply(c, t); }
+    });
+  }
+  const sb = box.querySelector('#tkReplySend');
+  if(sb) sb.addEventListener('click', ()=>sendTicketReply(c, t));
+  const ss = box.querySelector('#tkStatusSave');
+  if(ss) ss.addEventListener('click', async ()=>{
+    const sel = box.querySelector('#tkStatusSel'); if(!sel) return;
+    const api = BAPI();
+    if(!api || !api.adminSetTicketStatus){ toast('❌ Keine Server-Verbindung'); return; }
+    ss.disabled = true;
+    const r = await api.adminSetTicketStatus(t.id, sel.value);
+    if(r && r.ok){
+      toast('✅ Status: ' + TICKET_STATUS_LABEL[sel.value]);
+      await loadInboxTickets(); await loadTicketReplies(t.id); paintTickets(c);
+    } else { toast('❌ ' + ((r && r.error) || 'Status konnte nicht gesetzt werden')); ss.disabled = false; }
+  });
+  const pn = box.querySelector('#tkPin');
+  if(pn) pn.addEventListener('click', async ()=>{
+    const api = BAPI();
+    if(!api || !api.adminSetTicketPinned){ toast('❌ Keine Server-Verbindung'); return; }
+    const r = await api.adminSetTicketPinned(t.id, !t.ticket_pinned);
+    if(r && r.ok){ toast(t.ticket_pinned ? '📍 Pin gelöst' : '📌 Ticket angepinnt'); await loadInboxTickets(); paintTickets(c); }
+    else toast('❌ ' + ((r && r.error) || 'Pin fehlgeschlagen'));
+  });
+  const pw = box.querySelector('#tkPwReset');
+  if(pw) pw.addEventListener('click', ()=>adminPwResetFlow(t, async ()=>{ await loadInboxTickets(); await loadTicketReplies(t.id); paintTickets(c); }));
+}
+async function sendTicketReply(c, t){
+  const ta = c.querySelector('#tkReplyText'); if(!ta) return;
+  const body = ta.value.trim();
+  if(!body){ toast('⚠️ Bitte eine Nachricht schreiben'); return; }
+  const api = BAPI();
+  if(!api || !api.ticketReply){ toast('❌ Keine Server-Verbindung'); return; }
+  const btn = c.querySelector('#tkReplySend'); if(btn) btn.disabled = true;
+  const r = await api.ticketReply(t.id, body);
+  if(r && r.ok){
+    const drafts = uget('ticketDrafts', {}); delete drafts[t.id]; uset('ticketDrafts', drafts);
+    toast('📨 Antwort gesendet');
+    if(ticketsMode === 'inbox') await loadInboxTickets(); else await loadMineTickets();
+    await loadTicketReplies(t.id);
+    paintTickets(c);
+  } else {
+    toast('❌ ' + ((r && r.error) || 'Senden fehlgeschlagen'));
+    if(btn) btn.disabled = false;
+  }
+}
+/* 1.22.0: Der sichere Passwort-Reset als EIN geteilter Ablauf –
+   Admin Panel (Reiter Support) und Ticket-Bereich nutzen denselben
+   Weg (Sicherheits-Regel 1.21.3: Knopf nur am offenen „Passwort
+   Hilfe"-Ticket, gesendet wird nur die Ticket-ID, der Admin sieht
+   nie ein Passwort). */
+function adminPwResetFlow(ticket, after){
+  const api = BAPI();
+  const wer = ticket ? displayName(ticket.sender_account_id) : 'das Konto des Tickets';
+  confirmDialog('🔑 Passwort sicher zurücksetzen',
+    'Der Reset wird für ' + wer + ' ausgelöst (Konto aus diesem Ticket). Das Konto wird aus allen Logins geworfen und muss beim nächsten Anmelden SELBST ein neues Passwort vergeben. Du siehst dabei kein Passwort – weder ein altes noch ein neues.',
+    'Reset auslösen', async ()=>{
+      if(!api || !api.adminTriggerPasswordReset){ toast('❌ Keine Server-Verbindung'); return; }
+      const r = await api.adminTriggerPasswordReset(ticket.id);
+      if(r && r.ok){ toast('🔑 Reset ausgelöst – ' + wer + ' vergibt beim nächsten Anmelden selbst ein neues Passwort'); if(after) after(); }
+      else toast('❌ ' + ((r && r.error) || 'Reset fehlgeschlagen'));
+    });
+}
+
+/* ---------- Neues Ticket (Formular im Ticket-Bereich) ---------- */
+function openTicketCreateModal(){
+  if(BE.mode !== 'server'){ toast('🎫 Tickets brauchen die Server-Verbindung – du bist gerade offline/lokal unterwegs.'); return; }
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
+  wrap.innerHTML = `<div class="card" style="max-width:600px;width:100%">
+    <span class="badge">🎫 Neues Ticket</span>
+    <h1 style="font-size:21px;margin:10px 0">Ticket erstellen</h1>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Dein Ticket geht an den Administrator. Du siehst es danach hier im Bereich mit Status und Verlauf – Antworten kommen direkt ins Ticket, kein Live-Chat.</p>
+    <hr class="sep">
+    <label class="lbl">🗂️ Kategorie</label>
+    <select class="inp" id="tkCat" style="width:100%">
+      ${TICKET_CATS.map(([v, l])=>`<option value="${v}">${esc(l)}</option>`).join('')}
+    </select>
+    <p id="tkPwHint" class="hidden" style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">🔑 Bei Passwort-Hilfe löst der Administrator nur den Reset aus – dein <b>neues Passwort vergibst du danach selbst</b> an der Anmeldung. Er sieht dein Passwort nie.</p>
+    <label class="lbl">📌 Betreff</label>
+    <input class="inp" id="tkSubject" placeholder="Worum geht es?" maxlength="160">
+    <label class="lbl">✉️ Nachricht</label>
+    ${fmtBarHTML('#tkNewBody')}
+    <textarea class="inp" id="tkNewBody" rows="4" placeholder="Beschreibe dein Anliegen …"></textarea>
+    <label class="lbl">📎 Screenshot anhängen (optional, Bild, max. 5 MB)</label>
+    <input class="inp" id="tkFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+    <div class="tk-attprev hidden" id="tkAttPrev"><img id="tkAttImg" alt="Anhang-Vorschau"><span style="font-size:12.5px;color:var(--muted)" id="tkAttName"></span><button class="btn ghost small" id="tkAttDel" type="button">🗑️ Entfernen</button></div>
+    <p id="tkMsg" style="font-size:13px;margin-top:10px" class="hidden"></p>
+    <hr class="sep">
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn" id="tkCreateSend" style="flex:1">🎫 Ticket erstellen</button>
+      <button class="btn ghost" id="tkCreateCancel" style="flex:1">Abbrechen</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const msg = (txt, ok)=>{ const m = wrap.querySelector('#tkMsg'); m.textContent = txt; m.style.color = ok ? 'var(--green)' : 'var(--red)'; m.classList.remove('hidden'); };
+  const catEl = wrap.querySelector('#tkCat');
+  catEl.addEventListener('change', ()=>wrap.querySelector('#tkPwHint').classList.toggle('hidden', catEl.value !== 'passwort'));
+  const bodyEl = wrap.querySelector('#tkNewBody');
+  const drafts0 = uget('ticketDrafts', {});
+  if(drafts0['new']) bodyEl.value = drafts0['new'];
+  bodyEl.addEventListener('input', ()=>{
+    const d = uget('ticketDrafts', {});
+    if(bodyEl.value) d['new'] = bodyEl.value; else delete d['new'];
+    uset('ticketDrafts', d);
+  });
+  let attData = null;
+  const fileEl = wrap.querySelector('#tkFile');
+  fileEl.addEventListener('change', ()=>{
+    const f = fileEl.files && fileEl.files[0];
+    attData = null;
+    wrap.querySelector('#tkAttPrev').classList.add('hidden');
+    if(!f) return;
+    if(!/^image\//.test(f.type)){ msg('❌ Bitte ein Bild wählen (Screenshot).', false); fileEl.value = ''; return; }
+    if(f.size > 5 * 1024 * 1024){ msg('❌ Das Bild ist zu groß (max. 5 MB).', false); fileEl.value = ''; return; }
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      const dataUrl = String(rd.result || '');
+      const ext = (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+      attData = { base64: dataUrl.split(',')[1] || '', ext: ext === 'jpeg' ? 'jpg' : ext };
+      wrap.querySelector('#tkAttImg').src = dataUrl;
+      wrap.querySelector('#tkAttName').textContent = '📎 ' + f.name;
+      wrap.querySelector('#tkAttPrev').classList.remove('hidden');
+    };
+    rd.readAsDataURL(f);
+  });
+  wrap.querySelector('#tkAttDel').addEventListener('click', ()=>{ attData = null; fileEl.value = ''; wrap.querySelector('#tkAttPrev').classList.add('hidden'); });
+  wrap.querySelector('#tkCreateCancel').addEventListener('click', ()=>wrap.remove());
+  wrap.querySelector('#tkCreateSend').addEventListener('click', async ()=>{
+    const body = bodyEl.value.trim();
+    if(!body){ msg('❌ Bitte eine Nachricht schreiben.', false); return; }
+    const api = BAPI();
+    if(!api || !api.createTicket){ msg('❌ Keine Server-Verbindung.', false); return; }
+    const btn = wrap.querySelector('#tkCreateSend'); btn.disabled = true;
+    const r = await api.createTicket({
+      category: catEl.value,
+      subject: wrap.querySelector('#tkSubject').value.trim(),
+      body,
+      attachment: attData
+    });
+    if(r && r.ok){
+      const d = uget('ticketDrafts', {}); delete d['new']; uset('ticketDrafts', d);
+      wrap.remove();
+      toast('🎫 Ticket erstellt – du findest es hier im Bereich');
+      if(currentView === 'tickets'){ ticketsMode = 'mine'; ticketOpenId = null; renderTickets($('#content')); }
+    } else {
+      msg('❌ ' + ((r && r.error) || 'Ticket konnte nicht erstellt werden.'), false);
+      btn.disabled = false;
+    }
+  });
+}
+
 /* =====================================================================
    ADMIN PANEL (1.20.0, Biel + Struktur-Ideen von Clemens' Muse) –
    komplett neu IN der App: Schild-Button oben links an Logo +
@@ -9495,9 +10596,9 @@ function adminTabSupport(b){
   const kindLabel = (k)=> k === 'support' ? '🆘 Support' : k === 'voice' ? '🎙️ Sprachnotiz' : '💡 Vorschlag';
   b.innerHTML = `
   <div class="card"><h4 style="font-size:15px;margin-bottom:6px">🆘 Support & Vorschläge (${list.length})</h4>
-  <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Alles, was über „Verbesserung vorschlagen" und den Support-Knopf ankommt – mit Absender und Status. Antworten laufen wie bisher über die Chats (Administrator Panel).</p>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Alles, was über „Verbesserung vorschlagen" und den Support-Knopf ankommt – mit Absender und Status. Support-Tickets (kind „Support") haben seit 1.22.0 ihren eigenen Bereich <b>🎫 Support Tickets</b> (Seitenleiste) mit Verlauf, Antworten und feinem Status – dieselben Daten wie hier, kein zweites System. Hier bleibt die Schnell-Übersicht mit den groben Knöpfen (Gelesen/Erledigt laufen über denselben Status).</p>
   ${list.length ? list.map(s=>`<div class="adm-case">
-    <div class="adm-case-meta">👤 ${esc(displayName(s.sender_account_id))} · ${new Date(s.created_at).toLocaleString('de-DE')} · ${kindLabel(s.kind)} · ${statePill(s.state)}${isPwHelpTicket(s) ? ' · <span class="adm-pill adm-orange">🔑 Passwort Hilfe</span>' : ''}</div>
+    <div class="adm-case-meta">👤 ${esc(displayName(s.sender_account_id))} · ${new Date(s.created_at).toLocaleString('de-DE')} · ${kindLabel(s.kind)} · ${statePill(s.state)}${s.kind === 'support' ? ' · ' + ticketStatusPill(s) : ''}${isPwHelpTicket(s) ? ' · <span class="adm-pill adm-orange">🔑 Passwort Hilfe</span>' : ''}</div>
     ${s.subject ? `<div style="font-weight:700">${esc(s.subject)}</div>` : ''}
     ${s.body ? `<div style="white-space:pre-wrap">${esc(s.body)}</div>` : ''}
     ${s.audio_url ? `<audio controls src="${esc(s.audio_url)}" style="width:100%;max-width:320px;height:38px;margin-top:6px"></audio>` : ''}
@@ -9527,15 +10628,7 @@ function adminTabSupport(b){
      an seiner Anmeldung selbst ein neues Passwort. */
   b.querySelectorAll('[data-sugg-pwreset]').forEach(x=>x.addEventListener('click', ()=>{
     const t = (adminDataCache.suggestions || []).find(sg=>String(sg.id) === String(x.dataset.suggPwreset));
-    const wer = t ? displayName(t.sender_account_id) : 'das Konto des Tickets';
-    confirmDialog('🔑 Passwort sicher zurücksetzen',
-      'Der Reset wird für ' + wer + ' ausgelöst (Konto aus diesem Ticket). Das Konto wird aus allen Logins geworfen und muss beim nächsten Anmelden SELBST ein neues Passwort vergeben. Du siehst dabei kein Passwort – weder ein altes noch ein neues.',
-      'Reset auslösen', async ()=>{
-        if(!api || !api.adminTriggerPasswordReset){ toast('❌ Keine Server-Verbindung'); return; }
-        const r = await api.adminTriggerPasswordReset(x.dataset.suggPwreset);
-        if(r && r.ok){ toast('🔑 Reset ausgelöst – ' + wer + ' vergibt beim nächsten Anmelden selbst ein neues Passwort'); adminReload($('#content')); }
-        else toast('❌ ' + ((r && r.error) || 'Reset fehlgeschlagen'));
-      });
+    if(t) adminPwResetFlow(t, ()=>adminReload($('#content')));
   }));
   b.querySelectorAll('[data-sugg-chat]').forEach(x=>x.addEventListener('click', ()=>{ chatPartner = 'admin'; go('chats'); }));
 }
@@ -9568,10 +10661,11 @@ function adminTabRund(b){
   <div class="card"><h4 style="font-size:15px;margin-bottom:6px">📣 Rundnachrichten ${list ? '(' + list.length + ')' : ''}</h4>
   ${list ? `<p style="font-size:13px;color:var(--muted)">Eine Nachricht an ALLE Konten (auch an dich selbst). Sie erscheint bei jedem Konto genau EINMAL als Pop-up und lässt sich nur über den Bestätigen-Button schließen – live, wenn die App gerade läuft, plus Windows-Benachrichtigung. Senden darf nur der Admin (Server-RLS).</p>
   <label class="lbl">✉️ Neue Rundnachricht</label>
+  ${fmtBarHTML('#admBcText')}
   <textarea class="inp" id="admBcText" rows="3" maxlength="1000" placeholder="Deine Nachricht an alle …"></textarea>
   <div style="margin-top:10px"><button class="btn small" id="admBcSend">📣 An alle senden</button></div>
   <hr class="sep">
-  ${list.length ? list.map(bc=>`<div class="adm-case"><div class="adm-case-meta">🕐 ${new Date(bc.created_at).toLocaleString('de-DE')}</div><div style="white-space:pre-wrap">${esc(bc.body)}</div><div style="margin-top:8px"><button class="btn small danger" data-bcdel="${bc.id}">🗑️ Löschen</button></div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px">📭 Noch keine Rundnachrichten gesendet.</p>'}
+  ${list.length ? list.map(bc=>`<div class="adm-case"><div class="adm-case-meta">🕐 ${new Date(bc.created_at).toLocaleString('de-DE')}</div><div style="white-space:pre-wrap">${fmtText(bc.body)}</div><div style="margin-top:8px"><button class="btn small danger" data-bcdel="${bc.id}">🗑️ Löschen</button></div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px">📭 Noch keine Rundnachrichten gesendet.</p>'}
   ` : '<p style="font-size:13.5px;color:var(--muted)">⚠️ Die Server-Tabelle <b>broadcasts</b> fehlt noch (Datei <b>main-projects-schema.sql</b> im Supabase-Dashboard ausführen).</p>'}
   </div>`;
   const api = BAPI();
@@ -10038,6 +11132,9 @@ function setDarstellung(b, s){
   </div>
   <h4 class="sub">🎨 Design</h4>
   <div class="card"><b>🪟 BCF Glas Dunkel – das feste Standard-Design</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">BCF-Home sieht jetzt für alle gleich aus: tiefdunkles Blau fast Schwarz, dunkle Glas-Karten mit feiner heller Kante, Orange als einzige Akzentfarbe. Farben und Themen lassen sich nicht mehr ändern – so sieht es auf jedem Gerät und in jedem Bereich gleich aus und nichts verstellt sich. Schriftart, Maus-Cursor und Größe stellst du hier weiter wie gewohnt ein.</p></div>
+  <h4 class="sub">💬 Nachrichten-Blasen (Form)</h4>
+  <p style="font-size:13px;color:var(--muted)">So sehen die Sprechblasen in deinen Chats aus – die orange eigene Blase und die Antworten. Auswahl wirkt <b>sofort</b> in allen Chats (dieselbe Einstellung wie im Bereich „Chats").</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">${[['rund','Rund','stark abgerundet, wie bisher'],['eckig','Eckig','kleine Radien, moderner'],['viereckig','Viereckig','fast gerade Kanten'],['schwanz','Mit Schwanz','klassische Sprechblase']].map(sh=>{ const r = CD_SHAPES[sh[0]]; return `<div class="theme-tile ${(s.chatBubbleShape||'rund')===sh[0]?'sel':''}" data-dshape="${sh[0]}"><div class="tn">${sh[1]}</div><div class="td">${sh[2]}</div><div style="margin-top:8px;display:flex;flex-direction:column;gap:5px"><span style="align-self:flex-end;background:var(--accent);color:#fff;padding:6px 10px;font-size:12px;border-radius:${r[0]}px;border-bottom-right-radius:${r[1]}px">Deine Nachricht</span><span style="align-self:flex-start;background:var(--surface2);border:1px solid var(--border);padding:6px 10px;font-size:12px;border-radius:${r[0]}px;border-bottom-left-radius:${r[1]}px">Antwort</span></div></div>`; }).join('')}</div>
   <h4 class="sub">🔤 Schriftart</h4>
   <p style="font-size:13px;color:var(--muted)">Wirkt <b>sofort</b> – einfach anklicken, kein Übernehmen, kein Neustart.</p>
   <div style="margin-top:10px">${FONTS.map((f,i)=>`<div class="font-row ${s.font===f[0]?'sel':''}" data-font="${esc(f[0])}"${dzHide(dzOpen.font, i, s.font===f[0]) ? ' style="display:none"' : ''}><span style="font-family:${f[1]};font-size:16px">Beispiel: BCF-Home – unsere App</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
@@ -10048,6 +11145,11 @@ function setDarstellung(b, s){
   ${dzBtnHTML('cursor', CURSORS.length, 'Cursor')}
   ${resetAreaHTML('Darstellung')}`;
   const pend = { font: s.font };
+  // Blasen-Form (1.22.0, Biel): wie im Bereich „Chats", gleicher Schlüssel.
+  b.querySelectorAll('[data-dshape]').forEach(t=>t.addEventListener('click', ()=>{
+    saveSettings({ chatBubbleShape: t.dataset.dshape });
+    b.querySelectorAll('[data-dshape]').forEach(x=>x.classList.toggle('sel', x===t));
+  }));
   // Schrift wirkt SOFORT (kein Übernehmen/Neustart) – Biels Regel:
   // Neustart nur, wo technisch zwingend. Hier ist nichts zwingend:
   // applyThemeFont() zeichnet alles live neu.
@@ -10234,6 +11336,7 @@ function applySettingsBlob(row){
   if(blob.ownPoints) uset('ownPoints', blob.ownPoints);
   if(blob.connected) uset('connected', blob.connected);
   if(blob.chatNotes) uset('chatNotes', blob.chatNotes); // 1.7.0: private Chat-Notizen im selben Sync-Blob (keine neue SQL)
+  if(blob.chatUnreadSrv) uset('chatUnreadSrv', blob.chatUnreadSrv); // 1.22.0: Gelesen-Stand aus dem Sync-Blob übernehmen
   if(blob.mailAddresses){ uset('mailAddresses', blob.mailAddresses); syncMailFlags(); } // 1.1.7: Flags sofort an die eine Gmail-Quelle angleichen
   if(blob.activeMail !== undefined) uset('activeMail', blob.activeMail);
   if(blob.displayName !== undefined){
@@ -10254,6 +11357,7 @@ function scheduleSyncPush(immediate){
       ownPoints: uget('ownPoints', []),
       connected: uget('connected', {}),
       chatNotes: uget('chatNotes', {}),
+      chatUnreadSrv: uget('chatUnreadSrv', {}), // 1.22.0: Gelesen-Stand reist im Sync-Blob mit (Wahrheit bleibt read_at)
       mailAddresses: mailAddresses(),
       activeMail: uget('activeMail', ''),
       displayName: acctCfg(currentUser).displayName || ''
@@ -10343,6 +11447,7 @@ function applyChatPull(r){
   if(!r.messages) return false;
   const store = uget('chats', {});
   const readMap = uget('chatRead', {});
+  const srvMap = uget('chatUnreadSrv', {});
   let changed = false;
   ACCOUNTS.filter(a=>a.id !== currentUser).forEach(p=>{
     const chatId = BE.chatIds[p.id];
@@ -10366,6 +11471,13 @@ function applyChatPull(r){
     const incoming = rows.filter(row=>row.sender_account_id !== currentUser).length;
     if(chatPartner === p.id && currentView === 'chats') readMap[p.id] = incoming;
     else readMap[p.id] = Math.min(readMap[p.id] || 0, incoming);
+    // Gelesen-Fix (1.22.0): Server-Wahrheit je Chat = eingehende
+    // Nachrichten OHNE read_at. Der gerade offene Chat zaehlt als
+    // gelesen (Anzeige = Lesen, wie bisher). Nur wirklich neue,
+    // noch nicht gelesene Nachrichten lassen den Zaehler wachsen.
+    srvMap[p.id] = (chatPartner === p.id && currentView === 'chats')
+      ? 0
+      : rows.filter(row=>row.sender_account_id !== currentUser && !row.read_at).length;
     // 1.14.1 (Audit Chat-Einstellungen): Den pro Chat gewaehlten
     // Benachrichtigungs-Ton beim Eintreffen neuer Nachrichten auch
     // WIRKLICH spielen (bisher lief er nur als Vorschau in den
@@ -10386,6 +11498,7 @@ function applyChatPull(r){
   });
   uset('chats', store);
   uset('chatRead', readMap);
+  uset('chatUnreadSrv', srvMap);
   chatPullPrimed = true;
   return changed;
 }
@@ -10558,7 +11671,7 @@ async function beHeartbeatTick(){
   let r;
   try{ r = await api.heartbeat(); }catch(e){ BE.online = false; updateConnChip('Heartbeat fehlgeschlagen (Ausnahme)'); return; }
   if(r && r.kicked){ forceKickedLogout(); return; }
-  if(r && r.ok){ if(!BE.online){ BE.online = true; flushChatOutbox(); flushOutboxes(); } updateConnChip(); }
+  if(r && r.ok){ if(!BE.online){ BE.online = true; flushChatOutbox(); flushOutboxes(); } updateConnChip(); refreshTicketSignals(); }
   else { BE.online = false; updateConnChip('Heartbeat fehlgeschlagen' + (r && r.error ? ': ' + r.error : '')); }
 }
 
@@ -10773,8 +11886,8 @@ function updateConnChip(reason){
   }
 }
 function chatModeLine(){
-  const chats = uget('chats', {}), read = uget('chatRead', {});
-  const unread = Object.keys(chats).reduce((s,k)=> s + Math.max(0, (chats[k]||[]).filter(m=>m.from !== currentUser).length - (read[k]||0)), 0);
+  const chats = uget('chats', {});
+  const unread = Object.keys(chats).reduce((s,k)=> s + chatUnreadFor(k, chats[k]), 0);
   const cnt = unread ? ' · ' + unread + ' ungelesen' : '';
   const queued = chatOutbox().length;
   const q = queued ? ' · 🕐 ' + queued + ' wartet auf Verbindung' : '';
@@ -10803,6 +11916,8 @@ function avatarSrcOf(id){
 }
 function friendsPayload(){
   const chats = uget('chats', {});
+  const mutedAll = uget('muted', {});
+  const pinnedTop = chatPinnedList();
   const mk = (a, self) => {
     const st = statusOf(a.id);
     const p = BE.presence[a.id];
@@ -10816,7 +11931,10 @@ function friendsPayload(){
       color: statusColor(a.id),
       statusText: self ? (profileFx().statusText || '') : (profileFxOf(a.id).statusText || ''),
       lastSeen: (!self && st === 'offline' && p && p.last_seen) ? fmtLastSeen(p.last_seen) : '',
-      unread: self ? 0 : chatUnreadFor(a.id, chats[a.id] || [])
+      unread: self ? 0 : chatUnreadFor(a.id, chats[a.id] || []),
+      /* 1.22.0: Zustände für das Rechtsklick-Menü im Freunde-Fenster */
+      pinned: !self && pinnedTop.includes(a.id),
+      muted: !self && !!mutedAll['chat_' + a.id]
     };
   };
   const me = ACCOUNTS.find(a => a.id === currentUser);
@@ -11641,13 +12759,25 @@ function setGrafik(b, s){
   <p style="font-size:13px;color:var(--muted)">Alles hier wirkt <b>sofort</b> – du siehst jede Änderung direkt in BCF-Home. Die Beispiel-Karte unten ist die <b>Live-Vorschau</b>: Skalierung, Qualität, Blur und Effekte wirken auf sie genauso wie auf alles andere. Pro Konto gespeichert, kein Neustart nötig.</p>
   <div class="card" id="gfxPreview" style="margin-top:12px">
     <b style="font-size:13.5px">👀 Live-Vorschau</b>
-    <div style="margin-top:10px;display:grid;gap:10px">
-      <div style="border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%);backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)">
-        <div style="font-weight:700">Beispiel-Karte <span class="badge" style="margin-left:6px">Neu</span></div>
-        <div style="font-size:13px;color:var(--muted);margin-top:3px">So wirken Glas, Schatten und Regler sofort – an dieser Karte und überall in BCF-Home.</div>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:3px">Jedes Beispiel unten zeigt eine Einstellung von dieser Seite – ändere unten etwas und schau hier, was passiert. Alles wirkt sofort in ganz BCF-Home.</p>
+    <div style="margin-top:10px;display:grid;gap:12px">
+      <div>
+        <div class="pv-glass pv-card" style="border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--surface) 55%,transparent);-webkit-backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%);backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)">
+          <div style="font-weight:700">Beispiel-Karte <span class="badge" style="margin-left:6px">Neu</span></div>
+          <div style="font-size:13px;color:var(--muted);margin-top:3px">Glas wie überall in BCF-Home – mit Schatten und Unschärfe.</div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:5px">🪟 Zeigt: <b>Glas-Unschärfe</b> (Regler unten) · <b>Effekt-Qualität</b> (Schatten) · <b>Renderqualität</b> (Schnell = kein Glas-Blur)</div>
       </div>
-      <div class="bubble them" style="max-width:78%">💬 Und so eine Chat-Nachricht darauf</div>
-      <div style="display:flex;gap:10px;align-items:center"><button class="btn small" type="button">Beispiel-Knopf</button><span style="font-size:12.5px;color:var(--muted)" id="gfxPreviewState"></span></div>
+      <div>
+        <div class="bubble them" style="max-width:78%">💬 Und so eine Chat-Nachricht darauf</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:5px">💬 Zeigt: So liegen Nachrichten auf dem Glas – die Blasen-Farbe stellst du unter „Chats" ein.</div>
+      </div>
+      <div>
+        <div style="display:flex;gap:14px;align-items:center"><span class="pv-ic">🏠</span><span class="pv-ic">💬</span><span class="pv-ic">🎵</span><span class="pv-ic">⚙️</span></div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:5px">🔣 Zeigt: <b>Icon-Größe</b> – die Symbole wachsen/schrumpfen wie in der Seitenleiste.</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn small" type="button" id="gfxDemoBtn">Beispiel-Knopf – klick mich</button><span style="font-size:12.5px;color:var(--muted)" id="gfxPreviewState"></span></div>
+      <div style="font-size:11.5px;color:var(--muted)">🔘 Der Knopf ist nur ein Beispiel: Der Klick zeigt kurz „✓ Geht", mehr passiert nicht. Daneben steht deine aktuelle Einstellung als Text.</div>
     </div>
   </div>
   <h4 class="sub">🔍 BCF-Home-Größe (Skalierung)</h4>
@@ -11680,6 +12810,17 @@ function setGrafik(b, s){
   wireSeg('gfxq', 'gfxQuality'); wireSeg('gfxfx', 'gfxFx'); wireSeg('gfxanim', 'gfxAnim'); wireSeg('gfxicons', 'gfxIcons');
   const br = b.querySelector('#gfxBlurRange'), bv = b.querySelector('#gfxBlurVal');
   if(br) br.addEventListener('input', ()=>{ const v = +br.value; if(bv) bv.textContent = v + ' px'; saveSettings({ gfxBlur: v }); applyGfx(); updPv(); });
+  /* 1.22.0: Der Beispiel-Knopf in der Vorschau hatte frueher KEINE
+     Funktion (Biel: „manche Knöpfe gehen nicht"). Jetzt gibt er
+     ehrliches Demo-Feedback: kurz „✓ Geht" zeigen, danach zurueck. */
+  const demoBtn = b.querySelector('#gfxDemoBtn');
+  if(demoBtn) demoBtn.addEventListener('click', ()=>{
+    if(demoBtn.dataset.busy) return;
+    demoBtn.dataset.busy = '1';
+    const old = demoBtn.textContent;
+    demoBtn.textContent = '✓ Geht – Klick erkannt';
+    setTimeout(()=>{ demoBtn.textContent = old; delete demoBtn.dataset.busy; }, 1400);
+  });
   renderLayoutEditor(b);
   wireResetArea(b, ['uiScale','gfxQuality','gfxFx','gfxBlur','gfxAnim','gfxIcons'], 'grafik', 'Grafik');
 }
@@ -12002,11 +13143,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'1.22.0', date:'2026-12-27' },
   { ver:'1.21.3', date:'2026-12-27' },
   { ver:'1.21.2', date:'2026-12-27' },
   { ver:'1.21.1', date:'2026-12-27' },
-  { ver:'1.21.0', date:'2026-12-27' },
-  { ver:'1.20.0', date:'2026-12-27' }
+  { ver:'1.21.0', date:'2026-12-27' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
@@ -12120,7 +13261,7 @@ function setHintergrund(b, s){
   const cur = bgImageById(s && s.bgImage).id;
   const curGroup = bgImageById(s && s.bgImage).group;
   b.innerHTML = `<h3>🖼️ Hintergrund</h3>
-  <p style="font-size:13.5px;color:var(--muted);line-height:1.6">Das Glas-Design bleibt immer gleich – nur das <b style="color:var(--text)">Bild hinter dem Glas</b> kannst du wechseln. Es scheint durch alle Glasflächen durch. Die Auswahl gilt nur für dein Konto und ist sofort aktiv. <b style="color:var(--text)">150 Bilder in zehn Richtungen</b> – einfach eine Richtung aufklappen und ein Bild antippen.</p>
+  <p style="font-size:13.5px;color:var(--muted);line-height:1.6">Das Glas-Design bleibt immer gleich – nur das <b style="color:var(--text)">Bild hinter dem Glas</b> kannst du wechseln. Es scheint durch alle Glasflächen durch. Die Auswahl gilt nur für dein Konto und ist sofort aktiv. <b style="color:var(--text)">250 Bilder in zwanzig Richtungen</b> – einfach eine Richtung aufklappen und ein Bild antippen.</p>
   ${BG_GROUPS.map(g=>`<details class="bg-group" ${curGroup===g.id ? 'open' : ''}>
     <summary>${g.icon} ${esc(g.name)} <span style="color:var(--muted);font-weight:600;font-size:12.5px">· ${BG_IMAGES.filter(x=>x.group===g.id).length} Bilder</span></summary>
     <div class="bg-grid">${BG_IMAGES.filter(x=>x.group===g.id).map(x=>`<button class="bg-tile ${x.id===cur ? 'sel' : ''}" data-bg="${x.id}"><img src="assets/bg/${x.file}" alt="" loading="lazy"><span>${esc(x.name)}</span>${x.id===cur ? '<em>● Aktiv</em>' : ''}</button>`).join('')}</div>
@@ -12416,9 +13557,10 @@ if(window.bcfAPI && window.bcfAPI.onUpdateReady){
    beantwortet/weggeklickt wurde – Persistenz im Main wie bei
    „Später"). Die kleine Anfrage im BCF-Design fragt „Möchtest du
    updaten?" mit Versionsnummer:
-   - „Ja" → der Main oeffnet das bestehende Update-Fenster im
-     Bereit-Zustand (Changelog, Neustart-/Schliessen-Knopf, schliesst
-     nie von selbst).
+   - „Ja" → die Anfrage schließt sich, und erst dann oeffnet sich
+     die Update-Anzeige IN der App (Overlay, 1.22.0: Changelog,
+     Neustart-/Später-Knopf, schliesst nie von selbst) – kein
+     separates Fenster mehr.
    - „Nein" → die Anfrage schliesst sich und kommt fuer diese
      Version nicht wieder; unten links bleiben Neustart-Knopf +
      Warn-Badge.
@@ -12448,6 +13590,106 @@ function showUpdatePrompt(v){
 if(window.bcfAPI && window.bcfAPI.onUpdatePrompt){
   window.bcfAPI.onUpdatePrompt((data)=>{
     showUpdatePrompt((data && data.version) || updateReadyVersion || 'neu');
+  });
+}
+
+/* =====================================================================
+   1.22.0 (Biel): Update-Anzeige IN der App (Overlay) – das separate
+   Update-Fenster (update.html als eigenes BrowserWindow) ist ABGEBAUT.
+   Neuer Ablauf, exakt nach Biels Vorgabe:
+   1) Update fertig geladen -> kleine Anfrage „Möchtest du updaten?"
+      (Ja/Nein, oben) – wie bisher.
+   2) „Nein" -> nichts weiter (Version unterdrückt, Neustart-Knopf
+      unten links bleibt).
+   3) „Ja" -> die Anfrage schließt sich, und ERST DANN meldet der Main
+      „update-panel" (open) – die Anzeige geht als Overlay IM
+      Hauptfenster auf, auf demselben Weg wie die Anfrage selbst.
+   Die Anzeige trägt die freigegebene Neon-Rand-Umrandung (1.13.1) –
+   NUR diese Umrandung, kein Fenster-Rahmen, keine Titelleiste.
+   Links Kopf/Infos/Knöpfe, rechts die Änderungsliste (kommt per
+   „notes" nach, sobald der Main sie von GitHub hat). Regeln wie
+   bisher: Auto-Download im Hintergrund, Installation NUR per
+   „Jetzt neu starten", „Später" unterdrückt für diese Version und
+   lässt den blinkenden Neustart-Knopf unten links stehen, die
+   Anzeige schließt sich NIE von selbst (kein Klick daneben, kein
+   Esc, kein Timer – nur die zwei Knöpfe).
+   ===================================================================== */
+let updatePanelVersion = '';
+function hideUpdatePanel(){
+  const el = document.getElementById('updatePanelOverlay');
+  if(el) el.remove();
+}
+function showUpdatePanel(v){
+  updatePanelVersion = String(v || updateReadyVersion || 'neu');
+  hideUpdatePanel();
+  const wrap = document.createElement('div');
+  wrap.className = 'updov-wrap'; wrap.id = 'updatePanelOverlay';
+  wrap.innerHTML = `<div class="updov-card">
+    <div class="updov-split">
+      <div class="updov-left">
+        <div class="updov-head">
+          <img src="assets/logo.png" alt="BCF">
+          <div>
+            <div class="updov-brand">BCF-Home · Update</div>
+            <div class="updov-ver">Version ${esc(updatePanelVersion)}</div>
+          </div>
+          <span class="updov-badge">✅ Bereit</span>
+        </div>
+        <h1>✅ Update ist geladen</h1>
+        <p class="updov-lead">Alles heruntergeladen. Starte BCF-Home neu, wann es dir passt – der orange Button hier (oder unten links in der App) installiert das Update.</p>
+        <div class="updov-rows">
+          <div class="updov-row"><span>📦 Neue Version</span><span>Version ${esc(updatePanelVersion)}</span></div>
+          <div class="updov-row"><span>🔗 Quelle</span><span>GitHub Releases · BCF</span></div>
+          <div class="updov-row"><span>🔄 Neustart</span><span>Nur per Button in der App</span></div>
+        </div>
+        <div class="updov-actions">
+          <button class="btn" id="updovRestart" style="flex:1">🔄 Jetzt neu starten</button>
+          <button class="btn ghost" id="updovLater">Später</button>
+        </div>
+      </div>
+      <div class="updov-right">
+        <div class="updov-notes">
+          <div class="notes-title">📝 Was ist neu in dieser Version</div>
+          <div id="updovNotesBody"><div class="np-text">Die Änderungsliste erscheint hier, sobald sie geladen ist.</div></div>
+          <div class="notes-date" id="updovNotesDate"></div>
+        </div>
+      </div>
+    </div>
+    <div class="updov-foot">🔄 <b>Kein automatischer Neustart.</b><br><span style="color:var(--muted)">Diese Anzeige bleibt offen, bis du klickst. „Später" schließt sie nur – installiert wird erst per Neustart-Button, hier oder unten links in der App. Nichts geht verloren.</span></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const rb = wrap.querySelector('#updovRestart');
+  if(rb) rb.addEventListener('click', ()=>{
+    rb.disabled = true;
+    rb.textContent = '🔄 Wird installiert …';
+    if(window.bcfAPI && window.bcfAPI.installUpdate){ window.bcfAPI.installUpdate(); toast('🔄 Update wird installiert – BCF-Home startet neu …'); }
+  });
+  const lb = wrap.querySelector('#updovLater');
+  if(lb) lb.addEventListener('click', ()=>{
+    hideUpdatePanel();
+    if(window.bcfAPI && window.bcfAPI.updatePanelLater) window.bcfAPI.updatePanelLater(updatePanelVersion);
+    toast('⬆️ Update ' + updatePanelVersion + ' bleibt unten links bereit – per „Jetzt neu starten", wenn du willst.');
+  });
+}
+function fillUpdatePanelNotes(notes, date){
+  const wrap = document.getElementById('updatePanelOverlay'); if(!wrap) return;
+  const body = wrap.querySelector('#updovNotesBody'); if(!body) return;
+  const txt = String(notes || '').trim();
+  if(!txt){
+    body.innerHTML = '<div class="np-text">Für diese Version liegt keine Änderungsliste vor.</div>';
+    return;
+  }
+  const lines = txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)
+    .map(l=>l.replace(/^[-*•]\s*/, '').replace(/^#{1,6}\s*/, ''));
+  body.innerHTML = lines.map(l=>'<div class="note-line">• ' + esc(l) + '</div>').join('');
+  const dEl = wrap.querySelector('#updovNotesDate');
+  if(dEl) dEl.textContent = date ? 'Veröffentlicht: ' + new Date(date).toLocaleString('de-DE') : '';
+}
+if(window.bcfAPI && window.bcfAPI.onUpdatePanel){
+  window.bcfAPI.onUpdatePanel((data)=>{
+    if(!data) return;
+    if(data.state === 'open') showUpdatePanel(data.version);
+    else if(data.state === 'notes') fillUpdatePanelNotes(data.notes, data.date);
   });
 }
 
