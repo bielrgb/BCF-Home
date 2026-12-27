@@ -56,6 +56,18 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
    halb unter der Fensterkante, Biels Foto). margin:auto zentriert
    bei Platz und laesst sonst sauber von oben scrollen. */
 .layer>*{margin:auto;max-width:100%}
+/* 2.0.0 (Biel, Foto aus 1.25.0): Die schwebende Glas-Titelleiste
+   (#winBar: oben 10 px + 52 px hoch, z-Index 400) lag ueber dem
+   Anmelde-Kopf – das BCF-Logo oben in der Mitte wurde von der Leiste
+   verdeckt (per Electron gemessen: 11 px am PC, 25 px bei 150 %-
+   Skalierung/Laptop). Die 74-px-Regel des #appShell greift an der
+   Anmeldung nicht, weil die .layer ihren eigenen Kopf-Aufbau hat.
+   Fix: Die Anmelde-Schicht (und nur sie – .login-wrap als direktes
+   Kind) bekommt oben fest 88 px Abstand: Der Inhalt beginnt immer
+   unterhalb der Leiste (Unterkante 62 px) mit 26 px Luft; bei viel
+   Platz weiter zentriert wie bisher, bei wenig Platz scrollt er
+   sauber ab dort. Andere Schichten (PIN-Gate, Assistent) unberuehrt. */
+.layer:has(> .login-wrap){padding-top:88px}
 .layer .card{max-width:560px;width:100%}
 .layer h1{font-size:26px;margin:12px 0 8px}
 .layer p{color:#d8cbbd;line-height:1.6;font-size:14px}
@@ -106,6 +118,38 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .acct-card img,.acct-card .avatar-fallback{width:50px;height:50px;border-radius:50%;object-fit:cover;margin:0 auto 7px;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:21px;font-weight:800;color:var(--accent)}
 .acct-card .nm{font-weight:700;font-size:15px}
 .acct-card .un{color:var(--muted);font-size:12px}
+/* 2.0.0 (Biel, Design-Entscheidung Variante 2 „Nur Kreise", Vorlage
+   design-login-ideen/login-v2-full.html – Werte 1:1 von dort): Die
+   Profil-Auswahl an der Anmeldung sind jetzt grosse Kreise statt
+   Karten: echtes Profilbild (sonst Buchstabe) im 108-px-Kreis, voller
+   Vorname + Hinweis darunter, Auswahl/Anfahren = oranger Ring +
+   Glühen. Die alten .acct-card-Regeln oben greifen nicht mehr (die
+   Klasse wird an der Anmeldung nicht mehr ausgegeben); das Verhalten
+   (Klick = Auswahl, Passwort-Zeile darunter, Sperre) ist unveraendert. */
+.acct-cards{gap:30px}
+.acct-circle{width:150px;flex:0 1 150px;min-width:0;text-align:center;cursor:pointer;background:transparent;border:0;padding:0}
+.acct-av{width:108px;height:108px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#3a4a63,#1d2739);box-shadow:0 0 0 3px rgba(255,255,255,.14),0 16px 34px rgba(0,0,0,.45);overflow:hidden;transition:box-shadow .18s ease,transform .18s ease}
+.acct-av img,.acct-av .avatar-fallback{width:108px;height:108px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;color:#fff;background:transparent;margin:0}
+.acct-circle:hover .acct-av{box-shadow:0 0 0 3px rgba(255,150,60,.55),0 0 22px rgba(255,140,0,.25),0 16px 34px rgba(0,0,0,.45)}
+.acct-circle.sel .acct-av{box-shadow:0 0 0 3px rgba(255,150,60,.95),0 0 30px rgba(255,140,0,.35),0 16px 34px rgba(0,0,0,.45);transform:scale(1.05)}
+.acct-circle .nm{font-weight:700;font-size:18px;color:#f2f5fa}
+.acct-circle .hint{color:#93a1b5;font-size:12.5px;margin-top:3px}
+.acct-circle .hint .h-on{display:none}
+.acct-circle.sel .hint{color:#ffb03a}
+.acct-circle.sel .hint .h-on{display:inline}
+.acct-circle.sel .hint .h-off{display:none}
+/* 2.0.0 (Biel): Anmelde-Ecken – Uhr unten links, Button-Reihe unten
+   rechts (Lokal · Verbindung prüfen · Support · Einstellungen),
+   gleicher Glas-Stil, gleiche Hoehe; auf schmalen Fenstern kompakter. */
+#loginClock{position:fixed;left:16px;bottom:14px;z-index:60;display:flex;align-items:center;gap:8px;padding:0 14px;height:38px;border-radius:999px;background:rgba(16,22,36,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#dbe4f0;font-size:14px;font-weight:700;letter-spacing:1.5px;font-variant-numeric:tabular-nums}
+#loginCorner{position:fixed;right:16px;bottom:14px;z-index:60;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}
+.login-corner-btn{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px;border:0;background:rgba(16,22,36,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#dbe4f0;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.login-corner-btn:hover{box-shadow:inset 0 0 0 1px rgba(255,150,60,.55);color:#fff}
+@media (max-width:900px){.login-corner-btn{padding:0 10px;font-size:12px}#loginClock{font-size:13px;padding:0 11px}}
+/* 2.0.0 (Biel): Die Glas-Leiste blendet NUR an der Anmeldung beim
+   Runterscrollen aus (Klasse .bar-hidden per JS) und kommt beim
+   Hochscrollen / Maus an den oberen Rand / offenen Fenstern zurueck.
+   Bei Animationen aus/reduziert setzt das JS die Klasse nie. */
 .login-form{max-width:340px;margin:0 auto;text-align:left}
 /* ---------- Hauptlayout ---------- */
 /* 1.12.1 (Design-Fix, Biels Vorlage): Die Shell ist ein schwebendes
@@ -656,6 +700,67 @@ label.lbl{margin:16px 0 7px}
 #wnModal .wn-d{color:#aeb9ca;font-size:13px;margin-top:1px}
 #wnModal .wn-time{font-size:11.5px;color:#8b96a9;white-space:nowrap;margin-left:8px}
 #wnModal .wn-close{margin-top:16px;width:100%;text-align:center;font-family:var(--font);font-weight:800;font-size:15.5px;color:#1c1206;background:linear-gradient(180deg,#ffb03a,#ff8a00);border:0;border-radius:13px;padding:13px 0;box-shadow:0 8px 22px rgba(255,140,0,.35);cursor:pointer}
+/* 2.0.0: EINFÜHRUNG – echte Führung durch die App: Spotlight-Loch mit
+   pulsierendem Leucht-Rahmen ums gemeinte Element (Abdunklung per
+   9999-px-Schatten), Glas-Panel unten mittig mit ZEITSTRAHL links
+   (Variante C wie „Was ist neu": Linie + Leucht-Punkte, erledigt =
+   grün gefüllt, aktuell = orange leuchtend, kommende = dezent). */
+#introDim{position:fixed;inset:0;z-index:189;background:transparent}
+#introDim.full{background:rgba(2,4,10,.55)}
+#introSpot{position:fixed;z-index:190;pointer-events:none;border:2px solid rgba(255,150,60,.9);border-radius:14px;box-shadow:0 0 0 9999px rgba(2,4,10,.55),0 0 22px rgba(255,140,0,.45);transition:all .45s ease;animation:introSpotPulse 2.2s ease-in-out infinite}
+@keyframes introSpotPulse{0%,100%{box-shadow:0 0 0 9999px rgba(2,4,10,.55),0 0 14px rgba(255,140,0,.35)}50%{box-shadow:0 0 0 9999px rgba(2,4,10,.55),0 0 30px rgba(255,140,0,.6)}}
+#introPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:195;width:min(620px,94vw);display:flex;gap:18px;padding:18px 20px;border-radius:18px;background:linear-gradient(180deg,rgba(24,32,48,.92),rgba(13,18,30,.94));box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 18px 44px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#e8edf5}
+.intro-tl{position:relative;flex:none;width:12px;margin-left:2px}
+.intro-tl::before{content:'';position:absolute;left:5px;top:8px;bottom:8px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,150,60,.65),rgba(255,255,255,.12))}
+.intro-tl-ev{position:relative;height:22px}
+.intro-tl-dot{position:absolute;left:1.5px;top:5px;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}
+.intro-tl-ev.done .intro-tl-dot{background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.2),0 0 10px rgba(53,208,127,.45)}
+.intro-tl-ev.now .intro-tl-dot{background:#ff9a1f;box-shadow:0 0 0 3px rgba(255,150,60,.22),0 0 12px rgba(255,140,0,.65)}
+.intro-main{flex:1;min-width:0}
+.intro-chip{font-size:11px;font-weight:800;letter-spacing:2px;color:#ffb03a}
+.intro-title{font-size:19px;font-weight:800;margin:5px 0 4px}
+.intro-text{font-size:14px;line-height:1.55;color:#c3cede;margin:0}
+.intro-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.intro-btns .btn{flex:1;min-width:120px}
+/* 2.0.0: Animierter Anmelde-Hintergrund (Vorlage login-anim-bg.html,
+   von Biel freigegeben): Canvas -40 px ueberstehend (keine Blur-
+   Raender), Blur + Helligkeit per Stil, Licht-Schimmer oben links,
+   Schleier fuer die Lesbarkeit. Laeuft NUR an der Anmeldung. */
+#loginBgStack{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#loginBgCanvas{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px)}
+.login-bg-rays{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,230,180,.14) 0%,rgba(255,230,180,.05) 22%,transparent 45%)}
+.login-bg-veil{position:absolute;inset:0;background:radial-gradient(1200px 700px at 50% 42%,transparent 40%,rgba(3,5,10,.5) 100%)}
+/* 2.0.0: Editor „Anmeldefenster bearbeiten" – Zeitstrahl-Seite
+   (Vorlage editor-zeitstrahl.html, von Biel freigegeben): Schritte an
+   der senkrechten Linie mit farbigen Leucht-Punkten. */
+.ed-tl{position:relative;margin-left:14px;padding-left:40px;margin-top:20px}
+.ed-tl::before{content:'';position:absolute;left:6px;top:10px;bottom:8px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,150,60,.65),rgba(255,255,255,.12))}
+.ed-step{position:relative;margin-bottom:28px}
+.ed-dot{position:absolute;left:-38.5px;top:4px;width:9px;height:9px;border-radius:50%;background:#ff9420;box-shadow:0 0 0 3px rgba(255,148,32,.22),0 0 12px rgba(255,148,32,.8)}
+.ed-dot.blue{background:#5ea8ff;box-shadow:0 0 0 3px rgba(94,168,255,.22),0 0 12px rgba(94,168,255,.8)}
+.ed-dot.green{background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.22),0 0 12px rgba(53,208,127,.8)}
+.ed-dot.purple{background:#b78cff;box-shadow:0 0 0 3px rgba(183,140,255,.22),0 0 12px rgba(183,140,255,.8)}
+.ed-st{color:#fff;font-size:16.5px;font-weight:700}
+.ed-st span{color:#8d99ad;font-weight:600;font-size:13px;margin-left:8px}
+.ed-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.ed-chip{padding:9px 15px;border-radius:12px;font-size:13.5px;font-weight:700;color:#cfd9e6;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);border:0;cursor:pointer;font-family:var(--font)}
+.ed-chip.sel{color:#ffb03a;box-shadow:inset 0 0 0 1.5px rgba(255,150,60,.9),0 0 14px rgba(255,140,0,.25)}
+.ed-sliders{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;margin-top:12px;max-width:760px}
+@media (max-width:760px){.ed-sliders{grid-template-columns:1fr}}
+.ed-sl label{color:#c3cede;font-size:13px;font-weight:600;display:flex;justify-content:space-between;margin-bottom:6px}
+.ed-sl label b{color:#ffb03a}
+.ed-range{-webkit-appearance:none;appearance:none;width:100%;height:7px;border-radius:99px;background:rgba(255,255,255,.12);outline:none;cursor:pointer}
+.ed-range::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+.ed-range::-moz-range-thumb{width:17px;height:17px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+.ed-prev{margin-top:12px;width:min(640px,100%);height:200px;border-radius:16px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);background:#05070d}
+.ed-prev canvas{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px)}
+.ed-prev img.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ed-prev .pv-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
+.ed-prev .pv-logo{width:44px;height:44px;border-radius:12px}
+.ed-prev .pv-t{color:#fff;font-weight:800;font-size:19px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.ed-prev .pv-s{color:#a7b4c8;font-size:12px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.ed-prev .pv-circles{display:flex;gap:10px;margin-top:7px}
+.ed-prev .pv-c{width:26px;height:26px;border-radius:50%;background:linear-gradient(150deg,#3a4a63,#1d2739);box-shadow:0 0 0 2px rgba(255,255,255,.16);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
 @media (prefers-reduced-motion: reduce){
   #content.bcf-enter>*,#ctxMenu,.status-menu,.emoji-pop,#profileCard,#bellPanel,.modal-wrap,.modal-wrap .card,.mf-who,.wn-dot,#bellBtn,#sidebar .nav-item .ic,.pw-warn-ic{animation:none!important}
   .qs-tile,.svc-news-item,.mail-item,.label-item,.news-big,.news-small,.bell-entry,.fpill,.mf-rchip,.mf-act,.tool-btn,.icon-btn,.nav-item .ic{transition:none!important}
@@ -1870,19 +1975,32 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
    Reduced Motion schalten es mit ab – transform/filter-only, die
    Knöpfe bleiben immer voll klickbar). */
 #winBar{position:fixed;top:10px;left:12px;right:12px;height:52px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);z-index:400;-webkit-app-region:drag}
-#winDrag{flex:1;text-align:center;color:rgba(220,228,240,.5);font-size:12px;letter-spacing:3px;user-select:none;min-width:0;white-space:nowrap;overflow:hidden}
+#winBar{transition:transform .38s ease,opacity .38s ease}
+#winBar.bar-hidden{transform:translateY(-140%);opacity:0;pointer-events:none}
+body.gfx-anim-off #winBar{transition:none}
+#winDrag{position:absolute;left:50%;transform:translateX(-50%);text-align:center;color:rgba(220,228,240,.5);font-size:12px;letter-spacing:3px;user-select:none;min-width:0;white-space:nowrap;overflow:hidden;pointer-events:none;max-width:44%}
 #zweitBtn{-webkit-app-region:no-drag;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:11px;border:0;background:rgba(255,140,0,.16);box-shadow:inset 0 0 0 1px rgba(255,150,60,.45);color:#ffd9ad;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 #zweitBtn .wic{font-size:16px}
 #zweitChip{display:flex;align-items:center;height:36px;padding:0 13px;border-radius:11px;background:rgba(255,140,0,.16);box-shadow:inset 0 0 0 1px rgba(255,150,60,.45);color:#ffd9ad;font-size:13.5px;font-weight:700;white-space:nowrap;pointer-events:none}
-#winBtns{display:flex;gap:8px;-webkit-app-region:no-drag}
-.win-btn{width:40px;height:36px;border-radius:11px;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#e8edf5;cursor:pointer;padding:0}
-.win-btn.close:hover{background:rgba(232,60,60,.85);color:#fff}
+#winBtns{display:flex;gap:8px;-webkit-app-region:no-drag;margin-left:auto}
+/* 2.0.0 (Biel, Variante 5 „Nur Symbole in Farbe", Vorlage
+   design-balken-ideen/win-buttons-10.html .s5, 1:1): Die drei
+   Fenster-Knoepfe sind nur noch die Symbole – KEINE Box/Kachel mehr.
+   — Blau #5ea8ff, ▢ Orange #ffb03a, ✕ Rot #ff5f57, jedes mit weichem
+   Farb-Gluehen (drop-shadow 0 0 8px, .8). Trefferflaeche 44×44 wie in
+   der Vorlage. Pochen bleibt (transform + Gluehen, 2.4 s, versetzt);
+   Hover verstaerkt das Gluehen ueber einen zweiten Filter am Button. */
+.win-btn{width:44px;height:44px;border:0;display:flex;align-items:center;justify-content:center;background:transparent;box-shadow:none;color:#e8edf5;cursor:pointer;padding:0}
+#winMin{color:#5ea8ff;--wglow:rgba(94,168,255,.8)}
+#winMax{color:#ffb03a;--wglow:rgba(255,176,58,.8)}
+#winClose{color:#ff5f57;--wglow:rgba(255,95,87,.8)}
+.win-btn:hover{filter:drop-shadow(0 0 6px var(--wglow,rgba(255,255,255,.4)))}
 @keyframes bcfBarPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
-@keyframes bcfBarPulseW{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+@keyframes bcfWinPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 5px var(--wglow,rgba(255,255,255,.4)))}50%{transform:scale(1.16);filter:drop-shadow(0 0 10px var(--wglow,rgba(255,255,255,.4)))}}
 #winBar .wic{display:inline-block;transform-origin:center}
 #zweitBtn .wic{animation:bcfBarPulse 2.4s ease-in-out infinite;filter:drop-shadow(0 0 9px rgba(255,170,80,.65))}
-.win-btn .wic svg{display:block;filter:drop-shadow(0 0 7px rgba(255,255,255,.55))}
-.win-btn .wic{animation:bcfBarPulseW 2.4s ease-in-out infinite}
+.win-btn .wic svg{display:block}
+.win-btn .wic{animation:bcfWinPulse 2.4s ease-in-out infinite}
 #winMax .wic{animation-delay:-.8s}
 #winClose .wic{animation-delay:-1.6s}
 #zweitArrange .wic{animation-delay:-.4s}
@@ -1902,6 +2020,23 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
 .updov-notes .np-text{font-size:13px;line-height:1.55;color:var(--muted)}
 .updov-foot{margin-top:16px;flex:none;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.55}
 .updov-foot b{color:var(--accent)}
+/* 1.25.1 (Biel, Foto aus der installierten App): Layout-Fix NUR fuer das
+   Passwort-Warn-Fenster – Geometrie, kein Design-Wechsel (Update-Anzeige
+   und Performance-Scan nutzen die .updov-Klassen unveraendert weiter).
+   Vorher sass die Kopfzeile IN der 312-px-Spalte: Logo + Titel + Chip
+   waren breiter als die Spalte, der Chip ragte unter die rechte Karte
+   und wurde von ihr verdeckt (nur „ICHTIG" lesbar). Jetzt ist die
+   Kopfzeile eine eigene Zeile ueber den Spalten (Chip direkt hinter dem
+   Titel wie in der freigegebenen Vorschau) – Ueberlappen ist damit
+   baulich unmoeglich. Dazu: Karte nur so hoch wie ihr Inhalt (max. 660
+   wie die Update-Anzeige, nie hoeher als das Fenster) statt immer
+   Vollhoehe, und der Mittelteil scrollt dezent, wenn ein kleines
+   Fenster (Laptop / starke Skalierung) weniger Platz bietet – Buttons
+   und Fuss-Hinweis bleiben immer erreichbar. */
+#pwHintOverlay .updov-card{height:auto;max-height:min(660px,100%)}
+#pwHintOverlay .updov-badge{margin-left:0}
+#pwHintOverlay .updov-split{margin-top:16px}
+#pwHintOverlay .updov-left{overflow-y:auto}
 /* 1.21.3: „Was kommt"-Editor im Admin Panel (Reiter Projekte) –
    Punkte-Liste links, Live-Vorschau des Anmelde-Fensters rechts
    (Vorschau = echtes Fenster-Markup auf dem Standard-Hintergrund,
@@ -2343,7 +2478,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.25.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 2.0.0</div>
 <script>
 
 /* =====================================================================
@@ -2555,7 +2690,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.25.0';
+const VERSION = '2.0.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -3378,7 +3513,7 @@ function displayName(id){
       if(c && c[id] && c[id].name) return c[id].name;
     }
   }catch(e){}
-  const c = acctCfg(id); return c.displayName || ACCOUNTS.find(a=>a.id===id).full;
+  const c = acctCfg(id); return c.displayName || (ACCOUNTS.find(a=>a.id===id) || {}).full || (id === 'gast' ? '🌐 Gast (Anmelde-Fenster)' : String(id || ''));
 }
 /* Name für den Anmeldebildschirm: dort stehen bewusst nur die Initialen. */
 function loginName(id){ return ACCOUNTS.find(a=>a.id===id).name; }
@@ -3909,6 +4044,8 @@ function applyThemeFont(){
   // Anwenden-Pfad – so greifen sie sofort, auch auf der Anmeldung.
   if(typeof applyCursor === 'function') applyCursor();
   if(typeof applyUiScale === 'function') applyUiScale();
+  // 2.0.0: Launcher-Helligkeit haengt am selben Anwenden-Pfad.
+  if(typeof applyAppBrightness === 'function') applyAppBrightness();
 }
 function nowClock(elT, elD){
   const n = new Date();
@@ -3947,7 +4084,7 @@ document.head.appendChild(fxStyle);
    ERSTSTART: 1) Geburtstag  2) Assistent  3) Login
    ===================================================================== */
 const root = document.getElementById('root');
-function layer(html){ root.innerHTML = `<div class="layer">${html}</div>`; $('#globalMini').classList.remove('hidden'); }
+function layer(html){ stopLoginClock(); removeLoginBarAutohide(); stopLoginBg(); root.innerHTML = `<div class="layer">${html}</div>`; $('#globalMini').classList.remove('hidden'); }
 function brandTop(){ return `<div class="brand-topleft"><img src="assets/logo.png" alt="">BCF-Home · ${VERSION}</div>`; }
 let layerClockTimer = null;
 function startLayerClock(){
@@ -4105,6 +4242,150 @@ function loginBubblesHTML(){
   return `<div class="login-bubbles" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i><i class="b6"></i></div>`;
 }
 let loginSel = null;
+/* =====================================================================
+   2.0.0 – ANIMIERTER ANMELDE-HINTERGRUND (Partikel-Engine nach der
+   freigegebenen Vorlage login-anim-bg.html, parametrisiert) +
+   LAUNCHER-HELLIGKEIT. Speicher-Wahrheit: Das Anmelde-Fenster laeuft
+   VOR der Anmeldung – die Gestaltung liegt deshalb als Login-Konfig
+   lokal auf dem GERAET (LS 'loginBgCfg') und gilt dort fuer alle.
+   Der Editor im Konto speichert sie ZUSAETZLICH im Konto
+   (settings.loginBgCfg, Server-Sync) – auf einem anderen Geraet gilt
+   wieder dessen eigene Login-Konfig.
+   ===================================================================== */
+const LOGIN_BG_DEFAULTS = { mode: 'animiert', variant: 'gold', speed: 1, size: 1, density: 1, blur: 6, bright: 0.92, bild: 'skyline-05' };
+function loginBgCfg(){ const c = LS.get('loginBgCfg', null); return Object.assign({}, LOGIN_BG_DEFAULTS, (c && typeof c === 'object') ? c : {}); }
+function loginBgSave(cfg){ LS.set('loginBgCfg', Object.assign({}, LOGIN_BG_DEFAULTS, cfg || {})); }
+const BG_VARIANTS = [
+  ['gold', '✨ Gold', { base: ['#0a0f1c', '#060a14', '#04060c'], hue: [36, 50], sat: 92, light: 70, small: 130, big: 22, dir: 'up', glow: true }],
+  ['blau', '💙 Blau', { base: ['#081226', '#050a18', '#030610'], hue: [205, 225], sat: 90, light: 70, small: 130, big: 22, dir: 'up', glow: true }],
+  ['lila', '💜 Lila', { base: ['#120a24', '#0a0616', '#050310'], hue: [262, 290], sat: 88, light: 74, small: 130, big: 22, dir: 'up', glow: true }],
+  ['smaragd', '💚 Smaragd', { base: ['#06231a', '#04150f', '#020805'], hue: [142, 165], sat: 85, light: 66, small: 130, big: 22, dir: 'up', glow: true }],
+  ['rubin', '❤️ Rubin', { base: ['#260a10', '#170509', '#080204'], hue: [342, 360], sat: 88, light: 68, small: 130, big: 22, dir: 'up', glow: true }],
+  ['farbwechsel', '🌈 Farbwechsel', { base: ['#0a0f1c', '#060a14', '#04060c'], hue: [0, 360], sat: 90, light: 70, small: 130, big: 22, dir: 'up', glow: true, cycle: true }],
+  ['kugeln', '🔮 Große Kugeln', { base: ['#0a0f1c', '#060a14', '#04060c'], hue: [36, 50], sat: 92, light: 70, small: 34, big: 42, dir: 'up', glow: true, bigScale: 1.7, slow: 0.55 }],
+  ['sterne', '⭐ Sternenstaub', { base: ['#070b16', '#04060e', '#02040a'], hue: [38, 52], sat: 95, light: 78, small: 320, big: 6, dir: 'up', glow: true, tiny: true, twinkle: true, slow: 0.6 }],
+  ['fallend', '🌧️ Fallend', { base: ['#0a0f1c', '#060a14', '#04060c'], hue: [36, 50], sat: 92, light: 70, small: 130, big: 22, dir: 'down', glow: true }],
+  ['diagonal', '↗️ Diagonal', { base: ['#0a0f1c', '#060a14', '#04060c'], hue: [36, 50], sat: 92, light: 70, small: 130, big: 22, dir: 'diag', glow: true }],
+  ['schnee', '❄️ Schnee', { base: ['#0b1220', '#060a14', '#04060c'], hue: [210, 220], sat: 30, light: 92, small: 170, big: 10, dir: 'down', glow: false, snow: true }],
+  ['orange', '🧡 BCF-Orange', { base: ['#1c0f04', '#120a03', '#080402'], hue: [18, 33], sat: 95, light: 66, small: 130, big: 22, dir: 'up', glow: true }]
+];
+function bgVariantPreset(id){ const v = BG_VARIANTS.find(x=>x[0] === id); return v ? v[2] : BG_VARIANTS[0][2]; }
+function bgVariantName(id){ const v = BG_VARIANTS.find(x=>x[0] === id); return v ? v[1] : BG_VARIANTS[0][1]; }
+function createBgEngine(canvas, cfg){
+  const cx = canvas.getContext ? canvas.getContext('2d') : null;
+  if(!cx){ return { start(){}, stop(){}, drawStatic(){}, setCfg(){}, counts(){ return { small: 0, big: 0 }; } }; }
+  let myCfg = Object.assign({}, LOGIN_BG_DEFAULTS, cfg || {});
+  let P = [], B = [], raf = 0, running = false, lastDraw = 0;
+  const t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  function preset(){ return bgVariantPreset(myCfg.variant); }
+  function sizeCanvas(){
+    const w = canvas.clientWidth || (window.innerWidth + 80), h = canvas.clientHeight || (window.innerHeight + 80);
+    canvas.width = Math.max(50, Math.round(w));
+    canvas.height = Math.max(50, Math.round(h));
+  }
+  function mk(init, pr){
+    const W = canvas.width, H = canvas.height;
+    return { x: Math.random() * W, y: init ? Math.random() * H : ((pr.dir === 'up' || pr.dir === 'diag') ? H + 30 : -30),
+      r: (pr.tiny ? 0.6 + Math.random() * 1.8 : 1 + Math.random() * 7), s: 0.08 + Math.random() * 0.35,
+      drift: Math.random() * Math.PI * 2, ds: 0.001 + Math.random() * 0.004,
+      a: 0.25 + Math.random() * 0.6, hue: pr.hue[0] + Math.random() * Math.max(1, pr.hue[1] - pr.hue[0]), ph: Math.random() * 6.28 };
+  }
+  function mkBig(pr){
+    const W = canvas.width, H = canvas.height, sc = pr.bigScale || 1;
+    return { x: Math.random() * W, y: Math.random() * H, r: (26 + Math.random() * 60) * sc, s: 0.05 + Math.random() * 0.12, a: 0.05 + Math.random() * 0.09, drift: Math.random() * 6.28, ds: 0.0008 + Math.random() * 0.002 };
+  }
+  function seed(){
+    const pr = preset();
+    const nS = Math.max(1, Math.round(pr.small * (myCfg.density || 1)));
+    const nB = Math.max(0, Math.round(pr.big * (myCfg.density || 1)));
+    P = []; B = [];
+    for(let i = 0; i < nS; i++) P.push(mk(true, pr));
+    for(let i = 0; i < nB; i++) B.push(mkBig(pr));
+  }
+  function frame(now){
+    const pr = preset();
+    const W = canvas.width, H = canvas.height;
+    const dt = Math.min(50, Math.max(1, now - (frame._l || now))); frame._l = now;
+    const k = (dt / 16.7) * (myCfg.speed || 1) * (pr.slow || 1);
+    const t = (now - t0) / 1000;
+    const g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, pr.base[0]); g.addColorStop(0.55, pr.base[1]); g.addColorStop(1, pr.base[2]);
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    for(const b of B){
+      b.y += (pr.dir === 'down' ? b.s : -b.s) * k;
+      b.drift += b.ds * k; b.x += Math.sin(b.drift) * 0.25 * k;
+      if(pr.dir === 'down'){ if(b.y > H + 90){ b.y = -90; b.x = Math.random() * W; } }
+      else if(b.y < -90){ b.y = H + 90; b.x = Math.random() * W; }
+      const bh = pr.cycle ? ((t * 10 + b.drift * 20) % 360) : pr.hue[0] + 6;
+      const rg = cx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      rg.addColorStop(0, 'hsla(' + bh + ', ' + pr.sat + '%, ' + pr.light + '%, ' + b.a + ')');
+      rg.addColorStop(1, 'hsla(' + bh + ', ' + pr.sat + '%, ' + pr.light + '%, 0)');
+      cx.fillStyle = rg; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 6.29); cx.fill();
+    }
+    for(const p of P){
+      p.y += (pr.dir === 'down' ? p.s : -p.s) * k;
+      p.drift += p.ds * k;
+      p.x += Math.sin(p.drift) * (pr.snow ? 0.6 : 0.3) * k + (pr.dir === 'diag' ? p.s * 0.7 * k : 0);
+      if(pr.dir === 'down'){ if(p.y > H + 12) Object.assign(p, mk(false, pr)); }
+      else if(p.y < -12) Object.assign(p, mk(false, pr));
+      if(p.x > W + 12) p.x = -10;
+      if(p.x < -12) p.x = W + 10;
+      let a = p.a;
+      if(pr.twinkle) a *= 0.55 + 0.45 * Math.sin(t * 2.2 + p.ph);
+      const hue = pr.cycle ? ((t * 12 + p.hue) % 360) : p.hue;
+      cx.fillStyle = 'hsla(' + hue + ', ' + pr.sat + '%, ' + pr.light + '%, ' + a + ')';
+      if(pr.glow){ cx.shadowColor = 'rgba(255,190,90,.9)'; cx.shadowBlur = 12; }
+      cx.beginPath(); cx.arc(p.x, p.y, p.r * (myCfg.size || 1), 0, 6.29); cx.fill();
+      if(pr.glow) cx.shadowBlur = 0;
+    }
+  }
+  function loop(now){
+    if(!running) return;
+    if(!document.contains(canvas)){ running = false; return; }
+    if(!document.hidden && now - lastDraw >= 33){ lastDraw = now; frame(now); }
+    raf = requestAnimationFrame(loop);
+  }
+  return {
+    start(){ if(running) return; sizeCanvas(); seed(); running = true; raf = requestAnimationFrame(loop); },
+    stop(){ running = false; if(raf) cancelAnimationFrame(raf); },
+    drawStatic(){ sizeCanvas(); seed(); const n = (window.performance && performance.now) ? performance.now() : Date.now(); for(let i = 0; i < 40; i++) frame(n + i * 120); },
+    setCfg(c){
+      const needSeed = !!c && (('variant' in c && c.variant !== myCfg.variant) || ('density' in c && c.density !== myCfg.density));
+      myCfg = Object.assign({}, myCfg, c || {});
+      if(needSeed) seed();
+    },
+    counts(){ return { small: P.length, big: B.length }; }
+  };
+}
+let loginBgEngine = null;
+function loginBgStackHTML(){
+  if(loginBgCfg().mode !== 'animiert') return '';
+  return `<div id="loginBgStack"><canvas id="loginBgCanvas"></canvas><div class="login-bg-rays"></div><div class="login-bg-veil"></div></div>`;
+}
+function startLoginBg(){
+  stopLoginBg();
+  const cfg = loginBgCfg();
+  if(cfg.mode !== 'animiert') return;
+  const canvas = document.getElementById('loginBgCanvas');
+  if(!canvas) return;
+  canvas.style.filter = 'blur(' + cfg.blur + 'px) brightness(' + cfg.bright + ')';
+  loginBgEngine = createBgEngine(canvas, cfg);
+  if(loginBarAnimOff()) loginBgEngine.drawStatic();
+  else loginBgEngine.start();
+}
+function stopLoginBg(){ if(loginBgEngine){ loginBgEngine.stop(); loginBgEngine = null; } }
+/* 💡 Launcher-Helligkeit: Anzeige-Helligkeit der APP (CSS-Filter auf
+   alle grossen Flaechen), NICHT die Windows-Systemhelligkeit. Pro
+   Konto gespeichert (settings.appBrightness, 70–110, Standard 100). */
+function applyAppBrightness(){
+  const s = settingsNow() || {};
+  const raw = (typeof s.appBrightness === 'number') ? s.appBrightness : 100;
+  const f = Math.max(70, Math.min(110, raw)) / 100;
+  let st = document.getElementById('appBrightStyle');
+  if(f === 1){ if(st) st.remove(); return; }
+  if(!st){ st = document.createElement('style'); st.id = 'appBrightStyle'; document.head.appendChild(st); }
+  st.textContent = '#root,#winBar,.modal-wrap,.updov-wrap,#introPanel,#globalMini,#bellPanel,#profileCard,#ctxMenu{filter:brightness(' + f + ')}';
+}
 function showLogin(){
   if(window.bcfAPI && window.bcfAPI.log){ try{ window.bcfAPI.log('Boot: Login-Anzeige gezeigt'); }catch(e){} }
   applyThemeFont();
@@ -4116,6 +4397,7 @@ function showLogin(){
   const remembered = LS.get('remember_'+last, '');
   layer(`${brandTop()}
   ${loginBubblesHTML()}
+  ${loginBgStackHTML()}
   <div class="login-wrap">
    <div class="login-card">
     <img class="login-logo" src="assets/logo.png" alt="BCF">
@@ -4124,10 +4406,10 @@ function showLogin(){
     <div class="tagline">Eure News, Wetter und Projekte. Alles an einem Ort.</div>
     <p style="color:var(--muted);font-size:13px;margin-bottom:10px">👤 Wähle dein Konto</p>
     <div class="acct-cards">
-      ${order.map(a=>{ const fx = loginFxFor(a.id); return `<div class="acct-card ${a.id===loginSel?'sel':''}" data-acct="${a.id}">
-          ${avatarHTML(a.id, 50)}
+      ${order.map(a=>{ const fx = loginFxFor(a.id); return `<div class="acct-circle ${a.id===loginSel?'sel':''}" data-acct="${a.id}">
+          <div class="acct-av">${avatarHTML(a.id, 108)}</div>
           <div class="nm${fxNameClass(a.id, fx)}" style="${fxNameStyleAttr(a.id, fx)}">${esc(a.full || a.name)}</div>
-          <div class="un">@${esc(acctCfg(a.id).username)}</div>
+          <div class="hint"><span class="h-on">Ausgewählt</span><span class="h-off">Tippen zum Anmelden</span></div>
         </div>`; }).join('')}
     </div>
     <div class="login-form">
@@ -4157,8 +4439,16 @@ function showLogin(){
     </div>
    </div>
    ${loginExtrasHTML()}
+   <div id="loginClock" title="Aktuelle Uhrzeit">🕐 <span id="loginClockTime">--:--:--</span></div>
+   <div id="loginCorner">
+     <button class="login-corner-btn" id="loginLocalBtn" type="button" title="Notfall-Einstieg: nur Daten auf diesem Gerät, kein Server-Abgleich">🏠 Lokal</button>
+     <button class="login-corner-btn" id="loginConnBtn" type="button" title="Internet- und Server-Verbindung echt prüfen">📶 Verbindung prüfen</button>
+     <button class="login-corner-btn" id="loginSupportBtn" type="button" title="Support-Ticket ohne Anmeldung senden – Antwort per E-Mail">🎫 Support</button>
+     <button class="login-corner-btn" id="loginSettingsBtn" type="button" title="Einstellungen ohne Anmeldung öffnen">⚙️ Einstellungen</button>
+   </div>
   </div>`);
   startLayerClock();
+  startLoginBg(); /* 2.0.0: Animierter Hintergrund (Login-Konfig dieses Geraets) */
   // Server-Gesundheits-Check (1.1.1): ehrliche kleine Zeile mit
   // Status-Ampel an der Login-Anzeige – grüner Punkt = Server
   // erreichbar, roter Punkt = nicht erreichbar (Offline-Modus möglich).
@@ -4206,10 +4496,31 @@ function showLogin(){
   if(bSettings) bSettings.addEventListener('click', ()=>{ showPreLoginSettings('darstellung'); });
   const bPing = document.getElementById('bridgePing');
   if(bPing) bPing.addEventListener('click', ()=>{ DLOG('Verbindung prüfen an der Anmeldung geklickt'); runLoginPing(true); });
-  document.querySelectorAll('.acct-card').forEach(c=>{
+  /* ---------- 2.0.0: Ecken der Anmeldung (Uhr + Button-Reihe) ----------
+     Die Eck-Buttons nutzen die BESTEHENDEN Wege: Lokal = derselbe
+     Notfall-Einstieg wie „🛟 Lokal weiter", Einstellungen = dieselben
+     Vor-Anmelde-Einstellungen. Neu sind nur die Uhr (Sekunden-Takt,
+     laeuft nur an der Anmeldung), der echte Verbindungs-Check als
+     Fenster und das Gast-Support-Formular (Ticket ohne Anmeldung). */
+  startLoginClock();
+  installLoginBarAutohide();
+  const cLocal = document.getElementById('loginLocalBtn');
+  if(cLocal) cLocal.addEventListener('click', ()=>{
+    DLOG('Lokal-Button an der Anmeldung genutzt (Konto ' + loginSel + ') – lokaler Modus, kein Server-Abgleich');
+    LS.set('lastUser', loginSel);
+    toast('🏠 Lokaler Modus: Nur Daten auf diesem Gerät, kein Server-Abgleich');
+    startSession(loginSel, 'local');
+  });
+  const cConn = document.getElementById('loginConnBtn');
+  if(cConn) cConn.addEventListener('click', ()=>{ openConnCheckModal(); });
+  const cSupport = document.getElementById('loginSupportBtn');
+  if(cSupport) cSupport.addEventListener('click', ()=>{ openGuestSupportModal(); });
+  const cSettings = document.getElementById('loginSettingsBtn');
+  if(cSettings) cSettings.addEventListener('click', ()=>{ showPreLoginSettings('darstellung'); });
+  document.querySelectorAll('.acct-circle').forEach(c=>{
     c.addEventListener('click', ()=>{
       loginSel = c.dataset.acct;
-      document.querySelectorAll('.acct-card').forEach(x=>x.classList.toggle('sel', x.dataset.acct===loginSel));
+      document.querySelectorAll('.acct-circle').forEach(x=>x.classList.toggle('sel', x.dataset.acct===loginSel));
       const whoEl = $('#loginWho'); whoEl.textContent = loginFullName(loginSel); whoEl.setAttribute('style', fxNameStyleAttr(loginSel, loginFxFor(loginSel)));
       $('#loginPw').value = LS.get('remember_'+loginSel, '');
       $('#loginRem').checked = !!LS.get('remember_'+loginSel, '');
@@ -4364,6 +4675,211 @@ function preSettingsSave(patch){
   applyThemeFont();
   return s;
 }
+/* =====================================================================
+   2.0.0 – ANMELDE-ECKEN: Uhr · Leisten-Auto-Ausblenden · Verbindungs-
+   Check · Gast-Support (alles von Biel beauftragt, Wege ehrlich)
+   ===================================================================== */
+/* --- Uhr unten links: EIN Sekunden-Timer, laeuft nur, solange die
+   Anmelde-Ansicht offen ist (layer()/enterApp stoppen ihn). --- */
+let loginClockTimer = null;
+function startLoginClock(){
+  stopLoginClock();
+  const el = document.getElementById('loginClockTime');
+  if(!el) return;
+  const tick = ()=>nowClock(el, null);
+  tick();
+  loginClockTimer = setInterval(tick, 1000);
+}
+function stopLoginClock(){ if(loginClockTimer){ clearInterval(loginClockTimer); loginClockTimer = null; } }
+/* --- Glas-Leiste an der Anmeldung: beim Runterscrollen faehrt sie
+   weg, beim Hochscrollen / Maus am oberen Rand / offenen Fenstern ist
+   sie sofort wieder da. NUR Anmeldung; bei Animationen aus/reduziert
+   bleibt sie immer sichtbar (Klasse wird dann nie gesetzt). --- */
+let loginBarHide = null;
+function loginBarAnimOff(){
+  return document.body.classList.contains('gfx-anim-off') || document.body.classList.contains('gfx-reduced')
+    || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function barForceShow(){ const b = document.getElementById('winBar'); if(b) b.classList.remove('bar-hidden'); }
+function barPinnedOpen(){ return !!document.querySelector('.modal-wrap, #pinGate'); }
+function installLoginBarAutohide(){
+  removeLoginBarAutohide();
+  if(loginBarAnimOff()) return;
+  const layerEl = document.querySelector('.layer');
+  const bar = document.getElementById('winBar');
+  if(!layerEl || !bar) return;
+  let lastY = layerEl.scrollTop, mouseTop = false;
+  const onScroll = ()=>{
+    const y = layerEl.scrollTop;
+    if(barPinnedOpen() || mouseTop || y <= 24) bar.classList.remove('bar-hidden');
+    else if(y > lastY + 4) bar.classList.add('bar-hidden');
+    else if(y < lastY - 4) bar.classList.remove('bar-hidden');
+    lastY = y;
+  };
+  const onMove = (e)=>{
+    const was = mouseTop;
+    mouseTop = e.clientY <= 10;
+    if(mouseTop) bar.classList.remove('bar-hidden');
+    else if(was && !barPinnedOpen() && layerEl.scrollTop > 24) bar.classList.add('bar-hidden');
+  };
+  layerEl.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('mousemove', onMove);
+  loginBarHide = { layerEl, onScroll, onMove };
+}
+function removeLoginBarAutohide(){
+  if(loginBarHide){
+    try{ loginBarHide.layerEl.removeEventListener('scroll', loginBarHide.onScroll); }catch(e){}
+    document.removeEventListener('mousemove', loginBarHide.onMove);
+    loginBarHide = null;
+  }
+  barForceShow();
+}
+/* --- Verbindung pruefen (echt): Internet-Sonde + Server-Ping mit ms.
+   Die Server-Pruefung ist derselbe Baustein wie im Performance-Scan
+   (api.ping des Main-Prozesses); die Internet-Sonde ist eine echte
+   Anfrage mit Zeitlimit statt nur navigator.onLine. --- */
+async function connCheckInternet(){
+  if(!navigator.onLine) return { state: 'bad', text: 'Keine Internet-Verbindung erkannt', ms: null };
+  const t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  try{
+    await Promise.race([
+      fetch('https://www.google.com/generate_204', { mode: 'no-cors', cache: 'no-store' }),
+      new Promise((_, rej)=>setTimeout(rej, 5000))
+    ]);
+    const ms = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+    return { state: 'ok', text: 'Erreichbar (' + ms + ' ms)', ms };
+  }catch(e){ return { state: 'bad', text: 'Nicht erreichbar', ms: null }; }
+}
+async function connCheckServer(){
+  const api = BAPI();
+  if(!api || !api.ping) return { state: 'na', text: 'Keine Prüfung möglich (lokale Vorschau)', ms: null };
+  try{
+    const p = await api.ping();
+    if(p && p.ok) return (p.ms != null && p.ms > 900)
+      ? { state: 'warn', text: 'Erreichbar, aber langsam (' + p.ms + ' ms)', ms: p.ms }
+      : { state: 'ok', text: 'Erreichbar' + (p.ms != null ? ' (' + p.ms + ' ms)' : ''), ms: (p.ms != null ? p.ms : null) };
+    return { state: 'bad', text: 'Nicht erreichbar' + (p && p.error ? ' – ' + p.error : ''), ms: null };
+  }catch(e){ return { state: 'bad', text: 'Nicht erreichbar', ms: null }; }
+}
+function connSetRow(dotId, stateId, r){
+  const dot = document.getElementById(dotId), st = document.getElementById(stateId);
+  if(dot) dot.className = 'ss-dot ' + (r.state === 'ok' ? 'ok' : r.state === 'bad' ? 'err' : r.state === 'warn' ? 'warn' : 'muted');
+  if(st) st.textContent = (r.state === 'ok' ? '✅ ' : r.state === 'warn' ? '⚠️ ' : r.state === 'bad' ? '❌ ' : '➖ ') + r.text;
+}
+async function runConnChecks(){
+  const net = await connCheckInternet();
+  if(!document.getElementById('connNetState')) return;
+  connSetRow('connNetDot', 'connNetState', net);
+  const srv = await connCheckServer();
+  if(!document.getElementById('connSrvState')) return;
+  connSetRow('connSrvDot', 'connSrvState', srv);
+  const v = document.getElementById('connVerdict');
+  if(v){
+    if(net.state !== 'bad' && srv.state !== 'bad' && srv.state !== 'na') v.innerHTML = '🟢 <b>Alles gut:</b> Internet und Server laufen – Anmeldung und Abgleich funktionieren.';
+    else if(net.state !== 'bad' && srv.state === 'bad') v.innerHTML = '🟠 <b>Internet geht, der Server aber nicht:</b> Anmeldung geht gerade nicht – mit „🏠 Lokal" kommst du mit dem Stand auf diesem Gerät weiter.';
+    else if(net.state === 'bad') v.innerHTML = '🔴 <b>Kein Internet:</b> Anmeldung und Abgleich gehen gerade nicht – mit „🏠 Lokal" kommst du mit dem Stand auf diesem Gerät weiter.';
+    else v.innerHTML = '➖ <b>Server-Prüfung hier nicht möglich</b> (Vorschau ohne App-Dienste).';
+  }
+}
+function openConnCheckModal(){
+  barForceShow();
+  if(document.getElementById('connModal')) return;
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap'; wrap.id = 'connModal';
+  wrap.innerHTML = `<div class="card" style="max-width:520px;width:100%">
+    <span class="badge">📶 Verbindung</span>
+    <h1 style="font-size:21px;margin:10px 0">Verbindung prüfen</h1>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Echte Prüfung mit Antwortzeit: Internet + euer Server (Supabase).</p>
+    <hr class="sep">
+    <div class="ss-row"><span class="ss-dot muted" id="connNetDot"></span><span class="ss-name">🌐 Internet</span><span class="ss-state" id="connNetState">⏳ prüft …</span></div>
+    <div class="ss-row"><span class="ss-dot muted" id="connSrvDot"></span><span class="ss-name">🗄️ Server</span><span class="ss-state" id="connSrvState">⏳ prüft …</span></div>
+    <p id="connVerdict" style="font-size:13.5px;margin-top:12px;line-height:1.55"></p>
+    <hr class="sep">
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn ghost" id="connAgain" style="flex:1">🔄 Erneut prüfen</button>
+      <button class="btn" id="connClose" style="flex:1">Schließen</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', e=>{ if(e.target === wrap) wrap.remove(); });
+  document.getElementById('connClose').addEventListener('click', ()=>wrap.remove());
+  document.getElementById('connAgain').addEventListener('click', ()=>{
+    connSetRow('connNetDot', 'connNetState', { state: 'na', text: '⏳ prüft …' });
+    connSetRow('connSrvDot', 'connSrvState', { state: 'na', text: '⏳ prüft …' });
+    const v = document.getElementById('connVerdict'); if(v) v.innerHTML = '';
+    runConnChecks();
+  });
+  runConnChecks();
+}
+/* --- Gast-Support: Ticket OHNE Anmeldung. Das normale Ticket-System
+   braucht eine Anmeldung (RLS) – deshalb laeuft der Versand ueber die
+   Edge Function „guest-support" (validiert + Spam-Bremse am Server,
+   legt das Ticket in die Gast-Tabelle; der Admin sieht es in seinem
+   Ticket-Eingang, markiert + mit Antwort-E-Mail). Ist der Server-Weg
+   noch nicht eingerichtet, meldet das Formular das EHRLICH statt
+   einen falschen Erfolg zu zeigen. Keine Service-Keys im Client. --- */
+const GUEST_CATS = [['allgemein', '📌 Allgemeine Anfrage'], ['passwort', '🔑 Passwort Hilfe (vergessen / komme nicht rein)'], ['problem', '🐞 Problem melden'], ['sonstiges', '💬 Sonstiges']];
+async function submitGuestSupport(p){
+  const api = BAPI();
+  if(!api || !api.guestSupport) return { ok: false, error: 'In dieser Vorschau ist der Gast-Support nicht verfügbar.' };
+  try{ return await api.guestSupport(p); }
+  catch(e){ return { ok: false, error: 'Senden fehlgeschlagen – bitte später erneut versuchen.' }; }
+}
+function openGuestSupportModal(){
+  barForceShow();
+  if(document.getElementById('guestSupportModal')) return;
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap'; wrap.id = 'guestSupportModal';
+  wrap.innerHTML = `<div class="card" style="max-width:600px;width:100%">
+    <span class="badge">🎫 Support</span>
+    <h1 style="font-size:21px;margin:10px 0">Support-Ticket ohne Anmeldung</h1>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Du kommst nicht rein? Schreib hier – dein Ticket landet direkt im Support-Eingang des Administrators. Die Antwort kommt per E-Mail an deine Adresse.</p>
+    <hr class="sep">
+    <label class="lbl">✉️ Deine E-Mail-Adresse *</label>
+    <input class="inp" id="gsEmail" type="email" placeholder="name@beispiel.de" autocomplete="email">
+    <label class="lbl">👤 Dein Name (optional)</label>
+    <input class="inp" id="gsName" placeholder="Wie heißt du?">
+    <label class="lbl">🗂️ Kategorie</label>
+    <select class="inp" id="gsCat" style="width:100%">${GUEST_CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select>
+    <label class="lbl">✉️ Nachricht *</label>
+    <textarea class="inp" id="gsMsg" rows="4" placeholder="Beschreibe dein Anliegen …"></textarea>
+    <p id="gsErr" style="color:var(--red);font-size:13px;margin-top:10px" class="hidden"></p>
+    <hr class="sep">
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <button class="btn ghost" id="gsCancel" style="flex:1">Abbrechen</button>
+      <button class="btn" id="gsSend" style="flex:1">📨 Ticket senden</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', e=>{ if(e.target === wrap) wrap.remove(); });
+  document.getElementById('gsCancel').addEventListener('click', ()=>wrap.remove());
+  document.getElementById('gsSend').addEventListener('click', async ()=>{
+    const email = document.getElementById('gsEmail').value.trim();
+    const name = document.getElementById('gsName').value.trim();
+    const category = document.getElementById('gsCat').value;
+    const message = document.getElementById('gsMsg').value.trim();
+    const err = document.getElementById('gsErr');
+    const fail = (t)=>{ err.textContent = t; err.classList.remove('hidden'); };
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ fail('❌ Bitte eine gültige E-Mail-Adresse angeben – dahin geht die Antwort.'); document.getElementById('gsEmail').focus(); return; }
+    if(message.length < 5){ fail('❌ Bitte kurz beschreiben, worum es geht (mind. 5 Zeichen).'); document.getElementById('gsMsg').focus(); return; }
+    if(name.length > 80){ fail('❌ Der Name ist zu lang (max. 80 Zeichen).'); return; }
+    if(message.length > 2000){ fail('❌ Die Nachricht ist zu lang (max. 2000 Zeichen).'); return; }
+    err.classList.add('hidden');
+    const btn = document.getElementById('gsSend');
+    btn.disabled = true; btn.textContent = '⏳ Senden …';
+    const r = await submitGuestSupport({ email, name, category, message });
+    if(r && r.ok){
+      wrap.querySelector('.card').innerHTML = `<span class="badge">🎫 Support</span>
+        <h1 style="font-size:21px;margin:10px 0">✅ Ticket ist raus!</h1>
+        <p style="font-size:14px;line-height:1.6">Dein Ticket liegt jetzt im Support-Eingang des Administrators (markiert als „🌐 Anmelde-Fenster"). Die Antwort kommt per E-Mail an <b>${esc(email)}</b>.</p>
+        <hr class="sep">
+        <button class="btn" id="gsDone" style="width:100%">Fertig</button>`;
+      document.getElementById('gsDone').addEventListener('click', ()=>wrap.remove());
+      return;
+    }
+    btn.disabled = false; btn.textContent = '📨 Ticket senden';
+    if(r && r.notSetup) fail('⚠️ Der Gast-Support ist auf dem Server noch nicht eingerichtet – dein Ticket wurde NICHT gesendet. Bitte noch etwas Geduld oder den Administrator direkt ansprechen.');
+    else fail('❌ ' + ((r && r.error) || 'Senden fehlgeschlagen – bitte später erneut versuchen.'));
+  });
+}
 function showPreLoginSettings(tab){
   tab = tab || 'darstellung';
   const s = preSettingsGet();
@@ -4402,11 +4918,23 @@ function showPreLoginSettings(tab){
   <p style="font-size:13px;color:var(--muted)">Das Design ist fest: <b>BCF Glas Dunkel</b> für ganz BCF-Home – Farben und Themen lassen sich nicht mehr ändern. Die Schriftart wirkt <b>sofort</b>, auch auf der Anmelde-Anzeige.</p>
   <h4 class="sub">🔤 Schriftart</h4>
   <div style="margin-top:10px">${FONTS.map(f=>`<div class="font-row ${(s.font||'Atkinson Hyperlegible')===f[0]?'sel':''}" data-pfont="${esc(f[0])}"><span style="font-family:${f[1]};font-size:16px">Beispiel: BCF-Home – unsere App</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
+  <h4 class="sub">🖼️ Anmelde-Hintergrund (dieses Gerät)</h4>
+  <p style="font-size:13px;color:var(--muted)">Standard ist der <b>animierte Hintergrund</b> (Partikel im PS5-Stil). Er gilt auf diesem Gerät für die Anmeldung – fein gestalten kannst du ihn nach der Anmeldung unter <b>Einstellungen → 🖼️ Anmeldefenster bearbeiten</b>. Oder hier direkt ein festes Bild wählen:</p>
+  <select class="inp" id="preBgSel" style="width:100%;margin-top:8px">
+    <option value="animiert" ${loginBgCfg().mode==='animiert'?'selected':''}>✨ Animiert (${esc(bgVariantName(loginBgCfg().variant))})</option>
+    ${BG_IMAGES.map(im=>`<option value="bild:${im.id}" ${loginBgCfg().mode==='bild' && loginBgCfg().bild===im.id?'selected':''}>🖼️ ${esc(im.name)}</option>`).join('')}
+  </select>
   <p style="font-size:13px;color:var(--muted);margin-top:12px">🎵 Töne und alles Weitere stellst du nach der Anmeldung in den Einstellungen ein.</p>`;
   body.querySelectorAll('[data-pfont]').forEach(r=>r.addEventListener('click', ()=>{
     preSettingsSave({font: r.dataset.pfont});
     showPreLoginSettings('darstellung');
   }));
+  const bgSel = body.querySelector('#preBgSel');
+  if(bgSel) bgSel.addEventListener('change', ()=>{
+    const v = bgSel.value;
+    if(v === 'animiert'){ loginBgSave(Object.assign(loginBgCfg(), { mode: 'animiert' })); toast('✨ Animierter Anmelde-Hintergrund aktiv – du siehst ihn an der Anmeldung'); }
+    else { const id = v.slice(5); loginBgSave(Object.assign(loginBgCfg(), { mode: 'bild', bild: id })); preSettingsSave({ bgImage: id }); toast('🖼️ Festes Bild als Anmelde-Hintergrund gesetzt'); }
+  });
 }
 </script>
 
@@ -4710,6 +5238,11 @@ function enterApp(userId){
   currentUser = userId || currentUser;
   DLOG('enterApp erreicht (Konto ' + currentUser + ')');
   clearInterval(layerClockTimer);
+  stopLoginClock(); removeLoginBarAutohide(); stopLoginBg(); /* 2.0.0: Anmelde-Uhr, Leisten-Auto-Ausblenden + Animations-Hintergrund enden mit der Anmeldung */
+  navHistory = []; /* 2.0.0: ESC-Verlauf startet mit jeder Anmeldung frisch */
+  /* 2.0.0: Full Reset im Lokal-Modus hier (im Server-Modus laeuft er
+     ueber applySettingsBlob, sobald der Server-Stand angewendet ist). */
+  if(BE.mode !== 'server') maybeStateReset200();
   if(!uget('settings', null)) uset('settings', { font:'Atkinson Hyperlegible', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, clickSounds:false, typeSounds:false, notifDesktop:true, notifMail:true, notifChat:true, chatBg:-1, chatFont:'Atkinson Hyperlegible' }); // 1.13.1: clickSounds/typeSounds im Startwert ausdruecklich AUS
   if(LS.get('navVersion', 1) < 2){
     const nn = defaultNav();
@@ -4754,6 +5287,10 @@ function enterApp(userId){
   /* 1.24.0: Einmaliges Passwort-Warn-Fenster pruefen (kommt erst
      nach allen Pflicht-Fenstern dran, s. handlePwHintAfterLogin). */
   handlePwHintAfterLogin();
+  /* 2.0.0: Einfuehrung EINMALIG pro Konto automatisch (nach allen
+     Pflicht-Fenstern, s. scheduleIntroTour) – danach nur noch per
+     Kachel „🧭 Einführung" in den Einstellungen. */
+  scheduleIntroTour();
   backendOnEnter();
   loadWeather();
   loadNews();
@@ -5157,7 +5694,10 @@ function renderShell(){
     renderNav(); toast('⭐ Punkt „'+name+'" hinzugefügt');
   });
   document.addEventListener('click', (e)=>{
-    if(bellOpen && !e.target.closest('#bellPanel') && !e.target.closest('#bellBtn')) toggleBell(false);
+    /* 2.0.0: Oeffnet die Einfuehrung die Glocke als Station selbst,
+       darf der Aussen-Klick-Schliesser sie nicht im selben Klick
+       wieder zumachen – die Tour schliesst sie bei Weiter/Beenden. */
+    if(bellOpen && !(introState && introState.bellOpen) && !e.target.closest('#bellPanel') && !e.target.closest('#bellBtn')) toggleBell(false);
     if(!e.target.closest('#ctxMenu')) hideCtx();
   });
   // 1.13.0: Tooltips laufend nachziehen – neu gerenderte Icon-
@@ -5484,6 +6024,13 @@ function go(view){
   if(view === 'admin' && !isAdminUser()) view = 'start';
   const prevView = currentView;
   currentView = view;
+  /* 2.0.0 (Biel): Navigations-Verlauf fuer „ESC = Zurück" – die
+     verlassene Ansicht wird gemerkt (nicht bei der Rueck-Navigation
+     selbst, nicht bei gleicher Ansicht, max. 50 Schritte). */
+  if(!go._back && prevView && prevView !== view){
+    if(navHistory[navHistory.length - 1] !== prevView) navHistory.push(prevView);
+    if(navHistory.length > 50) navHistory.shift();
+  }
   zweitSaveState(); /* 1.25.0: nur im Zweitfenster aktiv (eigene Ablage) */
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.nav===view));
   // 1.12.1 (Design-Fix): Top-Leiste wie die Vorlage – links Seiten-
@@ -7876,6 +8423,9 @@ function escTop(){
   if(document.getElementById('pwHintOverlay')){
     const nb = document.querySelector('#pwHintNo'); if(nb){ nb.click(); return true; }
   }
+  // Einführung (2.0.0): ESC wirkt wie „Einführung beenden" (gilt als
+  // gesehen, App landet wieder auf der Startseite).
+  if(document.getElementById('introPanel')){ endIntroTour(); return true; }
   const wraps = [...document.querySelectorAll('.modal-wrap')].filter(w => !ESC_MODAL_KEEP.includes(w.id));
   if(wraps.length){
     const top = wraps[wraps.length - 1];
@@ -7895,13 +8445,34 @@ function escTop(){
   if(bp && !bp.classList.contains('hidden')){ toggleBell(false); return true; }
   return false;
 }
+/* 2.0.0 (Biel): ESC = Zurück im ganzen Launcher. Feste Reihenfolge:
+   1) Offenes (Panel/Overlay/Menü/Popup) schliesst der bestehende
+   ESC-Stapel (escTop). 2) Sonst wirkt ESC als Zurück-Knopf ueber den
+   Navigations-Verlauf (Bereich -> voriger Bereich). 3) Auf der
+   Startseite / ohne Verlauf passiert NICHTS (nie App schliessen,
+   nie Abmelden). In Textfeldern bleibt es beim Bestand (Fokus raus,
+   Inhalt/Entwurf bleibt – kein Zurück aus einem Feld heraus). */
+let navHistory = [];
+function navBack(){
+  if(!currentUser) return false;
+  while(navHistory.length){
+    const v = navHistory.pop();
+    if(v && v !== currentView){
+      go._back = true;
+      try{ go(v); } finally { go._back = false; }
+      return true;
+    }
+  }
+  return false;
+}
 document.addEventListener('keydown', (e)=>{
   if(e.key !== 'Escape') return;
   // Eingabe-eigene ESC-Ablaeufe (Top-Suche, Status-Menue) haben Vorrang.
   if(e.target && e.target.closest && (e.target.id === 'topSearchInp' || e.target.closest('#statusMenu'))) return;
   if(escTop()){ e.preventDefault(); return; }
   const t = e.target;
-  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) t.blur();
+  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)){ t.blur(); return; }
+  if(navBack()){ e.preventDefault(); return; }
 });
 function feedPostText(p){ return (p && (p.text || p.body)) || ''; }
 function feedCommentText(cm){ return (cm && (cm.text || cm.body)) || ''; }
@@ -10242,7 +10813,7 @@ function editProject(id){
    ===================================================================== */
 const SET_TABS = [
   ['allgemein','Allgemein'],['darstellung','Darstellung'],['grafik','Grafik'],['hintergrund','Hintergrund'],['chats','Chats'],['toene','Töne'],
-  ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['serverstatus','Serverstatus'],['konto','Konto & Profil'],['geraete','Geräte'],['info','Info'],['agb','📜 AGB']
+  ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['serverstatus','Serverstatus'],['konto','Konto & Profil'],['geraete','Geräte'],['info','Info'],['agb','📜 AGB'],['einfuehrung','🧭 Einführung'],['anmelde','🖼️ Anmeldefenster bearbeiten']
 ];
 /* 1.22.0 (Biel): Die linke Einstellungs-Liste laesst sich per Ziehen
    frei sortieren – alle Punkte, keiner ausgenommen. Reihenfolge
@@ -10279,7 +10850,9 @@ const SETTINGS_INDEX = [
   ['konto','👤 Konto & Profil','passwort benutzername profilbild name anzeige profilkarte'],
   ['geraete','📱 Geräte','sitzungen abmelden geraet'],
   ['info','ℹ️ Info','version ueber bcf-home'],
-  ['agb','📜 AGB','agb bedingungen nutzungsbedingungen regeln nachlesen rechte pflichten']
+  ['agb','📜 AGB','agb bedingungen nutzungsbedingungen regeln nachlesen rechte pflichten'],
+  ['einfuehrung','🧭 Einführung','einfuehrung tour rundgang erste schritte hilfe kennenlernen anleitung start'],
+  ['anmelde','🖼️ Anmeldefenster bearbeiten','anmeldefenster hintergrund partikel animation bokeh helligkeit login anmeldung gestalten editor gold blau schnee']
 ];
 function settingsSearchHits(q){
   q = (q || '').trim().toLowerCase();
@@ -10360,6 +10933,8 @@ function renderSettings(c, tab){
   else if(tab==='geraete') setGeraete(body, s);
   else if(tab==='info') setInfo(body, s);
   else if(tab==='agb') setAgb(body);
+  else if(tab==='einfuehrung') setEinfuehrung(body);
+  else if(tab==='anmelde') setAnmeldeEditor(body);
 }
 /* =====================================================================
    SUPPORT-TICKETS (1.22.0, Biel) – eigener Bereich „🎫 Support Tickets"
@@ -10590,11 +11165,14 @@ function ticketCardHTML(t, meta, inbox){
   } else if(inbox && st === 'geschlossen'){
     actions = `<div style="display:flex;gap:7px;margin-top:9px"><button class="btn small ghost" data-tktrash="${esc(t.id)}">🗑️ In den Papierkorb</button></div>`;
   }
+  /* 2.0.0: Gast-Tickets (Anmelde-Fenster) haben keine Ticket-Aktionen –
+     sie liegen in ihrer eigenen Tabelle, Antwort laeuft per E-Mail. */
+  if(t.guest) actions = '';
   return `<div class="tk-card ${ticketOpenId===t.id?'sel':''}" data-tkopen="${esc(t.id)}">
     ${t.ticket_pinned ? '<span class="tk-pin" title="Angepinnt">📌</span>' : ''}
     <div>${unread ? '<span class="tk-dot" title="Ungelesene Antwort"></span>' : ''}<span class="adm-pill ${TICKET_STATUS_CLASS[st]}">${TICKET_STATUS_LABEL[st]}</span> <span class="adm-pill tk-grey">${esc(TICKET_CAT_LABEL[ticketCategoryOf(t)])}</span> <span style="color:var(--muted);font-size:12px">${esc(ticketNoLabel(t))}</span></div>
     <div class="tk-subj">${esc(ticketSubjectClean(t))}</div>
-    <div class="tk-meta">${inbox || ticketsMode === 'trash' ? '👤 ' + esc(displayName(t.sender_account_id)) + ' · ' : ''}🕐 Erstellt: ${fmtTicketWhen(t.created_at)}<br>💬 ${li.count} Antwort${li.count===1?'':'en'} · Letzte Aktivität: ${fmtTicketWhen(li.at)}${wait ? '<br>' + wait : ''}${ticketsMode === 'trash' && t.ticket_trashed_at ? '<br>🗑️ Weggelegt: ' + fmtTicketWhen(t.ticket_trashed_at) : ''}</div>
+    <div class="tk-meta">${inbox || ticketsMode === 'trash' ? '👤 ' + esc(displayName(t.sender_account_id)) + ' · ' : ''}🕐 Erstellt: ${fmtTicketWhen(t.created_at)}<br>💬 ${li.count} Antwort${li.count===1?'':'en'} · Letzte Aktivität: ${fmtTicketWhen(li.at)}${wait ? '<br>' + wait : ''}${ticketsMode === 'trash' && t.ticket_trashed_at ? '<br>🗑️ Weggelegt: ' + fmtTicketWhen(t.ticket_trashed_at) : ''}${t.guest ? '<br>🌐 Vom Anmelde-Fenster · 📧 ' + esc(t.guest_email || '') : ''}</div>
     ${actions}
   </div>`;
 }
@@ -10729,7 +11307,12 @@ function paintTicketDetail(c){
       thread += bubble(mine, label, r.created_at, fmtText(r.body));
     }
   });
-  const adminBar = inbox ? `<div class="card" style="margin-bottom:12px">
+  /* 2.0.0: Gast-Ticket – statt Status-Aktionen die ehrliche Erklaerung
+     + Antwort per E-Mail (kein Verlauf in der App moeglich). */
+  const adminBar = t.guest ? `<div class="card" style="margin-bottom:12px">
+    <p style="font-size:13.5px;line-height:1.6">🌐 <b>Ticket vom Anmelde-Fenster</b> (nicht angemeldet)${t.guest_name ? ' · 👤 ' + esc(t.guest_name) : ''}<br>📧 Antwort an: <b>${esc(t.guest_email || '')}</b> – Gast-Tickets haben keinen Verlauf in der App, die Antwort läuft per E-Mail.</p>
+    <div style="margin-top:10px"><a class="btn small" href="mailto:${esc(t.guest_email || '')}?subject=${encodeURIComponent('Re: ' + ticketSubjectClean(t))}">✉️ Per E-Mail antworten</a></div>
+  </div>` : inbox ? `<div class="card" style="margin-bottom:12px">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
       <div style="flex:1;min-width:170px"><label class="lbl">📌 Status (nur Admin)</label>
       <select class="inp" id="tkStatusSel" style="width:100%">${TICKET_STATUSES.map(([v, l])=>`<option value="${v}" ${st===v?'selected':''}>${l}</option>`).join('')}</select></div>
@@ -10758,7 +11341,7 @@ function paintTicketDetail(c){
     ${adminBar}
     ${trashBar}
     <div class="tk-thread" id="tkThread">${thread}</div>
-    ${closed ? '' : `<div class="tk-replyrow">
+    ${closed || t.guest ? '' : `<div class="tk-replyrow">
       <div style="flex:1;min-width:200px">${fmtBarHTML('#tkReplyText')}<textarea class="inp" id="tkReplyText" rows="2" placeholder="✍️ Antwort schreiben … (Enter = senden, Shift+Enter = neue Zeile)" style="width:100%"></textarea></div>
       <button class="btn" id="tkReplySend">📨 Senden</button>
     </div>
@@ -11087,10 +11670,11 @@ function adminTabSupport(b){
     ${s.audio_url ? `<audio controls src="${esc(s.audio_url)}" style="width:100%;max-width:320px;height:38px;margin-top:6px"></audio>` : ''}
     ${s.attachment_url ? `<div style="margin-top:6px"><a href="${esc(s.attachment_url)}" target="_blank" style="color:var(--accent)">📎 Anhang öffnen</a></div>` : ''}
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      ${s.guest ? `<a class="btn small" href="mailto:${esc(s.guest_email || '')}?subject=${encodeURIComponent('Re: ' + (s.subject || 'Support'))}">✉️ Per E-Mail antworten</a><span style="font-size:12.5px;color:var(--muted);align-self:center">🌐 Gast-Ticket vom Anmelde-Fenster · 📧 ${esc(s.guest_email || '')}</span>` : `
       ${isPwHelpTicket(s) && s.state !== 'done' ? `<button class="btn small" data-sugg-pwreset="${s.id}">🔑 Passwort sicher zurücksetzen</button>` : ''}
       ${s.state === 'new' ? `<button class="btn small ghost" data-sugg-read="${s.id}">👀 Als gelesen markieren</button>` : ''}
       ${s.state !== 'done' ? `<button class="btn small ghost" data-sugg-done="${s.id}">✅ Als erledigt markieren</button>` : ''}
-      <button class="btn small ghost" data-sugg-chat="${esc(s.sender_account_id)}">💬 Im Chat antworten</button>
+      <button class="btn small ghost" data-sugg-chat="${esc(s.sender_account_id)}">💬 Im Chat antworten</button>`}
     </div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px">📭 Noch keine Fälle.</p>'}
   </div>`;
   const api = BAPI();
@@ -11808,10 +12392,91 @@ function applyPullData(r){
   if(r.settingsRow) applySettingsBlob(r.settingsRow);
   updateStatusUI();
 }
+/* =====================================================================
+   2.0.0 – FULL RESET der Nutzer-Zustaende (Biel): Beim ersten Start
+   eines Kontos unter 2.0.0 (Marker settings.bcfStateVersion !==
+   '2.0.0') gehen ALLE nutzerbezogenen Einstellungen und Zustaende
+   auf die 2.0.0-Standards zurueck – inklusive Einfuehrungs-Status
+   „nicht gesehen", ausdruecklich auch fuer den Admin. Genau EINMAL
+   pro Konto (danach steht der Marker). NICHT angefasst werden:
+   Konten, Passwoerter, PIN, Chat-Verlaeufe, Support-Tickets,
+   Feed-Posts, E-Mails, verbundene Konten, Mail-Adressen, Anzeigename.
+   Sicherheitsnetz (aus der Gegenpruefung von Clemens' Muse): Vor
+   dem Ueberschreiben wird der alte Stand zeitgestempelt in
+   settings.bcfBackup200 gesichert – nur im Konto-Blob (lokal +
+   Server-Sync), NICHT in der Oberflaeche sichtbar, kein Button.
+   ===================================================================== */
+let stateReset200Settled = false;
+function applyStateReset200(){
+  const oldSettings = uget('settings', {}) || {};
+  const fresh = Object.assign({}, DEFAULT_SETTINGS, { bcfStateVersion: '2.0.0' });
+  fresh.bcfBackup200 = oldSettings.bcfBackup200 || {
+    at: new Date().toISOString(),
+    settings: oldSettings,
+    nav: uget('nav', null),
+    ownPoints: uget('ownPoints', null),
+    muted: uget('muted', null)
+  };
+  uset('settings', fresh);
+  uset('ownPoints', []);
+  uset('nav', defaultNav());
+  saveNavLayout(navDefaultLayout());
+  uset('muted', {});
+  /* Benachrichtigungen: LEERE Liste (kein Seed aus defaultNotifs –
+     der wuerde Demo-Mail-Hinweise als „neu" vortaeuschen und das
+     „Was ist neu"-Fenster mit Alt-Inhalten oeffnen). */
+  uset('notifs', []);
+  uset('sidebarWidth', 0); LS.set('sidebarWidth', 0);
+  uset('sidebarBottomH', null);
+  uset('topbarH', null);
+  uset('chatLayout', null);
+  /* Vorsicht, Werte-Formen wie im Bestand erwartet: Listen/Objekte
+     als leere Standard-Form (ein gespeichertes null wuerde die
+     uget-Defaults aushebeln und Leser crashen lassen). */
+  uset('chatListOrder', []);
+  uset('chatPinnedTop', []);
+  uset('chatHidden', {});
+  uset('chatForceUnread', {});
+  uset('chatRead', null);
+  uset('mailState', {});
+  uset('gmailCache', {});
+  uset('feedSeenAt', null);
+  uset('broadcastSeen', {});
+  uset('ticketSeen', {});
+  uset('ticketBellSeen', {});
+  uset('warnCounts', { move: 0, refresh: 0 });
+  /* Status zurueck auf „Online" – OHNE den PIN-Teil von
+     backendResetStatusPin (die PIN bleibt ausdruecklich bestehen).
+     Profil-Gestaltung (profileFx) liegt IN den Settings und ist mit
+     dem frischen Standard automatisch zurueckgesetzt; im Server-
+     Modus wird der Standard-Stand auch nach aussen publiziert. */
+  try{
+    BE.myStatus = 'online';
+    if(typeof updateStatusUI === 'function') updateStatusUI();
+    const api = BAPI();
+    if(BE.mode === 'server' && api && api.setPresence) api.setPresence('online').catch(()=>{});
+    if(BE.mode === 'server' && typeof publishProfileFx === 'function') publishProfileFx();
+  }catch(e){}
+  applyThemeFont();
+  if(typeof applySettings190 === 'function') applySettings190();
+  DLOG('2.0.0: Full Reset der Nutzer-Zustaende ausgefuehrt (Konto ' + currentUser + ') – Sicherung in settings.bcfBackup200');
+}
+function maybeStateReset200(){
+  if(!currentUser){ stateReset200Settled = true; return false; }
+  const s = uget('settings', {}) || {};
+  if(s.bcfStateVersion === '2.0.0'){ stateReset200Settled = true; return false; }
+  applyStateReset200();
+  stateReset200Settled = true;
+  return true;
+}
 function applySettingsBlob(row){
   const blob = row && row.settings ? row.settings : null;
   const empty = !blob || !blob.settings;
   if(empty){
+    /* 2.0.0: Full Reset greift auch hier (der lokale Marker
+       entscheidet), danach laedt der Erstimport den FRISCHEN Stand
+       hoch – kein alter Rest ueberschreibt ihn mehr. */
+    maybeStateReset200();
     /* Erstimport: lokalen Stand einmal hochladen */
     scheduleSyncPush(true);
     return;
@@ -11830,6 +12495,11 @@ function applySettingsBlob(row){
     if(all[currentUser]){ all[currentUser].displayName = blob.displayName; saveAccountSettings(all); }
   }
   applyThemeFont();
+  /* 2.0.0: Full Reset NACH dem Anwenden des Server-Stands (der
+     Server-Marker im Blob entscheidet). Lief der Reset, wird der
+     frische Standard sofort wieder hochgeladen (Sync-Richtung
+     stimmt: Alt-Reste koennen ihn nicht zurueck-ueberschreiben). */
+  if(maybeStateReset200()) scheduleSyncPush(true);
 }
 let syncTimer = null;
 function scheduleSyncPush(immediate){
@@ -13769,11 +14439,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'2.0.0', date:'2026-12-28' },
   { ver:'1.25.0', date:'2026-12-27' },
   { ver:'1.24.0', date:'2026-12-27' },
   { ver:'1.23.0', date:'2026-12-27' },
-  { ver:'1.22.0', date:'2026-12-27' },
-  { ver:'1.21.3', date:'2026-12-27' }
+  { ver:'1.22.0', date:'2026-12-27' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
@@ -14097,6 +14767,297 @@ function setAgb(b){
   <p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:4px">Die Allgemeinen Geschäftsbedingungen von BCF-Home – jederzeit hier nachlesbar. Es ist derselbe Text, den du bei der Einrichtung akzeptiert hast (installierte Version: ${VERSION}).</p>
   <div class="agb-box" style="height:min(520px,58vh);font-size:13.5px">${agbText()}</div>
   <p style="font-size:12.5px;color:var(--muted)">📜 Nur zum Lesen – hier wird nichts erneut abgefragt oder zurückgesetzt.</p>`;
+}
+function setEinfuehrung(b){
+  b.innerHTML = `<h3>🧭 Einführung</h3>
+  <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Die kurze Führung durch BCF-Home: Sie fährt dich einmal durch die wichtigsten Bereiche und zeigt dir, wo was ist – Startseite, E-Mail, Chats, Feeds, Tickets, Einstellungen und mehr. Beim allerersten Anmelden startet sie von selbst, danach nur noch hier per Knopf.</p>
+  <div style="margin-top:14px"><button class="btn" id="introStartBtn">🧭 Einführung starten</button></div>
+  <p style="font-size:12.5px;color:var(--muted);margin-top:10px">🚪 Abbrechen geht jederzeit mit „Einführung beenden" in der Führung selbst – du landest dann wieder auf der Startseite.</p>`;
+  const btn = b.querySelector('#introStartBtn');
+  if(btn) btn.addEventListener('click', ()=>openIntroTour(true));
+}
+/* 2.0.0 (Biel): Editor „🖼️ Anmeldefenster bearbeiten" – Zeitstrahl-
+   Seite (Vorlage editor-zeitstrahl.html): 1 Hintergrund wählen
+   (12 animierte Stile oder festes Bild) · 2 Feintuning (Tempo, Größe,
+   Menge, Unschärfe) · 3 Helligkeit (Hintergrund + 💡 Launcher) ·
+   4 Vorschau (echte Engine, Anmelde-Aufbau) & Übernehmen.
+   Speichern: Login-Konfig auf DIESEM Gerät (gilt dort vor der
+   Anmeldung) + Spiegel im Konto (settings.loginBgCfg). Die Launcher-
+   Helligkeit liegt nur im Konto (settings.appBrightness). */
+function setAnmeldeEditor(b){
+  const draft = loginBgCfg();
+  let brightDraft = (typeof (settingsNow() || {}).appBrightness === 'number') ? (settingsNow() || {}).appBrightness : 100;
+  let pvEngine = null;
+  const sl = (id, label, min, max, step, val, fmt)=>`<div class="ed-sl"><label>${label} <b>${fmt === 'px' ? val + ' px' : val + ' %'}</b></label><input type="range" class="ed-range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-fmt="${fmt || 'pct'}"></div>`;
+  b.innerHTML = `<h3>🖼️ Anmeldefenster bearbeiten</h3>
+  <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Gestalte dein Anmelde-Fenster: animierter Hintergrund im PS5-Stil, Feintuning und Helligkeit. Die Schritte laufen am Zeitstrahl entlang – von oben nach unten durcharbeiten. Die Vorschau unten zeigt die echte Animation mit deinen Werten.</p>
+  <div class="ed-tl">
+    <div class="ed-step"><div class="ed-dot"></div>
+      <div class="ed-st">1 · Hintergrund wählen <span>12 animierte Stile oder ein festes Bild</span></div>
+      <div class="ed-row">${BG_VARIANTS.map(v=>`<button class="ed-chip ${draft.mode === 'animiert' && draft.variant === v[0] ? 'sel' : ''}" data-edvariant="${v[0]}">${v[1]}</button>`).join('')}</div>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:13px;color:var(--muted)">Oder ein festes Bild:</span>
+        <select class="inp" id="edBildSel" style="max-width:300px">
+          <option value="">✨ Animiert (kein festes Bild)</option>
+          ${BG_IMAGES.map(im=>`<option value="${im.id}" ${draft.mode === 'bild' && draft.bild === im.id ? 'selected' : ''}>🖼️ ${esc(im.name)}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="ed-step"><div class="ed-dot blue"></div>
+      <div class="ed-st">2 · Feintuning <span>Tempo · Größe · Menge · Unschärfe</span></div>
+      <div class="ed-sliders">
+        ${sl('edSpeed', 'Geschwindigkeit', 30, 250, 5, Math.round(draft.speed * 100))}
+        ${sl('edSize', 'Partikel-Größe', 50, 200, 5, Math.round(draft.size * 100))}
+        ${sl('edDensity', 'Menge', 30, 200, 5, Math.round(draft.density * 100))}
+        ${sl('edBlur', 'Unschärfe', 0, 12, 1, draft.blur, 'px')}
+      </div>
+    </div>
+    <div class="ed-step"><div class="ed-dot green"></div>
+      <div class="ed-st">3 · Helligkeit <span>Anmeldefenster + ganzer Launcher</span></div>
+      <div class="ed-sliders">
+        ${sl('edBgBright', 'Hintergrund-Helligkeit', 60, 115, 1, Math.round(draft.bright * 100))}
+        ${sl('edAppBright', '💡 Launcher-Helligkeit', 70, 110, 1, brightDraft)}
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.55">💡 Die Launcher-Helligkeit ist die Anzeige-Helligkeit der App selbst (nicht die Windows-Bildschirm-Helligkeit). Sie liegt in deinem Konto und gilt damit auf allen Geräten.</p>
+    </div>
+    <div class="ed-step"><div class="ed-dot purple"></div>
+      <div class="ed-st">4 · Vorschau &amp; Fertig <span>So sieht dein Anmeldefenster aus</span></div>
+      <div class="ed-prev" id="edPrev">
+        <canvas id="edPvCanvas"></canvas>
+        <img class="bgimg" style="display:none" alt="">
+        <div class="login-bg-rays"></div><div class="login-bg-veil"></div>
+        <div class="pv-ui"><img class="pv-logo" src="assets/logo.png" alt="BCF"><div class="pv-t">BCF-Home</div><div class="pv-s">Wähle dein Profil, um dich anzumelden</div>
+        <div class="pv-circles">${ACCOUNTS.map(a=>`<span class="pv-c">${esc(String(a.full || a.name || '?').charAt(0))}</span>`).join('')}</div></div>
+      </div>
+      <div style="margin-top:12px"><button class="btn" id="edSave">Übernehmen ✅</button></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:9px;line-height:1.55">💾 „Übernehmen" speichert die Gestaltung in der <b>Login-Konfig dieses Geräts</b> (sie gilt dort schon vor der Anmeldung, für alle Konten) und zusätzlich in <b>deinem Konto</b>. Auf einem anderen Gerät gilt wieder dessen eigene Login-Konfig.</p>
+    </div>
+  </div>`;
+  const paintRange = (el)=>{
+    if(!el) return;
+    const p = (el.value - el.min) / (el.max - el.min) * 100;
+    el.style.background = 'linear-gradient(90deg,#ff9420,#ffb03a ' + p + '%,rgba(255,255,255,.12) ' + p + '%)';
+    const lab = el.closest('.ed-sl') ? el.closest('.ed-sl').querySelector('label b') : null;
+    if(lab) lab.textContent = el.dataset.fmt === 'px' ? el.value + ' px' : el.value + ' %';
+  };
+  const applyPreview = ()=>{
+    const stage = b.querySelector('#edPrev'); if(!stage) return;
+    const img = stage.querySelector('img.bgimg');
+    const cv = stage.querySelector('#edPvCanvas');
+    if(draft.mode === 'bild'){
+      if(pvEngine){ pvEngine.stop(); pvEngine = null; }
+      if(cv) cv.style.display = 'none';
+      if(img){ img.src = 'assets/bg/' + bgImageById(draft.bild).file; img.style.display = ''; }
+      return;
+    }
+    if(img) img.style.display = 'none';
+    if(!cv) return;
+    cv.style.display = '';
+    cv.style.filter = 'blur(' + draft.blur + 'px) brightness(' + draft.bright + ')';
+    if(!pvEngine){ pvEngine = createBgEngine(cv, draft); pvEngine.start(); }
+    else pvEngine.setCfg(draft);
+  };
+  b.querySelectorAll('[data-edvariant]').forEach(ch=>ch.addEventListener('click', ()=>{
+    draft.mode = 'animiert';
+    draft.variant = ch.dataset.edvariant;
+    b.querySelectorAll('[data-edvariant]').forEach(x=>x.classList.toggle('sel', x === ch));
+    const sel = b.querySelector('#edBildSel'); if(sel) sel.value = '';
+    applyPreview();
+  }));
+  const bildSel = b.querySelector('#edBildSel');
+  if(bildSel) bildSel.addEventListener('change', ()=>{
+    if(bildSel.value){ draft.mode = 'bild'; draft.bild = bildSel.value; b.querySelectorAll('[data-edvariant]').forEach(x=>x.classList.remove('sel')); }
+    else draft.mode = 'animiert';
+    applyPreview();
+  });
+  const bindRange = (id, fn)=>{
+    const el = b.querySelector('#' + id); if(!el) return;
+    paintRange(el);
+    el.addEventListener('input', ()=>{ fn(parseFloat(el.value)); paintRange(el); applyPreview(); });
+  };
+  bindRange('edSpeed', v=>{ draft.speed = v / 100; });
+  bindRange('edSize', v=>{ draft.size = v / 100; });
+  bindRange('edDensity', v=>{ draft.density = v / 100; });
+  bindRange('edBlur', v=>{ draft.blur = v; });
+  bindRange('edBgBright', v=>{ draft.bright = v / 100; });
+  bindRange('edAppBright', v=>{ brightDraft = v; });
+  applyPreview();
+  const save = b.querySelector('#edSave');
+  if(save) save.addEventListener('click', ()=>{
+    loginBgSave(draft);
+    saveSettings({ loginBgCfg: Object.assign({}, draft), appBrightness: brightDraft });
+    applyAppBrightness();
+    DLOG('Anmeldefenster-Editor: übernommen (Variante ' + draft.variant + ', Modus ' + draft.mode + ', Launcher-Helligkeit ' + brightDraft + ' %)');
+    toast('✅ Übernommen – dein Anmeldefenster ist eingestellt');
+  });
+}
+/* =====================================================================
+   2.0.0 – EINFÜHRUNG (Biel): ECHTE Führung durch die ganze App.
+   Jeder Schritt navigiert wirklich in den Bereich, hebt die Stelle
+   mit Spotlight + pulsierendem Leucht-Rahmen hervor und erklaert kurz
+   (Emoji + 1–2 Saetze) am ZEITSTRAHL (Variante C). Nur zeigen, nichts
+   ausloesen: kein Senden, kein Anlegen, kein Update-Check. Admin-
+   Stationen nur fuer Konto b. Start: EINMAL automatisch pro Konto
+   (settings.introSeen im Server-Blob = geraeteuebergreifend), danach
+   nur noch manuell ueber die Kachel „🧭 Einführung". Beenden/Abschluss
+   markiert gesehen, raeumt alles weg und landet auf der Startseite.
+   Im Zweitfenster startet NIE eine Auto-Tour.
+   ===================================================================== */
+let introState = null;
+let introPlanned = false;
+function introSteps(){
+  const steps = [
+    { icon: '🏠', title: 'Startseite', text: 'Hier startet alles: News, Wetter und deine Bereiche auf einen Blick.', view: 'start', target: '#content .card' },
+    { icon: '✉️', title: 'E-Mail', text: 'Deine E-Mails laufen hier zusammen – lesen, schreiben und suchen an einem Ort.', view: 'email', target: '#content .card' },
+    { icon: '💬', title: 'Chats', text: 'Schreib mit den anderen BCF-Konten – links die Liste, rechts der Verlauf.', view: 'chats', target: '.chat-list' },
+    { icon: '📰', title: 'Feeds', text: 'Posts von allen aus der Runde: schreiben, kommentieren und reagieren.', view: 'feeds', target: '#content .card' },
+    { icon: '🎫', title: 'Support Tickets', text: 'Fragen oder Probleme? Schreib ein Ticket – der Admin antwortet direkt hier im Verlauf.', view: 'tickets', target: '#tkBody' }
+  ];
+  if(currentUser === 'b') steps.push({ icon: '🗑️', title: 'Papierkorb', text: 'Nur für dich als Admin: Weggelegte Tickets liegen hier, bis du sie endgültig löschst.', view: 'tickets', target: '#tkModeTrash' });
+  steps.push(
+    { icon: '👥', title: 'Freunde', text: 'Dein Profil sitzt hier oben – über das Profil-Menü öffnest du auch die Freunde-Liste mit allen Konten.', view: null, target: '#profileArea' },
+    { icon: '🔔', title: 'Glocke', text: 'Antworten und Neuigkeiten sammelt die Glocke – schau, sie öffnet sich gerade für dich.', view: null, target: '#bellPanel', bell: true },
+    { icon: '⚙️', title: 'Einstellungen', text: 'Profilbild, Hintergrund, Schrift und vieles mehr stellst du hier ein.', view: 'settings-allgemein', target: '.set-rail' },
+    { icon: '⬇️', title: 'Updates', text: 'Neue Versionen lädt BCF-Home von selbst – installiert wird nur, wenn du auf den Neustart-Knopf drückst.', view: 'settings-updates', target: '#setBody' }
+  );
+  if(currentUser === 'b'){
+    steps.push(
+      { icon: '🛡️', title: 'Admin Panel', text: 'Nur für dich: Verwaltung, alle Tickets und Ansagen sitzen hinter dem Schild.', view: null, target: '#adminShieldBtn' },
+      { icon: '🪟', title: 'Zweitfenster', text: 'Nur für dich: Ein zweites Fenster mit eigenem Konto – praktisch zum Testen.', view: null, target: '#zweitBtn' }
+    );
+  }
+  return steps;
+}
+function introTargetEl(sel){
+  const list = Array.isArray(sel) ? sel : [sel];
+  for(const q of list){ if(!q) continue; const el = document.querySelector(q); if(el) return el; }
+  return null;
+}
+function introPlaceSpot(sel){
+  const spot = document.getElementById('introSpot'), dim = document.getElementById('introDim');
+  if(!spot || !dim) return;
+  const el = introTargetEl([sel, '#content']);
+  if(!el){ spot.style.display = 'none'; dim.classList.add('full'); return; }
+  const r = el.getBoundingClientRect();
+  if(r.width < 4 || r.height < 4){ spot.style.display = 'none'; dim.classList.add('full'); return; }
+  dim.classList.remove('full');
+  spot.style.display = 'block';
+  spot.style.left = (r.left - 8) + 'px';
+  spot.style.top = (r.top - 8) + 'px';
+  spot.style.width = (r.width + 16) + 'px';
+  spot.style.height = (r.height + 16) + 'px';
+}
+function introClearSpot(){
+  const spot = document.getElementById('introSpot'); if(spot) spot.style.display = 'none';
+  const dim = document.getElementById('introDim'); if(dim) dim.classList.add('full');
+}
+function introTlHTML(st, doneAll){
+  return `<div class="intro-tl">${st.steps.map((s, k)=>`<div class="intro-tl-ev ${doneAll || k < st.i ? 'done' : k === st.i ? 'now' : ''}"><span class="intro-tl-dot"></span></div>`).join('')}</div>`;
+}
+function introPanelHTML(st){
+  const s = st.steps[st.i];
+  const last = st.i === st.steps.length - 1;
+  return `${introTlHTML(st, false)}
+  <div class="intro-main">
+    <div class="intro-chip">🧭 EINFÜHRUNG · Schritt ${st.i + 1} von ${st.steps.length}</div>
+    <div class="intro-title">${s.icon} ${esc(s.title)}</div>
+    <p class="intro-text">${esc(s.text)}</p>
+    <div class="intro-btns">
+      <button class="btn ghost small" id="introPrev" ${st.i === 0 ? 'disabled style="opacity:.45"' : ''}>⬅️ Zurück</button>
+      <button class="btn small" id="introNext">${last ? 'Zum Abschluss ➡️' : 'Weiter ➡️'}</button>
+      <button class="btn ghost small" id="introEnd">🚪 Einführung beenden</button>
+    </div>
+  </div>`;
+}
+function introFinishHTML(st){
+  return `${introTlHTML(st, true)}
+  <div class="intro-main">
+    <div class="intro-chip">🧭 EINFÜHRUNG · Geschafft</div>
+    <div class="intro-title">🎉 Das war's schon!</div>
+    <p class="intro-text">Du kennst jetzt die wichtigsten Ecken von BCF-Home. Die Einführung findest du jederzeit wieder unter Einstellungen → 🧭 Einführung.</p>
+    <div class="intro-btns"><button class="btn" id="introDone">Los geht's 🚀</button></div>
+  </div>`;
+}
+function wireIntroPanel(){
+  const nx = document.getElementById('introNext');
+  if(nx) nx.addEventListener('click', ()=>{ if(introState) introShowStep(introState.i + 1); });
+  const pv = document.getElementById('introPrev');
+  if(pv) pv.addEventListener('click', ()=>{ if(introState && introState.i > 0) introShowStep(introState.i - 1); });
+  const en = document.getElementById('introEnd');
+  if(en) en.addEventListener('click', endIntroTour);
+  const dn = document.getElementById('introDone');
+  if(dn) dn.addEventListener('click', endIntroTour);
+}
+function introShowStep(i){
+  const st = introState; if(!st) return;
+  st.i = i;
+  if(st.bellOpen){ toggleBell(false); st.bellOpen = false; }
+  const panel = document.getElementById('introPanel');
+  if(i >= st.steps.length){
+    introClearSpot();
+    if(panel){ panel.innerHTML = introFinishHTML(st); wireIntroPanel(); }
+    return;
+  }
+  const s = st.steps[i];
+  const apply = ()=>{
+    if(!introState || introState.i !== i) return;
+    if(s.bell){ toggleBell(true); st.bellOpen = true; }
+    introPlaceSpot(s.target);
+    if(panel){ panel.innerHTML = introPanelHTML(st); wireIntroPanel(); }
+  };
+  if(s.view && currentView !== s.view){ go(s.view); setTimeout(apply, 480); }
+  else apply();
+}
+function introReposition(){
+  const st = introState; if(!st) return;
+  const s = st.steps[st.i];
+  if(s) introPlaceSpot(s.target);
+}
+function openIntroTour(manual){
+  if(IS_SECOND_WIN){ if(manual) toast('🪟 Die Einführung läuft nur im Hauptfenster.'); return; }
+  if(introState || !currentUser) return;
+  introState = { steps: introSteps(), i: 0, bellOpen: false, timer: null };
+  const dim = document.createElement('div'); dim.id = 'introDim';
+  const spot = document.createElement('div'); spot.id = 'introSpot'; spot.style.display = 'none';
+  const panel = document.createElement('div'); panel.id = 'introPanel';
+  document.body.appendChild(dim);
+  document.body.appendChild(spot);
+  document.body.appendChild(panel);
+  introState.timer = setInterval(introReposition, 300);
+  window.addEventListener('resize', introReposition);
+  introShowStep(0);
+  DLOG('Einfuehrung gestartet (' + (manual ? 'manuell' : 'automatisch') + ', ' + introState.steps.length + ' Schritte, Konto ' + currentUser + ')');
+}
+function markIntroSeen(){ saveSettings({ introSeen: true }); }
+function endIntroTour(){
+  if(introState && introState.bellOpen){ toggleBell(false); }
+  if(introState && introState.timer) clearInterval(introState.timer);
+  window.removeEventListener('resize', introReposition);
+  introState = null;
+  ['introDim', 'introSpot', 'introPanel'].forEach(id=>{ const el = document.getElementById(id); if(el) el.remove(); });
+  markIntroSeen();
+  if(currentView !== 'start') go('start');
+}
+/* Auto-Start EINMAL pro Konto: wartet, bis alle Pflicht-Fenster durch
+   sind (Willkommen/Was-ist-neu/Update/Passwort-Warnung) und – im
+   Server-Modus – der 2.0.0-Reset gelaufen ist. Reihenfolge damit:
+   Willkommen → Passwort-Warnung → Einführung. */
+function scheduleIntroTour(){
+  if(IS_SECOND_WIN || introPlanned) return;
+  if(!currentUser) return;
+  if((settingsNow() || {}).introSeen) return;
+  introPlanned = true;
+  let tries = 0;
+  const iv = setInterval(()=>{
+    tries++;
+    if(!currentUser || introState){ clearInterval(iv); return; }
+    if((settingsNow() || {}).introSeen){ clearInterval(iv); return; }
+    const blocked = pwHintBlockerOpen() || pwHintTimer !== null || !!document.getElementById('pwHintOverlay') || !!document.querySelector('.layer');
+    const waitReset = (BE.mode === 'server' && !stateReset200Settled && tries < 8);
+    if(blocked || waitReset){ if(tries > 600) clearInterval(iv); return; }
+    clearInterval(iv);
+    openIntroTour(false);
+  }, 800);
 }
 function setInfo(b, s){
   const row = (k,v)=>`<div class="rowline"><span>${k}</span><span>${esc(v)}</span></div>`;
@@ -14628,6 +15589,12 @@ const WIN_SVG = {
    - Form: In-App-Overlay exakt wie die Update-Anzeige 1.22.0
      (Neon-Rand-Glas, .updov-Klassen) mit grossem rotem animiertem
      Ausrufezeichen (.pw-warn-ic). Kein Klick-daneben-Schluss.
+   - 1.25.1 Layout-Fix (Biels Foto): Kopfzeile steht als eigene Zeile
+     ueber den Spalten (vorher in der 312-px-Spalte eingequetscht –
+     der „Wichtig"-Chip ragte unter die rechte Karte und wurde von
+     ihr verdeckt), Karte nur inhaltshoch (max. 660), Mittelteil
+     scrollt bei kleinen Fenstern dezent. Regeln dazu: siehe
+     #pwHintOverlay-CSS bei den .updov-Klassen. Verhalten gleich.
    - „Führ mich hin" bringt den Nutzer direkt in die Einstellungen
      → Konto & Profil, Passwort-Feld fokussiert (Bestandsweg
      setKonto – nichts Neues erfunden).
@@ -14638,23 +15605,23 @@ const WIN_SVG = {
 let loginWithDefaultPw = false;
 let pwHintTimer = null;
 function pwHintBlockerOpen(){
-  return ['welcomeModal','wnModal','updatePromptModal','updatePanelOverlay','loginGateModal','pinGate'].some(id=>document.getElementById(id));
+  return ['welcomeModal','wnModal','updatePromptModal','updatePanelOverlay','loginGateModal','pinGate','introPanel'].some(id=>document.getElementById(id));
 }
 function showPwHint(){
   if(document.getElementById('pwHintOverlay')) return;
   const wrap = document.createElement('div');
   wrap.className = 'updov-wrap'; wrap.id = 'pwHintOverlay';
   wrap.innerHTML = `<div class="updov-card">
+    <div class="updov-head">
+      <img src="assets/logo.png" alt="BCF">
+      <div>
+        <div class="updov-brand">BCF-Home · Sicherheit</div>
+        <div class="updov-ver">Passwort ändern</div>
+      </div>
+      <span class="updov-badge warn">⚠️ Wichtig</span>
+    </div>
     <div class="updov-split">
       <div class="updov-left">
-        <div class="updov-head">
-          <img src="assets/logo.png" alt="BCF">
-          <div>
-            <div class="updov-brand">BCF-Home · Sicherheit</div>
-            <div class="updov-ver">Passwort ändern</div>
-          </div>
-          <span class="updov-badge warn">⚠️ Wichtig</span>
-        </div>
         <div class="pw-warn-ic" aria-hidden="true">!</div>
         <h1>🔑 Bitte ändere dein Passwort</h1>
         <p class="updov-lead">Du bist mit dem <b>Standard-Passwort „12345"</b> angemeldet – das ist bei jedem Konto gleich und leicht zu erraten.</p>
