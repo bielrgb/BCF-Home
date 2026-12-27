@@ -2009,7 +2009,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.21.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.21.1</div>
 <script>
 
 /* =====================================================================
@@ -2221,7 +2221,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.21.0';
+const VERSION = '1.21.1';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -3159,7 +3159,13 @@ const BG_IMAGES = [
   { id:'sonnenuntergang-14', name:'Nachtbeginn', file:'bg-sonnenuntergang-14.jpg', group:'sonnenuntergang' },
   { id:'sonnenuntergang-15', name:'Feierabend', file:'bg-sonnenuntergang-15.jpg', group:'sonnenuntergang' },
 ];
-function bgImageById(id){ return BG_IMAGES.find(x=>x.id===id) || BG_IMAGES[0]; }
+/* 1.21.1 (Biel): Standard-Hintergrund fuer alle = „Stadt bei Nacht"
+   (skyline-05, Nacht-Skyline mit Mond – sein Screenshot). Der
+   Rueckfall hier greift, wenn noch keine Einstellung gespeichert
+   ist – also bei Erstinstallation auf Anmelde-/PIN-Bildschirm und
+   fuer neue Konten. Wer selbst ein Bild gewaehlt hat, behaelt es. */
+const BG_DEFAULT_ID = 'skyline-05';
+function bgImageById(id){ return BG_IMAGES.find(x=>x.id===id) || BG_IMAGES.find(x=>x.id===BG_DEFAULT_ID) || BG_IMAGES[0]; }
 function applyBgImage(s){
   const el = document.getElementById('bgPhoto'); if(!el) return;
   const st = s || (currentUser ? uget('settings', {}) : (LS.get('u_' + LS.get('lastUser','b') + '_settings', {}) || {}));
@@ -3259,6 +3265,9 @@ function startLayerClock(){
 }
 /* ---------- 1) Geburtstag (wird NICHT gespeichert) ---------- */
 function showBirthday(){
+  // 1.21.1: Standard-Hintergrund schon ab dem allerersten Bildschirm
+  // (wie auf der Anmeldung) – applyThemeFont setzt Foto + Toennung.
+  applyThemeFont();
   layer(`${brandTop()}
   <div class="card pop" style="position:relative;overflow:visible">
     <span class="badge">🎂 Nur kurz</span>
@@ -3310,6 +3319,8 @@ function showBirthdayParty(){
 /* ---------- 2) Einrichtungs-Assistent ---------- */
 let wizStep = 0, agbOk = false;
 function showWizard(){
+  // 1.21.1: Standard-Hintergrund auch im Einrichtungs-Assistenten.
+  applyThemeFont();
   wizStep = 0; agbOk = false;
   renderWizard();
 }
@@ -5952,6 +5963,26 @@ function renderXbox(c){
 function spotifyPartition(){
   return 'persist:spotify-' + String(currentUser || 'gast').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
+/* 1.21.1 (Biel): Spotify oeffnet standardmaessig auf der ANMELDE-
+   Seite, nicht auf der Startseite. Startziel nach echter Session
+   des aktiven Kontos: keine Session → offizielle Spotify-Anmeldung
+   (accounts.spotify.com, nach der Anmeldung leitet Spotify selbst
+   zurueck in den Web-Player); Session da → direkt der Player.
+   Ist der Status mal nicht pruefbar, gilt die Anmeldeseite – wer
+   schon angemeldet ist, wird von Spotify von dort automatisch in
+   den Player weitergeleitet. Die Anmeldung bleibt in der konto-
+   eigenen Partition gespeichert (persist: aus 1.21.0): einmal
+   anmelden, beim naechsten Oeffnen sofort angemeldet. „Spotify
+   verbinden" (Einstellungen) und der Spotify-Bereich sind EIN
+   Ablauf: Verbinden springt hierher, der Status dort liest dieselbe
+   Session (refreshSpotifyStatus / data-spotifystatus). */
+const SPOTIFY_PLAYER_URL = 'https://open.spotify.com';
+const SPOTIFY_LOGIN_URL = 'https://accounts.spotify.com/login?continue=' + encodeURIComponent('https://open.spotify.com/');
+function spotifyStartUrl(loggedIn){ return loggedIn ? SPOTIFY_PLAYER_URL : SPOTIFY_LOGIN_URL; }
+async function spotifySessionLoggedIn(){
+  if(!(window.bcfAPI && window.bcfAPI.browser && window.bcfAPI.browser.spotifyStatus)) return false;
+  try{ const r = await window.bcfAPI.browser.spotifyStatus(currentUser); return !!(r && r.ok && r.loggedIn); }catch(e){ return false; }
+}
 /* Ehrlicher Anmelde-Status aus der konto-eigenen Spotify-Partition
    (Main-Prozess prueft nur das Session-Cookie, keine Inhalte). */
 let spotifyStatusTimer = null;
@@ -5968,7 +5999,7 @@ async function refreshSpotifyStatus(){
   els.forEach(el => {
     el.textContent = r.loggedIn
       ? '🟢 Angemeldet – eigene Spotify-Session dieses Kontos'
-      : '⚪ Nicht angemeldet – melde dich unten im Player bei Spotify an';
+      : '⚪ Nicht angemeldet – die Spotify-Anmeldung öffnet sich im Spotify-Bereich direkt';
   });
 }
 /* Abmelden fuer die konto-eigene Spotify-Partition (Player-Kopfzeile
@@ -6010,7 +6041,9 @@ function renderSpotify(c){
   ${svcNewsHTML('spotify')}`;
   const host = c.querySelector('#spHost');
   const wv = document.createElement('webview');
-  wv.setAttribute('src', 'https://open.spotify.com');
+  /* 1.21.1: Startziel erst nach der echten Session-Pruefung setzen –
+     ohne Session die Anmeldeseite, mit Session direkt der Player
+     (spotifyStartUrl oben). Bis dahin bleibt der Rahmen leer. */
   wv.setAttribute('partition', part);
   wv.setAttribute('webpreferences', 'contextIsolation=yes, nodeintegration=no, javascript=yes');
   wv.addEventListener('dom-ready', () => { applyVolumeToWv(wv, browserVolume()); });
@@ -6019,6 +6052,7 @@ function renderSpotify(c){
   wv.addEventListener('did-navigate', onNav);
   wv.addEventListener('did-navigate-in-page', onNav);
   host.appendChild(wv);
+  spotifySessionLoggedIn().then(loggedIn => { if(wv.isConnected) wv.setAttribute('src', spotifyStartUrl(loggedIn)); });
   c.querySelector('#spReload').addEventListener('click', () => { try{ wv.reload(); }catch(e){} });
   c.querySelector('#spExternal').addEventListener('click', () => { window.open('https://open.spotify.com', '_blank'); });
   wireSvcNews(c, 'spotify');
@@ -9504,7 +9538,7 @@ function saveSettings(patch){
   return s;
 }
 /* ---------- Zurücksetzen (Standardwerte) ---------- */
-const DEFAULT_SETTINGS = { font:'Atkinson Hyperlegible', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, clickSounds:false, typeSounds:false, notifDesktop:true, notifMail:true, notifChat:true, notifFeed:true, notifPrio:false, notifBadges:true, feedBadge:true, chatBg:-1, chatFont:'Atkinson Hyperlegible', gfxQuality:'hd', gfxFx:'hoch', gfxBlur:22, gfxAnim:'an', gfxIcons:'normal', chatWa:true, chatBubbleShape:'rund', chatColorMe:'', chatColorThem:'', chatTint:'', chatBgMode:'wa', chatLock:false, adblock:true, browserPopoutLinks:false, browserVolume:100, browserBookmarks:[], bgImage:'stadt-bokeh' };
+const DEFAULT_SETTINGS = { font:'Atkinson Hyperlegible', clickTone:0, typeTone:0, chatToneC:0, chatToneF:0, chatToneE:0, soundsOff:false, clickSounds:false, typeSounds:false, notifDesktop:true, notifMail:true, notifChat:true, notifFeed:true, notifPrio:false, notifBadges:true, feedBadge:true, chatBg:-1, chatFont:'Atkinson Hyperlegible', gfxQuality:'hd', gfxFx:'hoch', gfxBlur:22, gfxAnim:'an', gfxIcons:'normal', chatWa:true, chatBubbleShape:'rund', chatColorMe:'', chatColorThem:'', chatTint:'', chatBgMode:'wa', chatLock:false, adblock:true, browserPopoutLinks:false, browserVolume:100, browserBookmarks:[], bgImage:'skyline-05' };
 function confirmReset(title, text, onOk){
   const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
   wrap.innerHTML = `<div class="card"><b style="font-size:16px">${title}</b><hr class="sep"><p style="font-size:14px;color:var(--muted)">${text}</p><hr class="sep"><div style="display:flex;gap:9px"><button class="btn ghost" id="crCancel" style="flex:1">Abbrechen</button><button class="btn" id="crOk" style="flex:1">↩️ Ja, zurücksetzen</button></div></div>`;
@@ -11639,11 +11673,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'1.21.1', date:'2026-12-27' },
   { ver:'1.21.0', date:'2026-12-27' },
   { ver:'1.20.0', date:'2026-12-27' },
   { ver:'1.17.0', date:'2026-12-27' },
-  { ver:'1.14.0', date:'2026-12-27' },
-  { ver:'1.13.2', date:'2026-12-27' }
+  { ver:'1.14.0', date:'2026-12-27' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
