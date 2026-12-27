@@ -713,6 +713,32 @@ label.lbl{margin:16px 0 7px}
    Toonung des Chat-Bereichs, Eingabefeld in Chat-Schrift, Farbwahl */
 .chat-np.bub-schwanz .bubble.me::after,.cd-scope.bub-schwanz .bubble.me::after{content:'';position:absolute;right:-6px;bottom:0;width:13px;height:13px;background:var(--bubMeSolid,var(--accent));clip-path:polygon(0 0,0 100%,100% 100%);border-bottom-right-radius:3px}
 .chat-np.bub-schwanz .bubble.them::after,.cd-scope.bub-schwanz .bubble.them::after{content:'';position:absolute;left:-6px;bottom:0;width:13px;height:13px;background:var(--bubThemSolid,var(--surface2));clip-path:polygon(100% 0,0 100%,100% 100%);border-bottom-left-radius:3px}
+/* 1.23.0: Schwanz-Arten der neuen Blasen-Formen. Die Zusatzklasse
+   .bub-tail-<art> sitzt auf #chatStage (.chat-np) bzw. .cd-scope und
+   wird von cdShapeCls() gesetzt. Eigene Blasen (.me, rechts) und
+   fremde (.them, links) sind jeweils horizontal gespiegelt – der
+   Schwanz sitzt immer an der Aussenseite. Die klassische Form
+   „schwanz" laeuft weiter ueber die .bub-schwanz-Regeln oben. */
+.chat-np.bub-tail-spitz .bubble.me::after,.cd-scope.bub-tail-spitz .bubble.me::after{content:'';position:absolute;right:-7px;bottom:-2px;width:15px;height:18px;background:var(--bubMeSolid,var(--accent));clip-path:polygon(0 0,0 100%,100% 100%);border-bottom-right-radius:2px}
+.chat-np.bub-tail-spitz .bubble.them::after,.cd-scope.bub-tail-spitz .bubble.them::after{content:'';position:absolute;left:-7px;bottom:-2px;width:15px;height:18px;background:var(--bubThemSolid,var(--surface2));clip-path:polygon(100% 0,0 100%,100% 100%);border-bottom-left-radius:2px}
+.chat-np.bub-tail-oben .bubble.me::after,.cd-scope.bub-tail-oben .bubble.me::after{content:'';position:absolute;right:-6px;top:0;width:13px;height:13px;background:var(--bubMeSolid,var(--accent));clip-path:polygon(0 0,0 100%,100% 0);border-top-right-radius:3px}
+.chat-np.bub-tail-oben .bubble.them::after,.cd-scope.bub-tail-oben .bubble.them::after{content:'';position:absolute;left:-6px;top:0;width:13px;height:13px;background:var(--bubThemSolid,var(--surface2));clip-path:polygon(0 0,100% 0,100% 100%);border-top-left-radius:3px}
+.chat-np.bub-tail-seite .bubble.me::after,.cd-scope.bub-tail-seite .bubble.me::after{content:'';position:absolute;right:-7px;top:50%;margin-top:-7px;width:12px;height:14px;background:var(--bubMeSolid,var(--accent));clip-path:polygon(0 0,0 100%,100% 50%)}
+.chat-np.bub-tail-seite .bubble.them::after,.cd-scope.bub-tail-seite .bubble.them::after{content:'';position:absolute;left:-7px;top:50%;margin-top:-7px;width:12px;height:14px;background:var(--bubThemSolid,var(--surface2));clip-path:polygon(100% 0,100% 100%,0 50%)}
+.chat-np.bub-tail-doppel .bubble.me::after,.cd-scope.bub-tail-doppel .bubble.me::after{content:'';position:absolute;right:-6px;bottom:0;width:13px;height:13px;background:var(--bubMeSolid,var(--accent));clip-path:polygon(0 0,0 100%,100% 100%);border-bottom-right-radius:3px}
+.chat-np.bub-tail-doppel .bubble.them::after,.cd-scope.bub-tail-doppel .bubble.them::after{content:'';position:absolute;left:-6px;bottom:0;width:13px;height:13px;background:var(--bubThemSolid,var(--surface2));clip-path:polygon(100% 0,0 100%,100% 100%);border-bottom-left-radius:3px}
+.chat-np.bub-tail-doppel .bubble.me::before,.cd-scope.bub-tail-doppel .bubble.me::before{content:'';position:absolute;right:-6px;top:0;width:13px;height:13px;background:var(--bubMeSolid,var(--accent));clip-path:polygon(0 0,0 100%,100% 0);border-top-right-radius:3px}
+.chat-np.bub-tail-doppel .bubble.them::before,.cd-scope.bub-tail-doppel .bubble.them::before{content:'';position:absolute;left:-6px;top:0;width:13px;height:13px;background:var(--bubThemSolid,var(--surface2));clip-path:polygon(0 0,100% 0,100% 100%);border-top-left-radius:3px}
+.chat-np.bub-tail-eckig .bubble.me::after,.cd-scope.bub-tail-eckig .bubble.me::after{content:'';position:absolute;right:-4px;bottom:5px;width:11px;height:11px;background:var(--bubMeSolid,var(--accent));transform:rotate(45deg);border-radius:2px}
+.chat-np.bub-tail-eckig .bubble.them::after,.cd-scope.bub-tail-eckig .bubble.them::after{content:'';position:absolute;left:-4px;bottom:5px;width:11px;height:11px;background:var(--bubThemSolid,var(--surface2));transform:rotate(45deg);border-radius:2px}
+.chat-np.bub-tail-comic .bubble.me::after,.cd-scope.bub-tail-comic .bubble.me::after{content:'';position:absolute;right:-9px;bottom:-1px;width:21px;height:17px;background:var(--bubMeSolid,var(--accent));clip-path:polygon(0 0,0 100%,100% 100%);border-bottom-right-radius:7px}
+.chat-np.bub-tail-comic .bubble.them::after,.cd-scope.bub-tail-comic .bubble.them::after{content:'';position:absolute;left:-9px;bottom:-1px;width:21px;height:17px;background:var(--bubThemSolid,var(--surface2));clip-path:polygon(100% 0,0 100%,100% 100%);border-bottom-left-radius:7px}
+/* 1.23.0: Auswahl-Raster der Blasen-Formen (40 Kacheln) – eigene
+   Scroll-Zone, damit der Rest der Seite auf Laptop-Hoehe erreichbar
+   bleibt. Mini-Vorschau nutzt die ECHTEN .bubble-Klassen im
+   .cd-scope, also exakt das spaetere Chat-Aussehen inkl. Schwanz. */
+.shape-scroll{max-height:440px;overflow-y:auto;overflow-x:hidden;padding:3px;margin-top:10px}
+.shape-scroll .bubble{box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .chat-np .np-main{background-image:linear-gradient(var(--chatTintA,transparent),var(--chatTintA,transparent))}
 .chat-np #chatInp{font-family:var(--chatFontFam,inherit)}
 .cd-swrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px;align-items:center}
@@ -2158,8 +2184,13 @@ body.glass-on .np-info .extra-card{border-color:color-mix(in srgb,var(--accent) 
    frueheren Blasen-Regeln (inkl. Glas-Regeln) – Fallbacks = der
    bisherige Neon-Plus-Look, wenn nichts gewaehlt ist. ---------- */
 body .bubble{border-radius:var(--bubR,19px)}
-body .bubble.me,body.glass-on .bubble.me{background:var(--bubMeBg,linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),linear-gradient(180deg,color-mix(in srgb,var(--accent) 84%,#ffffff),var(--accent)));color:var(--bubMeTx,var(--accent-text));border-bottom-right-radius:var(--bubTail,7px)}
-body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-gradient(155deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 55%,rgba(255,255,255,.04))),var(--bubThemBg2,color-mix(in srgb,var(--surface2) 58%,transparent));color:var(--bubThemTx,inherit);border-bottom-left-radius:var(--bubTail,7px)}
+/* 1.23.0: Jede Blasen-Form bringt ihr komplettes Radius-Profil mit
+   (--bubRMe / --bubRThem aus chatDesignVars) – die alte Einzel-Regel
+   „untere Aussenecke = --bubTail" ist darin enthalten: Bei den 4
+   Alt-Formen sind die Profile exakt die alten Werte, das Aussehen
+   bleibt identisch. --bubR/--bubTail bleiben als Fallback bestehen. */
+body .bubble.me,body.glass-on .bubble.me{background:var(--bubMeBg,linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),linear-gradient(180deg,color-mix(in srgb,var(--accent) 84%,#ffffff),var(--accent)));color:var(--bubMeTx,var(--accent-text));border-radius:var(--bubRMe,var(--bubR,19px))}
+body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-gradient(155deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 55%,rgba(255,255,255,.04))),var(--bubThemBg2,color-mix(in srgb,var(--surface2) 58%,transparent));color:var(--bubThemTx,inherit);border-radius:var(--bubRThem,var(--bubR,19px))}
 /* ---------- 1.13.0: Sidebar-Ziehen NUR innerhalb der Gruppe ----- */
 .nav-item[data-dragblock]{cursor:grab}
 .nav-item.drag-src{opacity:.4}
@@ -2178,7 +2209,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.22.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.23.0</div>
 <script>
 
 /* =====================================================================
@@ -2390,7 +2421,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.22.0';
+const VERSION = '1.23.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2696,7 +2727,91 @@ const CHAT_FONTS = ['Atkinson Hyperlegible','Segoe UI','Inter','Roboto','Open Sa
 const CD_ME_COLORS = ['#ff8c00','#e5484d','#e93d82','#8e4ec6','#2f7de1','#12a594','#46a758','#f5c518','#5b6472','#1c1f26'];
 const CD_THEM_COLORS = ['#1d2f4d','#4d1d24','#1e4034','#35224d','#40342a','#d8dce3','#f4f6f8','#e8dcc4','#14161a'];
 const CD_TINTS = ['#ff8c00','#2f7de1','#8e4ec6','#46a758','#e5484d'];
-const CD_SHAPES = { rund: [20, 7], eckig: [10, 4], viereckig: [3, 3], schwanz: [18, 6] };
+/* 1.23.0 (Biel: „viel mehr Blasen-Formen, so 30–50 Stück"): EINE
+   zentrale Liste mit genau 40 Formen – beide Auswahl-Listen
+   (Einstellungen → Darstellung und Bereich „Chats") werden daraus
+   erzeugt, keine doppelte Hartcodierung mehr.
+   Jede Form bringt ihr komplettes border-radius-Profil mit:
+   `them` = fremde Blase (links), `me` = eigene Blase (rechts,
+   horizontal gespiegelt – spitze Ecke / Schwanz immer aussen).
+   `tail` benennt die Schwanz-Art (CSS-Regeln .bub-tail-<art>);
+   ohne tail gibt es keinen Schwanz. `r`/`tailR` sind die alten
+   Fallback-Werte fuer --bubR/--bubTail (bei Prozent-/Ellipsen-
+   Formen Naeherungswerte – massgeblich sind die Profile).
+   Die 4 Formen aus 1.15.0 stehen vorn und rendern EXAKT wie
+   bisher (gleiche Profile wie frueher [Radius, Schwanz-Ecke]),
+   damit gespeicherte Einstellungen aller Konten weiter stimmen.
+   Unbekannte/kaputte Werte fallen auf „rund" zurueck (cdShape). */
+const CD_SHAPES = [
+  { id:'rund',         name:'Rund',           desc:'stark abgerundet, wie bisher',          r:20,  tailR:7,   them:'20px 20px 20px 7px',   me:'20px 20px 7px 20px' },
+  { id:'eckig',        name:'Eckig',          desc:'kleine Radien, moderner',               r:10,  tailR:4,   them:'10px 10px 10px 4px',   me:'10px 10px 4px 10px' },
+  { id:'viereckig',    name:'Viereckig',      desc:'fast gerade Kanten',                    r:3,   tailR:3,   them:'3px',                  me:'3px' },
+  { id:'schwanz',      name:'Mit Schwanz',    desc:'klassische Sprechblase',                r:18,  tailR:6,   them:'18px 18px 18px 6px',   me:'18px 18px 6px 18px' },
+  { id:'pille',        name:'Pille',          desc:'komplett oval, wie eine Kapsel',        r:999, tailR:999, them:'999px',                me:'999px' },
+  { id:'squircle',     name:'Squircle',       desc:'weiches Viereck, Apple-Stil',           r:32,  tailR:32,  them:'32px / 28px',          me:'32px / 28px' },
+  { id:'sanft',        name:'Sanft',          desc:'leicht gerundet, ganz dezent',          r:15,  tailR:15,  them:'15px',                 me:'15px' },
+  { id:'mini',         name:'Mini',           desc:'winzige Radien, fast eckig',            r:7,   tailR:2,   them:'7px 7px 7px 2px',      me:'7px 7px 2px 7px' },
+  { id:'maxi',         name:'Maxi',           desc:'extra große Rundung',                   r:34,  tailR:14,  them:'34px 34px 34px 14px',  me:'34px 34px 14px 34px' },
+  { id:'scharf',       name:'Scharf',         desc:'oben gerundet, unten gerade',           r:16,  tailR:0,   them:'16px 16px 0px 0px',    me:'16px 16px 0px 0px' },
+  { id:'retro',        name:'Retro',          desc:'oben stark rund, unten fast gerade',    r:26,  tailR:4,   them:'26px 26px 4px 4px',    me:'26px 26px 4px 4px' },
+  { id:'glaskante',    name:'Glas-Kante',     desc:'oben fast gerade, unten stark rund',    r:24,  tailR:24,  them:'4px 4px 24px 24px',    me:'4px 4px 24px 24px' },
+  { id:'steil',        name:'Steil',          desc:'elliptisch: hoch gerundet',             r:14,  tailR:14,  them:'14px / 26px',          me:'14px / 26px' },
+  { id:'flach',        name:'Flach',          desc:'elliptisch: breit gerundet',            r:26,  tailR:26,  them:'26px / 12px',          me:'26px / 12px' },
+  { id:'notiz',        name:'Notiz',          desc:'oben gerade wie ein Zettel, unten rund', r:18, tailR:18,  them:'0px 0px 18px 18px',    me:'0px 0px 18px 18px' },
+  { id:'bogen',        name:'Bogen',          desc:'oben ein großer Bogen',                 r:46,  tailR:8,   them:'46px 46px 8px 8px / 30px 30px 8px 8px', me:'46px 46px 8px 8px / 30px 30px 8px 8px' },
+  { id:'kelch',        name:'Kelch',          desc:'unten ein großer Bogen',                r:46,  tailR:46,  them:'8px 8px 46px 46px / 8px 8px 30px 30px', me:'8px 8px 46px 46px / 8px 8px 30px 30px' },
+  { id:'kissen',       name:'Kissen',         desc:'weich gerundet wie ein Kissen',         r:24,  tailR:24,  them:'24px / 18px',          me:'24px / 18px' },
+  { id:'oval',         name:'Oval',           desc:'stark oval gerundet',                    r:26,  tailR:26,  them:'90px / 45px',          me:'90px / 45px' },
+  { id:'blatt',        name:'Blatt',          desc:'zwei Ecken rund, zwei spitz',           r:26,  tailR:3,   them:'26px 3px 26px 3px',    me:'3px 26px 3px 26px' },
+  { id:'blatt2',       name:'Blatt 2',        desc:'die andere Diagonale rund',             r:26,  tailR:26,  them:'3px 26px 3px 26px',    me:'26px 3px 26px 3px' },
+  { id:'tropfen',      name:'Tropfen',        desc:'eine Spitze oben, Rest rund',            r:26,  tailR:26,  them:'2px 26px 26px 26px',   me:'26px 2px 26px 26px' },
+  { id:'tropfenunten', name:'Tropfen unten',  desc:'die Spitze sitzt unten außen',          r:26,  tailR:2,   them:'26px 26px 26px 2px',   me:'26px 26px 2px 26px' },
+  { id:'ei',           name:'Ei',             desc:'eiförmig: oben schmaler, unten breiter', r:26, tailR:26,  them:'70px 70px 80px 80px / 44px 44px 26px 26px', me:'70px 70px 80px 80px / 44px 44px 26px 26px' },
+  { id:'welle',        name:'Welle',          desc:'wechselnde Radien, wellenartig',         r:30,  tailR:10,  them:'30px 10px 30px 10px / 14px 24px 14px 24px', me:'10px 30px 10px 30px / 24px 14px 24px 14px' },
+  { id:'wolke',        name:'Wolke',          desc:'unregelmäßig weich, wie eine Wolke',     r:36,  tailR:20,  them:'36px 22px 34px 20px / 22px 30px 18px 26px', me:'22px 36px 20px 34px / 30px 22px 26px 18px' },
+  { id:'spitzaussen',  name:'Spitze Ecke',    desc:'untere Außenecke spitz',                r:20,  tailR:0,   them:'20px 20px 20px 0px',   me:'20px 20px 0px 20px' },
+  { id:'spitzoben',    name:'Spitz oben',     desc:'obere Außenecke spitz',                  r:20,  tailR:20,  them:'0px 20px 20px 20px',   me:'20px 0px 20px 20px' },
+  { id:'spitzinnen',   name:'Spitz innen',    desc:'untere Innenecke spitz zur Mitte',       r:20,  tailR:20,  them:'20px 20px 0px 20px',   me:'20px 20px 20px 0px' },
+  { id:'zitat',        name:'Zitat',          desc:'Außenseite gerade wie ein Zitatblock',   r:20,  tailR:0,   them:'0px 20px 20px 0px',    me:'20px 0px 0px 20px' },
+  { id:'schraeg',      name:'Schräg',         desc:'eine Seite stark, eine leicht gerundet', r:30,  tailR:30,  them:'30px 8px 8px 30px',    me:'8px 30px 30px 8px' },
+  { id:'eineck',       name:'Ein-Eck',        desc:'nur eine Ecke stark gerundet',           r:22,  tailR:22,  them:'2px 2px 2px 22px',     me:'2px 2px 22px 2px' },
+  { id:'keil',         name:'Keil',           desc:'eine Ecke riesig, Rest fast eckig',      r:38,  tailR:5,   them:'38px 5px 5px 5px',     me:'5px 38px 5px 5px' },
+  { id:'halbpille',    name:'Halb-Pille',     desc:'außen Kapsel, innen fast eckig',         r:30,  tailR:999, them:'999px 8px 8px 999px',  me:'8px 999px 999px 8px' },
+  { id:'schwanzspitz', name:'Schwanz spitz',  desc:'langer, spitzer Schwanz unten',          r:17,  tailR:5,   them:'17px 17px 17px 5px',   me:'17px 17px 5px 17px',  tail:'spitz' },
+  { id:'schwanzoben',  name:'Schwanz oben',   desc:'der Schwanz sitzt oben',                 r:17,  tailR:17,  them:'5px 17px 17px 17px',   me:'17px 5px 17px 17px',  tail:'oben' },
+  { id:'schwanzseite', name:'Schwanz seitlich', desc:'Schwanz an der Seite, mittig',         r:20,  tailR:20,  them:'20px',                 me:'20px',                tail:'seite' },
+  { id:'schwanzdoppel', name:'Doppel-Schwanz', desc:'zwei Schwänze: oben und unten',        r:18,  tailR:6,   them:'18px 18px 18px 6px',   me:'18px 18px 6px 18px',  tail:'doppel' },
+  { id:'schwanzeckig', name:'Schwanz eckig',  desc:'eckige Blase mit eckigem Schwanz',       r:10,  tailR:4,   them:'10px 10px 10px 4px',   me:'10px 10px 4px 10px',  tail:'eckig' },
+  { id:'comic',        name:'Comic-Blase',    desc:'große ovale Blase mit Schwanz',          r:26,  tailR:26,  them:'64px 68px 66px 66px / 34px 36px 30px 32px', me:'68px 64px 66px 66px / 36px 34px 32px 30px', tail:'comic' }
+];
+function cdShape(id){
+  // Zentrale Aufloesung + Fallback: unbekannte/alte Werte -> „rund".
+  return CD_SHAPES.find(x => x.id === id) || CD_SHAPES[0];
+}
+function cdShapeCls(s){
+  // Klassen fuer #chatStage / .cd-scope: bub-<id> + ggf. Schwanz-Art.
+  const sh = cdShape(s && s.chatBubbleShape);
+  return 'bub-' + sh.id + (sh.tail ? ' bub-tail-' + sh.tail : '');
+}
+function cdShapeTilesHTML(s, attr, single){
+  /* EINE Erzeugung fuer beide Auswahl-Listen (data-dshape in der
+     Darstellung, data-cdshape im Chats-Bereich). Die Mini-Vorschau
+     nutzt die echten .bubble-Klassen in einem .cd-scope mit den
+     Profil-Variablen der Form – also exakt das spaetere Aussehen
+     im Chat, inklusive Schwanz. */
+  const cur = cdShape(s && s.chatBubbleShape).id;
+  return CD_SHAPES.map(sh => `<div class="theme-tile ${cur===sh.id?'sel':''}" data-${attr}="${sh.id}" data-shapename="${esc((sh.name + ' ' + sh.desc).toLowerCase())}"><div class="tn">${sh.name}</div><div class="td">${sh.desc}</div><div class="cd-scope bub-${sh.id}${sh.tail ? ' bub-tail-' + sh.tail : ''}" style="--bubRMe:${sh.me};--bubRThem:${sh.them};margin-top:8px;display:flex;flex-direction:column;gap:5px"><span class="bubble me" style="align-self:flex-end;max-width:92%;padding:6px 10px;font-size:12px">${single ? 'Nachricht' : 'Deine Nachricht'}</span>${single ? '' : `<span class="bubble them" style="align-self:flex-start;max-width:92%;padding:6px 10px;font-size:12px">Antwort</span>`}</div></div>`).join('');
+}
+function cdShapeSearchHTML(id){
+  return `<input class="inp" id="${id}" placeholder="🔍 Form suchen …" style="width:100%;margin-top:10px" autocomplete="off">`;
+}
+function wireCdShapeSearch(b, inputId, attr){
+  const inp = b.querySelector('#' + inputId); if(!inp) return;
+  inp.addEventListener('input', ()=>{
+    const q = inp.value.trim().toLowerCase();
+    b.querySelectorAll('[data-' + attr + ']').forEach(t => { t.style.display = (!q || (t.dataset.shapename || '').includes(q)) ? '' : 'none'; });
+  });
+}
 function chatTextOn(hex){
   // Kontrast-Schutz: helle Blase -> dunkler Text, dunkle -> weisser.
   const n = parseInt(String(hex || '').replace('#', ''), 16);
@@ -2706,8 +2821,8 @@ function chatTextOn(hex){
 }
 function chatDesignVars(s){
   s = s || {};
-  const sh = CD_SHAPES[s.chatBubbleShape] || CD_SHAPES.rund;
-  let v = '--bubR:' + sh[0] + 'px;--bubTail:' + sh[1] + 'px;';
+  const sh = cdShape(s.chatBubbleShape);
+  let v = '--bubR:' + sh.r + 'px;--bubTail:' + sh.tailR + 'px;--bubRMe:' + sh.me + ';--bubRThem:' + sh.them + ';';
   const ff = (FONTS.find(f => f[0] === s.chatFont) || FONTS[0])[1];
   v += '--chatFontFam:' + ff + ';';
   if(s.chatColorMe) v += '--bubMeBg:linear-gradient(180deg,' + s.chatColorMe + ',' + s.chatColorMe + ');--bubMeTx:' + chatTextOn(s.chatColorMe) + ';--bubMeSolid:' + s.chatColorMe + ';--bubMeBorder:' + s.chatColorMe + ';';
@@ -9286,7 +9401,7 @@ function renderChats(c){
   <h2 class="vt">💬 Chats</h2>
   <p class="vsub">${chatModeLine()}</p>
   <div style="margin:-6px 0 20px"><button class="btn small ghost" id="chatsRefresh">🔄 Chats aktualisieren</button></div>
-  <div class="chat-np bub-${esc(s.chatBubbleShape || 'rund')}" id="chatStage" style="${chatDesignVars(s)}background:${bg.css}">
+  <div class="chat-np ${cdShapeCls(s)}" id="chatStage" style="${chatDesignVars(s)}background:${bg.css}">
     <aside class="np-panel np-list">
       <div class="np-list-head">💬 Chats</div>
       <div class="np-list-body">${listRows}</div>
@@ -11133,8 +11248,9 @@ function setDarstellung(b, s){
   <h4 class="sub">🎨 Design</h4>
   <div class="card"><b>🪟 BCF Glas Dunkel – das feste Standard-Design</b><p style="font-size:13.5px;color:var(--muted);margin-top:4px">BCF-Home sieht jetzt für alle gleich aus: tiefdunkles Blau fast Schwarz, dunkle Glas-Karten mit feiner heller Kante, Orange als einzige Akzentfarbe. Farben und Themen lassen sich nicht mehr ändern – so sieht es auf jedem Gerät und in jedem Bereich gleich aus und nichts verstellt sich. Schriftart, Maus-Cursor und Größe stellst du hier weiter wie gewohnt ein.</p></div>
   <h4 class="sub">💬 Nachrichten-Blasen (Form)</h4>
-  <p style="font-size:13px;color:var(--muted)">So sehen die Sprechblasen in deinen Chats aus – die orange eigene Blase und die Antworten. Auswahl wirkt <b>sofort</b> in allen Chats (dieselbe Einstellung wie im Bereich „Chats").</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">${[['rund','Rund','stark abgerundet, wie bisher'],['eckig','Eckig','kleine Radien, moderner'],['viereckig','Viereckig','fast gerade Kanten'],['schwanz','Mit Schwanz','klassische Sprechblase']].map(sh=>{ const r = CD_SHAPES[sh[0]]; return `<div class="theme-tile ${(s.chatBubbleShape||'rund')===sh[0]?'sel':''}" data-dshape="${sh[0]}"><div class="tn">${sh[1]}</div><div class="td">${sh[2]}</div><div style="margin-top:8px;display:flex;flex-direction:column;gap:5px"><span style="align-self:flex-end;background:var(--accent);color:#fff;padding:6px 10px;font-size:12px;border-radius:${r[0]}px;border-bottom-right-radius:${r[1]}px">Deine Nachricht</span><span style="align-self:flex-start;background:var(--surface2);border:1px solid var(--border);padding:6px 10px;font-size:12px;border-radius:${r[0]}px;border-bottom-left-radius:${r[1]}px">Antwort</span></div></div>`; }).join('')}</div>
+  <p style="font-size:13px;color:var(--muted)">So sehen die Sprechblasen in deinen Chats aus – die orange eigene Blase und die Antworten. ${CD_SHAPES.length} Formen zur Auswahl (1.23.0), Vorschau zeigt jede Form genau wie im Chat. Auswahl wirkt <b>sofort</b> in allen Chats (dieselbe Einstellung wie im Bereich „Chats").</p>
+  ${cdShapeSearchHTML('dshapeSearch')}
+  <div class="shape-scroll"><div class="theme-grid">${cdShapeTilesHTML(s, 'dshape', false)}</div></div>
   <h4 class="sub">🔤 Schriftart</h4>
   <p style="font-size:13px;color:var(--muted)">Wirkt <b>sofort</b> – einfach anklicken, kein Übernehmen, kein Neustart.</p>
   <div style="margin-top:10px">${FONTS.map((f,i)=>`<div class="font-row ${s.font===f[0]?'sel':''}" data-font="${esc(f[0])}"${dzHide(dzOpen.font, i, s.font===f[0]) ? ' style="display:none"' : ''}><span style="font-family:${f[1]};font-size:16px">Beispiel: BCF-Home – unsere App</span><span style="color:var(--muted);font-size:12px">${esc(f[0])}</span></div>`).join('')}</div>
@@ -11146,10 +11262,12 @@ function setDarstellung(b, s){
   ${resetAreaHTML('Darstellung')}`;
   const pend = { font: s.font };
   // Blasen-Form (1.22.0, Biel): wie im Bereich „Chats", gleicher Schlüssel.
+  // 1.23.0: 40 Formen aus der zentralen Liste + Such-Filter.
   b.querySelectorAll('[data-dshape]').forEach(t=>t.addEventListener('click', ()=>{
     saveSettings({ chatBubbleShape: t.dataset.dshape });
     b.querySelectorAll('[data-dshape]').forEach(x=>x.classList.toggle('sel', x===t));
   }));
+  wireCdShapeSearch(b, 'dshapeSearch', 'dshape');
   // Schrift wirkt SOFORT (kein Übernehmen/Neustart) – Biels Regel:
   // Neustart nur, wo technisch zwingend. Hier ist nichts zwingend:
   // applyThemeFont() zeichnet alles live neu.
@@ -12833,7 +12951,7 @@ function setChats(b, s){
   <div id="bgArea">${bgGridWithWa(BACKGROUNDS.slice(0,12), s)}</div>
   <div class="card" style="margin-top:12px;padding:12px 14px">
     <b style="font-size:13.5px">👀 Vorschau – so liest sich der Chat darauf</b>
-    <div id="bgPreview" style="margin-top:8px;border:1px solid var(--border);border-radius:14px;padding:14px;min-height:86px;background:${chatBgDef(s).css}">
+    <div class="cd-scope ${cdShapeCls(s)}" id="bgPreview" style="margin-top:8px;border:1px solid var(--border);border-radius:14px;padding:14px;min-height:86px;${chatDesignVars(s)}background:${chatBgDef(s).css}">
       <div class="bubble them" style="max-width:78%">Hallo! So sieht eine Nachricht auf diesem Hintergrund aus 👋</div>
       <div class="bubble me" style="max-width:78%;margin-left:auto;margin-top:8px">Gut lesbar – der Text bleibt klar auf den Blasen.</div>
     </div>
@@ -12849,9 +12967,8 @@ function setChats(b, s){
     <div class="theme-tile ${s.chatBgMode==='dark'?'sel':''}" data-cdbgmode="dark"><div class="tn">🌑 Einfarbig dunkel</div><div class="td">Ruhige dunkle Fläche, kein Muster</div></div>
   </div>
   <b style="font-size:13.5px">💬 Blasen-Form</b>
-  <div class="theme-grid" style="margin:8px 0 12px">
-    ${[['rund','Rund','stark abgerundet, wie bisher',20],['eckig','Eckig','kleine Radien, moderner',10],['viereckig','Viereckig','fast gerade Kanten',3],['schwanz','Mit Schwanz','klassische Sprechblase',18]].map(sh=>`<div class="theme-tile ${(s.chatBubbleShape||'rund')===sh[0]?'sel':''}" data-cdshape="${sh[0]}"><div class="tn">${sh[1]}</div><div class="td">${sh[2]}</div><div style="margin-top:8px;display:flex"><span style="background:var(--accent);color:#fff;padding:6px 10px;border-radius:${sh[3]}px;font-size:12px">Nachricht</span></div></div>`).join('')}
-  </div>
+  ${cdShapeSearchHTML('cdshapeSearch')}
+  <div class="shape-scroll" style="max-height:380px"><div class="theme-grid">${cdShapeTilesHTML(s, 'cdshape', true)}</div></div>
   <b style="font-size:13.5px">🟠 Farbe: eigene Nachrichten</b>
   ${cdSwHTML('cdme', CD_ME_COLORS, s.chatColorMe || '')}
   <label style="font-size:12.5px;color:var(--muted)">Eigene Farbe: <input type="color" id="cdMeFree" value="${esc(s.chatColorMe || '#ff8c00')}" style="vertical-align:middle"></label>
@@ -12862,7 +12979,7 @@ function setChats(b, s){
   ${cdSwHTML('cdtint', CD_TINTS, s.chatTint || '')}
   <div class="card" style="margin-top:14px;padding:12px 14px">
     <b style="font-size:13.5px">👀 Live-Vorschau</b>
-    <div class="cd-scope bub-${esc(s.chatBubbleShape || 'rund')}" id="cdPreview" style="margin-top:8px;border:1px solid var(--border);border-radius:14px;padding:14px;min-height:96px;${chatDesignVars(s)}background:${chatBgDef(s).css}">
+    <div class="cd-scope ${cdShapeCls(s)}" id="cdPreview" style="margin-top:8px;border:1px solid var(--border);border-radius:14px;padding:14px;min-height:96px;${chatDesignVars(s)}background:${chatBgDef(s).css}">
       <div class="bubble them" style="max-width:78%">Hey! So kommen Nachrichten bei dir an 👋</div>
       <div class="bubble me" style="max-width:78%;margin-left:auto;margin-top:8px">Und so sehen deine eigenen aus.</div>
     </div>
@@ -12899,8 +13016,9 @@ function setChats(b, s){
     const pv = b.querySelector('#cdPreview'); if(!pv) return;
     const cs = uget('settings', {}) || {};
     pv.setAttribute('style', 'margin-top:8px;border:1px solid var(--border);border-radius:14px;padding:14px;min-height:96px;background:' + chatBgDef(cs).css + ';' + chatDesignVars(cs));
-    pv.className = 'cd-scope bub-' + (cs.chatBubbleShape || 'rund');
-    const pvBg = b.querySelector('#bgPreview'); if(pvBg) pvBg.style.background = chatBgDef(cs).css;
+    pv.className = 'cd-scope ' + cdShapeCls(cs);
+    const pvBg = b.querySelector('#bgPreview');
+    if(pvBg){ pvBg.setAttribute('style', 'margin-top:8px;border:1px solid var(--border);border-radius:14px;padding:14px;min-height:86px;background:' + chatBgDef(cs).css + ';' + chatDesignVars(cs)); pvBg.className = 'cd-scope ' + cdShapeCls(cs); }
   };
   const wireCdSw = (attr, key)=>{
     b.querySelectorAll('[data-' + attr + ']').forEach(el=>el.addEventListener('click', ()=>{
@@ -12915,6 +13033,7 @@ function setChats(b, s){
     b.querySelectorAll('[data-cdshape]').forEach(x=>x.classList.toggle('sel', x===el));
     updCdPreview(); toast('💬 Blasen-Form sofort aktiv');
   }));
+  wireCdShapeSearch(b, 'cdshapeSearch', 'cdshape');
   b.querySelectorAll('[data-cdbgmode]').forEach(el=>el.addEventListener('click', ()=>{
     const m = el.dataset.cdbgmode;
     saveSettings({ chatBgMode: m, chatWa: m !== 'dark', chatBgSet: false });
@@ -13143,11 +13262,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'1.23.0', date:'2026-12-27' },
   { ver:'1.22.0', date:'2026-12-27' },
   { ver:'1.21.3', date:'2026-12-27' },
   { ver:'1.21.2', date:'2026-12-27' },
-  { ver:'1.21.1', date:'2026-12-27' },
-  { ver:'1.21.0', date:'2026-12-27' }
+  { ver:'1.21.1', date:'2026-12-27' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
