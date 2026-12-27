@@ -926,6 +926,25 @@ async function buildPull(light) {
           if (u.ok && u.data.url) s.attachment_url = u.data.url;
         }
       }
+      /* 2.0.0: Gast-Tickets vom Anmelde-Fenster in denselben Eingang
+         mischen (eigene Tabelle guest_support_tickets, Lese-Policy nur
+         fuer den Admin). Fehlt die Tabelle noch (SQL nicht gelaufen),
+         bleibt der Eingang ehrlich ohne Gast-Tickets. Die Zeilen sind
+         als guest markiert: keine Antworten/kein Papierkorb im
+         Ticket-System – die Antwort laeuft per E-Mail (Adresse steht
+         an der Zeile). */
+      const gt = await loggedStep('Pull: listGuestTickets', backend.rest('/guest_support_tickets?select=id,email,name,category,subject,body,state,created_at&order=created_at.desc&limit=100'));
+      if (gt.ok && Array.isArray(gt.data)) {
+        for (const g of gt.data) {
+          out.suggestions.push({
+            id: 'gast-' + g.id, sender_account_id: 'gast', kind: 'support',
+            category: g.category || 'allgemein',
+            subject: g.subject || null, body: g.body || '',
+            state: g.state || 'new', created_at: g.created_at,
+            guest: true, guest_email: g.email || '', guest_name: g.name || '', guest_category: g.category || 'allgemein'
+          });
+        }
+      }
     }
   }
   return out;
@@ -2103,6 +2122,44 @@ ipcMain.handle('backend:sendSuggestionVoice', async (_e, args) => {
    fehlt, lehnt der Server ab und die App merkt die Nachricht lokal
    vor (Warteschlange) – das wird hier ehrlich zurueckgemeldet. */
 
+/* 2.0.0: Gast-Support vom Anmelde-Fenster. KEIN Login noetig – der
+   Main-Prozess ruft die Edge Function „guest-support" mit dem
+   oeffentlichen anon-Key (KEIN Service-Key im Client). Die Function
+   validiert + bremst Spam und legt das Ticket serverseitig an. Ist
+   sie noch nicht eingerichtet (404), meldet die App ehrlich
+   { ok:false, notSetup:true } zurueck – kein falscher Erfolg. */
+ipcMain.handle('backend:guestSupport', async (_e, args) => {
+  const a = args || {};
+  const payload = {
+    email: String(a.email || '').slice(0, 200),
+    name: String(a.name || '').slice(0, 80),
+    category: String(a.category || 'allgemein').slice(0, 30),
+    message: String(a.message || '').slice(0, 2000)
+  };
+  if (!backendCfg.url || !backendCfg.anonKey) return { ok: false, error: 'Server-Konfiguration fehlt auf diesem Gerät.' };
+  try {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 12000);
+    const res = await fetch(backendCfg.url + '/functions/v1/guest-support', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: backendCfg.anonKey, Authorization: 'Bearer ' + backendCfg.anonKey },
+      body: JSON.stringify(payload),
+      signal: ctl.signal
+    });
+    clearTimeout(to);
+    if (res.status === 404) return { ok: false, notSetup: true };
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (res.ok && data && data.ok) { diagLog('GAST-SUPPORT', 'Gast-Ticket zugestellt (Kategorie ' + payload.category + ')'); return { ok: true }; }
+    if (res.status === 429) return { ok: false, error: 'Zu viele Tickets in kurzer Zeit – bitte später erneut versuchen.' };
+    diagLog('GAST-SUPPORT', 'Gast-Ticket NICHT zugestellt: ' + ((data && data.error) || ('HTTP ' + res.status)));
+    return { ok: false, error: (data && data.error) || ('Server-Antwort ' + res.status) };
+  } catch (e) {
+    diagLog('GAST-SUPPORT', 'Gast-Ticket NICHT zugestellt (Server nicht erreichbar)');
+    return { ok: false, offline: true, error: 'Server nicht erreichbar – bitte Verbindung prüfen und später erneut versuchen.' };
+  }
+});
+
 ipcMain.handle('backend:sendSupportText', async (_e, args) => {
   const n = needLogin(); if (n) return n;
   const r = await loggedStep('Support senden (Text)', backend.insertSupport({
@@ -2286,6 +2343,23 @@ ipcMain.handle('backend:adminData', async () => {
         if (!row.is_status) { m.count++; m.lastBy = row.author_account_id; }
         if (!m.lastAt || row.created_at > m.lastAt) m.lastAt = row.created_at;
       }
+    }
+  }
+  /* 2.0.0: Gast-Tickets vom Anmelde-Fenster in denselben Eingang
+     mischen (eigene Tabelle guest_support_tickets, Lese-Policy nur
+     Admin). Fehlt die Tabelle noch, bleibt der Eingang ehrlich ohne
+     Gast-Tickets. Als guest markiert: kein Verlauf/keine Aktionen im
+     Ticket-System – Antwort laeuft per E-Mail (Adresse an der Zeile). */
+  const gt = await loggedStep('AdminData: listGuestTickets', backend.rest('/guest_support_tickets?select=id,email,name,category,subject,body,state,created_at&order=created_at.desc&limit=100'));
+  if (gt.ok && Array.isArray(gt.data)) {
+    for (const g of gt.data) {
+      suggData.push({
+        id: 'gast-' + g.id, sender_account_id: 'gast', kind: 'support',
+        category: g.category || 'allgemein',
+        subject: g.subject || null, body: g.body || '',
+        state: g.state || 'new', created_at: g.created_at,
+        guest: true, guest_email: g.email || '', guest_name: g.name || '', guest_category: g.category || 'allgemein'
+      });
     }
   }
   return {
