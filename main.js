@@ -111,18 +111,16 @@ autoUpdater.autoDownload = true; // Download startet sofort von selbst
 autoUpdater.autoInstallOnAppQuit = true;
 
 let mainWindow = null;
-let updateWindow = null;
-let updateWindowAllowedToClose = false;
-/* Update-Fenster-Zustand (ab 1.1.7; REGEL FINAL ab 1.1.9, Biel
-   26.12.: ersetzt die früheren 45 s/90 s): Das Update-Fenster schließt
-   NIE von selbst – in KEINEM Zustand (nicht bei Bereit, nicht bei
-   Info, nicht bei Fehler). Es bleibt offen, bis der Nutzer selbst
-   handelt: „Jetzt neu starten" drücken, das Fenster schließen oder
-   „Später"/„Weiter" wählen. Die frühere Auto-Schließ-Logik ist
-   komplett entfernt; updateAutoCloseDelay bleibt als reine Funktion
-   bestehen und liefert für JEDEN Zustand 0 (= nie), damit der
-   Logik-Test die Regel direkt prüfen kann. */
-let updateWinState = 'idle'; // 'downloading' | 'downloaded' | 'error'
+/* Update-Anzeige (bis 1.21.x ein separates Fenster, update.html):
+   AB 1.22.0 (Biel) ist das Update-Fenster eine Anzeige IN der App
+   selbst – ein Overlay im Hauptfenster mit der freigegebenen
+   Neon-Rand-Umrandung (1.13.1), KEIN eigenes BrowserWindow mehr.
+   REGEL (final ab 1.1.9, gilt weiter): Die Anzeige schließt NIE von
+   selbst – sie bleibt offen, bis der Nutzer selbst handelt:
+   „Jetzt neu starten" drücken oder „Später" wählen. Die frühere
+   Auto-Schließ-Logik ist komplett entfernt; updateAutoCloseDelay
+   bleibt als reine Funktion bestehen und liefert für JEDEN Zustand
+   0 (= nie), damit der Logik-Test die Regel direkt prüfen kann. */
 let updateAutoCloseTimer = null;
 /* „Später"-Verhalten (Biel, 26.12.): Schließt der Nutzer das Update-
    Fenster per „Später"/OK oder über das Fenster-X, öffnet es sich für
@@ -163,8 +161,8 @@ function scheduleUpdateAutoClose(reason) {
   clearUpdateAutoClose();
 }
 // Aktuell aktives Design der Hauptoberfläche (Farben + Schrift), wird von
-// der UI per IPC gemeldet und ans Update-Fenster übergeben, damit es im
-// gleichen Thema erscheint. Ohne Meldung gilt in update.html „Kohle".
+// der UI per IPC gemeldet. (Bis 1.21.x ans separate Update-Fenster
+// übergeben; die In-App-Anzeige ab 1.22.0 nutzt das App-Design direkt.)
 let uiTheme = null;
 
 function appIcon() {
@@ -196,132 +194,35 @@ function createMainWindow() {
   mainWindow.loadFile(path.join(__dirname, 'app', 'index.html'));
 }
 
-// --- Update-Fenster: Position (Fix 1.1.6) --------------------------------
-// Zielgröße des Info-Fensters. Die Höhe passt zum kompletten Inhalt von
-// update.html (Kopf, Titel, Text, Info-Zeilen, Fortschritt, Button-Zone,
-// Fußbox) – das alte Fenster war mit 480×360 deutlich zu klein, der
-// Inhalt wurde oben/unten abgeschnitten („Fenster schaut oben weg").
-// 1.1.7: + Button-Zone (Neustart-/OK-Button direkt im Fenster).
-// 1.13.1: Breiteres Fenster fuer den zweigeteilten Aufbau der von Biel
-// gewaehlten Glas-Variante „Neon-Rand" (links Kopf/Infos/Fortschritt/
-// Knoepfe, rechts die volle Aenderungsliste) – bei 500 px wuerde der
-// Aufbau wie in der Vorschau einspaltig stapeln statt zweigeteilt zu
-// stehen.
-const UPDATE_WIN_W = 880;
-const UPDATE_WIN_H = 660;
-
-// Berechnet Position + Größe so, dass das Fenster IMMER vollständig im
-// sichtbaren Arbeitsbereich liegt und sauber zentriert ist:
-// - Maßgeblich ist der Bildschirm, auf dem das Hauptfenster steht
-//   (nicht blind der Hauptbildschirm); ist das Hauptfenster minimiert,
-//   zerstört oder seine Mitte außerhalb, gilt der Hauptbildschirm.
-// - Ist der Arbeitsbereich kleiner als die Zielgröße (kleine Auflösung),
-//   schrumpft das Fenster auf den Arbeitsbereich (mit Mindestgröße).
-// - Die Position wird in den Arbeitsbereich geklemmt (nie halb draußen).
-function computeUpdateWindowBounds() {
-  let display = null;
-  try {
-    if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isMinimized()) {
-      display = screen.getDisplayMatching(mainWindow.getBounds());
-    }
-  } catch (_e) { /* fällt unten auf den Hauptbildschirm zurück */ }
-  if (!display) display = screen.getPrimaryDisplay();
-  const wa = display.workArea; // sichtbarer Bereich ohne Taskleiste
-  const width = Math.max(360, Math.min(UPDATE_WIN_W, wa.width));
-  const height = Math.max(440, Math.min(UPDATE_WIN_H, wa.height));
-  const x = Math.round(wa.x + (wa.width - width) / 2);
-  const y = Math.round(wa.y + (wa.height - height) / 2);
-  return { x, y, width, height };
+// --- Update-Anzeige in der App (ab 1.22.0, Biel) -----------------------
+// Das Update-Fenster ist kein separates BrowserWindow mehr (die alte
+// update.html wird nicht mehr geoeffnet), sondern ein Overlay im
+// Hauptfenster: gleiche Neon-Rand-Umrandung wie das freigegebene
+// Fenster von 1.13.1, aber OHNE eigenen Fenster-Rahmen/Titelleiste.
+// Ablauf (Biel, exakt): Update fertig geladen -> kleine Anfrage
+// „Moechtest du updaten?" (Ja/Nein) in der App -> NUR bei „Ja" geht
+// die Update-Anzeige in der App auf (Kanal 'update-panel'), bei
+// „Nein" passiert nichts weiter (Version unterdrueckt wie „Spaeter").
+// Die Aenderungsliste wird per fetchReleaseNotes nachgereicht
+// (state 'notes'), sobald sie von GitHub da ist.
+function sendUpdatePanel(payload) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('update-panel', payload);
+  }
 }
-
-function openUpdateWindow(version, ready) {
+function openUpdatePanel(version) {
   if (!shouldOpenUpdateWindow(version, updateDismissedVersion)) {
-    diagLog('UPDATE', 'Update-Fenster für Version ' + version + ' bleibt geschlossen (per „Später" weggeklickt) – nur der Button unten links bleibt sichtbar');
+    diagLog('UPDATE', 'Update-Anzeige für Version ' + version + ' bleibt geschlossen (per „Später"/„Nein" weggeklickt) – nur der Button unten links bleibt sichtbar');
     return;
   }
   if (version) updateWindowVersion = String(version);
-  if (updateWindow) {
-    updateWindow.focus();
-    return;
-  }
-  /* 1.12.0 (Biel): ready=true heisst – das Update ist schon fertig
-     heruntergeladen und der Nutzer hat die Ja/Nein-Anfrage mit „Ja"
-     beantwortet. Das Fenster startet dann direkt im Bereit-Zustand
-     (Changelog + Neustart-/Schliessen-Knopf, schliessbar), statt im
-     Download-Zustand. */
-  updateWindowAllowedToClose = !!ready;
-  updateWinState = ready ? 'downloaded' : 'downloading';
   clearUpdateAutoClose();
-  const bounds = computeUpdateWindowBounds();
-  updateWindow = new BrowserWindow({
-    x: bounds.x,
-    y: bounds.y,
-    width: bounds.width,
-    height: bounds.height,
-    useContentSize: true, // width/height = reine Inhaltsfläche (ohne Fensterrahmen)
-    show: false, // erst anzeigen, wenn der Inhalt fertig gerendert ist (kein Blitz/FOUC)
-    resizable: false,
-    maximizable: false,
-    minimizable: false,
-    closable: false, // während des Downloads kein X – danach wird es freigegeben (siehe update-downloaded)
-    alwaysOnTop: true,
-    backgroundColor: '#04060c',
-    autoHideMenuBar: true,
-    parent: mainWindow,
-    modal: true, // blockiert das Hauptfenster, egal was der Nutzer gerade tut
-    icon: appIcon(),
-    title: 'BCF-Home Update',
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      contextIsolation: true,
-      nodeIntegration: false
-    }
-  });
-  diagLog('UPDATE', 'Update-Fenster Position: ' + bounds.width + 'x' + bounds.height +
-    ' bei ' + bounds.x + ',' + bounds.y + ' (zentriert, komplett sichtbar)');
-  updateWindow.once('ready-to-show', () => {
-    if (updateWindow && !updateWindow.isDestroyed()) updateWindow.show();
-  });
-  // Design-Werte (Farben + Schrift) als Query-Parameter mitgeben, damit das
-  // Update-Fenster im aktuell aktiven Thema der App erscheint.
-  attachDiag(updateWindow, 'Update-Fenster');
-  updateWindow.loadFile(
-    path.join(__dirname, 'update.html'),
-    uiTheme ? { query: uiTheme } : undefined
-  );
-  updateWindow.webContents.on('did-finish-load', () => {
-    if (ready) {
-      // Bereit-Zustand (nach „Ja" in der Anfrage): Changelog-Stand +
-      // Neustart-Knopf direkt zeigen, Fenster ist schliessbar.
-      updateWindow.webContents.send('update-status', { state: 'downloaded', version });
-      if (updateWindow && !updateWindow.isDestroyed()) updateWindow.setClosable(true);
-      if (version) {
-        fetchReleaseNotes(version).then(hit => {
-          if (hit) sendUpdateStatus({ state: 'notes', version, notes: hit.notes || '', date: hit.date || '' });
-        });
-      }
-    } else {
-      updateWindow.webContents.send('update-status', {
-        state: 'available',
-        version
-      });
-    }
-  });
-  updateWindow.on('close', (event) => {
-    if (!updateWindowAllowedToClose) event.preventDefault();
-  });
-  updateWindow.on('closed', () => {
-    const closedState = updateWinState;
-    updateWindow = null;
-    updateWinState = 'idle';
-    clearUpdateAutoClose();
-    // Vom Nutzer geschlossen (Button „Später"/OK oder Fenster-X) im
-    // Bereit-/Fehler-Zustand = „Später": Für diese Version poppt das
-    // Fenster nicht mehr von selbst auf (s. shouldOpenUpdateWindow).
-    if ((closedState === 'downloaded' || closedState === 'error') && updateWindowVersion) {
-      dismissUpdateWindowFor(updateWindowVersion);
-    }
-  });
+  sendUpdatePanel({ state: 'open', version: String(version || '') });
+  if (version) {
+    fetchReleaseNotes(version).then(hit => {
+      sendUpdatePanel({ state: 'notes', version: String(version), notes: hit ? (hit.notes || '') : '', date: hit ? (hit.date || '') : '' });
+    });
+  }
 }
 
 /* Release-Notes der neuen Version von GitHub holen (fuer das
@@ -347,11 +248,8 @@ async function fetchReleaseNotes(version) {
   } catch (e) { return ''; }
 }
 
-function sendUpdateStatus(payload) {
-  if (updateWindow && !updateWindow.isDestroyed()) {
-    updateWindow.webContents.send('update-status', payload);
-  }
-}
+/* (Bis 1.21.x: sendUpdateStatus ans separate Update-Fenster –
+   ab 1.22.0 ersetzt durch sendUpdatePanel ans Hauptfenster.) */
 
 function checkForUpdates() {
   if (app.isPackaged) {
@@ -376,25 +274,15 @@ autoUpdater.on('update-not-available', (info) => {
   diagLog('UPDATE', 'Kein Update verfügbar (installiert ist aktuell, Server meldet ' + (info && info.version) + ')');
 });
 
-// Drossel (1.1.6): electron-updater meldet den Fortschritt sehr oft pro
-// Sekunde – ans Fenster geht nur jede echte Prozent-Änderung, sonst
-// flackert dort die Anzeige („Schrift spinnt").
+// Download-Fortschritt (seit 1.12.0 ohne Anzeige): Der Download laeuft
+// still im Hintergrund; erst wenn er FERTIG ist, kommt die Ja/Nein-
+// Anfrage. Der Fortschritt wird nur gedrosselt ins Log geschrieben.
 let lastSentPercent = -1;
 autoUpdater.on('download-progress', (progress) => {
   const p = Math.round(progress.percent);
   if (p === lastSentPercent) return;
   lastSentPercent = p;
-  sendUpdateStatus({ state: 'downloading', percent: p });
-});
-
-autoUpdater.on('update-available', (info) => {
-  // Changelog im Update-Fenster: echte Release-Notes zur Version
-  // nachreichen, sobald sie von GitHub da sind (Fenster bleibt offen).
-  if (info && info.version) {
-    fetchReleaseNotes(info.version).then(hit => {
-      if (hit) sendUpdateStatus({ state: 'notes', version: info.version, notes: hit.notes || '', date: hit.date || '' });
-    });
-  }
+  if (p % 25 === 0) diagLog('UPDATE', 'Download-Fortschritt: ' + p + ' %');
 });
 autoUpdater.on('update-downloaded', (info) => {
   if (info && info.version) updateWindowVersion = String(info.version);
@@ -404,7 +292,6 @@ autoUpdater.on('update-downloaded', (info) => {
   // 1.0.12): Das Update liegt bereit und wartet, bis der Nutzer in der
   // Oberfläche unten links auf „🔄 Jetzt neu starten" klickt (IPC
   // „install-update"). So kann er erst fertig machen, was er gerade tut.
-  sendUpdateStatus({ state: 'downloaded', version: info.version });
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('update-ready', { version: info.version });
     /* 1.12.0 (Biel): Ja/Nein-Anfrage nur, wenn sie fuer diese Version
@@ -417,18 +304,13 @@ autoUpdater.on('update-downloaded', (info) => {
       mainWindow.webContents.send('update-prompt', { version: info.version });
     }
   }
-  // Info-Fenster (Regel ab 1.1.7, Biels Wunsch): Es schließt sich NICHT
-  // mehr von selbst. Im Fenster erscheint der orange Button „🔄 Jetzt
-  // neu starten" (gleicher Installations-Pfad wie der Button unten
-  // links in der App) plus ein Schließen-Button. Das Fenster bleibt
-  // offen und bedienbar, bis der Nutzer klickt oder es selbst schließt.
-  updateWinState = 'downloaded';
+  // Update-Anzeige (Regel ab 1.1.7, Biels Wunsch): Sie schließt sich
+  // NICHT von selbst. Erst die Ja/Nein-Anfrage oben entscheidet: Bei
+  // „Ja" oeffnet sich die Anzeige IN der App mit dem orangen Button
+  // „🔄 Jetzt neu starten" (gleicher Installations-Pfad wie der
+  // Button unten links) plus „Später". Bei „Nein" bleibt nur der
+  // Button unten links. Kein Auto-Neustart, kein Auto-Schließen.
   clearUpdateAutoClose();
-  if (updateWindow && !updateWindow.isDestroyed()) {
-    updateWindowAllowedToClose = true;
-    updateWindow.setClosable(true);
-    diagLog('UPDATE', 'Neustart-Button im Update-Fenster angezeigt – Fenster bleibt offen, bis der Nutzer klickt oder selbst schließt (kein Auto-Schließen)');
-  }
 });
 
 // „🔄 Jetzt neu starten" aus der Oberfläche (Button unten links neben der
@@ -439,48 +321,29 @@ autoUpdater.on('update-downloaded', (info) => {
 // startet danach von selbst in die neue Version.
 ipcMain.on('install-update', () => {
   diagLog('UPDATE', '„Jetzt neu starten" geklickt – Update wird installiert');
-  updateWindowAllowedToClose = true;
   clearUpdateAutoClose();
   autoUpdater.quitAndInstall(true, true);
 });
 
-/* Schließen-Button im Update-Fenster selbst (ab 1.1.7): Der OK-/
-   „Später"-Button in update.html schickt diesen Kanal. Das Schließen
-   ist nur in Zuständen erlaubt, in denen das Fenster ohnehin
-   freigegeben ist (bereit/Fehler) – während des Downloads bleibt es
-   gesperrt, damit niemand den laufenden Download wegklickt. */
-ipcMain.on('update-window-close', () => {
-  diagLog('UPDATE', 'Update-Fenster per Button im Fenster geschlossen (Zustand: ' + updateWinState + ')');
-  if (updateWindow && !updateWindow.isDestroyed()) {
-    if (updateWinState === 'downloading') {
-      diagLog('UPDATE', 'Schließen während des Downloads ignoriert – Fenster bleibt offen');
-      return;
-    }
-    updateWindowAllowedToClose = true;
-    clearUpdateAutoClose();
-    updateWindow.close();
-  }
+/* „Später" in der In-App-Update-Anzeige (ab 1.22.0): Die Anzeige
+   schließt sich, und für DIESE Version kommt weder Anfrage noch
+   Anzeige wieder von selbst – nur der blinkende Neustart-Button
+   unten links bleibt (gleiche Persistenz wie früher beim Fenster:
+   bcf-update-dismissed.json). */
+ipcMain.on('update-panel-later', (_e, args) => {
+  const version = String((args && args.version) || updateWindowVersion || '');
+  diagLog('UPDATE', 'Update-Anzeige per „Später" geschlossen (Version ' + version + ') – nur der Button unten links bleibt');
+  if (version) dismissUpdateWindowFor(version);
 });
 
 autoUpdater.on('error', (err) => {
-  // Fehler bei der reinen Prüfung ohne offenes Fenster (z. B. kein Netz
-  // beim Start) bleiben still – die App startet normal weiter.
-  // Läuft aber gerade ein Download im offenen Update-Fenster, zeigt das
-  // Fenster den Fehler ehrlich an (Fix 1.1.6) und darf dann geschlossen
-  // werden – kein stilles Hängen, KEIN Auto-Neustart.
+  // Fehler bei Prüfung/Download (z. B. kein Netz beim Start) bleiben
+  // still – die App startet normal weiter, es gibt KEINEN
+  // Auto-Neustart. Der Fehler steht im Diagnose-Log; beim nächsten
+  // 60-Sekunden-Check wird es erneut versucht.
   const msg = err == null ? 'unbekannt' : err.message;
   diagLog('UPDATE', 'Update-Fehler: ' + msg);
   console.error('Update-Fehler:', msg);
-  if (updateWindow && !updateWindow.isDestroyed()) {
-    sendUpdateStatus({ state: 'error', message: String(msg || 'Unbekannter Fehler') });
-    updateWindowAllowedToClose = true;
-    updateWindow.setClosable(true);
-    // Fehler-Zustand (ab 1.1.7): Im Fenster steht ein OK-Button zum
-    // Schließen. Das Fenster bleibt auch hier offen, bis der Nutzer
-    // handelt – es schließt NIE von selbst (Biels finale Regel).
-    updateWinState = 'error';
-    diagLog('UPDATE', 'OK-Button im Update-Fenster angezeigt (Fehler-Zustand)');
-  }
 });
 
 // „Nach Updates suchen" aus den Einstellungen der Oberfläche –
@@ -491,23 +354,27 @@ ipcMain.on('check-for-updates', () => {
 });
 
 /* 1.12.0 (Biel): Antwort auf die Ja/Nein-Anfrage in der Oberflaeche.
-   „Ja" → das bestehende Update-Fenster oeffnet sich im Bereit-Zustand
-   (Changelog, Neustart-/Schliessen-Knopf, nie Auto-Schliessen).
+   AB 1.22.0 (Biel): „Ja" → die Anfrage schließt sich und ERST DANN
+   oeffnet sich die Update-Anzeige IN der App (Overlay im Haupt-
+   fenster, Neon-Rand-Umrandung, Changelog + Neustart-/Später-Knopf,
+   nie Auto-Schliessen) – kein separates Fenster mehr.
    „Nein" → wie „Spaeter": fuer diese Version kommt nichts mehr von
    selbst; nur der Neustart-Knopf unten links bleibt (mit Warn-Badge). */
 ipcMain.on('update-prompt-answer', (_e, args) => {
   const version = String((args && args.version) || updateWindowVersion || '');
   if (args && args.yes) {
-    diagLog('UPDATE', 'Anfrage mit „Ja" beantwortet – Update-Fenster oeffnet sich (Version ' + version + ')');
-    openUpdateWindow(version, true);
+    diagLog('UPDATE', 'Anfrage mit „Ja" beantwortet – Update-Anzeige oeffnet sich IN der App (Version ' + version + ')');
+    openUpdatePanel(version);
   } else {
     diagLog('UPDATE', 'Anfrage mit „Nein" beantwortet (Version ' + version + ') – nur der Button unten links bleibt');
     if (version) dismissUpdateWindowFor(version);
   }
 });
 
-// Aktives Design der Hauptoberfläche (Farben + Schrift) entgegennehmen,
-// damit das Update-Fenster im gleichen Thema erscheint.
+// Aktives Design der Hauptoberfläche (Farben + Schrift) entgegennehmen.
+// (Bis 1.21.x fuer das separate Update-Fenster genutzt; die In-App-
+// Anzeige ab 1.22.0 nutzt das App-Design direkt – der Kanal bleibt
+// harmlos bestehen.)
 ipcMain.on('ui-theme', (_event, theme) => {
   if (theme && typeof theme === 'object') {
     const clean = {};
@@ -1723,6 +1590,33 @@ ipcMain.on('friends:openChat', (_e, args) => {
   } catch (e) { /* Hauptfenster evtl. schon zu */ }
   diagLog('FREUNDE', 'Chat-Oeffnen gemeldet: ' + id);
 });
+/* 1.22.0: Weitere Aktionen aus dem Freunde-Fenster ans Hauptfenster
+   weiterreichen (Anpinnen, Stumm, Erinnerung, eigener Status). Das
+   Hauptfenster fuehrt sie mit seinen eigenen Funktionen aus und
+   schiebt den neuen Datenstand zurueck (friends:update). Anders als
+   „Chat oeffnen" holen diese Aktionen das Hauptfenster NICHT nach
+   vorne – sie laufen leise im Hintergrund. */
+function relayFriendsAction(channel, payload) {
+  try {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
+  } catch (e) { /* Hauptfenster evtl. schon zu */ }
+}
+ipcMain.on('friends:pinChat', (_e, args) => {
+  const id = String((args && args.id) || '');
+  if (id) relayFriendsAction('friends:pin-chat', { id });
+});
+ipcMain.on('friends:muteChat', (_e, args) => {
+  const id = String((args && args.id) || '');
+  if (id) relayFriendsAction('friends:mute-chat', { id });
+});
+ipcMain.on('friends:remind', (_e, args) => {
+  const id = String((args && args.id) || '');
+  if (id) relayFriendsAction('friends:remind-me', { id });
+});
+ipcMain.on('friends:setStatus', (_e, args) => {
+  const st = String((args && args.status) || '');
+  if (['online', 'away', 'busy', 'invisible'].includes(st)) relayFriendsAction('friends:set-status', { status: st });
+});
 
 /* ---------- 1.10.0: Admin bearbeitet ein fremdes Konto ----------
    Nur Konto b (needAdmin). JEDE Aenderung wird mit altem und neuem
@@ -2144,6 +2038,23 @@ ipcMain.handle('backend:adminData', async () => {
       if (u.ok && u.data.url) s.attachment_url = u.data.url;
     }
   }
+  /* 1.22.0: Antwort-Meta fuer die Support-Tickets (Anzahl, letzte
+     Aktivitaet, letzter Autor) – Karten-Anzeige im Ticket-Bereich
+     (Eingang). Fehlt die Tabelle support_replies noch
+     (support-tickets-schema.sql nicht gelaufen), bleibt die Meta
+     ehrlich leer, statt adminData scheitern zu lassen. */
+  const ticketMeta = {};
+  const supportIds = suggData.filter(s => s.kind === 'support').map(s => s.id);
+  if (supportIds.length) {
+    const mr = await backend.listRepliesMeta(supportIds);
+    if (mr.ok && Array.isArray(mr.data)) {
+      for (const row of mr.data) {
+        const m = ticketMeta[row.ticket_id] || (ticketMeta[row.ticket_id] = { count: 0, lastAt: null, lastBy: null });
+        if (!row.is_status) { m.count++; m.lastBy = row.author_account_id; }
+        if (!m.lastAt || row.created_at > m.lastAt) m.lastAt = row.created_at;
+      }
+    }
+  }
   return {
     ok: true,
     accounts: accounts.ok ? accounts.data : [],
@@ -2151,6 +2062,7 @@ ipcMain.handle('backend:adminData', async () => {
     devices: devices.ok ? devices.data : [],
     settingsMeta: settingsRows.ok ? settingsRows.data : [],
     suggestions: suggData,
+    ticketMeta,
     actions: actions.ok ? actions.data : [],
     mainProjects: mainProjectsR.ok ? mainProjectsR.data : null,
     appInfo: appInfoR.ok && appInfoR.data ? appInfoR.data.data : null,
@@ -2346,6 +2258,170 @@ ipcMain.handle('backend:setSuggestionState', async (_e, args) => {
   const r = await backend.updateSuggestion(args && args.id, patch);
   if (r.ok) await backend.logAdminAction(currentAccountId, 'suggestion_state', null, 'Vorschlag auf „' + patch.state + '" gesetzt').catch(() => {});
   return r.ok ? { ok: true } : { ok: false, error: r.error };
+});
+
+/* ---------------- Support-TICKETS (ab 1.22.0) -------------------------
+   Eigener Bereich „🎫 Support Tickets" in der App. Dieselbe Tabelle
+   "suggestions" (kind='support') + Verlauf in "support_replies" –
+   Admin Panel und Ticket-Bereich teilen sich EIN System.
+   Server-Voraussetzung: support-tickets-schema.sql. Fehlt sie, melden
+   die Handler ehrlich { missing:true } statt still zu scheitern.
+   Datenschutz erzwingt der Server per RLS: Nutzer lesen nur eigene,
+   nicht geschlossene Tickets; Status-Wechsel nur Admin (needAdmin
+   hier + Update-Policy nur Admin auf dem Server). */
+const TICKET_CATEGORIES = ['allgemein', 'passwort', 'problem', 'sonstiges'];
+const TICKET_CAT_PREFIX = { passwort: '🔑 Passwort Hilfe', problem: '🐞 Problem', sonstiges: '💬 Sonstiges', allgemein: '' };
+const TICKET_STATUS_TO_STATE = { offen: 'new', in_bearbeitung: 'read', beantwortet: 'read', geschlossen: 'done' };
+const TICKET_STATUS_LABEL = { offen: 'Offen', in_bearbeitung: 'In Bearbeitung', beantwortet: 'Beantwortet', geschlossen: 'Geschlossen' };
+function ticketSchemaMissing(err) {
+  return /support_replies|ticket_status|ticket_pinned|ticket_no|category|PGRST204|schema cache|does not exist|Could not find/i.test(String((err && err.error) || err || ''));
+}
+const TICKET_SQL_HINT = 'Dafür muss zuerst die Datei support-tickets-schema.sql im Supabase-Dashboard ausgeführt werden.';
+
+ipcMain.handle('backend:createTicket', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const category = TICKET_CATEGORIES.includes(args && args.category) ? args.category : 'allgemein';
+  const rawSubject = String((args && args.subject) || '').trim().slice(0, 160);
+  const body = String((args && args.body) || '').trim().slice(0, 4000);
+  if (!body) return { ok: false, error: 'Bitte eine Nachricht schreiben.' };
+  const prefix = TICKET_CAT_PREFIX[category] || '';
+  const subject = (prefix ? (rawSubject ? prefix + ' – ' + rawSubject : prefix) : rawSubject).slice(0, 200) || null;
+  /* Optionaler Screenshot-Anhang (Bild, max. 5 MB) – laeuft ueber die
+     bestehende Anhang-Strecke: privater Bucket "support-files",
+     eigener Ordner pro Konto (Server-Policies aus support-schema.sql
+     + support-tickets-schema.sql). */
+  let attachmentPath = null;
+  const att = args && args.attachment;
+  if (att && att.base64) {
+    const ext = ['png', 'jpg', 'webp', 'gif'].includes(String(att.ext || '').toLowerCase()) ? String(att.ext).toLowerCase() : 'png';
+    const b64 = String(att.base64);
+    if (b64.length > 7000000) return { ok: false, error: 'Der Anhang ist zu groß (max. 5 MB).' };
+    const mime = ext === 'jpg' ? 'image/jpeg' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : 'image/png';
+    const p = currentAccountId + '/' + crypto.randomUUID() + '.' + ext;
+    const up = await loggedStep('Ticket: Anhang-Upload', backend.storageUpload('support-files', p, b64, mime));
+    if (!up.ok) return { ok: false, offline: !!up.offline, error: 'Anhang-Upload fehlgeschlagen: ' + (up.error || 'Server-Fehler') };
+    attachmentPath = p;
+  }
+  const r = await loggedStep('Ticket erstellen', backend.insertSupport({
+    sender_account_id: currentAccountId, kind: 'support',
+    subject, body, category, ticket_status: 'offen', state: 'new',
+    attachment_path: attachmentPath
+  }));
+  if (!r.ok) {
+    if (ticketSchemaMissing(r)) return { ok: false, missing: true, error: TICKET_SQL_HINT };
+    diagLog('TICKETS', 'Ticket NICHT erstellt: ' + diagErrorText(r));
+    return { ok: false, offline: !!r.offline, error: r.error };
+  }
+  return { ok: true };
+});
+
+/* Eigene Tickets des angemeldeten Kontos (RLS filtert serverseitig:
+   nur eigene, geschlossene ausgeblendet). Anhang-/Audio-URLs werden
+   wie bei adminData signiert mitgeliefert; dazu Antwort-Meta
+   (Anzahl, letzte Aktivitaet, letzter Autor) fuer die Karten. */
+ipcMain.handle('backend:myTickets', async () => {
+  const n = needLogin(); if (n) return n;
+  const r = await backend.listMyTickets(currentAccountId);
+  if (!r.ok) {
+    if (ticketSchemaMissing(r)) return { ok: false, missing: true, error: TICKET_SQL_HINT };
+    return { ok: false, offline: !!r.offline, error: r.error };
+  }
+  const tickets = r.data || [];
+  for (const t of tickets) {
+    if (t.audio_path) {
+      const u = await backend.storageSignedUrl('voice-notes', t.audio_path, 604800);
+      if (u.ok && u.data.url) t.audio_url = u.data.url;
+    }
+    if (t.attachment_path) {
+      const u = await backend.storageSignedUrl('support-files', t.attachment_path, 604800);
+      if (u.ok && u.data.url) t.attachment_url = u.data.url;
+    }
+  }
+  const meta = {};
+  const mr = await backend.listRepliesMeta(tickets.map(t => t.id));
+  if (mr.ok && Array.isArray(mr.data)) {
+    for (const row of mr.data) {
+      const m = meta[row.ticket_id] || (meta[row.ticket_id] = { count: 0, lastAt: null, lastBy: null });
+      if (!row.is_status) { m.count++; m.lastBy = row.author_account_id; }
+      if (!m.lastAt || row.created_at > m.lastAt) m.lastAt = row.created_at;
+    }
+  }
+  return { ok: true, tickets, meta };
+});
+
+ipcMain.handle('backend:ticketReplies', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const ticketId = String((args && args.ticketId) || '');
+  if (!ticketId) return { ok: false, error: 'Kein Ticket angegeben' };
+  const r = await backend.listTicketReplies(ticketId);
+  if (!r.ok) {
+    if (ticketSchemaMissing(r)) return { ok: false, missing: true, error: TICKET_SQL_HINT };
+    return { ok: false, offline: !!r.offline, error: r.error };
+  }
+  return { ok: true, replies: r.data || [] };
+});
+
+/* Antwort in einen Ticket-Verlauf schreiben. Wer schreiben darf
+   (Eigentümer am offenen Ticket / Admin), erzwingt die Server-RLS;
+   der Status folgt serverseitig per Trigger (Admin-Antwort ->
+   „beantwortet", Nutzer-Antwort auf beantwortetes Ticket ->
+   „in Bearbeitung"). */
+ipcMain.handle('backend:ticketReply', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const ticketId = String((args && args.ticketId) || '');
+  const body = String((args && args.body) || '').trim().slice(0, 4000);
+  if (!ticketId) return { ok: false, error: 'Kein Ticket angegeben' };
+  if (!body) return { ok: false, error: 'Bitte eine Nachricht schreiben.' };
+  const r = await backend.insertTicketReply({
+    ticket_id: ticketId, author_account_id: currentAccountId, body, is_status: false
+  });
+  if (!r.ok) {
+    if (ticketSchemaMissing(r)) return { ok: false, missing: true, error: TICKET_SQL_HINT };
+    return { ok: false, offline: !!r.offline, error: r.error };
+  }
+  return { ok: true, data: Array.isArray(r.data) ? r.data[0] : r.data };
+});
+
+/* Status eines Tickets setzen – NUR Admin (needAdmin + Server-RLS).
+   Schreibt ticket_status + das alte state-Feld im Gleichschritt
+   (der Server-Trigger haelt sie zusaetzlich synchron) und legt eine
+   Status-Zeile in den Verlauf („Status: …"), damit der Wechsel fuer
+   Nutzer + Admin im Verlauf nachvollziehbar ist. Schliessen
+   (status='geschlossen' -> state='done') blendet das Ticket fuer
+   den Nutzer per RLS aus; der Admin behaelt es inkl. Verlauf. */
+ipcMain.handle('backend:adminSetTicketStatus', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const ticketId = String((args && args.ticketId) || '');
+  const status = String((args && args.status) || '');
+  if (!ticketId || !(status in TICKET_STATUS_TO_STATE)) return { ok: false, error: 'Ungültiger Status' };
+  const patch = { ticket_status: status, state: TICKET_STATUS_TO_STATE[status] };
+  if (patch.state === 'read' || patch.state === 'done') patch.read_at = new Date().toISOString();
+  const r = await backend.updateSuggestion(ticketId, patch);
+  if (!r.ok) {
+    if (ticketSchemaMissing(r)) return { ok: false, missing: true, error: TICKET_SQL_HINT };
+    return { ok: false, error: r.error };
+  }
+  await backend.insertTicketReply({
+    ticket_id: ticketId, author_account_id: currentAccountId,
+    body: 'Status: ' + TICKET_STATUS_LABEL[status], is_status: true
+  }).catch(() => {});
+  await backend.logAdminAction(currentAccountId, 'ticket_status', null, 'Ticket auf „' + TICKET_STATUS_LABEL[status] + '" gesetzt').catch(() => {});
+  return { ok: true };
+});
+
+/* Wichtiges Ticket anpinnen (nur Admin) – angepinnte Tickets stehen
+   in der Eingangs-Liste oben. */
+ipcMain.handle('backend:adminSetTicketPinned', async (_e, args) => {
+  const n = needAdmin(); if (n) return n;
+  const ticketId = String((args && args.ticketId) || '');
+  if (!ticketId) return { ok: false, error: 'Kein Ticket angegeben' };
+  const r = await backend.updateSuggestion(ticketId, { ticket_pinned: !!(args && args.pinned) });
+  if (!r.ok) {
+    if (ticketSchemaMissing(r)) return { ok: false, missing: true, error: TICKET_SQL_HINT };
+    return { ok: false, error: r.error };
+  }
+  await backend.logAdminAction(currentAccountId, 'ticket_pin', null, args && args.pinned ? 'Ticket angepinnt' : 'Ticket-Pin gelöst').catch(() => {});
+  return { ok: true };
 });
 
 
