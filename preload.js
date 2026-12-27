@@ -1,18 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-// Sichere Brücke für das Update-Fenster (update.html): Status
-// empfangen plus (ab 1.1.7) zwei Buttons direkt im Fenster:
-// - install() schickt EXAKT denselben Kanal ('install-update') wie der
-//   Button „🔄 Jetzt neu starten" unten links in der Hauptoberfläche –
-//   ein einziger Installations-Pfad im Main-Prozess, kein zweiter Weg.
-// - closeWindow() schickt 'update-window-close' (OK-/Später-Button).
-// - log() schreibt ins Diagnose-Log (Button-Anzeige/Klicks).
-contextBridge.exposeInMainWorld('updateAPI', {
-  onStatus: (callback) => ipcRenderer.on('update-status', (_event, data) => callback(data)),
-  install: () => ipcRenderer.send('install-update'),
-  closeWindow: () => ipcRenderer.send('update-window-close'),
-  log: (msg) => ipcRenderer.send('diag:log', String(msg == null ? '' : msg).slice(0, 300))
-});
+// (Bis 1.21.x: eigene updateAPI-Brücke für das separate Update-
+// Fenster update.html. AB 1.22.0 ist die Update-Anzeige ein Overlay
+// im Hauptfenster – sie nutzt die bcfAPI unten (onUpdatePanel,
+// updatePanelLater, installUpdate). Die alte Brücke ist entfernt,
+// update.html wird nicht mehr geöffnet.)
 
 // Sichere Brücke für die Hauptoberfläche (app/index.html) und das
 // Admin-Fenster (app/admin.html):
@@ -37,7 +29,19 @@ contextBridge.exposeInMainWorld('friendsAPI', {
   onData: (callback) => ipcRenderer.on('friends:data', (_event, data) => callback(data)),
   openChat: (id) => ipcRenderer.send('friends:openChat', { id }),
   close: () => ipcRenderer.send('friends:close'),
-  onOpenChat: (callback) => ipcRenderer.on('friends:open-chat', (_event, data) => callback(data))
+  onOpenChat: (callback) => ipcRenderer.on('friends:open-chat', (_event, data) => callback(data)),
+  /* 1.22.0: Mehr Aktionen aus dem Freunde-Fenster (Rechtsklick-Menü
+     + eigener Status). Das Hauptfenster fuehrt sie mit denselben
+     Funktionen aus wie in der App selbst (Anpinnen, Stumm, Erinnerung,
+     setMyStatus) und schiebt danach den frischen Stand zurueck. */
+  pinChat: (id) => ipcRenderer.send('friends:pinChat', { id }),
+  muteChat: (id) => ipcRenderer.send('friends:muteChat', { id }),
+  remind: (id) => ipcRenderer.send('friends:remind', { id }),
+  setStatus: (status) => ipcRenderer.send('friends:setStatus', { status }),
+  onPinChat: (callback) => ipcRenderer.on('friends:pin-chat', (_event, data) => callback(data)),
+  onMuteChat: (callback) => ipcRenderer.on('friends:mute-chat', (_event, data) => callback(data)),
+  onRemind: (callback) => ipcRenderer.on('friends:remind-me', (_event, data) => callback(data)),
+  onSetStatus: (callback) => ipcRenderer.on('friends:set-status', (_event, data) => callback(data))
 });
 
 contextBridge.exposeInMainWorld('bcfAPI', {
@@ -91,6 +95,11 @@ contextBridge.exposeInMainWorld('bcfAPI', {
   onUpdateReady: (callback) => ipcRenderer.on('update-ready', (_event, data) => callback(data)),
   onUpdatePrompt: (callback) => ipcRenderer.on('update-prompt', (_event, data) => callback(data)),
   updatePromptAnswer: (yes, version) => ipcRenderer.send('update-prompt-answer', { yes: !!yes, version: String(version || '') }),
+  // Update-Anzeige IN der App (ab 1.22.0): Der Main meldet „open"
+  // (nach „Ja" in der Anfrage) und reicht die Änderungsliste per
+  // „notes" nach; „Später" in der Anzeige läuft über updatePanelLater.
+  onUpdatePanel: (callback) => ipcRenderer.on('update-panel', (_event, data) => callback(data)),
+  updatePanelLater: (version) => ipcRenderer.send('update-panel-later', { version: String(version || '') }),
   installUpdate: () => ipcRenderer.send('install-update'),
   // Gmail-Anschluss (ab 1.1.3): echter Abruf über die Gmail-API.
   // Die Oberfläche bekommt KEINE Tokens zu sehen – OAuth, Token-Ablage
@@ -141,6 +150,15 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     adminResetSettings: (target) => ipcRenderer.invoke('backend:adminResetSettings', { target }),
     adminResetPin: (target) => ipcRenderer.invoke('backend:adminResetPin', { target }),
     setSuggestionState: (id, state) => ipcRenderer.invoke('backend:setSuggestionState', { id, state }),
+    // Support-Tickets (ab 1.22.0): eigener Bereich in der App –
+    // erstellen (mit Kategorie + optionalem Screenshot), eigene
+    // Tickets + Verlauf lesen, antworten; Status/Pin nur Admin.
+    createTicket: (data) => ipcRenderer.invoke('backend:createTicket', data || {}),
+    myTickets: () => ipcRenderer.invoke('backend:myTickets'),
+    ticketReplies: (ticketId) => ipcRenderer.invoke('backend:ticketReplies', { ticketId }),
+    ticketReply: (ticketId, body) => ipcRenderer.invoke('backend:ticketReply', { ticketId, body }),
+    adminSetTicketStatus: (ticketId, status) => ipcRenderer.invoke('backend:adminSetTicketStatus', { ticketId, status }),
+    adminSetTicketPinned: (ticketId, pinned) => ipcRenderer.invoke('backend:adminSetTicketPinned', { ticketId, pinned }),
     adminUpsertMainProject: (row) => ipcRenderer.invoke('backend:adminUpsertMainProject', { row }),
     adminDeleteMainProject: (id) => ipcRenderer.invoke('backend:adminDeleteMainProject', { id }),
     adminSaveAppInfo: (data) => ipcRenderer.invoke('backend:adminSaveAppInfo', { data }),
