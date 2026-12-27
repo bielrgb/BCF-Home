@@ -12,7 +12,7 @@
     --font:'Atkinson Hyperlegible','Segoe UI',Arial,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:var(--font);background:var(--bg);color:var(--text);padding:26px 28px;font-size:15px}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);padding:88px 28px 26px;font-size:15px}
   ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
   .head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
   .head img{width:46px;height:46px;border-radius:12px}
@@ -60,8 +60,24 @@
   .card{background:linear-gradient(155deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 55%,rgba(255,255,255,.03)),rgba(16,24,39,.58);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
   .toast{background:rgba(16,24,39,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 </style>
+<style>
+  /* 1.25.0: Eigene Titelleiste wie im Hauptfenster (freigegebene
+     Glas-Leiste) – gleicher Balken, gleiche Knöpfe, gleiches Pochen;
+     nur der Zweitfenster-Button bleibt dem Hauptfenster vorbehalten. */
+  #winBar{position:fixed;top:10px;left:12px;right:12px;height:52px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);z-index:400;-webkit-app-region:drag}
+  #winDrag{flex:1;text-align:center;color:rgba(220,228,240,.5);font-size:12px;letter-spacing:3px;user-select:none;min-width:0;white-space:nowrap;overflow:hidden}
+  #winBtns{display:flex;gap:8px;-webkit-app-region:no-drag}
+  .win-btn{width:40px;height:36px;border-radius:11px;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#e8edf5;cursor:pointer;padding:0}
+  .win-btn.close:hover{background:rgba(232,60,60,.85);color:#fff}
+  @keyframes bcfBarPulseW{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+  #winBar .wic svg{display:block;filter:drop-shadow(0 0 7px rgba(255,255,255,.55))}
+  #winBar .wic{display:inline-block;transform-origin:center;animation:bcfBarPulseW 2.4s ease-in-out infinite}
+  #winMax .wic{animation-delay:-.8s}
+  #winClose .wic{animation-delay:-1.6s}
+</style>
 </head>
 <body>
+<div id="winBar"><div id="winDrag"><span id="winDragHint">· · ·&nbsp; ziehen &nbsp;· · ·</span></div><div id="winBtns"><button class="win-btn" id="winMin" title="Minimieren"><span class="wic"><svg width="15" height="15" viewBox="0 0 16 16"><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button><button class="win-btn" id="winMax" title="Maximieren"><span class="wic"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></button><button class="win-btn close" id="winClose" title="Schließen"><span class="wic"><svg width="15" height="15" viewBox="0 0 16 16"><line x1="3" y1="3" x2="13" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="13" y1="3" x2="3" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button></div></div>
   <div class="head">
     <img src="assets/logo.png" alt="BCF">
     <h1>🛡️ Admin Panel</h1>
@@ -307,6 +323,19 @@
 
   $('#refreshBtn').addEventListener('click', load);
   load();
+</script>
+
+<script>
+(function(){
+  var api = function(){ return window.bcfAPI || {}; };
+  var min = document.getElementById('winMin'), max = document.getElementById('winMax'), cls = document.getElementById('winClose');
+  var RES = '<svg width="14" height="14" viewBox="0 0 16 16"><path d="M5.5 5.5v-1a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="2.5" y="5.5" width="9" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>', MAX = '<svg width="14" height="14" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+  if(min) min.addEventListener('click', function(){ if(api().winMinimize) api().winMinimize(); });
+  if(max) max.addEventListener('click', function(){ if(api().winToggleMaximize) api().winToggleMaximize(); });
+  if(cls) cls.addEventListener('click', function(){ if(api().winClose) api().winClose(); });
+  var reg = function(){ if(api().onWinMaxState) api().onWinMaxState(function(m){ if(max){ max.innerHTML = '<span class="wic">' + (m ? RES : MAX) + '</span>'; max.title = m ? 'Wiederherstellen' : 'Maximieren'; } }); };
+  reg(); window.addEventListener('load', reg);
+})();
 </script>
 </body>
 </html>
