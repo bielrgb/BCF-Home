@@ -59,7 +59,8 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .layer .card{max-width:560px;width:100%}
 .layer h1{font-size:26px;margin:12px 0 8px}
 .layer p{color:#d8cbbd;line-height:1.6;font-size:14px}
-.brand-topleft{position:absolute;top:18px;left:22px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+/* 1.25.0: 76 px statt 18 – unter der schwebenden Glas-Titelleiste. */
+.brand-topleft{position:absolute;top:76px;left:22px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
 .brand-topleft img{width:30px;height:30px;border-radius:8px}
 .clockbox{position:absolute;top:18px;right:22px;text-align:right;font-size:13px;color:var(--muted)}
 .clockbox .t{font-size:20px;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
@@ -111,7 +112,9 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
    Karten-Layout – Sidebar, Top-Leiste und Inhalts-Karte sind drei
    Glas-Karten mit feiner heller Kante auf dem Glas-Hintergrund,
    genau wie in der freigegebenen Vorschau. */
-#appShell{display:flex;align-items:stretch;height:var(--winH,100vh);min-height:var(--winH,100vh);padding:18px;gap:18px;box-sizing:border-box}
+/* 1.25.0: oben 74 px statt 18 – die schwebende Glas-Titelleiste
+   (10 + 52 + 12) liegt ÜBER dem Inhalt, nichts rutscht darunter. */
+#appShell{display:flex;align-items:stretch;height:var(--winH,100vh);min-height:var(--winH,100vh);padding:74px 18px 18px;gap:18px;box-sizing:border-box}
 /* 1.12.0: Sidebar sitzt buendig an der Fenster-Unterkante –
    align-self:stretch + height:100%, der freie Raum gehoert allein
    der Nav-Liste (#navScroll, flex:1 + min-height:0), die festen
@@ -486,7 +489,7 @@ select.inp{width:auto}
 @media (max-width:640px){
   .layer{padding:14px 12px 36px}
   .layer .card{max-width:100%}
-  .brand-topleft{top:12px;left:14px;font-size:13px}
+  .brand-topleft{top:76px;left:14px;font-size:13px}
   .brand-topleft img{width:26px;height:26px}
   .clockbox{top:12px;right:14px;font-size:11px}
   .clockbox .t{font-size:16px}
@@ -627,6 +630,32 @@ label.lbl{margin:16px 0 7px}
 .modal-wrap .card{animation:bcfPopIn .2s ease-out both}
 .modal-wrap.bcf-out{opacity:0;transition:opacity .13s ease}
 .modal-wrap.bcf-out .card{transform:scale(.97);transition:transform .13s ease}
+/* 1.25.0: „Was ist neu"-Fenster als Zeitstrahl (Variante C, von Biel
+   mit „bau C eins zu eins so ein" freigegeben) – ALLE Werte exakt aus
+   der freigegebenen Vorlage (design-wasistneu-ideen): Glas-Fenster
+   mit Neon-Rand, Kopf-Chip, Tages-Gruppen (HEUTE/GESTERN/Datum) und
+   durchgehende Zeitstrahl-Linie mit Leucht-Punkten: Orange = Standard
+   (Version/Feed/Rest), Blau #5ea8ff = E-Mail, Gruen #35d07f = Ticket.
+   Die Kappe (.wn-cap) haengt an der NICHT scrollenden Huelle .wn-box,
+   damit sie am oberen Fensterrand uebersteht statt im Scrollbereich
+   der Karte abgeschnitten zu werden. */
+#wnModal .wn-box{position:relative;width:100%;max-width:600px}
+#wnModal .card{position:relative;max-width:100%;border-radius:22px;padding:22px 22px 18px;color:#eef2f8;background:linear-gradient(165deg,rgba(38,48,66,.88),rgba(18,24,38,.92));border:0;box-shadow:0 0 0 1.5px rgba(255,150,60,.55),0 0 26px rgba(255,140,0,.18),0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+#wnModal .wn-cap{position:absolute;top:-14px;left:22px;z-index:2;font-size:12px;font-weight:800;letter-spacing:.5px;color:#1c1206;background:linear-gradient(180deg,#ffb03a,#ff8a00);padding:5px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(255,140,0,.4)}
+#wnModal .wn-h1{font-size:23px;font-weight:800;margin:8px 0 2px}
+#wnModal .wn-sub{color:#9aa7ba;font-size:13.5px;margin-bottom:16px}
+#wnModal .wn-day{font-size:11.5px;font-weight:800;letter-spacing:2px;color:#ffb03a;margin:12px 0 8px 2px}
+#wnModal .wn-tl{position:relative;margin-left:9px;padding-left:26px}
+#wnModal .wn-tl::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,150,60,.65),rgba(255,255,255,.12))}
+#wnModal .wn-ev{position:relative;padding:7px 0 9px;cursor:pointer}
+#wnModal .wn-ev::before{content:'';position:absolute;left:-31.5px;top:12px;width:9px;height:9px;border-radius:50%;background:#ff9a1f;box-shadow:0 0 0 3px rgba(255,150,60,.22),0 0 10px rgba(255,140,0,.5)}
+#wnModal .wn-ev.mail::before{background:#5ea8ff;box-shadow:0 0 0 3px rgba(94,168,255,.2),0 0 10px rgba(94,168,255,.45)}
+#wnModal .wn-ev.tick::before{background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.2),0 0 10px rgba(53,208,127,.45)}
+#wnModal .wn-t{font-weight:700;font-size:14.5px}
+#wnModal .wn-t .ic{margin-right:7px}
+#wnModal .wn-d{color:#aeb9ca;font-size:13px;margin-top:1px}
+#wnModal .wn-time{font-size:11.5px;color:#8b96a9;white-space:nowrap;margin-left:8px}
+#wnModal .wn-close{margin-top:16px;width:100%;text-align:center;font-family:var(--font);font-weight:800;font-size:15.5px;color:#1c1206;background:linear-gradient(180deg,#ffb03a,#ff8a00);border:0;border-radius:13px;padding:13px 0;box-shadow:0 8px 22px rgba(255,140,0,.35);cursor:pointer}
 @media (prefers-reduced-motion: reduce){
   #content.bcf-enter>*,#ctxMenu,.status-menu,.emoji-pop,#profileCard,#bellPanel,.modal-wrap,.modal-wrap .card,.mf-who,.wn-dot,#bellBtn,#sidebar .nav-item .ic,.pw-warn-ic{animation:none!important}
   .qs-tile,.svc-news-item,.mail-item,.label-item,.news-big,.news-small,.bell-entry,.fpill,.mf-rchip,.mf-act,.tool-btn,.icon-btn,.nav-item .ic{transition:none!important}
@@ -1666,14 +1695,18 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
 #sideBrand img{width:46px;height:46px;border-radius:14px;border:1px solid var(--border);background:var(--surface2);flex:none}
 #sideBrand .sb-t{font-size:17px;font-weight:800;line-height:1.15}
 #sideBrand .sb-s{font-size:12px;color:var(--muted);margin-top:2px}
-/* 1.24.0: Glas-Balken statt oranger Linie (Biel: „einen schöneren Balken
-   nach dem Glas-Design unseres Launchers"): abgerundeter Frosted-Glass-
-   Trenner über die Gruppen-Breite, zu den Raendern weich auslaufend,
-   dezentes inneres Gluehen und nur ein hauchfeiner warmer Schimmer in
-   der Mitte – KEIN Voll-Orange mehr. Sitzt unter der festen Gruppe
-   (Schale) und ueber JEDER Gruppen-Ueberschrift (renderNav). */
-.nav-glass-sep{height:8px;margin:14px 10px 2px;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.13) 16%,rgba(255,176,102,.16) 50%,rgba(255,255,255,.13) 84%,transparent),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.14);-webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%)}
-.nav-glass-sep + .nav-group-h{margin-top:6px}
+/* 1.25.0: Feine Glas-Linie statt Glas-Balken (Variante 2, von Biel per
+   Foto aus der echten App 1:1 freigegeben: „genauso eins zu eins
+   einbauen"): exakt 1 px hohe, weiss-transparente Linie, zu den
+   Raendern weich auslaufend – KEIN Schatten, KEIN Blur, keine Rundung.
+   Werte = die im freigegebenen Foto per Messung belegten (jeder
+   Trenner exakt 1 px hoch). Sitzt unter der festen Gruppe (Schale)
+   und ueber JEDER Gruppen-Ueberschrift (renderNav). */
+.nav-glass-sep{height:1px;margin:12px 12px 10px;border-radius:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32) 18%,rgba(255,255,255,.32) 82%,transparent)}
+/* 1.25.0: Der Abstand Linie -> Gruppen-Ueberschrift kommt allein aus
+   dem unteren Margin der Linie (10 px) – exakt wie im freigegebenen
+   Foto (die Block-Margins falten sich auf diesen Wert zusammen). */
+.nav-glass-sep + .nav-group-h{margin-top:0}
 /* Top-Leiste: Titel/Datum, Suche, Wetter, Glocke */
 #topTitleBox{min-width:0;flex:none}
 #topTitle{font-size:19px;font-weight:800;line-height:1.15;white-space:nowrap}
@@ -1817,6 +1850,51 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
 .updov-row span:first-child{color:var(--muted);white-space:nowrap}
 .updov-row span:last-child{font-weight:700;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .updov-actions{flex:none;display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:16px}
+/* 1.25.0: Lade-Zustand der Update-Anzeige (Anfrage kommt schon bei
+   update-available, Download laeuft noch): Glas-Fortschrittsbalken +
+   Prozent-Zeile; der Neustart-Button ist bis „bereit" deaktiviert. */
+.updov-progress{flex:none;margin-top:14px}
+.updov-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--border);overflow:hidden}
+.updov-barfill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ff8a00,#ffb03a);box-shadow:0 0 12px rgba(255,140,0,.45);transition:width .3s ease}
+.updov-pct{font-size:12.5px;color:var(--muted);margin-top:7px}
+.updov-badge.load{background:var(--accent);color:var(--accent-text)}
+#updovRestart[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+/* 1.25.0: Eigene Titelleiste (Fenster rahmenlos) – GENAUSO wie von
+   Biel freigegeben (design-balken-ideen/bar-buttons.html): schwebende
+   Glas-Leiste (52 px, Radius 14, Glas-Verlauf + feine Innen-Linie,
+   Blur), links der orange getönte Zweitfenster-Button, Mitte die
+   Zieh-Fläche, rechts die Fenster-Knöpfe als eigene Glas-Kacheln
+   (40×36, Radius 11; Schließen mit Rot-Hover). Das Pochen nutzt die
+   Spitzen-Werte aus dem Bild (Skalierung 1.16 + Glühen) bei gleicher
+   Taktung/Regeln wie die Sidebar-Icons (2.4 s; body.gfx-anim-off und
+   Reduced Motion schalten es mit ab – transform/filter-only, die
+   Knöpfe bleiben immer voll klickbar). */
+#winBar{position:fixed;top:10px;left:12px;right:12px;height:52px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);z-index:400;-webkit-app-region:drag}
+#winDrag{flex:1;text-align:center;color:rgba(220,228,240,.5);font-size:12px;letter-spacing:3px;user-select:none;min-width:0;white-space:nowrap;overflow:hidden}
+#zweitBtn{-webkit-app-region:no-drag;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:11px;border:0;background:rgba(255,140,0,.16);box-shadow:inset 0 0 0 1px rgba(255,150,60,.45);color:#ffd9ad;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+#zweitBtn .wic{font-size:16px}
+#zweitChip{display:flex;align-items:center;height:36px;padding:0 13px;border-radius:11px;background:rgba(255,140,0,.16);box-shadow:inset 0 0 0 1px rgba(255,150,60,.45);color:#ffd9ad;font-size:13.5px;font-weight:700;white-space:nowrap;pointer-events:none}
+#winBtns{display:flex;gap:8px;-webkit-app-region:no-drag}
+.win-btn{width:40px;height:36px;border-radius:11px;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#e8edf5;cursor:pointer;padding:0}
+.win-btn.close:hover{background:rgba(232,60,60,.85);color:#fff}
+@keyframes bcfBarPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+@keyframes bcfBarPulseW{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+#winBar .wic{display:inline-block;transform-origin:center}
+#zweitBtn .wic{animation:bcfBarPulse 2.4s ease-in-out infinite;filter:drop-shadow(0 0 9px rgba(255,170,80,.65))}
+.win-btn .wic svg{display:block;filter:drop-shadow(0 0 7px rgba(255,255,255,.55))}
+.win-btn .wic{animation:bcfBarPulseW 2.4s ease-in-out infinite}
+#winMax .wic{animation-delay:-.8s}
+#winClose .wic{animation-delay:-1.6s}
+#zweitArrange .wic{animation-delay:-.4s}
+/* 1.25.0: Profilbild-Zuschnitt (WhatsApp-Muster): Bild unter einer
+   runden Maske ziehen + zoomen, ausserhalb des Kreises abgedunkelt,
+   Live-Vorschau als Kreis daneben. */
+.crop-stage{position:relative;width:min(340px,78vw);height:min(340px,78vw);margin:8px auto 2px;border-radius:14px;overflow:hidden;background:#0a0f1c;touch-action:none;cursor:grab}
+.crop-stage:active{cursor:grabbing}
+.crop-stage img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.crop-ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.92);border-radius:50%;box-shadow:0 0 0 9999px rgba(2,4,10,.55);pointer-events:none}
+.crop-prev{position:relative;width:76px;height:76px;border-radius:50%;overflow:hidden;flex:none;border:2px solid var(--border);background:#0a0f1c}
+.crop-prev img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .updov-notes{background:color-mix(in srgb,var(--surface2) 55%,transparent);border:1px solid var(--border);border-radius:12px;padding:12px 14px;flex:1 1 auto;min-height:0;overflow-y:auto}
 .updov-notes .notes-title{font-weight:700;font-size:13.5px;margin-bottom:7px}
 .updov-notes .note-line{font-size:13px;line-height:1.5}
@@ -2023,6 +2101,15 @@ body.glass-on .browser-card{-webkit-backdrop-filter:none!important;backdrop-filt
 .ss-dot{width:11px;height:11px;border-radius:50%;background:#5b6b8c;flex:none}
 .ss-dot.ok{background:var(--green);box-shadow:0 0 9px rgba(62,207,111,.75)}
 .ss-dot.err{background:var(--red);box-shadow:0 0 9px rgba(229,72,77,.6)}
+.ss-dot.warn{background:var(--yellow);box-shadow:0 0 9px rgba(245,179,1,.6)}
+/* 1.25.0: Performance-Scan-Popup (Glas wie die Update-Anzeige) */
+.perf-card{background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 72%,transparent);border:1px solid rgba(255,122,26,.8);border-radius:22px;box-shadow:0 0 0 1px rgba(255,122,26,.30),0 0 36px rgba(255,122,26,.40),0 18px 45px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);padding:20px 22px 18px;width:100%;max-width:580px;max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;color:var(--text)}
+/* 1.25.0 Performance: Lange Listen rendern nur den sichtbaren
+   Ausschnitt (content-visibility) – gleiches Aussehen, weniger
+   Ruckler beim Scrollen. Höhen-Schätzung gegen Sprungfehler. */
+.bg-tile{content-visibility:auto;contain-intrinsic-size:auto 96px}
+.mail-item{content-visibility:auto;contain-intrinsic-size:auto 84px}
+.tk-card{content-visibility:auto;contain-intrinsic-size:auto 118px}
 .ss-dot.muted{background:#5b6b8c}
 .ss-name{font-size:14.5px;font-weight:600;min-width:0}
 .ss-state{font-size:13.5px;font-weight:700;text-align:right;color:var(--text)}
@@ -2229,6 +2316,23 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 </style>
 </head>
 <body>
+<!-- 1.25.0 (Biel): Eigene Titelleiste – das Fenster ist rahmenlos
+     (main.js: frame:false), die native Windows-Leiste ist weg.
+     Glas-Balken oben: Mitte = Zieh-Fläche (drag), links die
+     Zweitfenster-Kennung (nur im Zweitfenster), rechts der
+     Admin-Zweitfenster-Button (nur Hauptfenster + Admin, no-drag)
+     und die eigenen Fenster-Knöpfe im Glas-Design. -->
+<div id="winBar">
+  <button id="zweitBtn" style="display:none" title="Zweitfenster öffnen"></button>
+  <span id="zweitChip" style="display:none"></span>
+  <div id="winDrag"><span id="winDragHint">· · ·&nbsp; ziehen &nbsp;· · ·</span></div>
+  <div id="winBtns">
+    <button class="win-btn" id="zweitArrange" style="display:none" title="Beide Fenster nebeneinander anordnen"><span class="wic">⬌</span></button>
+    <button class="win-btn" id="winMin" title="Minimieren"><span class="wic"><svg width="15" height="15" viewBox="0 0 16 16"><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button>
+    <button class="win-btn" id="winMax" title="Maximieren"><span class="wic"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></button>
+    <button class="win-btn close" id="winClose" title="Schließen"><span class="wic"><svg width="15" height="15" viewBox="0 0 16 16"><line x1="3" y1="3" x2="13" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="13" y1="3" x2="3" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></button>
+  </div>
+</div>
 <div id="splash" aria-hidden="true">
   <div class="splash-inner">
     <div class="splash-logo"><img src="assets/logo-tile.png" alt="BCF"></div>
@@ -2239,7 +2343,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.24.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.25.0</div>
 <script>
 
 /* =====================================================================
@@ -2451,7 +2555,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.24.0';
+const VERSION = '1.25.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -4004,6 +4108,8 @@ let loginSel = null;
 function showLogin(){
   if(window.bcfAPI && window.bcfAPI.log){ try{ window.bcfAPI.log('Boot: Login-Anzeige gezeigt'); }catch(e){} }
   applyThemeFont();
+  renderZweitChip(); /* 1.25.0: im Zweitfenster „· Anmeldung", solange niemand drin ist */
+  refreshZweitBtn(); /* Admin-Button in der Titelleiste an der Anmeldung aus */
   const last = LS.get('lastUser', 'b');
   const order = [...ACCOUNTS].sort((a,b)=> (a.id===last? -1 : b.id===last? 1 : 0));
   loginSel = last;
@@ -4651,6 +4757,14 @@ function enterApp(userId){
   backendOnEnter();
   loadWeather();
   loadNews();
+  /* 1.25.0: Titelleisten-Stand (Zweitfenster-Kennung, Admin-Button)
+     + im Zweitfenster den zuletzt offenen Zustand wiederherstellen
+     (Konto kommt aus seiner eigenen Sitzung, Ansicht aus seiner
+     eigenen Ablage – Erstöffnung ohne Zustand landet wie gewohnt
+     auf der Startseite bzw. vorher auf der Anmeldung). */
+  renderZweitChip();
+  refreshZweitBtn();
+  zweitRestoreState();
 }
 function defaultProjects(){
   return [
@@ -4694,21 +4808,77 @@ function showWelcome(){
   setTimeout(checkScroll, 300);
   btn.addEventListener('click', ()=>{ LS.set('welcomed_'+currentUser, true); wrap.remove(); });
 }
+/* 1.25.0: Tages-Schluessel fuer die „Was ist neu"-Gruppierung
+   (Variante C: Eintraege nach Tagen gruppiert). Reihenfolge der
+   Erkennung: (1) Ticket-Antworten tragen die echte Antwort-Zeit als
+   Ziffernfolge in der ID (tk_<id>_<JJJJMMTT...>), (2) Prio- und
+   Erinnerungs-Eintraege tragen Date.now in der ID, (3) sonst die
+   Anzeige-Zeit des Eintrags („Jetzt"/„Heute"/„Gestern"/„27.12.2026,
+   14:03" bei Mails). Faellt alles aus, gilt Heute – kein Eintrag
+   geht verloren, die Reihenfolge innerhalb eines Tages bleibt die
+   gespeicherte (neueste zuerst). */
+function wnDayKey(n){
+  const now = new Date();
+  const startOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const id = String(n.id || '');
+  let d = null;
+  const tk = id.match(/^tk_.+_(\d{8})\d*$/);
+  if(tk) d = new Date(+tk[1].slice(0, 4), +tk[1].slice(4, 6) - 1, +tk[1].slice(6, 8));
+  if(!d || isNaN(d)){
+    const ms = id.match(/_(\d{13})$/);
+    if(ms) d = new Date(+ms[1]);
+  }
+  if(!d || isNaN(d)){
+    const t = String(n.time || '').trim();
+    if(t === 'Jetzt' || t === 'Heute') d = now;
+    else if(t === 'Gestern'){ d = new Date(now); d.setDate(now.getDate() - 1); }
+    else {
+      const dm = t.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})?/);
+      if(dm){
+        const y = dm[3] ? +dm[3] : now.getFullYear();
+        d = new Date(y, +dm[2] - 1, +dm[1]);
+        if(!dm[3] && startOf(d) > startOf(now)) d = new Date(y - 1, +dm[2] - 1, +dm[1]);
+      }
+    }
+  }
+  if(!d || isNaN(d)) d = now;
+  return startOf(d);
+}
+function wnDayLabel(key){
+  const now = new Date();
+  const startOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  if(key === startOf(now)) return 'HEUTE';
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if(key === startOf(y)) return 'GESTERN';
+  return new Date(key).toLocaleDateString('de-DE', { day:'2-digit', month:'2-digit', year:'numeric' });
+}
+/* Punkt-Farbe nach Eintrags-Art (Variante C): E-Mail = Blau,
+   Ticket = Gruen, alles andere (Version/Feed/Rest) = Orange. */
+function wnTypeCls(n){
+  if(n.view === 'tickets') return ' tick';
+  if(n.view === 'email' || n.mailId) return ' mail';
+  return '';
+}
 function showWhatsNew(){
   const notifs = uget('notifs', []).filter(n=>!n.read);
   if(!notifs.length) return;
+  const groups = new Map();
+  notifs.forEach(n=>{ const k = wnDayKey(n); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(n); });
+  const keys = [...groups.keys()].sort((a, b)=>b - a);
   const wrap = document.createElement('div');
   wrap.className='modal-wrap'; wrap.id='wnModal';
-  wrap.innerHTML = `<div class="card">
-    <span class="badge">🆕 Was ist neu?</span>
-    <h1 style="font-size:21px;margin:10px 0">Seit deinem letzten Start 👋</h1>
-    ${notifs.map(n=>`<div class="bell-entry" data-view="${n.view}" data-mail="${n.mailId||''}"><div>${n.icon} <b>${esc(n.title)}</b></div><div>${esc(n.text)}</div><div class="bt">${esc(n.time)}</div></div>`).join('')}
-    <hr class="sep">
-    <button class="btn" id="wnClose" style="width:100%">Schließen ✅</button>
+  wrap.innerHTML = `<div class="wn-box">
+    <span class="wn-cap">📰 WAS IST NEU?</span>
+    <div class="card">
+    <h1 class="wn-h1">Seit deinem letzten Start 👋</h1>
+    <div class="wn-sub">${notifs.length === 1 ? '1 neues Ding wartet auf dich' : notifs.length + ' neue Dinge warten auf dich'}</div>
+    ${keys.map(k=>`<div class="wn-day">${wnDayLabel(k)}</div><div class="wn-tl">${groups.get(k).map(n=>`<div class="wn-ev${wnTypeCls(n)}" data-view="${n.view}" data-mail="${n.mailId||''}"><div class="wn-t"><span class="ic">${n.icon}</span>${esc(n.title)}<span class="wn-time">${esc(n.time)}</span></div><div class="wn-d">${esc(n.text)}</div></div>`).join('')}</div>`).join('')}
+    <button class="wn-close" id="wnClose">Schließen ✅</button>
+    </div>
   </div>`;
   document.body.appendChild(wrap);
   wrap.querySelector('#wnClose').addEventListener('click', ()=>wrap.remove());
-  wrap.querySelectorAll('.bell-entry').forEach(e=>e.addEventListener('click', ()=>{
+  wrap.querySelectorAll('.wn-ev').forEach(e=>e.addEventListener('click', ()=>{
     wrap.remove(); go(e.dataset.view); if(e.dataset.mail) setTimeout(()=>openMail(e.dataset.mail), 60);
   }));
 }
@@ -5314,6 +5484,7 @@ function go(view){
   if(view === 'admin' && !isAdminUser()) view = 'start';
   const prevView = currentView;
   currentView = view;
+  zweitSaveState(); /* 1.25.0: nur im Zweitfenster aktiv (eigene Ablage) */
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.nav===view));
   // 1.12.1 (Design-Fix): Top-Leiste wie die Vorlage – links Seiten-
   // titel + Unterzeile (Startseite: langes Datum), KEIN News-Ticker,
@@ -7694,6 +7865,7 @@ function escTop(){
   // Update-Anzeige: ESC wirkt wie „Später" (Version unterdrueckt,
   // blinkender Neustart-Knopf unten links bleibt) – bewusstes
   // Schliessen durch den Nutzer, kein automatisches Schliessen.
+  if(document.getElementById('perfScanOverlay')){ hidePerfScan(); return true; }
   if(document.getElementById('updatePanelOverlay')){
     hideUpdatePanel();
     if(window.bcfAPI && window.bcfAPI.updatePanelLater) window.bcfAPI.updatePanelLater(updatePanelVersion);
@@ -8704,7 +8876,9 @@ function pfWireCard(wrap){
     aFile.addEventListener('change', ()=>{
       const f = aFile.files && aFile.files[0]; if(!f) return;
       const rd = new FileReader();
-      rd.onload = ()=>{ const all = accountSettings(); const entry = all[currentUser] || acctCfg(currentUser); entry.avatar = rd.result; all[currentUser] = entry; saveAccountSettings(all); backendUploadAvatar(rd.result); toast('🖼️ Profilbild aktualisiert – synchron auf allen Geräten'); renderShell(); renderProfileCard(); };
+      /* 1.25.0: Erst der Zuschnitt-Editor (Kreis), Speichern geht
+         über denselben Übernahme-Weg wie bisher. */
+      rd.onload = ()=>{ openAvatarCropper(rd.result, (url)=>{ applyAvatarDataUrl(url); toast('🖼️ Profilbild aktualisiert – synchron auf allen Geräten'); renderShell(); renderProfileCard(); }); };
       rd.readAsDataURL(f);
       aFile.value = '';
     });
@@ -9335,6 +9509,7 @@ function cleanupLegacyChatLayout(){
    Ueberlappungen (die 1.1.5-Fenster bleiben entfernt, s. oben).
    ===================================================================== */
 function renderChats(c){
+  zweitSaveState(); /* 1.25.0: offener Chat zählt zum Zweitfenster-Zustand */
   cleanupLegacyChatLayout();
   const s = uget('settings', {});
   const bg = chatBgDef(s); // 1.10.0: Standard = WhatsApp-Muster, bis der Nutzer selbst einen Hintergrund wählt
@@ -10067,10 +10242,10 @@ function editProject(id){
    ===================================================================== */
 const SET_TABS = [
   ['allgemein','Allgemein'],['darstellung','Darstellung'],['grafik','Grafik'],['hintergrund','Hintergrund'],['chats','Chats'],['toene','Töne'],
-  ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['serverstatus','Serverstatus'],['konto','Konto & Profil'],['geraete','Geräte'],['info','Info']
+  ['benachrichtigungen','Benachrichtigungen'],['accounts','Verbundene Accounts'],['updates','Updates'],['serverstatus','Serverstatus'],['konto','Konto & Profil'],['geraete','Geräte'],['info','Info'],['agb','📜 AGB']
 ];
 /* 1.22.0 (Biel): Die linke Einstellungs-Liste laesst sich per Ziehen
-   frei sortieren – alle 13 Punkte, keiner ausgenommen. Reihenfolge
+   frei sortieren – alle Punkte, keiner ausgenommen. Reihenfolge
    liegt in settings.settingsTabOrder (pro Konto, Server-Sync wie
    navLayout). Heilung wie beim Nav-Layout: gespeicherte Reihenfolge
    zaehlt, unbekannte IDs fallen raus, fehlende (z. B. neue Tabs)
@@ -10103,7 +10278,8 @@ const SETTINGS_INDEX = [
   ['serverstatus','🖥️ Serverstatus','verbindung supabase status online'],
   ['konto','👤 Konto & Profil','passwort benutzername profilbild name anzeige profilkarte'],
   ['geraete','📱 Geräte','sitzungen abmelden geraet'],
-  ['info','ℹ️ Info','version ueber bcf-home']
+  ['info','ℹ️ Info','version ueber bcf-home'],
+  ['agb','📜 AGB','agb bedingungen nutzungsbedingungen regeln nachlesen rechte pflichten']
 ];
 function settingsSearchHits(q){
   q = (q || '').trim().toLowerCase();
@@ -10183,6 +10359,7 @@ function renderSettings(c, tab){
   else if(tab==='konto') setKonto(body, s);
   else if(tab==='geraete') setGeraete(body, s);
   else if(tab==='info') setInfo(body, s);
+  else if(tab==='agb') setAgb(body);
 }
 /* =====================================================================
    SUPPORT-TICKETS (1.22.0, Biel) – eigener Bereich „🎫 Support Tickets"
@@ -10220,13 +10397,14 @@ const TICKET_STATUSES = [
 ];
 const TICKET_STATUS_LABEL = { offen:'Offen', in_bearbeitung:'In Bearbeitung', beantwortet:'Beantwortet', geschlossen:'Geschlossen' };
 const TICKET_STATUS_CLASS = { offen:'adm-orange', in_bearbeitung:'adm-blue', beantwortet:'adm-green', geschlossen:'tk-grey' };
-let ticketsMode = 'mine';           // 'mine' | 'inbox' (inbox nur Admin)
+let ticketsMode = 'mine';           // 'mine' | 'inbox' | 'trash' (inbox + trash nur Admin)
 let ticketsFilterStatus = 'alle';
 let ticketsFilterCat = 'alle';
 let ticketsSearch = '';
 let ticketOpenId = null;
 let ticketsMineCache = null;        // {tickets:[], meta:{}} | {missing,error}
-let ticketsInboxCache = null;       // {tickets:[], meta:{}} aus adminData
+let ticketsInboxCache = null;       // {tickets:[], meta:{}} aus adminData – OHNE weggelegte (1.25.0)
+let ticketsTrashCache = null;       // {tickets:[], meta:{}} – NUR weggelegte Tickets (Papierkorb, 1.25.0)
 let ticketRepliesCache = {};        // ticketId -> replies[]
 let ticketUnreadCount = 0;
 
@@ -10357,9 +10535,16 @@ async function loadMineTickets(){
 }
 async function loadInboxTickets(){
   await adminLoadData();
-  if(!adminDataCache){ ticketsInboxCache = { error: 'Die Panel-Daten kommen vom Server – sie sind nur im verbundenen Modus verfügbar.' }; return; }
-  const tickets = (adminDataCache.suggestions || []).filter(s=>s.kind === 'support');
-  ticketsInboxCache = { tickets, meta: adminDataCache.ticketMeta || {} };
+  if(!adminDataCache){ ticketsInboxCache = { error: 'Die Panel-Daten kommen vom Server – sie sind nur im verbundenen Modus verfügbar.' }; ticketsTrashCache = { error: ticketsInboxCache.error }; return; }
+  const all = (adminDataCache.suggestions || []).filter(s=>s.kind === 'support');
+  /* 1.25.0 (Biel): Weggelegte Tickets (Papierkorb) werden HIER an der
+     Quelle getrennt – die Eingangs-Liste und ALLE ihre Filter/Zähler
+     (Alle/Offen/…/Geschlossen, Kategorie, Suche) sehen sie dadurch
+     nirgendwo mehr, der Papierkorb-Reiter zeigt NUR sie. Vor dem
+     SQL-Lauf (ticket-papierkorb-schema.sql) ist ticket_trashed
+     schlicht undefined = nicht weggelegt – alles laeuft wie bisher. */
+  ticketsInboxCache = { tickets: all.filter(t=>!t.ticket_trashed), meta: adminDataCache.ticketMeta || {} };
+  ticketsTrashCache = { tickets: all.filter(t=>t.ticket_trashed), meta: adminDataCache.ticketMeta || {} };
 }
 async function loadTicketReplies(id){
   const api = BAPI();
@@ -10372,18 +10557,20 @@ async function loadTicketReplies(id){
 /* ---------- Bereich rendern ---------- */
 function renderTickets(c){
   const admin = isAdminUser();
-  if(ticketsMode === 'inbox' && !admin) ticketsMode = 'mine';
+  if((ticketsMode === 'inbox' || ticketsMode === 'trash') && !admin) ticketsMode = 'mine';
   c.innerHTML = `<h2 class="vt">🎫 Support Tickets</h2>
   <p class="vsub">Deine Anfragen an den Administrator – als richtige Tickets mit Verlauf und Status, kein Live-Chat. Das bisherige Support-Formular (Knopf unten links) bleibt daneben bestehen.</p>
   ${admin ? `<div class="tk-modes">
     <button class="tk-mode ${ticketsMode==='mine'?'sel':''}" id="tkModeMine">🎫 Meine Tickets</button>
     <button class="tk-mode ${ticketsMode==='inbox'?'sel':''}" id="tkModeInbox">📥 Eingehende Tickets</button>
+    <button class="tk-mode ${ticketsMode==='trash'?'sel':''}" id="tkModeTrash">🗑️ Papierkorb<span id="tkTrashCount"></span></button>
   </div>` : ''}
   <div id="tkBody"><p style="color:var(--muted);font-size:14px">⏳ Tickets werden geladen …</p></div>`;
-  const mm = c.querySelector('#tkModeMine'), mi = c.querySelector('#tkModeInbox');
+  const mm = c.querySelector('#tkModeMine'), mi = c.querySelector('#tkModeInbox'), mt = c.querySelector('#tkModeTrash');
   if(mm) mm.addEventListener('click', ()=>{ ticketsMode = 'mine'; ticketOpenId = null; renderTickets(c); });
   if(mi) mi.addEventListener('click', ()=>{ ticketsMode = 'inbox'; ticketOpenId = null; renderTickets(c); });
-  (ticketsMode === 'inbox' ? loadInboxTickets() : loadMineTickets()).then(()=>{ if(currentView === 'tickets') paintTickets(c); });
+  if(mt) mt.addEventListener('click', ()=>{ ticketsMode = 'trash'; ticketOpenId = null; renderTickets(c); });
+  (ticketsMode === 'mine' ? loadMineTickets() : loadInboxTickets()).then(()=>{ if(currentView === 'tickets') paintTickets(c); });
 }
 function ticketCardHTML(t, meta, inbox){
   const li = ticketLastInfo(t, meta);
@@ -10394,17 +10581,28 @@ function ticketCardHTML(t, meta, inbox){
     if(inbox) wait = li.by === t.sender_account_id ? `⏳ Wartet auf Admin · ${fmtWaitSince(li.at)}` : `✉️ Wartet auf Nutzer · ${fmtWaitSince(li.at)}`;
     else wait = li.by === currentUser ? `⏳ Wartet auf Antwort · ${fmtWaitSince(li.at)}` : `💬 Antwort vom Administrator ist da`;
   }
+  /* 1.25.0: Papierkorb-Aktionen direkt an der Karte – im Eingang NUR
+     an geschlossenen Tickets („In den Papierkorb"), im Papierkorb
+     Wiederherstellen + Endgültig löschen. */
+  let actions = '';
+  if(ticketsMode === 'trash'){
+    actions = `<div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap"><button class="btn small" data-tkrestore="${esc(t.id)}">↩️ Wiederherstellen</button><button class="btn small ghost" data-tkdel="${esc(t.id)}">🗑️ Endgültig löschen</button></div>`;
+  } else if(inbox && st === 'geschlossen'){
+    actions = `<div style="display:flex;gap:7px;margin-top:9px"><button class="btn small ghost" data-tktrash="${esc(t.id)}">🗑️ In den Papierkorb</button></div>`;
+  }
   return `<div class="tk-card ${ticketOpenId===t.id?'sel':''}" data-tkopen="${esc(t.id)}">
     ${t.ticket_pinned ? '<span class="tk-pin" title="Angepinnt">📌</span>' : ''}
     <div>${unread ? '<span class="tk-dot" title="Ungelesene Antwort"></span>' : ''}<span class="adm-pill ${TICKET_STATUS_CLASS[st]}">${TICKET_STATUS_LABEL[st]}</span> <span class="adm-pill tk-grey">${esc(TICKET_CAT_LABEL[ticketCategoryOf(t)])}</span> <span style="color:var(--muted);font-size:12px">${esc(ticketNoLabel(t))}</span></div>
     <div class="tk-subj">${esc(ticketSubjectClean(t))}</div>
-    <div class="tk-meta">${inbox ? '👤 ' + esc(displayName(t.sender_account_id)) + ' · ' : ''}🕐 Erstellt: ${fmtTicketWhen(t.created_at)}<br>💬 ${li.count} Antwort${li.count===1?'':'en'} · Letzte Aktivität: ${fmtTicketWhen(li.at)}${wait ? '<br>' + wait : ''}</div>
+    <div class="tk-meta">${inbox || ticketsMode === 'trash' ? '👤 ' + esc(displayName(t.sender_account_id)) + ' · ' : ''}🕐 Erstellt: ${fmtTicketWhen(t.created_at)}<br>💬 ${li.count} Antwort${li.count===1?'':'en'} · Letzte Aktivität: ${fmtTicketWhen(li.at)}${wait ? '<br>' + wait : ''}${ticketsMode === 'trash' && t.ticket_trashed_at ? '<br>🗑️ Weggelegt: ' + fmtTicketWhen(t.ticket_trashed_at) : ''}</div>
+    ${actions}
   </div>`;
 }
 function paintTickets(c){
   const body = c.querySelector('#tkBody'); if(!body) return;
   const inbox = ticketsMode === 'inbox';
-  const cache = inbox ? ticketsInboxCache : ticketsMineCache;
+  const trash = ticketsMode === 'trash';
+  const cache = trash ? ticketsTrashCache : (inbox ? ticketsInboxCache : ticketsMineCache);
   if(!cache){ body.innerHTML = '<p style="color:var(--muted)">⏳ Tickets werden geladen …</p>'; return; }
   if(cache.missing){
     body.innerHTML = `<div class="card"><h4 style="font-size:15px;margin-bottom:8px">🗄️ Ticket-System ist auf dem Server noch nicht eingerichtet</h4>
@@ -10419,6 +10617,9 @@ function paintTickets(c){
   }
   let list = (cache.tickets || []).slice();
   const meta = cache.meta || {};
+  /* 1.25.0: Zähler am Papierkorb-Reiter aktuell halten. */
+  const tcEl = c.querySelector('#tkTrashCount');
+  if(tcEl) tcEl.textContent = (ticketsTrashCache && ticketsTrashCache.tickets && ticketsTrashCache.tickets.length) ? ' (' + ticketsTrashCache.tickets.length + ')' : '';
   if(inbox){
     if(ticketsFilterStatus !== 'alle') list = list.filter(t=>ticketStatusOf(t) === ticketsFilterStatus);
     if(ticketsFilterCat !== 'alle') list = list.filter(t=>ticketCategoryOf(t) === ticketsFilterCat);
@@ -10427,14 +10628,21 @@ function paintTickets(c){
       list = list.filter(t=>ticketSubjectClean(t).toLowerCase().includes(q) || String(t.body || '').toLowerCase().includes(q) || displayName(t.sender_account_id).toLowerCase().includes(q));
     }
   }
-  list.sort((a, b2)=>{
-    if(inbox && !!b2.ticket_pinned !== !!a.ticket_pinned) return a.ticket_pinned ? -1 : 1;
-    const la = ticketLastInfo(a, meta).at || a.created_at, lb = ticketLastInfo(b2, meta).at || b2.created_at;
-    return String(lb).localeCompare(String(la));
-  });
+  if(trash){
+    /* Papierkorb: zuletzt Weggelegtes steht oben. */
+    list.sort((a, b2)=>String(b2.ticket_trashed_at || b2.created_at).localeCompare(String(a.ticket_trashed_at || a.created_at)));
+  } else {
+    list.sort((a, b2)=>{
+      if(inbox && !!b2.ticket_pinned !== !!a.ticket_pinned) return a.ticket_pinned ? -1 : 1;
+      const la = ticketLastInfo(a, meta).at || a.created_at, lb = ticketLastInfo(b2, meta).at || b2.created_at;
+      return String(lb).localeCompare(String(la));
+    });
+  }
   const counts = {};
   (cache.tickets || []).forEach(t=>{ const s = ticketStatusOf(t); counts[s] = (counts[s] || 0) + 1; });
-  const toolbar = inbox ? `
+  const toolbar = trash ? `
+    <div class="card" style="margin-bottom:12px;padding:12px 14px"><p style="font-size:13.5px;line-height:1.55">🗑️ <b>Papierkorb</b> – hier liegen NUR die Tickets, die du weggelegt hast, mit komplettem Verlauf (Ticket anklicken). <b>↩️ Wiederherstellen</b> bringt ein Ticket als geschlossenes Ticket in die Eingangs-Liste zurück, <b>Endgültig löschen</b> entfernt Ticket + Verlauf unwiderruflich. Für die Nutzer ändert sich nichts – weggelegte Tickets sind geschlossen und für sie ohnehin unsichtbar.</p></div>`
+    : inbox ? `
     <div class="tk-chips">
       <button class="tk-chip ${ticketsFilterStatus==='alle'?'sel':''}" data-tkchip="alle">Alle (${(cache.tickets || []).length})</button>
       ${TICKET_STATUSES.map(([v, l])=>`<button class="tk-chip ${ticketsFilterStatus===v?'sel':''}" data-tkchip="${v}">${l} (${counts[v] || 0})</button>`).join('')}
@@ -10447,7 +10655,9 @@ function paintTickets(c){
       <input class="inp" id="tkSearch" style="flex:2;min-width:170px" placeholder="🔎 Tickets durchsuchen …" value="${esc(ticketsSearch)}">
     </div>`
     : `<div style="margin-bottom:12px"><button class="btn" id="tkNew">➕ Neues Ticket</button></div>`;
-  const emptyHTML = inbox
+  const emptyHTML = trash
+    ? '<div class="card"><p style="font-size:14px">🗑️ Der Papierkorb ist leer.</p><p style="font-size:13px;color:var(--muted);margin-top:5px">Geschlossene Tickets kannst du unter „📥 Eingehende Tickets" per „🗑️ In den Papierkorb" hierher verschieben.</p></div>'
+    : inbox
     ? '<div class="card"><p style="font-size:14px">📭 Keine Tickets gefunden.</p><p style="font-size:13px;color:var(--muted);margin-top:5px">Mit den Filtern oben findest du ältere und geschlossene Tickets wieder – hier geht nichts verloren.</p></div>'
     : `<div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:34px">🎫</div><p style="font-size:15px;font-weight:700;margin:8px 0 4px">Noch keine Tickets — leg los 🎫</p><p style="font-size:13px;color:var(--muted)">Erstelle dein erstes Ticket: Betreff, Kategorie und Nachricht genügen. Der Administrator antwortet dir direkt hier im Verlauf.</p><div style="margin-top:12px"><button class="btn" id="tkNew2">➕ Ticket erstellen</button></div></div>`;
   const open = ticketOpenId ? (cache.tickets || []).find(t=>t.id === ticketOpenId) : null;
@@ -10460,6 +10670,23 @@ function paintTickets(c){
     paintTickets(c);
     loadTicketReplies(ticketOpenId).then(()=>{ if(currentView === 'tickets' && ticketOpenId) paintTicketDetail(c); });
     if(ticketsMode === 'mine') markTicketSeen(ticketOpenId);
+  }));
+  /* 1.25.0: Papierkorb-Kartenaktionen (Klick darf das Ticket NICHT
+     gleichzeitig oeffnen -> stopPropagation). */
+  body.querySelectorAll('[data-tktrash]').forEach(el=>el.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const t = ((ticketsInboxCache || {}).tickets || []).find(x=>x.id === el.dataset.tktrash);
+    if(t) trashTicketFlow(c, t);
+  }));
+  body.querySelectorAll('[data-tkrestore]').forEach(el=>el.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const t = ((ticketsTrashCache || {}).tickets || []).find(x=>x.id === el.dataset.tkrestore);
+    if(t) restoreTicketFlow(c, t);
+  }));
+  body.querySelectorAll('[data-tkdel]').forEach(el=>el.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const t = ((ticketsTrashCache || {}).tickets || []).find(x=>x.id === el.dataset.tkdel);
+    if(t) deleteTicketForeverFlow(c, t);
   }));
   body.querySelectorAll('[data-tkchip]').forEach(el=>el.addEventListener('click', ()=>{ ticketsFilterStatus = el.dataset.tkchip; paintTickets(c); }));
   const cf = body.querySelector('#tkCatFilter');
@@ -10475,7 +10702,8 @@ function paintTickets(c){
 function paintTicketDetail(c){
   const box = c.querySelector('#tkDetail'); if(!box) return;
   const inbox = ticketsMode === 'inbox';
-  const cache = inbox ? ticketsInboxCache : ticketsMineCache;
+  const trash = ticketsMode === 'trash';
+  const cache = trash ? ticketsTrashCache : (inbox ? ticketsInboxCache : ticketsMineCache);
   const t = cache && (cache.tickets || []).find(x=>x.id === ticketOpenId);
   if(!t){ box.innerHTML = '<div class="card"><p style="color:var(--muted);font-size:14px">👈 Wähle links ein Ticket, um den Verlauf zu sehen.</p></div>'; return; }
   const replies = ticketRepliesCache[t.id] || [];
@@ -10508,8 +10736,19 @@ function paintTicketDetail(c){
       <button class="btn small" id="tkStatusSave">💾 Status speichern</button>
       <button class="btn small ghost" id="tkPin">${t.ticket_pinned ? '📍 Pin lösen' : '📌 Anpinnen'}</button>
       ${isPwHelpTicket(t) && !closed ? '<button class="btn small" id="tkPwReset">🔑 Passwort sicher zurücksetzen</button>' : ''}
+      ${closed ? '<button class="btn small ghost" id="tkTrash">🗑️ In den Papierkorb</button>' : ''}
     </div>
     ${closed ? '<p style="font-size:12.5px;color:var(--muted);margin-top:9px;line-height:1.55">⚪ Dieses Ticket ist <b>geschlossen</b> – für den Nutzer ist es ausgeblendet, hier bleibt der komplette Verlauf erhalten. Wieder öffnen: anderen Status wählen und speichern – dann ist es für den Nutzer samt Verlauf zurück.</p>' : ''}
+  </div>` : '';
+  /* 1.25.0: Papierkorb-Detail – statt der Status-Aktionen gibt es
+     hier Wiederherstellen + Endgültig löschen; der Verlauf unten
+     bleibt komplett lesbar, geantwortet wird im Korb nicht. */
+  const trashBar = trash ? `<div class="card" style="margin-bottom:12px">
+    <p style="font-size:13px;line-height:1.55;margin-bottom:10px">🗑️ Dieses Ticket liegt im <b>Papierkorb</b>${t.ticket_trashed_at ? ' (weggelegt: ' + fmtTicketWhen(t.ticket_trashed_at) + ')' : ''}. Der komplette Verlauf ist unten lesbar. Für den Nutzer ist es wie jedes geschlossene Ticket unsichtbar.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small" id="tkRestore">↩️ Wiederherstellen</button>
+      <button class="btn small ghost" id="tkDeleteForever">🗑️ Endgültig löschen</button>
+    </div>
   </div>` : '';
   box.innerHTML = `<div style="margin-bottom:10px"><button class="btn small ghost" id="tkBack">← Zurück zur Liste</button></div>
   <div class="card">
@@ -10517,6 +10756,7 @@ function paintTicketDetail(c){
     <h3 style="font-size:17px;margin:8px 0 4px">${esc(ticketSubjectClean(t))}</h3>
     <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">${inbox ? '👤 ' + esc(displayName(t.sender_account_id)) + ' · ' : ''}🕐 Erstellt: ${fmtTicketWhen(t.created_at)}</div>
     ${adminBar}
+    ${trashBar}
     <div class="tk-thread" id="tkThread">${thread}</div>
     ${closed ? '' : `<div class="tk-replyrow">
       <div style="flex:1;min-width:200px">${fmtBarHTML('#tkReplyText')}<textarea class="inp" id="tkReplyText" rows="2" placeholder="✍️ Antwort schreiben … (Enter = senden, Shift+Enter = neue Zeile)" style="width:100%"></textarea></div>
@@ -10564,6 +10804,12 @@ function paintTicketDetail(c){
   });
   const pw = box.querySelector('#tkPwReset');
   if(pw) pw.addEventListener('click', ()=>adminPwResetFlow(t, async ()=>{ await loadInboxTickets(); await loadTicketReplies(t.id); paintTickets(c); }));
+  const trb = box.querySelector('#tkTrash');
+  if(trb) trb.addEventListener('click', ()=>trashTicketFlow(c, t));
+  const rsb = box.querySelector('#tkRestore');
+  if(rsb) rsb.addEventListener('click', ()=>restoreTicketFlow(c, t));
+  const dfb = box.querySelector('#tkDeleteForever');
+  if(dfb) dfb.addEventListener('click', ()=>deleteTicketForeverFlow(c, t));
 }
 async function sendTicketReply(c, t){
   const ta = c.querySelector('#tkReplyText'); if(!ta) return;
@@ -10599,6 +10845,53 @@ function adminPwResetFlow(ticket, after){
       const r = await api.adminTriggerPasswordReset(ticket.id);
       if(r && r.ok){ toast('🔑 Reset ausgelöst – ' + wer + ' vergibt beim nächsten Anmelden selbst ein neues Passwort'); if(after) after(); }
       else toast('❌ ' + ((r && r.error) || 'Reset fehlgeschlagen'));
+    });
+}
+/* 1.25.0 (Biel): Papierkorb-Abläufe – alle mit Rückfrage im App-Stil
+   (confirmDialog), alle nur Admin (der Server erzwingt es zusätzlich
+   per needAdmin + RLS). Fehlt die Server-Spalte noch
+   (ticket-papierkorb-schema.sql), meldet der Main ehrlich den
+   Datei-Hinweis als Toast statt eines Fehlers. */
+function trashTicketFlow(c, t){
+  confirmDialog('🗑️ In den Papierkorb verschieben?',
+    'Das geschlossene Ticket ' + ticketNoLabel(t) + ' „' + ticketSubjectClean(t) + '" wird in den Papierkorb verschoben. Es verschwindet aus der Eingangs-Liste (auch unter „Geschlossen" und „Alle"), bleibt im Papierkorb mit komplettem Verlauf erhalten und kann jederzeit wiederhergestellt werden. Für den Nutzer ändert sich nichts.',
+    'In den Papierkorb', async ()=>{
+      const api = BAPI();
+      if(!api || !api.adminTrashTicket){ toast('❌ Keine Server-Verbindung'); return; }
+      const r = await api.adminTrashTicket(t.id);
+      if(r && r.ok){
+        toast('🗑️ Ticket in den Papierkorb verschoben');
+        if(ticketOpenId === t.id) ticketOpenId = null;
+        await loadInboxTickets(); paintTickets(c);
+      } else toast('❌ ' + ((r && r.error) || 'Verschieben fehlgeschlagen'));
+    });
+}
+function restoreTicketFlow(c, t){
+  confirmDialog('↩️ Ticket wiederherstellen?',
+    'Das Ticket ' + ticketNoLabel(t) + ' „' + ticketSubjectClean(t) + '" kommt als GESCHLOSSENES Ticket in die Eingangs-Liste zurück. Für den Nutzer bleibt es unsichtbar wie jedes geschlossene Ticket.',
+    'Wiederherstellen', async ()=>{
+      const api = BAPI();
+      if(!api || !api.adminRestoreTicket){ toast('❌ Keine Server-Verbindung'); return; }
+      const r = await api.adminRestoreTicket(t.id);
+      if(r && r.ok){
+        toast('↩️ Ticket wiederhergestellt (geschlossen)');
+        if(ticketOpenId === t.id) ticketOpenId = null;
+        await loadInboxTickets(); paintTickets(c);
+      } else toast('❌ ' + ((r && r.error) || 'Wiederherstellen fehlgeschlagen'));
+    });
+}
+function deleteTicketForeverFlow(c, t){
+  confirmDialog('🗑️ Endgültig löschen?',
+    'Das Ticket ' + ticketNoLabel(t) + ' „' + ticketSubjectClean(t) + '" wird ENDGÜLTIG gelöscht – samt komplettem Verlauf. Das kann NICHT rückgängig gemacht werden.',
+    'Endgültig löschen', async ()=>{
+      const api = BAPI();
+      if(!api || !api.adminDeleteTicketForever){ toast('❌ Keine Server-Verbindung'); return; }
+      const r = await api.adminDeleteTicketForever(t.id);
+      if(r && r.ok){
+        toast('🗑️ Ticket endgültig gelöscht');
+        if(ticketOpenId === t.id) ticketOpenId = null;
+        await loadInboxTickets(); paintTickets(c);
+      } else toast('❌ ' + ((r && r.error) || 'Löschen fehlgeschlagen'));
     });
 }
 
@@ -10713,7 +11006,7 @@ const ADMIN_TABS = [
   ['rundnachrichten','📣 Rundnachrichten'], ['nutzer','👥 Nutzer & Rang'],
   ['projekte','👑 Hauptprojekte & Info'], ['versionen','🔢 Versionen']
 ];
-const ADMIN_ACT_LABELS = { password_reset_trigger:'🔑 Passwort-Reset per Ticket ausgelöst (Nutzer vergibt neues Passwort selbst)', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet', broadcast_delete:'🗑️ Rundnachricht gelöscht', rank_change:'🎖️ Rang geändert', status_change:'🟢 Status geändert', name_change:'✎ Name geändert' };
+const ADMIN_ACT_LABELS = { password_reset_trigger:'🔑 Passwort-Reset per Ticket ausgelöst (Nutzer vergibt neues Passwort selbst)', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet', broadcast_delete:'🗑️ Rundnachricht gelöscht', rank_change:'🎖️ Rang geändert', status_change:'🟢 Status geändert', name_change:'✎ Name geändert', ticket_status:'🎫 Ticket-Status geändert', ticket_pin:'📌 Ticket angepinnt/Pin gelöst', ticket_trash:'🗑️ Ticket in den Papierkorb verschoben', ticket_restore:'↩️ Ticket aus dem Papierkorb wiederhergestellt', ticket_delete_forever:'🗑️ Ticket ENDGÜLTIG gelöscht (samt Verlauf)' };
 function adminStatusOf(p){
   if(!p) return ['#8d8172','Offline',''];
   const seen = new Date(p.last_seen_at).getTime();
@@ -10778,7 +11071,10 @@ function adminTabUebersicht(b){
   </div>`;
 }
 function adminTabSupport(b){
-  const list = adminDataCache.suggestions || [];
+  /* 1.25.0: Weggelegte Tickets (Papierkorb) tauchen auch hier in der
+     Schnell-Uebersicht NICHT mehr auf – gleiche Datenquelle, gleicher
+     Stand wie im Ticket-Bereich (dort Reiter „🗑️ Papierkorb"). */
+  const list = (adminDataCache.suggestions || []).filter(s=>!s.ticket_trashed);
   const statePill = (s)=> s === 'new' ? '<span class="adm-pill adm-orange">Neu</span>' : s === 'read' ? '<span class="adm-pill adm-blue">Gelesen</span>' : '<span class="adm-pill adm-green">Erledigt</span>';
   const kindLabel = (k)=> k === 'support' ? '🆘 Support' : k === 'voice' ? '🎙️ Sprachnotiz' : '💡 Vorschlag';
   b.innerHTML = `
@@ -12478,6 +12774,140 @@ function openBugReportModal(fromLogin){
 }
 
 /* ---------- Profilbild, Passwort, PIN ---------- */
+/* =====================================================================
+   1.25.0 (Biel): Profilbild-Zuschnitt wie bei WhatsApp – für ALLE
+   Konten (jedes Konto schneidet sein eigenes Bild zu).
+   Nach der Bild-Auswahl öffnet sich der Editor: Bild unter einer
+   runden Maske ZIEHEN + ZOOMEN (Regler + Mausrad), der Kreis wird
+   das Profilbild (Live-Vorschau daneben). Begrenzung inklusive:
+   Der Kreis bleibt immer voll vom Bild bedeckt (keine leeren
+   Flächen). „Speichern" erzeugt ein quadratisches 512×512-Bild aus
+   dem Kreis-Bereich und übergibt es an applyAvatarDataUrl – den
+   EINEN bestehenden Übernahme-Weg (lokal speichern + Server-Upload,
+   Speicher-/Server-Logik unverändert). „Abbrechen"/ESC: Editor zu,
+   altes Bild bleibt, nichts wird hochgeladen.
+   ===================================================================== */
+let avatarCrop = null; // {src, iw, ih, z, tx, ty, onDone}
+function applyAvatarDataUrl(url){
+  const all = accountSettings(); const entry = all[currentUser] || acctCfg(currentUser);
+  entry.avatar = url; all[currentUser] = entry; saveAccountSettings(all);
+  backendUploadAvatar(url);
+}
+function avatarCropGeom(){
+  const stage = document.getElementById('cropStage');
+  const S = (stage && stage.clientWidth) ? stage.clientWidth : 340;
+  return { S, D: Math.max(80, S - 48) };
+}
+function avatarCropBase(){
+  const a = avatarCrop; if(!a || !a.iw || !a.ih) return 1;
+  const { S } = avatarCropGeom();
+  return Math.max(S / a.iw, S / a.ih);
+}
+function avatarCropClamp(){
+  const a = avatarCrop; if(!a || !a.iw) return;
+  const { D } = avatarCropGeom();
+  const base = avatarCropBase();
+  const mx = Math.max(0, (a.iw * base * a.z - D) / 2), my = Math.max(0, (a.ih * base * a.z - D) / 2);
+  a.tx = Math.min(mx, Math.max(-mx, a.tx));
+  a.ty = Math.min(my, Math.max(-my, a.ty));
+}
+function avatarCropSourceRect(){
+  const a = avatarCrop; if(!a || !a.iw || !a.ih) return null;
+  const { S, D } = avatarCropGeom();
+  const k = avatarCropBase() * a.z;
+  const imgLeft = S / 2 - (a.iw * k) / 2 + a.tx;
+  const imgTop = S / 2 - (a.ih * k) / 2 + a.ty;
+  return { cx: (S / 2 - imgLeft) / k, cy: (S / 2 - imgTop) / k, r: (D / 2) / k };
+}
+function avatarCropRender(){
+  const a = avatarCrop; if(!a) return;
+  avatarCropClamp();
+  const { D } = avatarCropGeom();
+  const base = avatarCropBase();
+  const img = document.getElementById('cropImg');
+  if(img && a.iw){
+    img.style.width = (a.iw * base * a.z) + 'px';
+    img.style.height = (a.ih * base * a.z) + 'px';
+    img.style.transform = 'translate(-50%,-50%) translate(' + a.tx + 'px,' + a.ty + 'px)';
+  }
+  const ring = document.getElementById('cropRing');
+  if(ring){ ring.style.width = D + 'px'; ring.style.height = D + 'px'; }
+  const pv = document.getElementById('cropPrevImg');
+  if(pv && a.iw){
+    const rect = avatarCropSourceRect();
+    if(rect){
+      const P = 76, pk = P / (2 * rect.r);
+      pv.style.width = (a.iw * pk) + 'px';
+      pv.style.height = (a.ih * pk) + 'px';
+      pv.style.transform = 'translate(' + (P / 2 - rect.cx * pk) + 'px,' + (P / 2 - rect.cy * pk) + 'px)';
+    }
+  }
+}
+function openAvatarCropper(dataUrl, onDone){
+  closeAvatarCropper();
+  avatarCrop = { src: dataUrl, iw: 0, ih: 0, z: 1, tx: 0, ty: 0, onDone: onDone || null };
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-wrap'; wrap.id = 'avatarCropModal';
+  wrap.innerHTML = `<div class="card" style="max-width:440px;width:100%">
+    <span class="badge">🖼️ Profilbild</span>
+    <h1 style="font-size:19px;margin:8px 0 4px">Profilbild zuschneiden</h1>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.55">Ziehe das Bild in den Kreis und zoome, bis es passt – der Kreis wird dein Profilbild.</p>
+    <div class="crop-stage" id="cropStage"><img id="cropImg" alt=""><div class="crop-ring" id="cropRing"></div></div>
+    <div style="display:flex;align-items:center;gap:13px;margin-top:13px">
+      <span style="font-size:12.5px;color:var(--muted);white-space:nowrap">🔍 Zoom</span>
+      <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1" style="flex:1;min-width:0">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="crop-prev"><img id="cropPrevImg" alt=""></div><span style="font-size:11px;color:var(--muted)">Vorschau</span></div>
+    </div>
+    <hr class="sep">
+    <div style="display:flex;gap:9px">
+      <button class="btn ghost" id="cropCancel" style="flex:1">Abbrechen</button>
+      <button class="btn" id="cropSave" style="flex:1">💾 Speichern</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const img = wrap.querySelector('#cropImg');
+  const pv = wrap.querySelector('#cropPrevImg');
+  img.src = dataUrl; if(pv) pv.src = dataUrl;
+  const probe = new Image();
+  probe.onload = ()=>{ if(!avatarCrop) return; avatarCrop.iw = probe.naturalWidth; avatarCrop.ih = probe.naturalHeight; avatarCropRender(); };
+  probe.src = dataUrl;
+  const stage = wrap.querySelector('#cropStage');
+  let drag = null;
+  stage.addEventListener('pointerdown', (e)=>{ if(!avatarCrop) return; drag = { x: e.clientX, y: e.clientY, tx: avatarCrop.tx, ty: avatarCrop.ty }; try{ stage.setPointerCapture(e.pointerId); }catch(_e){} });
+  stage.addEventListener('pointermove', (e)=>{ if(!drag || !avatarCrop) return; avatarCrop.tx = drag.tx + (e.clientX - drag.x); avatarCrop.ty = drag.ty + (e.clientY - drag.y); avatarCropRender(); });
+  ['pointerup', 'pointercancel'].forEach(t=>stage.addEventListener(t, ()=>{ drag = null; }));
+  stage.addEventListener('wheel', (e)=>{ e.preventDefault(); if(!avatarCrop) return; avatarCrop.z = Math.min(3, Math.max(1, avatarCrop.z * (e.deltaY < 0 ? 1.08 : 0.93))); const zr = wrap.querySelector('#cropZoom'); if(zr) zr.value = avatarCrop.z; avatarCropRender(); }, { passive: false });
+  const zr = wrap.querySelector('#cropZoom');
+  zr.addEventListener('input', ()=>{ if(!avatarCrop) return; avatarCrop.z = parseFloat(zr.value) || 1; avatarCropRender(); });
+  wrap.querySelector('#cropCancel').addEventListener('click', closeAvatarCropper);
+  wrap.querySelector('#cropSave').addEventListener('click', saveAvatarCrop);
+  avatarCropRender();
+}
+function closeAvatarCropper(){
+  const w = document.getElementById('avatarCropModal');
+  if(w) w.remove();
+  avatarCrop = null;
+}
+function saveAvatarCrop(){
+  const a = avatarCrop; if(!a) return;
+  const rect = avatarCropSourceRect();
+  if(!rect){ toast('❌ Bild konnte nicht verarbeitet werden'); return; }
+  const img = new Image();
+  img.onload = ()=>{
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = 512; cv.height = 512;
+      const ctx = cv.getContext('2d');
+      if(!ctx){ toast('❌ Bild konnte nicht verarbeitet werden'); return; }
+      ctx.drawImage(img, rect.cx - rect.r, rect.cy - rect.r, rect.r * 2, rect.r * 2, 0, 0, 512, 512);
+      const out = cv.toDataURL('image/jpeg', 0.92);
+      const done = a.onDone;
+      closeAvatarCropper();
+      if(done) done(out);
+    } catch (e) { toast('❌ Bild konnte nicht verarbeitet werden'); }
+  };
+  img.src = a.src;
+}
 function backendUploadAvatar(dataUrl){
   if(BE.mode !== 'server') return;
   const api = BAPI(); if(!api) return;
@@ -12989,6 +13419,9 @@ function setGrafik(b, s){
   <h4 class="sub">🧭 Seitenleiste anordnen</h4>
   <p style="font-size:13px;color:var(--muted)">Die komplette linke Leiste als Vorschau: Gruppen und Punkte per Ziehen sortieren – auch zwischen den Gruppen. Übernommen wird erst mit „Speichern" unten im Editor; danach startet BCF-Home einmal neu. In der echten Leiste wird nicht mehr gezogen, damit nichts versehentlich verstellt wird.</p>
   <div id="layoutEditor" style="margin-top:10px"></div>
+  <h4 class="sub">🏎️ Performance-Scan</h4>
+  <p style="font-size:13px;color:var(--muted)">Prüft, ob bei dir alles rund läuft – Version, Verbindung, Sitzung, Flüssigkeit, Speicher. Dauert ein paar Sekunden, geändert wird nichts.</p>
+  <div style="margin-top:8px"><button class="btn" id="gfxPerfScan">🏎️ Performance-Scan starten</button></div>
   ${resetAreaHTML('Grafik')}`;
   const rerender = ()=>renderSettings($('#content'), 'grafik');
   const updPv = ()=>{ const pv = b.querySelector('#gfxPreviewState'); if(!pv) return; const cs = settingsNow() || {}; pv.textContent = 'Qualität ' + (cs.gfxQuality === 'schnell' ? 'Schnell' : 'HD') + ' · Effekte ' + (cs.gfxFx || 'hoch') + ' · Blur ' + (typeof cs.gfxBlur === 'number' ? cs.gfxBlur : 22) + ' px · Zoom ' + Math.round((cs.uiScale || 1) * 100) + ' %'; };
@@ -12998,6 +13431,8 @@ function setGrafik(b, s){
     b.querySelectorAll('[data-' + attr + ']').forEach(t=>t.addEventListener('click', ()=>{ const p = {}; p[key] = t.dataset[attr]; saveSettings(p); applyGfx(); if(after) after(); rerender(); }));
   };
   wireSeg('gfxq', 'gfxQuality'); wireSeg('gfxfx', 'gfxFx'); wireSeg('gfxanim', 'gfxAnim'); wireSeg('gfxicons', 'gfxIcons');
+  const perfBtn = b.querySelector('#gfxPerfScan');
+  if(perfBtn) perfBtn.addEventListener('click', ()=>openPerfScan());
   const br = b.querySelector('#gfxBlurRange'), bv = b.querySelector('#gfxBlurVal');
   if(br) br.addEventListener('input', ()=>{ const v = +br.value; if(bv) bv.textContent = v + ' px'; saveSettings({ gfxBlur: v }); applyGfx(); updPv(); });
   /* 1.22.0: Der Beispiel-Knopf in der Vorschau hatte frueher KEINE
@@ -13334,11 +13769,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'1.25.0', date:'2026-12-27' },
   { ver:'1.24.0', date:'2026-12-27' },
   { ver:'1.23.0', date:'2026-12-27' },
   { ver:'1.22.0', date:'2026-12-27' },
-  { ver:'1.21.3', date:'2026-12-27' },
-  { ver:'1.21.2', date:'2026-12-27' }
+  { ver:'1.21.3', date:'2026-12-27' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
@@ -13606,8 +14041,11 @@ function setKonto(b, s){
   b.querySelector('#avFile').addEventListener('change', e=>{
     const f = e.target.files[0]; if(!f) return;
     const rd = new FileReader();
-    rd.onload = ()=>{ const all = accountSettings(); const entry = all[currentUser] || acctCfg(currentUser); entry.avatar = rd.result; all[currentUser] = entry; saveAccountSettings(all); backendUploadAvatar(rd.result); toast('🖼️ Profilbild aktualisiert'); renderShell(); go('settings-konto'); };
+    /* 1.25.0: Erst der Zuschnitt-Editor (Kreis), Speichern geht
+       über denselben Übernahme-Weg wie bisher. */
+    rd.onload = ()=>{ openAvatarCropper(rd.result, (url)=>{ applyAvatarDataUrl(url); toast('🖼️ Profilbild aktualisiert'); renderShell(); go('settings-konto'); }); };
     rd.readAsDataURL(f);
+    e.target.value = '';
   });
   b.querySelector('#kSave').addEventListener('click', ()=>{
     const all = accountSettings(); const err = b.querySelector('#kErr');
@@ -13648,6 +14086,17 @@ function setKonto(b, s){
       go('settings-konto');
     });
   }
+}
+/* 1.25.0 (Biel): AGB jederzeit in den Einstellungen nachlesbar –
+   NUR Lesen: kein Akzeptieren, keine Checkbox, nichts wird
+   zurueckgesetzt oder erneut abgefragt. Der Text kommt aus derselben
+   EINEN Quelle wie im Einrichtungs-Assistenten (agbText()) – nicht
+   doppelt gepflegt, nicht neu geschrieben. */
+function setAgb(b){
+  b.innerHTML = `<h3>📜 AGB</h3>
+  <p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:4px">Die Allgemeinen Geschäftsbedingungen von BCF-Home – jederzeit hier nachlesbar. Es ist derselbe Text, den du bei der Einrichtung akzeptiert hast (installierte Version: ${VERSION}).</p>
+  <div class="agb-box" style="height:min(520px,58vh);font-size:13.5px">${agbText()}</div>
+  <p style="font-size:12.5px;color:var(--muted)">📜 Nur zum Lesen – hier wird nichts erneut abgefragt oder zurückgesetzt.</p>`;
 }
 function setInfo(b, s){
   const row = (k,v)=>`<div class="rowline"><span>${k}</span><span>${esc(v)}</span></div>`;
@@ -13761,17 +14210,38 @@ if(window.bcfAPI && window.bcfAPI.onUpdateReady){
      Version nicht wieder; unten links bleiben Neustart-Knopf +
      Warn-Badge.
    Die Anfrage erscheint einmal pro Version und Sitzung
-   (updatePromptFor) – nicht bei jedem 60-Sekunden-Check erneut.
+   (updatePromptFor) – nicht bei jedem 30-Sekunden-Check erneut.
+   1.25.0 (Biel): Die Anfrage kommt jetzt SOFORT bei update-available
+   (Main meldet „update-prompt" mit downloaded:false) – der Text sagt
+   dann ehrlich „Download läuft"; bei Download-Ende frischt eine
+   zweite Meldung (downloaded:true) nur den Text der noch offenen
+   Anfrage auf, ohne neu aufzuploppen. „Ja" oeffnet die Anzeige ggf.
+   im Lade-Zustand (Fortschrittsbalken), „Nein" unterdrueckt die
+   Version wie bisher dauerhaft.
    ===================================================================== */
 let updatePromptFor = '';
-function showUpdatePrompt(v){
+function showUpdatePrompt(v, downloaded){
   v = String(v || updateReadyVersion || 'neu');
+  /* 1.25.0: Die Anfrage kommt schon bei update-available – solange
+     der Download laeuft, sagt der Text das ehrlich; ist er fertig,
+     steht hier der bisherige Bereit-Text. */
+  const subText = downloaded
+    ? 'Version ' + v + ' ist heruntergeladen und bereit zur Installation.'
+    : 'Version ' + v + ' ist verfügbar – der Download läuft schon im Hintergrund.';
+  const open = document.getElementById('updatePromptModal');
+  if(open){
+    /* Die Anfrage steht schon offen (kam bei update-available) –
+       bei Download-Ende NUR den Text auffrischen, NICHT neu
+       aufploppen (Biels Regel: kein zweites Aufploppen). */
+    const s = open.querySelector('#updPromptSub');
+    if(s) s.textContent = subText;
+    return;
+  }
   if(updatePromptFor === v) return;
-  if(document.getElementById('updatePromptModal')) return;
   updatePromptFor = v;
   const wrap = document.createElement('div');
   wrap.className = 'modal-wrap'; wrap.id = 'updatePromptModal';
-  wrap.innerHTML = `<div class="card"><b style="font-size:16px">⬆️ Update bereit</b><hr class="sep"><p style="font-size:14.5px;line-height:1.6">Möchtest du updaten?<br><span style="color:var(--muted);font-size:13.5px">Version ${esc(v)} ist heruntergeladen und bereit zur Installation.</span></p><hr class="sep"><div style="display:flex;gap:9px"><button class="btn ghost" id="updPromptNo" style="flex:1">Nein</button><button class="btn" id="updPromptYes" style="flex:1">Ja</button></div></div>`;
+  wrap.innerHTML = `<div class="card"><b style="font-size:16px">⬆️ Update bereit</b><hr class="sep"><p style="font-size:14.5px;line-height:1.6">Möchtest du updaten?<br><span style="color:var(--muted);font-size:13.5px" id="updPromptSub">${esc(subText)}</span></p><hr class="sep"><div style="display:flex;gap:9px"><button class="btn ghost" id="updPromptNo" style="flex:1">Nein</button><button class="btn" id="updPromptYes" style="flex:1">Ja</button></div></div>`;
   document.body.appendChild(wrap);
   wrap.querySelector('#updPromptNo').addEventListener('click', ()=>{
     wrap.remove();
@@ -13785,9 +14255,357 @@ function showUpdatePrompt(v){
 }
 if(window.bcfAPI && window.bcfAPI.onUpdatePrompt){
   window.bcfAPI.onUpdatePrompt((data)=>{
-    showUpdatePrompt((data && data.version) || updateReadyVersion || 'neu');
+    showUpdatePrompt((data && data.version) || updateReadyVersion || 'neu', !!(data && data.downloaded));
   });
 }
+
+/* =====================================================================
+   1.25.0 (Biel): Performance-Scan (Einstellungen → Grafik, für alle
+   Konten). Popup im Stil der Update-Anzeige; die Prüf-Schritte sind
+   ECHTE Prüfungen (kein Fake-Scan): Version gegen die eingebaute
+   Release-Liste, Internet-Flag, Server-Ping über den Main,
+   Sitzungs-Stand, lokaler Speicher-Test (eigener Test-Schlüssel,
+   echte Daten bleiben unangetastet), echte FPS-Messung per
+   requestAnimationFrame, Speicher-/Platten-Werte aus dem
+   Main-Prozess, Hintergrund-Bild wirklich laden. Was nicht prüfbar
+   ist, steht als ➖ da statt als Erfolg.
+   Bei Auffälligkeiten gibt es „📨 Diagnose an Biel senden" – NUR
+   per Klick, nie automatisch: erzeugt ein Support-Ticket (besteht
+   im Admin-Eingang) UND eine echte Chat-Nachricht an Konto b über
+   den normalen Chat-Weg (beim Admin selbst entfällt die Nachricht
+   an sich selbst). Keine Passwörter/Geheimdaten in der Diagnose.
+   ===================================================================== */
+let perfResults = [];
+let perfScanRunning = false;
+let perfInfoCache = undefined;
+function perfMeasureFps(ms){
+  return new Promise((resolve)=>{
+    const ts = []; let last = performance.now(); const end = last + ms;
+    function f(t){ ts.push(t - last); last = t; if(t < end) requestAnimationFrame(f); else { const s = ts.slice(3); const avg = s.length ? s.reduce((a, b)=>a + b, 0) / s.length : 0; resolve(avg ? Math.round(1000 / avg) : 0); } }
+    requestAnimationFrame(f);
+  });
+}
+async function perfInfoSafe(){
+  if(perfInfoCache !== undefined) return perfInfoCache;
+  try { perfInfoCache = (window.bcfAPI && window.bcfAPI.perfInfo) ? await window.bcfAPI.perfInfo() : null; if(perfInfoCache && !perfInfoCache.ok) perfInfoCache = null; }
+  catch (e) { perfInfoCache = null; }
+  return perfInfoCache;
+}
+function openPerfScan(){
+  hidePerfScan();
+  perfInfoCache = undefined;
+  const wrap = document.createElement('div');
+  wrap.className = 'updov-wrap'; wrap.id = 'perfScanOverlay';
+  wrap.innerHTML = `<div class="perf-card">
+    <div class="updov-head">
+      <img src="assets/logo.png" alt="BCF">
+      <div><div class="updov-brand">BCF-Home · Diagnose</div><div class="updov-ver">🏎️ Performance-Scan</div></div>
+      <span class="updov-badge load" id="perfBadge">🏎️ Läuft …</span>
+    </div>
+    <div id="perfDiag"></div>
+    <div class="updov-progress" id="perfProgWrap">
+      <div class="updov-bar"><div class="updov-barfill" id="perfBarFill"></div></div>
+      <div class="updov-pct" id="perfPct">Scan startet …</div>
+    </div>
+    <div class="ss-grid" id="perfSteps" style="margin-top:8px"></div>
+    <div class="updov-actions">
+      <button class="btn" id="perfSend" style="flex:1;display:none">📨 Diagnose an Biel senden</button>
+      <button class="btn ghost" id="perfClose" style="flex:1">Schließen</button>
+    </div>
+    <p id="perfSendNote" style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.55"></p>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#perfClose').addEventListener('click', hidePerfScan);
+  wrap.querySelector('#perfSend').addEventListener('click', sendPerfDiagnosis);
+  runPerfScan();
+}
+function hidePerfScan(){
+  const w = document.getElementById('perfScanOverlay');
+  if(w) w.remove();
+  perfScanRunning = false;
+}
+async function runPerfScan(){
+  if(perfScanRunning) return;
+  perfScanRunning = true;
+  perfResults = [];
+  const stepsEl = document.getElementById('perfSteps');
+  const fill = document.getElementById('perfBarFill'), pct = document.getElementById('perfPct');
+  if(!stepsEl){ perfScanRunning = false; return; }
+  const checks = [
+    ['🏷️ App-Version', async ()=>{
+      const latest = (typeof FALLBACK_RELEASES !== 'undefined' && FALLBACK_RELEASES[0]) ? FALLBACK_RELEASES[0].ver : '';
+      const cmpV = (a, b)=>{ const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0); } return 0; };
+      if(latest && cmpV(latest, VERSION) > 0) return { state: 'warn', text: 'Version ' + VERSION + ' – ein Update auf ' + latest + ' ist bekannt' };
+      return { state: 'ok', text: 'Version ' + VERSION + ' ist aktuell' };
+    }],
+    ['📶 Internet', async ()=> navigator.onLine ? { state: 'ok', text: 'Verbunden' } : { state: 'bad', text: 'Keine Internet-Verbindung erkannt' }],
+    ['🖥️ Server', async ()=>{
+      const api = BAPI();
+      if(!api || !api.ping) return { state: 'na', text: 'Keine Prüfung möglich (lokale Vorschau)' };
+      try {
+        const p = await api.ping();
+        if(p && p.ok) return (p.ms != null && p.ms > 900) ? { state: 'warn', text: 'Erreichbar, aber langsam (' + p.ms + ' ms)' } : { state: 'ok', text: 'Erreichbar' + (p.ms != null ? ' (' + p.ms + ' ms)' : '') };
+        return { state: 'bad', text: 'Nicht erreichbar' + (p && p.error ? ' – ' + p.error : '') };
+      } catch (e) { return { state: 'bad', text: 'Nicht erreichbar' }; }
+    }],
+    ['🔐 Anmeldung', async ()=>{
+      if(BE.mode === 'server' && currentUser) return { state: 'ok', text: 'Angemeldet als ' + displayName(currentUser) };
+      if(currentUser) return { state: 'warn', text: 'Lokaler Modus – keine Server-Anmeldung aktiv' };
+      return { state: 'bad', text: 'Nicht angemeldet' };
+    }],
+    ['💾 Einstellungen', async ()=>{
+      try {
+        LS.set('perfTest', 'ok1');
+        const v = LS.get('perfTest', '');
+        localStorage.removeItem('bcf_perfTest');
+        return v === 'ok1' ? { state: 'ok', text: 'Laden & Speichern funktioniert' } : { state: 'bad', text: 'Gespeichertes wurde nicht korrekt gelesen' };
+      } catch (e) { return { state: 'bad', text: 'Lokaler Speicher nicht beschreibbar' }; }
+    }],
+    ['🎞️ Flüssigkeit', async ()=>{
+      const fps = await perfMeasureFps(1600);
+      if(fps >= 50) return { state: 'ok', text: 'Läuft flüssig (' + fps + ' Bilder/Sekunde)' };
+      if(fps >= 28) return { state: 'warn', text: 'Leicht ruckelig (' + fps + ' Bilder/Sekunde) – weniger Blur/Effekte in den Grafik-Einstellungen hilft' };
+      return { state: 'bad', text: 'Ruckelt stark (' + fps + ' Bilder/Sekunde) – Tipp: Einstellungen → Grafik → „Schnell" wählen und Animationen reduzieren' };
+    }],
+    ['🧠 Speicher', async ()=>{
+      const info = await perfInfoSafe();
+      if(!info || info.totalMB == null) return { state: 'na', text: 'Konnte nicht gemessen werden' };
+      if(info.totalMB < 1000) return { state: 'ok', text: 'App nutzt ' + info.totalMB + ' MB – normal' };
+      if(info.totalMB < 1600) return { state: 'warn', text: 'App nutzt ' + info.totalMB + ' MB – etwas viel' };
+      return { state: 'bad', text: 'App nutzt ' + info.totalMB + ' MB – ungewöhnlich viel, ein Neustart hilft oft' };
+    }],
+    ['💽 Speicherplatz', async ()=>{
+      const info = await perfInfoSafe();
+      if(!info || !info.disk) return { state: 'na', text: 'Konnte nicht gemessen werden' };
+      if(info.disk.freeGB >= 10) return { state: 'ok', text: info.disk.freeGB + ' GB frei – genug Platz' };
+      if(info.disk.freeGB >= 3) return { state: 'warn', text: 'Nur noch ' + info.disk.freeGB + ' GB frei' };
+      return { state: 'bad', text: 'Fast voll – nur ' + info.disk.freeGB + ' GB frei' };
+    }],
+    ['🖼️ Hintergrund-Bild', async ()=>{
+      const s = settingsNow() || {};
+      const bg = bgImageById(s.bgImage || BG_DEFAULT_ID);
+      return await new Promise((res)=>{
+        const im = new Image();
+        const to = setTimeout(()=>res({ state: 'warn', text: 'Bild lädt sehr langsam' }), 4000);
+        im.onload = ()=>{ clearTimeout(to); res({ state: 'ok', text: '„' + bg.name + '" lädt einwandfrei' }); };
+        im.onerror = ()=>{ clearTimeout(to); res({ state: 'bad', text: '„' + bg.name + '" konnte nicht geladen werden' }); };
+        im.src = 'assets/bg/' + bg.file;
+      });
+    }]
+  ];
+  for(let i = 0; i < checks.length; i++){
+    if(!document.getElementById('perfScanOverlay')){ perfScanRunning = false; return; }
+    const name = checks[i][0], fn = checks[i][1];
+    const row = document.createElement('div');
+    row.className = 'ss-row';
+    row.innerHTML = '<span class="ss-dot muted"></span><span class="ss-name">' + name + '</span><span class="ss-state">⏳ prüft …</span>';
+    stepsEl.appendChild(row);
+    let r;
+    try { r = await fn(); } catch (e) { r = { state: 'bad', text: 'Prüfung fehlgeschlagen' }; }
+    if(!r) r = { state: 'na', text: 'Keine Aussage möglich' };
+    perfResults.push({ name, state: r.state, text: r.text });
+    const dot = row.querySelector('.ss-dot');
+    dot.className = 'ss-dot ' + (r.state === 'ok' ? 'ok' : r.state === 'bad' ? 'err' : r.state === 'warn' ? 'warn' : 'muted');
+    row.querySelector('.ss-state').textContent = (r.state === 'ok' ? '✅ ' : r.state === 'warn' ? '⚠️ ' : r.state === 'bad' ? '❌ ' : '➖ ') + r.text;
+    if(fill) fill.style.width = Math.round((i + 1) / checks.length * 100) + '%';
+    if(pct) pct.textContent = 'Geprüft: ' + (i + 1) + ' von ' + checks.length;
+    await new Promise(r2 => setTimeout(r2, 110));
+  }
+  perfScanRunning = false;
+  finishPerfScan();
+}
+function finishPerfScan(){
+  const problems = perfResults.filter(r => r.state === 'warn' || r.state === 'bad');
+  const diag = document.getElementById('perfDiag');
+  const badge = document.getElementById('perfBadge');
+  const pct = document.getElementById('perfPct');
+  if(badge){ badge.classList.remove('load'); badge.textContent = problems.length ? '⚠️ Diagnose' : '✅ Fertig'; }
+  if(pct) pct.textContent = 'Scan fertig – ' + perfResults.length + ' Prüfungen durchlaufen';
+  if(diag){
+    diag.style.marginTop = '14px';
+    diag.innerHTML = problems.length
+      ? '<div style="font-size:15.5px;font-weight:800">⚠️ Fast alles gut – ' + problems.length + ' Auffälligkeit' + (problems.length === 1 ? '' : 'en') + '</div><p style="font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:5px">' + problems.map(r => (r.state === 'bad' ? '❌' : '⚠️') + ' <b>' + esc(r.name) + ':</b> ' + esc(r.text)).join('<br>') + '</p>'
+      : '<div style="font-size:15.5px;font-weight:800">✅ Alles gut!</div><p style="font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:5px">Bei dir läuft alles rund – Verbindung, Sitzung und Flüssigkeit sind in Ordnung. 🎉</p>';
+  }
+  const send = document.getElementById('perfSend');
+  const note = document.getElementById('perfSendNote');
+  if(send && problems.length){
+    if(BE.mode === 'server'){
+      send.style.display = '';
+      if(note) note.textContent = currentUser === 'b'
+        ? '💡 Du bist der Admin: Das Ticket landet direkt in deinem Admin-Eingang – eine Chat-Nachricht an dich selbst entfällt.'
+        : '💡 Ein Klick legt die Diagnose als Ticket in Biels Admin-Eingang UND schickt ihm eine kurze Chat-Nachricht. Gesendet wird nur per Klick, nie automatisch.';
+    } else if(note){
+      note.textContent = '💡 Senden geht nur in der verbundenen App (Server-Modus) – gerade läuft der lokale Modus.';
+    }
+  }
+}
+async function sendPerfDiagnosis(){
+  const btn = document.getElementById('perfSend');
+  const note = document.getElementById('perfSendNote');
+  if(!btn || btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = '⏳ Wird gesendet …';
+  const icon = (st) => st === 'ok' ? '✅' : st === 'warn' ? '⚠️' : st === 'bad' ? '❌' : '➖';
+  const lines = perfResults.map(r => icon(r.state) + ' ' + r.name + ': ' + r.text).join('\n');
+  const problems = perfResults.filter(r => r.state === 'warn' || r.state === 'bad');
+  let ticketOk = false, chatOk = false, failNote = '';
+  const api = BAPI();
+  if(api && api.createTicket){
+    try {
+      const r = await api.createTicket({
+        category: 'problem',
+        subject: '🏎️ Performance-Diagnose',
+        body: 'Performance-Diagnose aus der App (per Scan-Button vom Nutzer gesendet)\nKonto: ' + displayName(currentUser) + '\nApp-Version: ' + VERSION + '\nZeit: ' + new Date().toLocaleString('de-DE') + '\n\n' + lines,
+        attachment: null
+      });
+      ticketOk = !!(r && r.ok);
+      if(!ticketOk) failNote = (r && r.error) || 'Ticket fehlgeschlagen';
+    } catch (e) { failNote = 'Ticket fehlgeschlagen'; }
+  } else failNote = 'Keine Server-Verbindung für das Ticket';
+  if(currentUser !== 'b' && BE.mode === 'server'){
+    const kurz = '🏎️ Performance-Diagnose von ' + displayName(currentUser) + ' (Version ' + VERSION + '): ' + problems.length + ' Auffälligkeit' + (problems.length === 1 ? '' : 'en') + ' – ' + problems.map(r => r.name).join(', ') + '. Die komplette Diagnose liegt als Ticket „🏎️ Performance-Diagnose" in deinem Admin-Eingang.';
+    const all = uget('chats', {});
+    all['b'] = all['b'] || [];
+    const msgObj = { from: currentUser, text: kurz, time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), date: new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }), status: 'sent', cid: 'c' + Date.now() + Math.floor(Math.random() * 1e6) };
+    all['b'].push(msgObj);
+    uset('chats', all);
+    backendSendChat('b', msgObj);
+    chatOk = true;
+  }
+  if(ticketOk || chatOk){
+    btn.textContent = '✅ Gesendet';
+    if(note) note.textContent = '✅ Diagnose ist raus: ' + (ticketOk ? 'Ticket im Admin-Eingang' : '') + (ticketOk && chatOk ? ' + ' : '') + (chatOk ? 'Chat-Nachricht an Biel' : '') + (currentUser === 'b' ? ' (Chat-Nachricht an dich selbst entfällt)' : '') + '.';
+    toast('📨 Performance-Diagnose gesendet');
+  } else {
+    btn.disabled = false;
+    btn.textContent = '📨 Diagnose an Biel senden';
+    if(note) note.textContent = '❌ Senden hat nicht geklappt' + (failNote ? ' (' + failNote + ')' : '') + ' – bitte später noch einmal versuchen.';
+    toast('❌ Diagnose konnte nicht gesendet werden');
+  }
+}
+
+/* =====================================================================
+   1.25.0 (Biel): Eigene Titelleiste + Admin-Zweitfenster.
+   - Das Fenster ist rahmenlos; #winBar oben ist die eigene Leiste:
+     Zieh-Fläche (Doppelklick = Maximieren, wie üblich), eigene
+     Fenster-Knöpfe per IPC (wirken auf das eigene Fenster).
+   - Zweitfenster = EIGENER App-Prozess mit eigenem Daten-Ordner
+     (main.js) – eigene Anmeldung, eigene Sitzung, eigener Zustand.
+     Diese Oberfläche erkennt es am URL-Marker ?zweit=1 und zeigt
+     die Kennung „🪟 Zweitfenster · <Konto>" im Balken.
+   - Der Zweitfenster-Button im Balken ist NUR im Hauptfenster und
+     NUR für den Admin sichtbar. Offen-Anzeige inklusive: Läuft das
+     Zweitfenster, zeigt der Button sein Konto („Zweitfenster:
+     Markus") und ein Klick holt es nach vorne; sonst öffnet der
+     Klick es. Daneben der Nebeneinander-Knopf (⬌), solange offen.
+   - Zustands-Wiederherstellung (nur Zweitfenster): Ansicht, offener
+     Chat, Ticket-Modus/-Auswahl werden in SEINEM localStorage
+     (eigener Ordner!) gemerkt und nach dem Öffnen wieder
+     hergestellt – Hauptfenster und Zweitfenster schreiben NIE in
+     dieselbe Ablage.
+   ===================================================================== */
+const IS_SECOND_WIN = new URLSearchParams(location.search).get('zweit') === '1';
+function renderZweitChip(){
+  const chip = document.getElementById('zweitChip');
+  if(!chip) return;
+  if(!IS_SECOND_WIN){ chip.style.display = 'none'; return; }
+  chip.style.display = '';
+  chip.textContent = '🪟 Zweitfenster · ' + (currentUser ? displayName(currentUser) : 'Anmeldung');
+}
+let zweitStatusCache = { open: false };
+async function refreshZweitBtn(){
+  const btn = document.getElementById('zweitBtn');
+  const arr = document.getElementById('zweitArrange');
+  if(!btn) return;
+  const show = !IS_SECOND_WIN && isAdminUser();
+  btn.style.display = show ? '' : 'none';
+  if(arr) arr.style.display = 'none';
+  if(!show) return;
+  if(window.bcfAPI && window.bcfAPI.secondWindowStatus){
+    try { zweitStatusCache = (await window.bcfAPI.secondWindowStatus()) || { open: false }; } catch (e) {}
+  }
+  const st = zweitStatusCache;
+  btn.innerHTML = st.open
+    ? '<span class="wic">🪟</span>Zweitfenster: ' + esc(st.account ? displayName(st.account) : 'offen')
+    : '<span class="wic">🪟</span>Zweitfenster öffnen';
+  btn.title = st.open ? 'Zweitfenster in den Vordergrund holen' : 'Zweitfenster mit eigener Anmeldung öffnen (z. B. zum Testen mit einem anderen Konto)';
+  if(arr) arr.style.display = st.open ? '' : 'none';
+}
+/* Boot-Phase: Beim Betreten der App navigiert die Schale zuerst auf
+   die Startseite – diese Zwischen-Navigation darf den gespeicherten
+   Zweitfenster-Zustand NICHT ueberschreiben, bevor ihn
+   zweitRestoreState() gelesen hat. Erst nach der Wiederherstellung
+   (oder wenn es nichts wiederherzustellen gibt) wird gespeichert. */
+let zweitBootPhase = IS_SECOND_WIN;
+function zweitSaveState(){
+  if(!IS_SECOND_WIN || !currentUser || zweitBootPhase) return;
+  try { LS.set('zweitState', { view: currentView, chatPartner: chatPartner, ticketsMode: ticketsMode, ticketOpenId: ticketOpenId, at: Date.now() }); } catch (e) {}
+}
+function zweitRestoreState(){
+  if(!IS_SECOND_WIN) return;
+  let st = null;
+  try { st = LS.get('zweitState', null); } catch (e) {}
+  zweitBootPhase = false;
+  if(!st || !st.view || st.view === 'start') return;
+  if(st.chatPartner) chatPartner = st.chatPartner;
+  if(st.ticketsMode) ticketsMode = st.ticketsMode;
+  if(st.ticketOpenId) ticketOpenId = st.ticketOpenId;
+  go(st.view);
+  if(st.view === 'tickets' && st.ticketOpenId){
+    loadTicketReplies(st.ticketOpenId).then(()=>{ if(currentView === 'tickets' && ticketOpenId === st.ticketOpenId) paintTicketDetail($('#content')); });
+  }
+}
+/* Fenster-Knopf-Symbole als SVG (Werte aus der freigegebenen
+   Vorlage bar-buttons.html: Strichstärken/Rundungen exakt von dort;
+   „Wiederherstellen" im selben Strich-Stil ergänzt). */
+const WIN_SVG = {
+  min: '<svg width="15" height="15" viewBox="0 0 16 16"><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  max: '<svg width="14" height="14" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+  res: '<svg width="14" height="14" viewBox="0 0 16 16"><path d="M5.5 5.5v-1a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="2.5" y="5.5" width="9" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+  cls: '<svg width="15" height="15" viewBox="0 0 16 16"><line x1="3" y1="3" x2="13" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="13" y1="3" x2="3" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+};
+(function wireWinBar(){
+  /* Die API wird BEWUSST bei jedem Zugriff frisch gelesen (nicht
+     beim Laden festgehalten) – so greifen die Knöpfe auch, wenn die
+     Bridge erst nach dem Seiten-Skript steht. */
+  const api = () => window.bcfAPI || {};
+  const min = document.getElementById('winMin'), max = document.getElementById('winMax'), cls = document.getElementById('winClose');
+  if(min) min.addEventListener('click', ()=>{ if(api().winMinimize) api().winMinimize(); });
+  if(max) max.addEventListener('click', ()=>{ if(api().winToggleMaximize) api().winToggleMaximize(); });
+  if(cls) cls.addEventListener('click', ()=>{ if(api().winClose) api().winClose(); });
+  const regMax = ()=>{
+    if(api().onWinMaxState) api().onWinMaxState((m)=>{
+      if(max){ max.innerHTML = '<span class="wic">' + WIN_SVG[m ? 'res' : 'max'] + '</span>'; max.title = m ? 'Wiederherstellen' : 'Maximieren'; }
+    });
+  };
+  regMax();
+  window.addEventListener('load', regMax);
+  const zb = document.getElementById('zweitBtn');
+  if(zb) zb.addEventListener('click', async ()=>{
+    if(!window.bcfAPI) return;
+    if(zweitStatusCache.open){
+      const r = await window.bcfAPI.focusSecondWindow();
+      if(r && !r.ok) toast('❌ ' + (r.error || 'Zweitfenster nicht erreichbar'));
+    } else {
+      const r = await window.bcfAPI.openSecondWindow();
+      if(r && r.ok){ toast('🪟 Zweitfenster startet …'); setTimeout(refreshZweitBtn, 1800); }
+      else toast('❌ ' + ((r && r.error) || 'Zweitfenster konnte nicht geöffnet werden'));
+    }
+    refreshZweitBtn();
+  });
+  const za = document.getElementById('zweitArrange');
+  if(za) za.addEventListener('click', async ()=>{
+    if(!window.bcfAPI || !window.bcfAPI.arrangeWindows) return;
+    const r = await window.bcfAPI.arrangeWindows();
+    if(r && r.ok) toast('🪟 Fenster nebeneinander angeordnet');
+    else toast('❌ ' + ((r && r.error) || 'Anordnen fehlgeschlagen'));
+  });
+  window.addEventListener('beforeunload', zweitSaveState);
+  renderZweitChip();
+  refreshZweitBtn();
+  setInterval(refreshZweitBtn, 4000);
+})();
 
 /* =====================================================================
    1.24.0 (Biel): Passwort-Warn-Fenster bei Standard-Passwort.
@@ -13915,8 +14733,14 @@ function hideUpdatePanel(){
   const el = document.getElementById('updatePanelOverlay');
   if(el) el.remove();
 }
-function showUpdatePanel(v){
+function showUpdatePanel(v, downloaded){
   updatePanelVersion = String(v || updateReadyVersion || 'neu');
+  /* 1.25.0: downloaded === false heisst: Der Download laeuft noch –
+     die Anzeige startet im Lade-Zustand (Fortschrittsbalken, Neustart
+     deaktiviert) und wird per setUpdatePanelReady() umgeschaltet,
+     sobald der Main „update-downloaded" meldet. Ohne Angabe (alte
+     Aufrufer) gilt wie bisher „bereit". */
+  const dl = downloaded !== false;
   hideUpdatePanel();
   const wrap = document.createElement('div');
   wrap.className = 'updov-wrap'; wrap.id = 'updatePanelOverlay';
@@ -13929,17 +14753,21 @@ function showUpdatePanel(v){
             <div class="updov-brand">BCF-Home · Update</div>
             <div class="updov-ver">Version ${esc(updatePanelVersion)}</div>
           </div>
-          <span class="updov-badge">✅ Bereit</span>
+          <span class="updov-badge${dl ? '' : ' load'}" id="updovBadge">${dl ? '✅ Bereit' : '⬇️ Lädt …'}</span>
         </div>
-        <h1>✅ Update ist geladen</h1>
-        <p class="updov-lead">Alles heruntergeladen. Starte BCF-Home neu, wann es dir passt – der orange Button hier (oder unten links in der App) installiert das Update.</p>
+        <h1 id="updovTitle">${dl ? '✅ Update ist geladen' : '⬇️ Update wird geladen'}</h1>
+        <p class="updov-lead" id="updovLead">${dl ? 'Alles heruntergeladen. Starte BCF-Home neu, wann es dir passt – der orange Button hier (oder unten links in der App) installiert das Update.' : 'Der Download läuft noch im Hintergrund. Du kannst hier warten – sobald alles geladen ist, wird der Neustart-Button aktiv. Oder per „Später" schließen und später unten links neu starten.'}</p>
         <div class="updov-rows">
           <div class="updov-row"><span>📦 Neue Version</span><span>Version ${esc(updatePanelVersion)}</span></div>
           <div class="updov-row"><span>🔗 Quelle</span><span>GitHub Releases · BCF</span></div>
           <div class="updov-row"><span>🔄 Neustart</span><span>Nur per Button in der App</span></div>
         </div>
+        <div class="updov-progress" id="updovProgress" ${dl ? 'style="display:none"' : ''}>
+          <div class="updov-bar"><div class="updov-barfill" id="updovBarFill"></div></div>
+          <div class="updov-pct" id="updovPct">Wird geladen … 0 %</div>
+        </div>
         <div class="updov-actions">
-          <button class="btn" id="updovRestart" style="flex:1">🔄 Jetzt neu starten</button>
+          <button class="btn" id="updovRestart" style="flex:1" ${dl ? '' : 'disabled'}>${dl ? '🔄 Jetzt neu starten' : '⬇️ Wird geladen …'}</button>
           <button class="btn ghost" id="updovLater">Später</button>
         </div>
       </div>
@@ -13981,11 +14809,32 @@ function fillUpdatePanelNotes(notes, date){
   const dEl = wrap.querySelector('#updovNotesDate');
   if(dEl) dEl.textContent = date ? 'Veröffentlicht: ' + new Date(date).toLocaleString('de-DE') : '';
 }
+/* 1.25.0: Lade-Zustand der Update-Anzeige – Fortschritt eintragen
+   (der Main reicht jeden Prozent-Schritt des Downloads durch) und
+   bei Download-Ende in den bekannten Bereit-Zustand umschalten.
+   Beides wirkt NUR auf eine offene Anzeige; ist sie zu, passiert
+   nichts (kein Neu-Oeffnen, kein Aufploppen). */
+function setUpdatePanelProgress(pct){
+  const wrap = document.getElementById('updatePanelOverlay'); if(!wrap) return;
+  const p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+  const fill = wrap.querySelector('#updovBarFill'); if(fill) fill.style.width = p + '%';
+  const tx = wrap.querySelector('#updovPct'); if(tx) tx.textContent = 'Wird geladen … ' + p + ' %';
+}
+function setUpdatePanelReady(){
+  const wrap = document.getElementById('updatePanelOverlay'); if(!wrap) return;
+  const badge = wrap.querySelector('#updovBadge'); if(badge){ badge.classList.remove('load'); badge.textContent = '✅ Bereit'; }
+  const h = wrap.querySelector('#updovTitle'); if(h) h.textContent = '✅ Update ist geladen';
+  const lead = wrap.querySelector('#updovLead'); if(lead) lead.textContent = 'Alles heruntergeladen. Starte BCF-Home neu, wann es dir passt – der orange Button hier (oder unten links in der App) installiert das Update.';
+  const prog = wrap.querySelector('#updovProgress'); if(prog) prog.style.display = 'none';
+  const rb = wrap.querySelector('#updovRestart'); if(rb){ rb.disabled = false; rb.textContent = '🔄 Jetzt neu starten'; }
+}
 if(window.bcfAPI && window.bcfAPI.onUpdatePanel){
   window.bcfAPI.onUpdatePanel((data)=>{
     if(!data) return;
-    if(data.state === 'open') showUpdatePanel(data.version);
+    if(data.state === 'open') showUpdatePanel(data.version, data.downloaded);
     else if(data.state === 'notes') fillUpdatePanelNotes(data.notes, data.date);
+    else if(data.state === 'progress') setUpdatePanelProgress(data.percent);
+    else if(data.state === 'ready') setUpdatePanelReady();
   });
 }
 
