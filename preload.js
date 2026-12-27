@@ -71,6 +71,10 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     // „Trennen" = Session des Dienstes im Browser loeschen.
     serviceStatus: () => ipcRenderer.invoke('browser:serviceStatus'),
     clearServiceSession: (service) => ipcRenderer.invoke('browser:clearServiceSession', { service }),
+    // Spotify-Einbettung (1.21.0): Status + Abmelden fuer die eigene
+    // Spotify-Session DIESES Launcher-Kontos (Partition pro Konto).
+    spotifyStatus: (account) => ipcRenderer.invoke('browser:spotifyStatus', { account }),
+    clearSpotifySession: (account) => ipcRenderer.invoke('browser:clearSpotifySession', { account }),
     onDownloadDone: (callback) => ipcRenderer.on('browser:download-done', (_event, data) => callback(data))
   },
   // AdBlocker (ab 1.12.0-Vorbereitung): Zustand an den Main-Prozess
