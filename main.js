@@ -2186,6 +2186,10 @@ ipcMain.handle('backend:adminDeleteBroadcast', async (_e, args) => {
 /* App-Info-Texte sauber begrenzen (Whitelist der Anzeige-Felder).
    version_label ist reiner Anzeigetext – der Updater liest ihn nie. */
 function sanitizeAppInfo(data) {
+  /* 1.21.3: coming_soon steht jetzt mit in der Whitelist – es fehlte
+     bisher, dadurch wurde die „Was kommt"-Liste beim Speichern der
+     App-Infos serverseitig still verworfen (lokal sah es gespeichert
+     aus, nach dem Neuladen vom Server war sie wieder auf Standard). */
   if (!data || typeof data !== 'object') return null;
   const str = (v, max) => String(v == null ? '' : v).slice(0, max);
   return {
@@ -2199,6 +2203,7 @@ function sanitizeAppInfo(data) {
     first_version: str(data.first_version, 24),
     created_label: str(data.created_label, 60),
     design_label: str(data.design_label, 80),
+    coming_soon: str(data.coming_soon, 600),
     without_text: str(data.without_text, 1200),
     footer_text: str(data.footer_text, 240)
   };
@@ -2255,13 +2260,62 @@ ipcMain.handle('backend:adminDeleteMainProject', async (_e, args) => {
   return r.ok ? { ok: true } : { ok: false, error: r.error };
 });
 
-ipcMain.handle('backend:adminResetPassword', async (_e, args) => {
+/* 1.21.3 (Biel, Sicherheits-Regel): SICHERER Passwort-Reset NUR ueber
+   ein „Passwort Hilfe"-Ticket des betroffenen Nutzers. Der Admin
+   loest den Reset nur aus – er sieht/setzt NIEMALS ein Passwort
+   (die alte Strecke adminResetPassword, bei der der Admin ein
+   Passwort eintippte, ist entfernt; die Server-Funktion
+   admin_trigger_password_reset nimmt die Konto-ID AUS dem Ticket,
+   ein freies Ziel gibt es nicht – ohne offenes Passwort-Hilfe-Ticket
+   desselben Kontos verweigert der Server. Das Konto bekommt
+   serverseitig ein Zufalls-Passwort, das niemand kennt, alle
+   Sitzungen werden widerrufen, und der Nutzer vergibt an seiner
+   Anmeldung SELBST ein neues (siehe pwResetStatus/pwResetComplete).
+   Server-Voraussetzung: passwort-reset-sicher-schema.sql. */
+ipcMain.handle('backend:adminTriggerPasswordReset', async (_e, args) => {
   const n = needAdmin(); if (n) return n;
-  const r = await backend.rpc('admin_reset_password', {
-    target: args && args.target, new_password: (args && args.newPassword) || ''
-  });
-  if (r.ok) await backend.logAdminAction(currentAccountId, 'password_reset', args && args.target, 'Passwort zurückgesetzt, Sitzungen widerrufen').catch(() => {});
-  return r.ok ? { ok: true } : { ok: false, error: r.error };
+  const ticketId = String((args && args.ticketId) || '');
+  if (!ticketId) return { ok: false, error: 'Kein Ticket angegeben' };
+  const r = await backend.rpc('admin_trigger_password_reset', { ticket_id: ticketId });
+  if (!r.ok) {
+    const fehl = /admin_trigger_password_reset|PGRST202|Could not find the function/i.test(String(r.error || '')) ? 'Dafür muss zuerst die Datei passwort-reset-sicher-schema.sql im Supabase-Dashboard ausgeführt werden.' : r.error;
+    return { ok: false, error: fehl };
+  }
+  // Die RPC gibt die Konto-ID DES TICKETS zurueck (kein Geheimnis) –
+  // nur damit wird die Admin-Aktion protokolliert.
+  const target = (typeof r.data === 'string' && r.data) ? r.data : null;
+  await backend.logAdminAction(currentAccountId, 'password_reset_trigger', target, 'Passwort-Reset über Support-Ticket ausgelöst – Nutzer vergibt neues Passwort selbst').catch(() => {});
+  return { ok: true, target };
+});
+
+/* Anmelde-Bildschirm (noch NICHT angemeldet): Laeuft fuer dieses
+   Konto ein ausgeloester Passwort-Reset? Antwortet nur Ja/Nein –
+   keine weiteren Daten. Fehler (z. B. Schema fehlt) = „kein Reset",
+   damit die normale Anmeldung nie blockiert wird. */
+ipcMain.handle('backend:pwResetStatus', async (_e, args) => {
+  const username = String((args && args.username) || '').trim().toLowerCase();
+  if (!username) return { ok: false, pending: false };
+  const r = await backend.rpc('password_reset_pending', { p_username: username });
+  if (!r.ok) return { ok: false, pending: false };
+  return { ok: true, pending: r.data === true };
+});
+
+/* Der Nutzer vergibt an der Anmeldung SELBST sein neues Passwort
+   (nur moeglich, solange der Server einen offenen Reset fuer das
+   Konto fuehrt – Marker + 72-Stunden-Fenster, Einmal-Gebrauch).
+   Das Passwort laeuft nur durch diese Anfrage in die Server-Funktion
+   (dort gehasht) und wird NIRGENDS protokolliert oder angezeigt. */
+ipcMain.handle('backend:pwResetComplete', async (_e, args) => {
+  const username = String((args && args.username) || '').trim().toLowerCase();
+  const newPassword = String((args && args.newPassword) || '');
+  if (!username) return { ok: false, error: 'Kein Konto angegeben' };
+  if (newPassword.length < 6) return { ok: false, error: 'Passwort zu kurz (mind. 6 Zeichen)' };
+  const r = await backend.rpc('complete_password_reset', { p_username: username, p_new_password: newPassword });
+  if (!r.ok) {
+    const fehl = /complete_password_reset|PGRST202|Could not find the function/i.test(String(r.error || '')) ? 'Der sichere Passwort-Reset ist auf dem Server noch nicht eingerichtet (passwort-reset-sicher-schema.sql fehlt).' : r.error;
+    return { ok: false, error: fehl };
+  }
+  return { ok: true };
 });
 
 ipcMain.handle('backend:adminRevoke', async (_e, args) => {
