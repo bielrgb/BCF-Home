@@ -91,13 +91,17 @@
      Glas-Leiste) – gleicher Balken, gleiche Knöpfe, gleiches Pochen;
      nur der Zweitfenster-Button bleibt dem Hauptfenster vorbehalten. */
   #winBar{position:fixed;top:10px;left:12px;right:12px;height:52px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);z-index:400;-webkit-app-region:drag}
-  #winDrag{flex:1;text-align:center;color:rgba(220,228,240,.5);font-size:12px;letter-spacing:3px;user-select:none;min-width:0;white-space:nowrap;overflow:hidden}
-  #winBtns{display:flex;gap:8px;-webkit-app-region:no-drag}
-  .win-btn{width:40px;height:36px;border-radius:11px;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#e8edf5;cursor:pointer;padding:0}
-  .win-btn.close:hover{background:rgba(232,60,60,.85);color:#fff}
-  @keyframes bcfBarPulseW{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
-  #winBar .wic svg{display:block;filter:drop-shadow(0 0 7px rgba(255,255,255,.55))}
-  #winBar .wic{display:inline-block;transform-origin:center;animation:bcfBarPulseW 2.4s ease-in-out infinite}
+  #winDrag{position:absolute;left:50%;transform:translateX(-50%);text-align:center;color:rgba(220,228,240,.5);font-size:12px;letter-spacing:3px;user-select:none;min-width:0;white-space:nowrap;overflow:hidden;pointer-events:none;max-width:44%}
+  #winBtns{display:flex;gap:8px;-webkit-app-region:no-drag;margin-left:auto}
+  /* 2.0.0: Fenster-Knoepfe Variante 5 „Nur Symbole in Farbe" (wie Hauptfenster) */
+  .win-btn{width:44px;height:44px;border:0;display:flex;align-items:center;justify-content:center;background:transparent;box-shadow:none;color:#e8edf5;cursor:pointer;padding:0}
+  #winMin{color:#5ea8ff;--wglow:rgba(94,168,255,.8)}
+  #winMax{color:#ffb03a;--wglow:rgba(255,176,58,.8)}
+  #winClose{color:#ff5f57;--wglow:rgba(255,95,87,.8)}
+  .win-btn:hover{filter:drop-shadow(0 0 6px var(--wglow,rgba(255,255,255,.4)))}
+  @keyframes bcfWinPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 5px var(--wglow,rgba(255,255,255,.4)))}50%{transform:scale(1.16);filter:drop-shadow(0 0 10px var(--wglow,rgba(255,255,255,.4)))}}
+  #winBar .wic svg{display:block}
+  #winBar .wic{display:inline-block;transform-origin:center;animation:bcfWinPulse 2.4s ease-in-out infinite}
   #winMax .wic{animation-delay:-.8s}
   #winClose .wic{animation-delay:-1.6s}
   body{padding-top:74px}
