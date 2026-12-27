@@ -129,6 +129,13 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .nav-item.active{background:var(--surface2);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .nav-item .ic{width:24px;text-align:center;flex:none;font-size:17px}
 .nav-item .ic svg{width:21px;height:21px;display:block;margin:0 auto}
+/* 1.17.1 (Biel): Die Marken-Icons (Steam/Xbox/Spotify) in der Sidebar
+   exakt so darstellen wie auf den Schnellstart-Kacheln der Startseite
+   (28 px, zentriert). Die Grafiken sind dieselben Konstanten wie dort –
+   nur die Anzeige war kleiner (21 px) und wirkte dadurch wie Nachbau. */
+.nav-item .ic:has(> svg){display:flex;align-items:center;justify-content:center}
+.nav-item .ic svg{width:28px;height:28px}
+.led-box .nav-item .ic svg{width:20px;height:20px}
 .vt-ic{display:inline-flex;vertical-align:-5px;margin-right:8px}
 .vt-ic svg{width:26px;height:26px;display:block}
 .nav-item .tx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -187,9 +194,14 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .grid.c2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .grid.c3{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 /* Glocke */
-#bellPanel{position:fixed;left:302px;bottom:96px;width:360px;max-height:76vh;overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);z-index:90;box-shadow:0 18px 44px rgba(0,0,0,.5);padding:14px 16px}
-#bellPanel h3{font-size:15px;display:flex;align-items:center;gap:8px;cursor:move;user-select:none}
-#bellPanel .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:16px}
+#bellPanel{position:fixed;left:302px;bottom:96px;width:440px;max-width:calc(100vw - 24px);max-height:76vh;overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);z-index:90;box-shadow:0 18px 44px rgba(0,0,0,.5);padding:14px 16px;transform-origin:top right}
+#bellPanel h3{font-size:15.5px;display:flex;align-items:center;gap:8px;cursor:move;user-select:none}
+#bellPanel .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;line-height:1;padding:2px 4px}
+/* 1.17.1: Aktions-Zeile im Panel-Kopf – beide Aktionen mit Abstand in
+   EINER Zeile (vorher brachen sie auf 360 px in drei Zeilen um). */
+.bell-actions{display:flex;align-items:center;gap:12px;margin-top:7px}
+.bell-actions .small-link{white-space:nowrap;font-size:13px}
+.bell-actions #bellAllDel{margin-left:auto}
 .bell-entry{padding:10px 8px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13.5px;border-radius:8px}
 .bell-entry:hover{background:var(--surface2)}
 .bell-entry.read{opacity:.45}
@@ -311,8 +323,15 @@ select.inp{width:auto}
 .folder-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .fpill{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;font-family:var(--font)}
 .fpill:hover{border-color:var(--accent)}
-.fpill.on{background:var(--accent);color:var(--accent-text);font-weight:700;border-color:var(--accent)}
+.fpill.on{background:var(--accent);color:#fff;font-weight:700;border-color:var(--accent);text-shadow:0 0 9px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.75)}
 .fpill .fc{opacity:.75;font-size:12px}
+.fpill.on .fc{opacity:.95}
+/* 1.17.1 (Biel): Leer-Zustand der Mail-Liste („Keine Mails hier") –
+   vorher klebte die Karte direkt oben an den Filter-Chips und wurde
+   von der Scroll-Fade-Kante der Liste oben angefressen. Jetzt mit
+   Abstand und ruhiger, zentrierter Flaeche. */
+.mail-empty{margin-top:16px;padding:28px 20px;text-align:center}
+.mail-empty p{font-size:14px;line-height:1.65;color:var(--muted)}
 .fpill.add{border-style:dashed;color:var(--muted)}
 .fpill.drop{outline:2px solid var(--accent);outline-offset:1px}
 .mail-tip{font-size:12.5px;color:var(--muted);margin-bottom:12px}
@@ -555,7 +574,8 @@ label.lbl{margin:16px 0 7px}
 .modal-wrap.bcf-out{opacity:0;transition:opacity .13s ease}
 .modal-wrap.bcf-out .card{transform:scale(.97);transition:transform .13s ease}
 @media (prefers-reduced-motion: reduce){
-  #content.bcf-enter>*,#ctxMenu,.status-menu,.emoji-pop,#profileCard,#bellPanel,.modal-wrap,.modal-wrap .card{animation:none!important}
+  #content.bcf-enter>*,#ctxMenu,.status-menu,.emoji-pop,#profileCard,#bellPanel,.modal-wrap,.modal-wrap .card,.mf-who,.wn-dot,#bellBtn{animation:none!important}
+  .qs-tile,.svc-news-item,.mail-item,.label-item,.news-big,.news-small,.bell-entry,.fpill,.mf-rchip,.mf-act,.tool-btn,.icon-btn,.nav-item .ic{transition:none!important}
 }
 .sdot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
 .status-menu{position:absolute;top:calc(100% - 4px);left:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;z-index:150;min-width:216px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
@@ -787,6 +807,10 @@ body.glass-on .inp,body.glass-on .theme-tile,body.glass-on .wichtigste,body.glas
   background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 55%,rgba(255,255,255,.03)),color-mix(in srgb,var(--bg) 55%,transparent)}
 body.glass-on .font-row,body.glass-on #ownBox,body.glass-on #newsCarousel,body.glass-on #weatherChip,body.glass-on .fpill,body.glass-on .cat-chips button,body.glass-on .set-rail button.sel,body.glass-on .chat-settings-drawer,body.glass-on .quote-bar{
   background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 55%,rgba(255,255,255,.03)),color-mix(in srgb,var(--surface) 55%,transparent)}
+/* 1.17.1: Der AKTIVE Mail-Filter-Chip bleibt auch im Glas-Design
+   orange gefuellt (Biel: „Orange bleibt") – die Glas-Regel oben wuerde
+   ihn sonst dunkel uebermalen. Schrift darauf weiss mit Glow (.fpill.on). */
+body.glass-on .fpill.on{background:var(--accent)}
 body.glass-on .foot-row,body.glass-on .icon-btn{
   background:linear-gradient(155deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 55%,rgba(255,255,255,.03)),color-mix(in srgb,var(--surface2) 55%,transparent)}
 body.glass-on .bubble.them{
@@ -1207,6 +1231,9 @@ body.bcf-dragging, body.bcf-dragging *{cursor:grabbing !important;user-select:no
   background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-pop);padding:9px;z-index:40}
 .emoji-pop button{background:none;border:0;font-size:21px;cursor:pointer;padding:3px;border-radius:8px}
 .emoji-pop button:hover{background:var(--surface2)}
+/* 1.17.1: Variante „nach unten aufklappen" (nur Feed-Composer) –
+   Gegenstueck zur Standard-Richtung nach oben (Chat-Eingabe). */
+.emoji-pop.pop-down{bottom:auto;top:calc(100% + 8px)}
 .chat-tools{display:flex;gap:6px;align-items:center}
 .tool-btn{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--border);
   background:var(--surface2);color:var(--text);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -1396,6 +1423,14 @@ body.chat-locked .rsz{display:none!important}
 .mf-palette{display:flex;gap:4px;flex-wrap:wrap;padding:0 20px 12px}
 .mf-palette button{background:var(--surface2);border:1px solid var(--border);border-radius:99px;font-size:19px;line-height:1;padding:7px 11px;cursor:pointer;transition:transform .12s}
 .mf-palette button:hover{transform:scale(1.12);border-color:var(--accent)}
+/* 1.17.1: „Wer hat reagiert?"-Liste (Glas-Karte im Post, weiche
+   Oeffnungs-Animation bcfPopIn wie die anderen Pop-Elemente aus 1.14.1;
+   die gfx-anim-off-Regel und Reduced-Motion schalten sie mit ab) */
+.mf-who{margin:0 20px 14px;padding:11px 14px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;animation:bcfPopIn .16s ease-out both}
+.mf-who-title{font-size:13.5px;font-weight:800;margin-bottom:2px}
+.mf-who-h{font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin:9px 0 2px}
+.mf-who-row{display:flex;align-items:center;gap:9px;padding:3.5px 0;font-size:14px}
+.mf-who-em{margin-left:auto;font-size:16.5px;line-height:1}
 .mf-comments{border-top:1px solid var(--border);padding:12px 20px 16px;background:color-mix(in srgb,var(--surface2) 45%,transparent)}
 .mf-comment{display:flex;gap:9px;margin-bottom:10px}
 .mf-comment .mc-main{flex:1;min-width:0}
@@ -1586,7 +1621,92 @@ body.glass-on #content{background:linear-gradient(155deg,rgba(255,255,255,.07),r
 .tn-m{font-size:12px;color:var(--muted);white-space:nowrap;flex:none}
 .wn-row{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--border)}
 .wn-row:last-child{border-bottom:0}
-.wn-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;margin-top:6px}
+.wn-dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none;margin-top:6px;animation:bcfPulse 2.6s ease-in-out infinite}
+/* 1.19.0: „Was kommt"-Kästchen – Punkte bleiben ORANGE (kein Puls) */
+.wk-row{display:flex;gap:9px;align-items:flex-start;padding:5px 0}
+.wk-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;margin-top:6px}
+.wk-t{font-size:13.5px;line-height:1.45}
+/* 1.20.0: Admin Panel (in der App) + Schild-Button */
+#adminShieldBtn{margin-left:auto;background:var(--surface2);border:1px solid var(--border);border-radius:10px;font-size:16px;line-height:1;padding:7px 9px;cursor:pointer;transition:transform .15s,background .15s}
+#adminShieldBtn:hover{transform:scale(1.08);background:var(--surface)}
+.adm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.adm-tab{background:var(--surface2);border:1px solid var(--border);border-radius:999px;color:var(--text);font-size:13.5px;font-weight:600;padding:8px 14px;cursor:pointer;transition:background .15s,color .15s}
+.adm-tab:hover{background:var(--surface)}
+.adm-tab.sel{background:var(--surface);color:var(--accent);border-color:var(--border)}
+.adm-badge{display:inline-block;min-width:19px;text-align:center;background:var(--accent);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 6px;margin-left:5px;vertical-align:2px}
+.adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.adm-stat{text-align:center;padding:14px 10px}
+.adm-stat-v{font-size:21px;font-weight:800}
+.adm-stat-l{font-size:12.5px;color:var(--muted);margin-top:3px}
+.adm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.adm-pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;vertical-align:2px}
+.adm-green{background:rgba(62,207,111,.16);color:#3ecf6f}
+.adm-orange{background:rgba(255,122,26,.16);color:var(--accent)}
+.adm-blue{background:rgba(88,166,255,.16);color:#58a6ff}
+.adm-red{background:rgba(229,72,77,.16);color:#ff7b72}
+.adm-case{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface2)}
+.adm-case-meta{font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.adm-editgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:900px){.adm-editgrid{grid-template-columns:1fr}}
+.btn.danger{background:rgba(229,72,77,.14);color:#ff7b72;border:1px solid rgba(229,72,77,.45)}
+.btn.danger:hover{background:rgba(229,72,77,.22)}
+
+/* 1.18.0: Eigene Gruppen in der Sidebar */
+.nav-group-h.cg-h{display:flex;align-items:center;gap:6px}
+.cg-hic{font-size:12px}
+.cg-hname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cg-tools{margin-left:auto;display:inline-flex;gap:2px;opacity:0;transition:opacity .15s}
+.nav-group-h.cg-h:hover .cg-tools{opacity:1}
+.cg-tools button{background:none;border:0;cursor:pointer;font-size:11px;line-height:1;padding:3px 5px;border-radius:6px;color:var(--muted)}
+.cg-tools button:hover{background:var(--surface2);color:var(--text)}
+.cg-newgroup{opacity:.7;border:1px dashed var(--border);margin-top:10px}
+.cg-newgroup:hover{opacity:1}
+.cg-lab{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 5px}
+.cg-icon-row{display:flex;gap:5px;flex-wrap:wrap}
+.cg-icobtn{background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;font-size:16px;padding:5px 8px;cursor:pointer}
+.cg-icobtn.sel{border-color:var(--accent);background:rgba(255,122,26,.14)}
+/* 1.17.1 (Biel): „Was ist neu"-Punkte sind GRUEN (Update ist fertig)
+   und pulsieren weich. Nur dieses Kaestchen – sonst bleibt Orange
+   die Akzentfarbe. Abschaltbar wie alle Animationen (gfx-anim-off /
+   Reduced Motion, s. Regeln weiter oben). */
+@keyframes bcfPulse{0%,100%{box-shadow:0 0 0 0 rgba(62,207,111,.45)}50%{box-shadow:0 0 0 5px rgba(62,207,111,0)}}
+/* 1.17.1 (Biel): Die Glocke laeutet kurz, wenn man mit der Maus
+   darueberfaehrt – dezent, nur transform (Rotation). */
+@keyframes bcfBellRing{0%,100%{transform:rotate(0deg)}20%{transform:rotate(13deg)}40%{transform:rotate(-10deg)}60%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+#bellBtn:hover{animation:bcfBellRing .7s ease-in-out}
+#bellBtn{transform-origin:top center}
+/* ---------- 1.17.1: Animations-Rundumschlag (Biel: „Komplett alle
+   Kacheln durchschauen und wo es passt machen") – dezente Hover- und
+   Aktiv-Reaktionen fuer die wichtigsten Kacheln/Knoepfe der App.
+   Nur transform/opacity/filter, kein Layout-Springen, keine
+   Klickziel-Verschiebung. Abschaltung wie gehabt: Animationen-aus-
+   Einstellung killt Animationen UND Uebergaenge appweit
+   (body.gfx-anim-off *), Reduced Motion per Regel weiter unten.
+   Drag-Elemente (Mail-Karten, Sidebar-Eintraege) bekommen bewusst
+   KEINE Hover-Verschiebung, damit das Ziehen unveraendert bleibt. */
+.qs-tile{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.qs-tile:active{transform:scale(.985)}
+.svc-news-item{transition:transform .16s ease,border-color .16s ease}
+.svc-news-item:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.28)}
+.mail-item{transition:border-color .14s ease,background .14s ease}
+.label-item{transition:transform .14s ease,border-color .14s ease,background .14s ease}
+.label-item:hover{transform:translateX(2px)}
+.news-big,.news-small{transition:transform .16s ease,border-color .16s ease}
+.news-big:hover,.news-small:hover{transform:translateY(-2px)}
+.bell-entry{transition:background .14s ease}
+.fpill{transition:background .15s ease,border-color .15s ease,transform .1s ease}
+.fpill:active{transform:scale(.95)}
+.mf-rchip{transition:transform .1s ease,border-color .15s ease,background .15s ease}
+.mf-rchip:active{transform:scale(.93)}
+.mf-act{transition:background .14s ease,color .14s ease,transform .1s ease}
+.mf-act:active{transform:scale(.95)}
+.tool-btn{transition:transform .12s ease,border-color .15s ease,background .15s ease}
+.tool-btn:hover{transform:scale(1.07)}
+.icon-btn{transition:transform .12s ease,border-color .15s ease}
+.icon-btn:hover{transform:scale(1.06)}
+.nav-item .ic{transition:transform .15s ease}
+.nav-item:hover .ic{transform:scale(1.1)}
+.btn:active{transform:scale(.97)}
 .wn-t{font-size:14px;font-weight:700;line-height:1.35}
 .wn-s{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:1px}
 .qs-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
@@ -1871,7 +1991,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.17.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.20.0</div>
 <script>
 
 /* =====================================================================
@@ -2083,7 +2203,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.17.0';
+const VERSION = '1.20.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -3553,7 +3673,7 @@ function mergeNavWithDefaults(stored, defaults){
       out.push({ id: n.id, icon: n.icon || d.icon, text: n.text || d.text, drag: true });
       seen.add(n.id);
     } else if(n.own || n.id.indexOf('own_') === 0){
-      out.push({ id: n.id, icon: n.icon || '⭐', text: n.text || 'Eigener Punkt', drag: true, own: true });
+      out.push({ id: n.id, icon: n.icon || '⭐', text: n.text || 'Eigener Punkt', drag: true, own: true, ...(n.url ? { url: n.url } : {}) });
       seen.add(n.id);
     }
     // Unbekannte fremde IDs werden verworfen.
@@ -3594,9 +3714,7 @@ function mergeNavWithDefaults(stored, defaults){
 function navDefaultLayout(){
   return [
     { id:'mail',      name:'E-Mail',      items:['email','labels'] },
-    { id:'werkzeuge', name:'Werkzeuge',   items:['browser','erinnerungen'] },
-    { id:'oben',      name:'',            items:['schnellstart'] },
-    { id:'rest',      name:'',            items:['wetter','projekte'] },
+    { id:'werkzeuge', name:'Werkzeuge',   items:['browser','erinnerungen','schnellstart','wetter','projekte'] },
     { id:'social',    name:'Social Media', items:['instagram','spotify','steam','xbox'] }
   ];
 }
@@ -3613,11 +3731,29 @@ function migrateNavLayout(flatIds){
   layout.forEach(b=>{ b.items.sort((a, b2)=> ((pos[a] === undefined ? 999 : pos[a]) - (pos[b2] === undefined ? 999 : pos[b2]))); });
   const known = new Set();
   layout.forEach(b=>b.items.forEach(id=>known.add(id)));
-  const rest = layout.find(b=>b.id === 'rest');
+  const rest = layout.find(b=>b.id === 'werkzeuge');
   (Array.isArray(flatIds) ? flatIds : []).forEach(id=>{
     if(!known.has(id) && id !== 'start' && id !== 'feeds' && id !== 'chats'){ rest.items.push(id); known.add(id); }
   });
   return layout;
+}
+/* 1.17.1 (Biel): Die Bloecke „oben" (Schnellstart) und „rest" (Wetter,
+   Projekte) waren nur interne, namenlose Fortsetzungen der sichtbaren
+   Gruppe „Werkzeuge" – aber NUR der erste Teil (Browser/Erinnerungen)
+   war ziehbar. Schnellstart/Wetter/Projekte liessen sich gar nicht
+   ziehen und wirkten beim Sortieren wie tote Zonen; bei Social Media
+   dagegen ist die ganze Gruppe ein ziehbarer Block. Deshalb werden
+   oben/rest jetzt in den Werkzeuge-Block gefaltet (Reihenfolge der
+   Eintraege bleibt exakt erhalten) – ein Block, ein Zieh-Verhalten,
+   exakt wie bei Social Media. */
+function foldWerkzeugeBlocks(layout){
+  const lay = ledCloneLayout(layout);
+  const wz = lay.find(b=>b.id === 'werkzeuge');
+  if(!wz) return lay;
+  const extra = [];
+  lay.forEach(b=>{ if(b.id === 'oben' || b.id === 'rest') (b.items || []).forEach(id=>{ if(!wz.items.includes(id) && !extra.includes(id)) extra.push(id); }); });
+  wz.items = wz.items.concat(extra);
+  return lay.filter(b=>b.id !== 'oben' && b.id !== 'rest');
 }
 function healNavLayout(layout, flatIds){
   // Heilung wie bei der flachen Liste: Jede gueltige ID genau einmal,
@@ -3631,7 +3767,7 @@ function healNavLayout(layout, flatIds){
     if(!b || typeof b.id !== 'string' || !b.id) return;
     const items = [];
     (Array.isArray(b.items) ? b.items : []).forEach(id=>{ if(valid.has(id) && !seen.has(id)){ items.push(id); seen.add(id); } });
-    out.push({ id: b.id, name: typeof b.name === 'string' ? b.name : '', items });
+    out.push({ id: b.id, name: typeof b.name === 'string' ? b.name : '', items, ...(typeof b.icon === 'string' && b.icon ? { icon: b.icon } : {}) });
   });
   const missing = (Array.isArray(flatIds) ? flatIds : []).filter(id=>!seen.has(id));
   if(missing.length){
@@ -3639,7 +3775,9 @@ function healNavLayout(layout, flatIds){
     if(!rest){ rest = { id:'rest', name:'', items:[] }; out.push(rest); }
     missing.forEach(id=>rest.items.push(id));
   }
-  return out;
+  /* 1.17.1: Alt-Bloecke oben/rest in Werkzeuge falten (s. o.) – laeuft
+     bei jedem Heilen mit, also auch fuer bereits gespeicherte Layouts. */
+  return foldWerkzeugeBlocks(out);
 }
 function flattenNavLayout(layout){
   const out = [];
@@ -3710,7 +3848,7 @@ function saveNavLayout(layout){
   const meta = navMetaById();
   uset('nav', flattenNavLayout(healed).map(id=>{
     const m = meta[id];
-    return m ? { id, icon: m.icon, text: m.text, drag: true, ...(m.own ? { own:true } : {}) } : { id, icon:'⭐', text:id, drag:true };
+    return m ? { id, icon: m.icon, text: m.text, drag: true, ...(m.own ? { own:true } : {}), ...(m.url ? { url: m.url } : {}) } : { id, icon:'⭐', text:id, drag:true };
   }));
   saveSettings({ navLayout: healed });
   return healed;
@@ -3809,7 +3947,7 @@ function showWelcome(){
       <p>🚧 <b>Platzhalter:</b> Hier steht bald Die persönliche Willkommens-Nachricht von BCF. Der genaue Wortlaut wird noch diktiert und dann 1:1 hier eingesetzt.</p>
       <hr class="sep">
       <p>🏠 <b>Was dich hier erwartet</b></p>
-      <p>✉️ E-Mails und Labels an einem Ort<br>💬 Chats mit deinen Brüdern<br>📰 News und 🌦️ Wetter für Parsberg<br>📂 Eure Projekte, z. B. das BC V1 Mod Menü</p>
+      <p>✉️ E-Mails und Labels an einem Ort<br>💬 Chats mit deinen Brüdern<br>📰 News und 🌦️ Wetter für deinen Ort<br>📂 Eure Projekte, z. B. das BC V1 Mod Menü</p>
       <hr class="sep">
       <p>🔒 <b>Privat bleibt privat</b></p>
       <p>Alles nur lokal auf diesem PC. Kein Server, kein WhatsApp, keine Zahlungsdaten.</p>
@@ -3853,7 +3991,7 @@ function renderShell(){
   root.innerHTML = `
   <div id="appShell">
     <aside id="sidebar">
-      <div id="sideBrand"><img src="assets/logo.png" alt="BCF"><div><div class="sb-t">BCF-Home</div><div class="sb-s">Alles an einem Ort</div></div></div>
+      <div id="sideBrand"><img src="assets/logo.png" alt="BCF"><div><div class="sb-t">BCF-Home</div><div class="sb-s">Alles an einem Ort</div></div>${currentUser==='b' ? '<button id="adminShieldBtn" data-tip="Admin Panel öffnen">🛡️</button>' : ''}</div>
       <div id="navScroll">
         <div class="nav-item fixed ${currentView==='start'?'active':''}" data-nav="start"><span class="ic">🏠</span><span class="tx">Startseite</span></div>
         <div class="nav-item fixed ${currentView==='feeds'?'active':''}" data-nav="feeds"><span class="ic">📰</span><span class="tx">Feeds</span><span class="cnt hidden" id="feedBadge">0</span></div>
@@ -3876,7 +4014,7 @@ function renderShell(){
         <div id="topSearch"><span class="ts-ic">🔍</span><input id="topSearchInp" type="text" placeholder="Suchen …" autocomplete="off"><div id="topSearchResults" class="hidden"></div></div>
         <button type="button" id="adblockBtn" title="AdBlocker: Aktiv" aria-label="AdBlocker an oder aus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 7.4-7 8.8-4.1-1.4-7-4.4-7-8.8V5.8z"/><path d="M9 11.6l2.1 2.1 4-4.2"/></svg><span class="ab-n" id="adblockN">0</span></button>
         <button type="button" id="volBtn" title="Lautstärke im Browser: 100 %" aria-label="Lautstärke im Browser einstellen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg></button>
-        <div id="weatherChip" title="Wetter aktualisieren"><span style="font-size:20px" id="wcIcon">🌦️</span><div><div class="wt" id="wcTemp">–° · Parsberg</div><div class="wd" id="wcDesc">Parsberg lädt …</div></div><span style="color:var(--muted);font-size:14px">🔄</span></div>
+        <div id="weatherChip" title="Wetter aktualisieren"><span style="font-size:20px" id="wcIcon">🌦️</span><div><div class="wt" id="wcTemp">–° · Lädt …</div><div class="wd" id="wcDesc">Wetter lädt …</div></div><span style="color:var(--muted);font-size:14px">🔄</span></div>
         <button type="button" id="bellBtn" class="top-icbtn" title="Benachrichtigungen">🔔<span id="bellBadge" class="bell-dot hidden">0</span></button>
       </div>
       <div id="content"></div>
@@ -3978,6 +4116,8 @@ function renderShell(){
     });
   }
   $('#btnSettings').addEventListener('click', ()=>go('settings'));
+  /* 1.20.0: Schild-Button (nur Admin-Konto b) → Admin Panel. */
+  const asb = $('#adminShieldBtn'); if(asb) asb.addEventListener('click', ()=>go('admin'));
   wireStatusButton();
   updateConnChip();
   updateStatusUI();
@@ -4090,6 +4230,148 @@ function renderShell(){
   }
   go(currentView || 'start');
 }
+/* =====================================================================
+   EIGENE GRUPPEN + LINK-PUNKTE (1.18.0, Biel)
+   ---------------------------------------------------------------------
+   Datenmodell: eine eigene Gruppe ist ein ganz normaler Layout-Block
+   { id:'cg_…', name, icon, items:['cl_…'] } in settings.navLayout
+   (serverseitig gesynct wie das ganze Layout). Ein Link-Punkt ist ein
+   eigener Eintrag { id:'cl_…', icon:'🔗', text, drag, own, url } in
+   der flachen Nav-Liste (uget 'nav', Konto-Ebene). Klick oeffnet die
+   URL ueber go() → openInAppBrowser (nur http/https). Verwaltung:
+   „Gruppe anlegen" unten in der Leiste, Kopf-Knoepfe an der Gruppe
+   (➕ Link / ✎ Umbenennen / 🗑️ Loeschen), Link-Punkte per Rechtsklick.
+   ===================================================================== */
+function formDialog(title, fieldsHTML, okLabel, onOk){
+  const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
+  wrap.innerHTML = `<div class="card"><b style="font-size:16px">${title}</b><hr class="sep">${fieldsHTML}<hr class="sep"><div style="display:flex;gap:9px"><button class="btn ghost" id="fdCancel" style="flex:1">Abbrechen</button><button class="btn" id="fdOk" style="flex:1">${okLabel}</button></div></div>`;
+  document.body.appendChild(wrap);
+  const closeFd = ()=>{ if(document.body.classList.contains('gfx-anim-off')){ wrap.remove(); return; } wrap.classList.add('bcf-out'); setTimeout(()=>wrap.remove(), 140); };
+  wrap.querySelector('#fdCancel').addEventListener('click', closeFd);
+  wrap.querySelector('#fdOk').addEventListener('click', ()=>{ if(onOk(wrap) === false) return; closeFd(); });
+  const f = wrap.querySelector('input'); if(f){ f.focus(); }
+  return wrap;
+}
+function cgNormalizeUrl(raw){
+  let u = String(raw || '').trim();
+  if(!u) return '';
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(u) && /^[\w-]+(\.[\w-]+)+/.test(u)) u = 'https://' + u;
+  return /^https?:\/\//i.test(u) ? u : '';
+}
+const CG_ICONS = ['🔒','🏠','🎮','💼','❤️','⭐','🎵','🛒','📚','✈️','🍕','⚽'];
+function cgIconRowHTML(sel){
+  return '<div class="cg-icon-row">' + CG_ICONS.map(e=>'<button type="button" class="cg-icobtn' + (e===sel?' sel':'') + '" data-cgico="' + e + '">' + e + '</button>').join('') + '</div>';
+}
+function cgWireIconRow(wrap){
+  wrap.querySelectorAll('[data-cgico]').forEach(b=>b.addEventListener('click', ()=>{
+    wrap.querySelectorAll('[data-cgico]').forEach(x=>x.classList.toggle('sel', x===b));
+  }));
+}
+function cgPickedIcon(wrap){ const s = wrap.querySelector('[data-cgico].sel'); return s ? s.dataset.cgico : '🔒'; }
+function cgBlock(blockId){ return navLayoutNow().find(b=>b.id===blockId) || null; }
+function cgCreateGroup(){
+  const w = formDialog('➕ Eigene Gruppe anlegen',
+    '<label class="cg-lab">Name der Gruppe</label><input id="cgName" class="inp" type="text" maxlength="30" placeholder="z. B. Privat">'
+    + '<label class="cg-lab">Symbol</label>' + cgIconRowHTML('🔒'),
+    'Gruppe anlegen',
+    (wrap)=>{
+      const name = wrap.querySelector('#cgName').value.trim();
+      if(!name){ toast('⚠️ Bitte einen Namen eingeben'); return false; }
+      const lay = navLayoutNow();
+      lay.push({ id: 'cg_' + Date.now(), name, icon: cgPickedIcon(wrap), items: [] });
+      saveNavLayout(lay); renderNav();
+      toast('✅ Gruppe „' + name + '" angelegt');
+    });
+  cgWireIconRow(w);
+}
+function cgRenameGroup(blockId){
+  const blk = cgBlock(blockId); if(!blk) return;
+  const w = formDialog('✎ Gruppe umbenennen',
+    '<label class="cg-lab">Name der Gruppe</label><input id="cgName" class="inp" type="text" maxlength="30" value="' + esc(blk.name || '') + '">'
+    + '<label class="cg-lab">Symbol</label>' + cgIconRowHTML(blk.icon || '🔒'),
+    'Speichern',
+    (wrap)=>{
+      const name = wrap.querySelector('#cgName').value.trim();
+      if(!name){ toast('⚠️ Bitte einen Namen eingeben'); return false; }
+      const lay = navLayoutNow(); const b2 = lay.find(b=>b.id===blockId); if(!b2) return;
+      b2.name = name; b2.icon = cgPickedIcon(wrap);
+      saveNavLayout(lay); renderNav();
+      toast('✅ Gruppe umbenannt');
+    });
+  cgWireIconRow(w);
+}
+function cgDeleteGroup(blockId){
+  const blk = cgBlock(blockId); if(!blk) return;
+  confirmDialog('🗑️ Gruppe löschen', 'Die Gruppe „' + esc(blk.name || '') + '" wird mit allen ' + (blk.items || []).length + ' Link-Punkten gelöscht. Fortfahren?', 'Löschen', ()=>{
+    const ids = (blk.items || []).slice();
+    uset('nav', repairNav().filter(n=>!ids.includes(n.id)));
+    const lay = navLayoutNow().filter(b=>b.id!==blockId);
+    saveNavLayout(lay); renderNav();
+    toast('🗑️ Gruppe gelöscht');
+  });
+}
+function cgAddLink(blockId){
+  const blk = cgBlock(blockId); if(!blk) return;
+  formDialog('➕ Link hinzufügen',
+    '<label class="cg-lab">Name</label><input id="cgLName" class="inp" type="text" maxlength="40" placeholder="z. B. Meine Bank">'
+    + '<label class="cg-lab">Link (URL)</label><input id="cgLUrl" class="inp" type="text" maxlength="300" placeholder="https://…">',
+    'Hinzufügen',
+    (wrap)=>{
+      const name = wrap.querySelector('#cgLName').value.trim();
+      const url = cgNormalizeUrl(wrap.querySelector('#cgLUrl').value);
+      if(!name){ toast('⚠️ Bitte einen Namen eingeben'); return false; }
+      if(!url){ toast('⚠️ Nur Links mit http:// oder https:// sind erlaubt'); return false; }
+      const id = 'cl_' + Date.now();
+      /* Reihenfolge wichtig: erst den Block-Eintrag ins Layout legen,
+         dann die flache Liste schreiben – sonst wuerde die Heilung
+         (1.17.1: blocklose IDs fallen in „Werkzeuge") den neuen Link
+         beim Zwischen-Lesen in die falsche Gruppe schieben. */
+      const lay = navLayoutNow(); const b2 = lay.find(b=>b.id===blockId); if(!b2) return;
+      b2.items = (b2.items || []).concat(id);
+      const flat = repairNav();
+      flat.push({ id, icon: '🔗', text: name, drag: true, own: true, url });
+      uset('nav', flat);
+      saveNavLayout(lay); renderNav();
+      toast('✅ Link „' + name + '" hinzugefügt');
+    });
+}
+function cgRenameLink(id){
+  const m = navMetaById()[id]; if(!m) return;
+  formDialog('✎ Link umbenennen',
+    '<label class="cg-lab">Name</label><input id="cgLName" class="inp" type="text" maxlength="40" value="' + esc(m.text || '') + '">',
+    'Speichern',
+    (wrap)=>{
+      const name = wrap.querySelector('#cgLName').value.trim();
+      if(!name){ toast('⚠️ Bitte einen Namen eingeben'); return false; }
+      uset('nav', repairNav().map(n=> n.id===id ? { ...n, text: name } : n));
+      saveNavLayout(navLayoutNow()); renderNav();
+      toast('✅ Umbenannt');
+    });
+}
+function cgEditLink(id){
+  const m = navMetaById()[id]; if(!m) return;
+  formDialog('🔗 Link ändern',
+    '<label class="cg-lab">Link (URL)</label><input id="cgLUrl" class="inp" type="text" maxlength="300" value="' + esc(m.url || '') + '">',
+    'Speichern',
+    (wrap)=>{
+      const url = cgNormalizeUrl(wrap.querySelector('#cgLUrl').value);
+      if(!url){ toast('⚠️ Nur Links mit http:// oder https:// sind erlaubt'); return false; }
+      uset('nav', repairNav().map(n=> n.id===id ? { ...n, url } : n));
+      saveNavLayout(navLayoutNow()); renderNav();
+      toast('✅ Link gespeichert');
+    });
+}
+function cgDeleteLink(id){
+  const m = navMetaById()[id]; if(!m) return;
+  confirmDialog('🗑️ Link löschen', 'Der Link-Punkt „' + esc(m.text || '') + '" wird gelöscht. Fortfahren?', 'Löschen', ()=>{
+    uset('nav', repairNav().filter(n=>n.id!==id));
+    const lay = navLayoutNow();
+    lay.forEach(b=>{ b.items = (b.items || []).filter(x=>x!==id); });
+    saveNavLayout(lay); renderNav();
+    toast('🗑️ Link gelöscht');
+  });
+}
+
 function renderNav(){
   // Anzeige-Wahrheit: Die Leiste zeigt das Layout-Modell (Gruppen +
   // Reihenfolge aus den Konto-Einstellungen). Seit 1.13.0 darf in
@@ -4108,7 +4390,9 @@ function renderNav(){
   // Ungelesen-Zaehler am FESTEN Chats-Eintrag oben (#chatBadge).
   const cb = $('#chatBadge');
   if(cb){ cb.textContent = unreadChats; cb.classList.toggle('hidden', unreadChats === 0); }
-  const DRAG_BLOCKS = ['mail','werkzeuge','social']; // 1.13.0: Ziehen nur in diesen Gruppen
+  /* 1.18.0: Eigene Gruppen (cg_) sind ebenfalls Zieh-Bloecke – gleiches
+     weiches Zieh-Verhalten wie Social Media/Werkzeuge. */
+  const DRAG_BLOCKS = ['mail','werkzeuge','social'].concat(layout.filter(b=>String(b.id).indexOf('cg_')===0).map(b=>b.id));
   const itemHTML = (id, blockId)=>{
     const item = meta[id]; if(!item) return '';
     let cnt = '';
@@ -4121,13 +4405,29 @@ function renderNav(){
   };
   $('#navList').innerHTML = layout.map(b=>{
     const items = (b.items || []).map(id=>itemHTML(id, b.id)).join('');
-    if(!items) return '';
-    return (b.name ? `<div class="nav-group-h">${esc(b.name)}</div>` : '') + items;
-  }).join('');
+    const isCg = String(b.id).indexOf('cg_')===0;
+    if(!items && !isCg) return '';
+    /* 1.18.0: Eigene Gruppen zeigen ihren Kopf (Icon + Name + Werkzeuge)
+       auch noch ohne Links, sonst koennte man keine hinzufuegen. */
+    let head = '';
+    if(b.name){
+      head = isCg
+        ? `<div class="nav-group-h cg-h">${b.icon ? `<span class="cg-hic">${esc(b.icon)}</span>` : ''}<span class="cg-hname">${esc(b.name)}</span><span class="cg-tools"><button type="button" data-cgadd="${b.id}" data-tip="Link hinzufügen">➕</button><button type="button" data-cgedit="${b.id}" data-tip="Gruppe umbenennen">✎</button><button type="button" data-cgdel="${b.id}" data-tip="Gruppe löschen">🗑️</button></span></div>`
+        : `<div class="nav-group-h">${esc(b.name)}</div>`;
+    }
+    return head + items;
+  }).join('') + '<div class="nav-item cg-newgroup"><span class="ic">➕</span><span class="tx">Gruppe anlegen</span></div>';
   document.querySelectorAll('#navList .nav-item').forEach(el=>{
+    if(!el.dataset.nav) return; /* 1.18.0: Aktions-Eintrag ohne Ziel */
     el.addEventListener('click', ()=>go(el.dataset.nav));
     el.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'nav', el.dataset.nav); });
   });
+  /* 1.18.0: Eigene Gruppen verwalten (Kopf-Knoepfe + Anlegen-Eintrag). */
+  document.querySelectorAll('#navList [data-cgadd]').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation(); cgAddLink(b.dataset.cgadd); }));
+  document.querySelectorAll('#navList [data-cgedit]').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation(); cgRenameGroup(b.dataset.cgedit); }));
+  document.querySelectorAll('#navList [data-cgdel]').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation(); cgDeleteGroup(b.dataset.cgdel); }));
+  const ngEl = document.querySelector('#navList .cg-newgroup');
+  if(ngEl) ngEl.addEventListener('click', ()=>cgCreateGroup());
   /* 1.13.0 (Biel, aus der freigegebenen Vorschau): Eintraege in den
      Gruppen E-Mail, Werkzeuge und Social Media lassen sich direkt
      in der Leiste per Ziehen sortieren – aber NUR innerhalb ihrer
@@ -4187,7 +4487,8 @@ const VIEW_TITLES = {
   browser:['Browser','Surfen direkt in BCF-Home'], projekte:['Projekte','Deine Projekte im Überblick'],
   wetter:['Wetter','Wetter für deinen Ort'], schnellstart:['Schnellstart','Deine wichtigsten Bereiche'],
   instagram:['Instagram','News & dein Profil'], steam:['Steam','News & dein Konto'],
-  xbox:['Xbox','News & dein Konto'], spotify:['Spotify','News & deine Musik']
+  xbox:['Xbox','News & dein Konto'], spotify:['Spotify','News & deine Musik'],
+  admin:['Admin Panel','Nur für den Administrator']
 };
 function updateTopTitle(view){
   const tEl = $('#topTitle'), sEl = $('#topSub'); if(!tEl || !sEl) return;
@@ -4214,6 +4515,15 @@ function updateTopTitle(view){
   tEl.textContent = title; sEl.textContent = sub;
 }
 function go(view){
+  /* 1.18.0: Eigene Link-Punkte (Sidebar, eigene Gruppen) oeffnen ihre
+     URL direkt im App-Browser – keine eigene Ansicht. */
+  if(typeof view === 'string' && view.indexOf('cl_') === 0){
+    const gm = navMetaById()[view];
+    if(gm && gm.url){ openInAppBrowser(gm.url); return; }
+  }
+  /* 1.20.0: Admin Panel nur fuer den Admin – andere Konten landen
+     auf der Startseite (die Daten selbst schuetzt der Server). */
+  if(view === 'admin' && !isAdminUser()) view = 'start';
   const prevView = currentView;
   currentView = view;
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.nav===view));
@@ -4245,6 +4555,7 @@ function go(view){
   else if(view==='projekte') renderProjekte(c);
   else if(view==='wetter') renderWetter(c);
   else if(view.startsWith('settings')) renderSettings(c, view.replace('settings-','').replace('settings','allgemein') || 'allgemein');
+  else if(view==='admin') renderAdmin(c);
   else if(view.startsWith('own_')) { c.innerHTML = `<h2 class="vt">⭐ ${esc((uget('ownPoints',[]).find(p=>p.id===view||'own_'+p.id===view)||{}).name || 'Eigener Punkt')}</h2><p class="vsub">Dein eigener Bereich – hier kannst du später Inhalte ablegen.</p><div class="card"><p>📝 Noch leer. Dieser Punkt gehört dir – du hast ihn selbst angelegt.</p></div>`; }
   else renderStart(c);
   wireAddrSwitcher(c);
@@ -4280,18 +4591,18 @@ function toggleBell(force){
   const p = $('#bellPanel');
   p.classList.toggle('hidden', !bellOpen);
   if(!bellOpen) return;
-  // Position: Die zuletzt gewaehlte Position ist pro Konto gespeichert
-  // und gilt auch nach einem Neustart. Nur beim allerersten Oeffnen
-  // startet das Fenster oben rechts direkt unter der Glocke in der
-  // Top-Leiste (1.12.1, Design-Fix – die Glocke sitzt jetzt dort).
-  const savedPos = uget('bellPos', null);
+  // Position (1.17.1, Biel): Das Panel dockt beim Oeffnen IMMER direkt
+  // unter der Glocke oben rechts an – exakt an der echten Position des
+  // Glocken-Buttons in der Top-Leiste. Eine frueher gespeicherte
+  // Zieh-Position (bellPos) verbiegt die Oeffnungs-Position NICHT mehr
+  // (sie oeffnete das Panel sonst an der alten Stelle, z. B. links).
+  // Frei herumziehen NACH dem Oeffnen bleibt wie bisher moeglich.
   p.style.right = 'auto'; p.style.bottom = 'auto';
-  if(savedPos && savedPos.left != null){
-    p.style.left = savedPos.left + 'px'; p.style.top = savedPos.top + 'px';
-  } else {
-    p.style.left = Math.max(8, innerWidth - 384) + 'px';
-    p.style.top = '96px';
-  }
+  const bellBtnEl = $('#bellBtn');
+  const br = bellBtnEl ? bellBtnEl.getBoundingClientRect() : null;
+  const pw = p.offsetWidth || 440;
+  p.style.left = Math.max(8, (br ? br.right : innerWidth - 16) - pw) + 'px';
+  p.style.top = ((br ? br.bottom : 64) + 10) + 'px';
   requestAnimationFrame(()=>{
     let r = p.getBoundingClientRect();
     if(r.bottom > innerHeight - 8) p.style.top = Math.max(8, innerHeight - r.height - 8) + 'px';
@@ -4300,7 +4611,8 @@ function toggleBell(force){
     if(bl) bl.scrollTop = bl.scrollHeight;
   });
   const notifs = uget('notifs', []);
-  p.innerHTML = `<h3 id="bellHead" title="Ziehen zum Verschieben">🔔 Benachrichtigungen <button class="small-link" id="bellAllRead" style="margin-left:auto">Alle als gelesen markieren</button><button class="small-link" id="bellAllDel" style="color:var(--red)">🗑️ Alle löschen</button><button class="x" id="bellX">✖</button></h3>
+  p.innerHTML = `<h3 id="bellHead" title="Ziehen zum Verschieben">🔔 Benachrichtigungen <button class="x" id="bellX" title="Schließen">✖</button></h3>
+  <div class="bell-actions"><button class="small-link" id="bellAllRead">✓ Alle als gelesen markieren</button><button class="small-link" id="bellAllDel" style="color:var(--red)">🗑️ Alle löschen</button></div>
   <hr class="sep">
   <div id="bellList">${notifs.length? [...notifs].reverse().map(n=>`<div class="bell-entry ${n.read?'read':''} ${n.prio?'prio':''}" data-id="${n.id}"><div>${n.prio?'❗ ':''}${n.icon} <b>${esc(n.title)}</b></div><div>${esc(n.text)}</div><div class="bt">${esc(n.time)}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13px">Keine Benachrichtigungen 🎉</p>'}</div>`;
   p.querySelector('#bellX').addEventListener('click', ()=>toggleBell(false));
@@ -4344,6 +4656,12 @@ function showCtx(x, y, kind, id, extra){
   const muted = uget('muted', {});
   let items = [];
   if(kind==='nav'){
+    /* 1.18.0: Eigene Link-Punkte verwalten (Rechtsklick). */
+    if(String(id).indexOf('cl_')===0){
+      items.push(['✎ Umbenennen', ()=>cgRenameLink(id)]);
+      items.push(['🔗 Link ändern', ()=>cgEditLink(id)]);
+      items.push(['🗑️ Löschen', ()=>cgDeleteLink(id)]);
+    }
     if(id!=='schnellstart') items.push([muted[id]?'🔔 Stummschaltung aufheben':'🔕 Stummschalten', ()=>{ const mm=uget('muted',{}); mm[id]=!mm[id]; uset('muted',mm); renderNav(); }]);
     items.push(['❗ Als Priorität markieren', ()=>{ const ns=uget('notifs',[]); ns.unshift({id:'prio_'+Date.now(), icon:'❗', title:'Priorität: '+id, text:'Als Priorität markiert', time:'Jetzt', view:id, read:false, prio:true}); uset('notifs',ns); updateBellBadge(); toast('❗ Priorität gesetzt'); }]);
     if(id==='email'||id==='labels'){
@@ -4481,10 +4799,39 @@ function confirmDialog(title, text, okLabel, onOk){
 }
 /* ---------- Wetter (Open-Meteo, CORS-fähig) ---------- */
 let WEATHER = null;
+/* 1.19.0 (Biel): Wetter-Ort AUTOMATISCH – der Ort, an dem der PC
+   gerade ist. Bestimmung ehrlich: IP-Standort ueber ipapi.co
+   (kostenlos, CORS-faehig, in der Regel stadtgenau – keine GPS-
+   Genauigkeit), 30 Minuten zwischengespeichert. Ein manuell
+   gesetzter Ort (settings.wxPlace, falls je gesetzt) bleibt als
+   bewusste Ausnahme davor. Ohne Netz/Fehler: letzter bekannter
+   Ort, sonst Parsberg (Biels Heimatort) als Rueckfall. */
+let WX_PLACE = null;
+async function wxResolvePlace(){
+  try{
+    const man = currentUser ? (uget('settings', {}) || {}).wxPlace : null;
+    if(man && man.name && isFinite(man.lat) && isFinite(man.lon)) return { name: String(man.name), lat: +man.lat, lon: +man.lon, auto: false };
+  }catch(e){}
+  const cache = LS.get('wxAutoPlace', null);
+  if(cache && cache.at && (Date.now() - cache.at) < 30 * 60 * 1000 && isFinite(cache.lat) && isFinite(cache.lon) && cache.name) return { name: cache.name, lat: +cache.lat, lon: +cache.lon, auto: true };
+  try{
+    const r = await fetch('https://ipapi.co/json/');
+    const j = await r.json();
+    if(j && isFinite(+j.latitude) && isFinite(+j.longitude) && j.city){
+      const p = { name: String(j.city), lat: +j.latitude, lon: +j.longitude, auto: true };
+      try{ LS.set('wxAutoPlace', { name: p.name, lat: p.lat, lon: p.lon, at: Date.now() }); }catch(e){}
+      return p;
+    }
+  }catch(e){}
+  if(cache && isFinite(cache.lat) && cache.name) return { name: cache.name, lat: +cache.lat, lon: +cache.lon, auto: true };
+  return { name: 'Parsberg', lat: 49.1833, lon: 11.7333, auto: false };
+}
 async function loadWeather(manual){
   const chipD = $('#wcDesc'), chipT = $('#wcTemp'), chipI = $('#wcIcon');
+  const place = await wxResolvePlace();
+  WX_PLACE = place;
   try{
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=49.1833&longitude=11.7333&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=7';
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + place.lat.toFixed(4) + '&longitude=' + place.lon.toFixed(4) + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=7';
     const r = await fetch(url); const j = await r.json();
     const c = j.current;
     // 1.9.0 (Punkt 7): NUR noch eigene SVG-Icons, vollstaendige
@@ -4505,11 +4852,11 @@ async function loadWeather(manual){
     if(j.daily && j.daily.time){
       daily = j.daily.time.map((t,i)=>{ const cc = weatherForCode(j.daily.weather_code[i]); return { day: new Date(t+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short', day:'numeric', month:'numeric'}), icon: cc[0], desc: cc[1], min: Math.round(j.daily.temperature_2m_min[i]), max: Math.round(j.daily.temperature_2m_max[i]), rain: (j.daily.precipitation_probability_max && j.daily.precipitation_probability_max[i]!=null)? j.daily.precipitation_probability_max[i] : null, sunrise: j.daily.sunrise? j.daily.sunrise[i].slice(11,16) : '', sunset: j.daily.sunset? j.daily.sunset[i].slice(11,16) : '' }; });
     }
-    WEATHER = { temp: Math.round(c.temperature_2m), desc, icon: ic, hum: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), windDir: dirs[Math.round(c.wind_direction_10m/45)%8], feels: c.apparent_temperature!=null? Math.round(c.apparent_temperature) : null, pressure: c.surface_pressure!=null? Math.round(c.surface_pressure) : null, hourly, daily, live:true, stand: new Date().toLocaleTimeString('de-DE') };
+    WEATHER = { temp: Math.round(c.temperature_2m), desc, icon: ic, hum: c.relative_humidity_2m, wind: Math.round(c.wind_speed_10m), windDir: dirs[Math.round(c.wind_direction_10m/45)%8], feels: c.apparent_temperature!=null? Math.round(c.apparent_temperature) : null, pressure: c.surface_pressure!=null? Math.round(c.surface_pressure) : null, hourly, daily, live:true, stand: new Date().toLocaleTimeString('de-DE'), place: place.name, placeAuto: place.auto };
   }catch(e){
-    WEATHER = { temp:8, desc:'Nieselregen / neblig', icon:weatherIconSVG('drizzle'), hum:95, wind:10, windDir:'W', feels:null, pressure:null, hourly:[], daily:[], live:false, stand:'25.12.2026 abends' };
+    WEATHER = { temp:8, desc:'Nieselregen / neblig', icon:weatherIconSVG('drizzle'), hum:95, wind:10, windDir:'W', feels:null, pressure:null, hourly:[], daily:[], live:false, stand:'25.12.2026 abends', place: place.name, placeAuto: place.auto };
   }
-  if(chipT){ chipT.textContent = WEATHER.temp+'° · Parsberg'; chipD.textContent = WEATHER.desc+' · Stand: '+WEATHER.stand+(WEATHER.live?' (live)':''); chipI.innerHTML = WEATHER.icon; }
+  if(chipT){ chipT.textContent = WEATHER.temp+'° · '+WEATHER.place; chipD.textContent = WEATHER.desc+' · Stand: '+WEATHER.stand+(WEATHER.live?' (live)':''); chipI.innerHTML = WEATHER.icon; }
   if(manual) toast(WEATHER.live? '🌦️ Wetter aktualisiert (live)' : '🌦️ Kein Live-Abruf möglich – Stand wird gezeigt');
   if(currentView==='wetter') renderWetter($('#content'));
 }
@@ -4705,7 +5052,7 @@ function renderStart(c){
         <div class="hero-pills">${pills.join('')}</div>
       </div>
       <div class="card">
-        <div class="wcard-head">⛅ Wetter Parsberg</div>
+        <div class="wcard-head">⛅ Wetter ${WEATHER && WEATHER.place ? esc(WEATHER.place) : 'Parsberg'}${WEATHER && WEATHER.placeAuto ? ' <span style="font-size:11px;color:var(--muted);font-weight:600">· 📍 automatisch</span>' : ''}</div>
         <div class="wx-now"><span class="wx-ic">${WEATHER? WEATHER.icon : '🌦️'}</span><div><div class="wx-temp">${WEATHER? WEATHER.temp+'°C' : '–'}</div><div class="wx-cond">${WEATHER? esc(WEATHER.desc)+' · gefühlt '+(WEATHER.feels!=null? WEATHER.feels+'°C' : '–') : 'lädt …'}</div></div></div>
         ${wxDays.length? `<div class="wx-days">${wxDays.map(d=>`<div class="wx-day"><div class="wd">${esc(String(d.day).split(' ')[0] || d.day)}</div><div class="wi">${d.icon}</div><div class="wt">${d.max}° <span>${d.min}°</span></div></div>`).join('')}</div>` : ''}
       </div>
@@ -4720,6 +5067,10 @@ function renderStart(c){
         <div id="startWhatsNew"><p style="font-size:13.5px;color:var(--muted)">⏳ Release-Infos werden geladen …</p></div>
         <button class="btn small ghost" style="margin-top:10px" onclick="go('settings-updates')">Alle Versionen & Verlauf ➡️</button>
       </div>
+    </div>
+    <div class="card">
+      <div class="wcard-head">🔮 Was kommt</div>
+      <div>${comingSoonItems().length ? comingSoonItems().map(t=>`<div class="wk-row"><span class="wk-dot"></span><div class="wk-t">${esc(t)}</div></div>`).join('') : '<p style="font-size:13.5px;color:var(--muted)">Gerade ist nichts angekündigt.</p>'}</div>
     </div>
     <div class="card">
       <div class="wcard-head">⚡ Schnellstart</div>
@@ -4744,11 +5095,19 @@ function renderStart(c){
   const snr = c.querySelector('#startNewsRefresh'); if(snr) snr.addEventListener('click', ()=>{ loadNews(); toast('🔄 News werden aktualisiert …'); setTimeout(()=>{ if(currentView==='start') renderStart($('#content')); }, 900); });
   loadStartUpdates();
 }
+/* 1.19.0: „🔮 Was kommt" – die Punkte kommen aus der zentralen
+   App-Info (app_info.coming_soon, ein Punkt pro Zeile). Der Admin
+   pflegt sie im Info-Bereich der Einstellungen – sie gelten sofort
+   fuer alle Konten, ganz ohne neues Release. Die Punkte bleiben
+   ORANGE (nur „Was ist neu" ist gruen). */
+function comingSoonItems(){
+  try{ return String(effectiveAppInfo().coming_soon || '').split('\n').map(s=>s.trim()).filter(Boolean); }catch(e){ return []; }
+}
 function schnellstartTiles(){
   const tiles = [
     ['✉️','E-Mail','Mails lesen, antworten und sortieren','email'],['🏷️','E-Mail Labels','Alle Mails nach Labels sortiert','labels'],
     ['💬','Chats','Nachrichten an deine Leute schreiben','chats'],['📸','Instagram','Dein Account im Überblick','instagram'],
-    ['📂','Projekte','BC V1, BCF-Home und eure Ideen','projekte'],['🌦️','Wetter','Parsberg aktuell mit Vorschau','wetter'],
+    ['📂','Projekte','BC V1, BCF-Home und eure Ideen','projekte'],['🌦️','Wetter','Aktueller Ort automatisch mit Vorschau','wetter'],
     ['⚙️','Einstellungen','Themen, Töne, Effekte und mehr','settings'],['⬇️','Updates','Version prüfen und wechseln','settings-updates']
   ];
   return tiles.map(t=>`<button class="kachel big" onclick="go('${t[3]}')"><div class="ki">${t[0]}</div><div class="kt">${t[1]}</div><div class="kd">${t[2]}</div></button>`).join('');
@@ -5204,7 +5563,7 @@ function renderSchnellstart(c){
   ];
   const launch = [
     ['🏠','Startseite','Alles auf einen Blick','start'],['📂','Projekte','BC V1, BCF-Home und eure Ideen','projekte'],
-    ['🌦️','Wetter','Parsberg aktuell mit Vorschau','wetter'],['⚙️','Einstellungen','Themen, Töne, Effekte und mehr','settings'],
+    ['🌦️','Wetter','Aktueller Ort automatisch mit Vorschau','wetter'],['⚙️','Einstellungen','Themen, Töne, Effekte und mehr','settings'],
     ['⬇️','Updates','Version prüfen und wechseln','settings-updates']
   ];
   const grp = (list)=> list.map(t=>`<button class="kachel big" onclick="go('${t[3]}')"><div class="ki">${t[0]}</div><div class="kt">${t[1]}</div><div class="kd">${t[2]}</div></button>`).join('');
@@ -5217,7 +5576,7 @@ function renderSchnellstart(c){
 function renderWetter(c){
   const w = WEATHER;
   const today = w && w.daily && w.daily[0];
-  c.innerHTML = `<h2 class="vt">🌦️ Wetter Parsberg</h2><p class="vsub">${w? (w.live? 'Live geladen ✅ · Stand: '+esc(w.stand) : 'Stand: '+esc(w.stand)+' (Live-Abruf gerade nicht möglich)') : 'Lädt …'}</p>
+  c.innerHTML = `<h2 class="vt">🌦️ Wetter ${w && w.place ? esc(w.place) : 'Parsberg'}</h2><p class="vsub">${w? (w.live? 'Live geladen ✅ · Stand: '+esc(w.stand) : 'Stand: '+esc(w.stand)+' (Live-Abruf gerade nicht möglich)') : 'Lädt …'}</p>
   <div class="card wetter" style="margin-bottom:18px">
     <div class="wetter-hero">
       <span class="wic">${w? w.icon : '🌦️'}</span>
@@ -6099,8 +6458,12 @@ function applyFeedPull(r){
     (r.feed.comments || []).forEach(cm=>{ (comments[cm.post_id] = comments[cm.post_id] || []).push(cm); });
     (r.feed.reactions || []).forEach(rx=>{
       const byPost = reactions[rx.post_id] = reactions[rx.post_id] || {};
-      const e = byPost[rx.emoji] = byPost[rx.emoji] || { count: 0, mine: false };
+      const e = byPost[rx.emoji] = byPost[rx.emoji] || { count: 0, mine: false, by: [] };
       e.count++; if(rx.account_id === currentUser) e.mine = true;
+      /* 1.17.1: Personen-Zuordnung mitfuehren (account_id steht in jeder
+         Server-Zeile von feed_reactions) – damit die Feeds zeigen
+         koennen, WER mit welchem Emoji reagiert hat. */
+      if(!e.by.includes(rx.account_id)) e.by.push(rx.account_id);
     });
     const prevIds = new Set((BE.feed.posts || []).map(p=>p.id));
     const prevCommentIds = new Set(Object.values(BE.feed.comments || {}).flat().map(cm=>cm.id));
@@ -6250,6 +6613,7 @@ function feedTimeLabel(iso){
 let feedPendingImage = null; // { name, base64, type } – vor dem Posten gewählt
 let feedOpenComments = {};   // postId -> true (aufgeklappt)
 let feedReactOpen = {};      // postId -> true (Emoji-Palette offen)
+let feedWhoOpen = {};        // postId -> true (1.17.1: „Wer hat reagiert?"-Liste offen)
 let feedEditingId = null;    // postId, die gerade bearbeitet wird
 /* Server-Spalte heisst „text" (feeds-schema.sql); „body" bleibt als
    Fallback fuer alte Stub-/Cache-Daten lesbar. */
@@ -6269,6 +6633,20 @@ function closeImgLightbox(){ const ov = document.getElementById('imgLightbox'); 
 document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeImgLightbox(); });
 function feedPostText(p){ return (p && (p.text || p.body)) || ''; }
 function feedCommentText(cm){ return (cm && (cm.text || cm.body)) || ''; }
+/* 1.17.1 (Biel): „Wer hat reagiert?" – Liste aller Reagierenden eines
+   Posts, gruppiert nach Emoji: Avatar + voller Vorname (angemeldeter
+   Bereich) + das Emoji der Person. Daten sind echt vom Server
+   (feed_reactions traegt account_id; RLS: alle duerfen lesen). */
+function feedWhoHTML(p){
+  const reacts = (BE.feed.reactions || {})[p.id] || {};
+  const groups = REACT_EMOJIS.filter(em => reacts[em] && reacts[em].count > 0).map(em=>{
+    const e = reacts[em];
+    const rows = (e.by || []).map(aid=>`
+      <div class="mf-who-row"><span style="flex:none">${avatarHTML(aid, 26)}</span><span>${esc(displayName(aid))}${aid === currentUser ? ' <span style="color:var(--muted)">(du)</span>' : ''}</span><span class="mf-who-em">${em}</span></div>`).join('');
+    return `<div class="mf-who-h">${em} · ${e.count} ${e.count === 1 ? 'Reaktion' : 'Reaktionen'}</div>${rows}`;
+  }).join('');
+  return `<div class="mf-who"><div class="mf-who-title">👀 Wer hat reagiert?</div>${groups || '<div style="font-size:13px;color:var(--muted)">Noch keine Reaktionen.</div>'}</div>`;
+}
 function feedPostHTML(p){
   const mine = p.account_id === currentUser;
   const isNews = p.kind === 'news';
@@ -6283,8 +6661,13 @@ function feedPostHTML(p){
   const totalReacts = usedEmojis.reduce((s, em)=>s + reacts[em].count, 0);
   const reactChips = usedEmojis.map(em=>{
     const e = reacts[em];
-    return `<button class="mf-rchip ${e.mine ? 'mine' : ''}" data-freact="${esc(em)}" data-fpost="${p.id}" title="${e.mine ? 'Deine Reaktion – klicken zum Zurücknehmen' : 'Auch mit ' + esc(em) + ' reagieren'}">${em} ${e.count}</button>`;
+    /* 1.17.1: Der Chip-Tooltip nennt die Reagierenden beim Namen. */
+    const names = (e.by || []).map(aid => aid === currentUser ? 'Du' : displayName(aid)).join(', ');
+    const hint = e.mine ? 'Klicken: deine Reaktion zurücknehmen' : 'Klicken: auch mit ' + em + ' reagieren';
+    return `<button class="mf-rchip ${e.mine ? 'mine' : ''}" data-freact="${esc(em)}" data-fpost="${p.id}" title="${esc(names ? names + ' · ' + hint : hint)}">${em} ${e.count}</button>`;
   }).join('');
+  const whoOpen = !!feedWhoOpen[p.id];
+  const whoBtn = totalReacts ? `<button class="mf-act ${whoOpen ? 'on' : ''}" data-fwho="${p.id}" title="Sehen, wer mit welchem Emoji reagiert hat">👀 Wer?</button>` : '';
   const paletteOpen = !!feedReactOpen[p.id];
   const palette = paletteOpen ? `<div class="mf-palette">${REACT_EMOJIS.map(em=>`<button data-freact="${esc(em)}" data-fpost="${p.id}" title="Mit ${esc(em)} reagieren">${em}</button>`).join('')}</div>` : '';
   const comments = (BE.feed.comments || {})[p.id] || [];
@@ -6324,11 +6707,12 @@ function feedPostHTML(p){
     ${p.image_url ? `<img class="feed-img mf-img" src="${esc(p.image_url)}" alt="${isNews ? 'News-Bild' : 'Feed-Bild'}" data-caption="${esc(p.caption || '')}" title="Klicken zum Groß-Ansehen">` : ''}
     ${p.caption ? `<div class="mf-caption">${esc(p.caption)}</div>` : ''}
     ${isNews && p.link ? `<a class="feed-link mf-link" href="${esc(p.link)}" target="_blank" rel="noopener">🔗 Artikel bei ${esc(p.source || 'der Quelle')} lesen</a>` : ''}`}
-    <div class="mf-actions">${reactChips}
+    <div class="mf-actions">${reactChips}${whoBtn}
       <button class="mf-act ${paletteOpen ? 'on' : ''}" data-frtoggle="${p.id}" title="Mit einem Emoji auf diesen Post reagieren">😊 Reagieren${totalReacts ? ' · ' + totalReacts : ''}</button>
       <button class="mf-act ${open ? 'on' : ''}" data-fctoggle="${p.id}" style="margin-left:auto" title="Kommentare anzeigen oder schreiben">💬 ${comments.length ? comments.length + ' ' : ''}Kommentare ${open ? '▴' : '▾'}</button>
     </div>
     ${palette}
+    ${whoOpen ? feedWhoHTML(p) : ''}
     ${open ? `<div class="mf-comments">${commentsHTML || '<p style="font-size:13px;color:var(--muted)">Noch keine Kommentare – schreib den ersten.</p>'}
       <div class="mf-cform">
         <span style="flex:none">${avatarHTML(currentUser, 30)}</span>
@@ -6409,7 +6793,12 @@ function renderFeeds(c){
     }
   });
   /* Emoji-Auswahl im Composer (Punkt 3): derselbe Picker wie in den
-     Chats – Kategorien, Suche, Zuletzt verwendet. */
+     Chats – Kategorien, Suche, Zuletzt verwendet.
+     1.17.1 (Biel, mit Screenshot belegt): Der Picker oeffnet hier nach
+     UNTEN (unter dem Button). Nach oben wurde er an der Top-Leiste
+     abgeschnitten, weil der Composer weit oben auf der Seite sitzt.
+     Nur der Feed-Picker ist umgedreht – der Chat-Picker (Eingabe unten
+     am Bildschirm) oeffnet weiter nach oben, wie es dort richtig ist. */
   const emojiBtn = c.querySelector('#feedEmojiBtn'), emojiSlot = c.querySelector('#feedEmojiSlot');
   if(emojiBtn && emojiSlot) emojiBtn.addEventListener('click', ()=>{
     if(emojiSlot.firstChild){ emojiSlot.innerHTML = ''; return; }
@@ -6418,7 +6807,8 @@ function renderFeeds(c){
       insertAtCursor(ta, em); emojiRemember(em);
       emojiSlot.innerHTML = ''; if(ta) ta.focus();
     });
-    pop.style.left = '0'; pop.style.bottom = 'calc(100% + 8px)';
+    pop.classList.add('pop-down');
+    pop.style.left = '0'; pop.style.bottom = 'auto'; pop.style.top = 'calc(100% + 8px)';
     emojiSlot.appendChild(pop);
   });
   c.querySelector('#feedImgBtn').addEventListener('click', ()=>c.querySelector('#feedImgInp').click());
@@ -6470,6 +6860,12 @@ function renderFeeds(c){
   c.querySelectorAll('[data-frtoggle]').forEach(b=>b.addEventListener('click', ()=>{
     const id = b.dataset.frtoggle;
     feedReactOpen[id] = !feedReactOpen[id];
+    renderFeeds(c);
+  }));
+  /* 1.17.1: „Wer hat reagiert?"-Liste auf-/zuklappen */
+  c.querySelectorAll('[data-fwho]').forEach(b=>b.addEventListener('click', ()=>{
+    const id = b.dataset.fwho;
+    feedWhoOpen[id] = !feedWhoOpen[id];
     renderFeeds(c);
   }));
   c.querySelectorAll('[data-fctoggle]').forEach(b=>b.addEventListener('click', ()=>{
@@ -7466,7 +7862,7 @@ function wireGmailBar(c){
 function mailListHTML(){
   if(mailFilter==='entwuerfe'){
     const drafts = uget('drafts',[]);
-    if(!drafts.length) return '<div class="card"><p>📭 Noch keine Entwürfe. Über „Neue E-Mail" schreibst du einen – er wird lokal als Entwurf gespeichert.</p></div>';
+    if(!drafts.length) return '<div class="card mail-empty"><p>📭 Noch keine Entwürfe. Über „Neue E-Mail" schreibst du einen – er wird lokal als Entwurf gespeichert.</p></div>';
     return drafts.map((d,i)=>`<div class="mail-item" data-draft="${i}">
       <div class="mh"><span class="from">✍️ Entwurf</span><span>${esc(d.time||'')}</span></div>
       <div class="ms">${esc(d.subj||'(kein Betreff)')}</div>
@@ -7478,9 +7874,9 @@ function mailListHTML(){
     const e2 = activeMailEntry();
     if(e2 && e2.addr && gmailIsConnected(e2.addr)){
       const cache = gmailCache(e2.addr);
-      return '<div class="card"><p>📭 ' + (cache && cache.fetchedAt ? 'Keine Mails in dieser Auswahl. Oben „Von Gmail abrufen" lädt den gewählten Zeitraum neu.' : 'Noch keine Mails abgerufen – oben „Von Gmail abrufen" drücken, dann laden deine echten Mails hier rein.') + '</p></div>';
+      return '<div class="card mail-empty"><p>📭 ' + (cache && cache.fetchedAt ? 'Keine Mails in dieser Auswahl. Oben „Von Gmail abrufen" lädt den gewählten Zeitraum neu.' : 'Noch keine Mails abgerufen – oben „Von Gmail abrufen" drücken, dann laden deine echten Mails hier rein.') + '</p></div>';
     }
-    return '<div class="card"><p>📭 Keine Mails hier (Stand '+MAIL_STAND+').</p></div>';
+    return '<div class="card mail-empty"><p>📭 Keine Mails hier (Stand '+MAIL_STAND+').</p></div>';
   }
   return list.map(m=>mailItemHTML(m)).join('');
 }
@@ -7698,7 +8094,7 @@ function renderLabelMails(){
         <div class="hidden" data-movebox style="margin-top:10px"><div style="display:flex;gap:8px;flex-wrap:wrap">${LABELS.map(l=>`<button class="btn small ghost" data-movelabel="${l.id}">${l.icon} ${esc(l.name)}</button>`).join('')}</div></div>
       </div>`:''}
     </div>`).join('')
-  : '<div class="card"><p>📭 Keine Mails in diesem Label' + (myMails().some(m=>m.gmail) ? ' – oben in der E-Mail-Ansicht „Von Gmail abrufen" lädt den aktuellen Zeitraum.' : ' (Stand '+MAIL_STAND+').') + '</p></div>';
+  : '<div class="card mail-empty"><p>📭 Keine Mails in diesem Label' + (myMails().some(m=>m.gmail) ? ' – oben in der E-Mail-Ansicht „Von Gmail abrufen" lädt den aktuellen Zeitraum.' : ' (Stand '+MAIL_STAND+').') + '</p></div>';
   box.querySelectorAll('[data-acc]').forEach(h=>h.addEventListener('click', ()=>{
     const id = h.dataset.acc;
     openAcc = openAcc===id? null : id;
@@ -8251,7 +8647,7 @@ function isAdminUser(){ return currentUser === 'b'; }
 const APP_INFO_DEFAULTS = {
   title: 'BCF-Home — eure App',
   tagline: 'Eure private App nur für BCF',
-  subtitle: 'E-Mails, Labels, Parsberg-Wetter, Schnellstart, Projekte — alles an einem Ort.',
+  subtitle: 'E-Mails, Labels, Wetter für deinen Ort, Schnellstart, Projekte — alles an einem Ort.',
   creator: 'BCF',
   audience: 'Nur für Freunde · Privat',
   app_name: 'BCF-Home',
@@ -8259,6 +8655,7 @@ const APP_INFO_DEFAULTS = {
   first_version: '1.0.0',
   created_label: '25. Dezember 2026',
   design_label: 'Offizielles BCF-Logo',
+  coming_soon: 'Eigene Gruppen in der Sidebar werden weiter verfeinert\nDas Admin-Benachrichtigungs-Fenster wird später gemeinsam mit Biel überarbeitet\nDie Profil-Gestaltung bekommt den letzten Feinschliff',
   without_text: '🚫 Kein WhatsApp · 🚫 Keine Zahlungsdaten · 🚫 Keine Werbung · 🚫 Kein Tracking · 🚫 Keine Analyse-Tools · 🚫 Keine Cookies · 🚫 Keine Standortdaten · 🚫 Keine Online-Registrierung · 🚫 Keine Weitergabe von Daten · 🚫 Keine Adminrechte nötig · ✅ Eigener Server in der EU (Frankfurt) nur für eure fünf Konten · ✅ Passwörter nur gehasht auf dem Server',
   footer_text: '© 2026 BCF. Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.'
 };
@@ -8612,6 +9009,355 @@ function renderSettings(c, tab){
   else if(tab==='geraete') setGeraete(body, s);
   else if(tab==='info') setInfo(body, s);
 }
+/* =====================================================================
+   ADMIN PANEL (1.20.0, Biel + Struktur-Ideen von Clemens' Muse) –
+   komplett neu IN der App: Schild-Button oben links an Logo +
+   „BCF-Home" (nur Konto b) oeffnet diese Ansicht. Reiter: Uebersicht ·
+   Support · Login-Freigaben · Rundnachrichten · Nutzer & Rang ·
+   Hauptprojekte & Info · Versionen (Badges fuer offene Support-
+   Faelle + offene Freigaben). ALLE Aktionen laufen ueber die
+   bestehenden Admin-IPC-Funktionen – main.js prueft serverseitig
+   (needAdmin) und der Server erzwingt per RLS/RPC; das Panel
+   versteckt also nichts nur optisch. Das externe Fenster
+   (admin-panel.html) bleibt unveraendert bestehen. Das Erstellen-
+   Formular der Rundnachrichten ist 1:1 das bisherige (nur in die
+   neue Struktur einsortiert, innen NICHT umgestaltet – Biel
+   bearbeitet es spaeter selbst mit Mirsch).
+   ===================================================================== */
+let adminTab = 'uebersicht';
+let adminDataCache = null;
+let adminGatesCache = null;
+const ADMIN_START_PASSWORD = '12345'; // Startpasswort wie im externen Panel
+const ADMIN_TABS = [
+  ['uebersicht','🧭 Übersicht'], ['support','🆘 Support'], ['freigaben','🔐 Login-Freigaben'],
+  ['rundnachrichten','📣 Rundnachrichten'], ['nutzer','👥 Nutzer & Rang'],
+  ['projekte','👑 Hauptprojekte & Info'], ['versionen','🔢 Versionen']
+];
+const ADMIN_ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet', broadcast_delete:'🗑️ Rundnachricht gelöscht', rank_change:'🎖️ Rang geändert', status_change:'🟢 Status geändert', name_change:'✎ Name geändert' };
+function adminStatusOf(p){
+  if(!p) return ['#8d8172','Offline',''];
+  const seen = new Date(p.last_seen_at).getTime();
+  const fresh = Date.now() - seen < 70 * 1000;
+  if(!fresh || p.manual_status === 'invisible') return ['#8d8172','Offline','Zuletzt gesehen: ' + new Date(p.last_seen_at).toLocaleString('de-DE')];
+  const map = { online:['#3ecf6f','Online'], busy:['#e5484d','Beschäftigt'], away:['#f5b301','Abwesend'], dnd:['#e5484d','Nicht stören'] };
+  const st = map[p.manual_status] || map.online;
+  return [st[0], st[1], 'Aktiv'];
+}
+async function adminLoadData(){
+  const api = BAPI();
+  if(api && api.adminData){ try{ const r = await api.adminData(); adminDataCache = (r && r.ok) ? r : null; }catch(e){ adminDataCache = null; } }
+  if(api && api.loginGatePending){ try{ const g = await api.loginGatePending(); adminGatesCache = (g && g.ok && Array.isArray(g.requests)) ? g.requests : []; }catch(e){ adminGatesCache = []; } }
+}
+function adminOpenCount(){ return adminDataCache ? (adminDataCache.suggestions || []).filter(s=>s.state === 'new').length : 0; }
+function renderAdmin(c){
+  if(!isAdminUser()){ c.innerHTML = '<h2 class="vt">🔒 Kein Zugang</h2><p class="vsub">Das Admin Panel ist nur für den Administrator.</p>'; return; }
+  c.innerHTML = `<h2 class="vt">🛡️ Admin Panel</h2><p class="vsub">Alles an einem Ort – nur für dich. Änderungen laufen über den Server und gelten für alle Konten.</p>
+  <div class="adm-tabs" id="admTabs"></div>
+  <div id="admBody"><p style="color:var(--muted);font-size:14px">⏳ Daten werden geladen …</p></div>`;
+  adminRenderTabs(c);
+  adminLoadData().then(()=>{ if(currentView === 'admin') adminRenderTab(c); });
+}
+function adminRenderTabs(c){
+  const box = c.querySelector('#admTabs'); if(!box) return;
+  const badges = { support: adminOpenCount(), freigaben: adminGatesCache ? adminGatesCache.length : 0 };
+  box.innerHTML = ADMIN_TABS.map(([id, label])=>`<button class="adm-tab ${adminTab===id?'sel':''}" data-atab="${id}">${label}${badges[id] ? ` <span class="adm-badge">${badges[id]}</span>` : ''}</button>`).join('');
+  box.querySelectorAll('[data-atab]').forEach(b=>b.addEventListener('click', ()=>{ adminTab = b.dataset.atab; adminRenderTab(c); }));
+}
+function adminRenderTab(c){
+  const b = c.querySelector('#admBody'); if(!b) return;
+  adminRenderTabs(c);
+  if(!adminDataCache){
+    b.innerHTML = '<div class="card"><p style="font-size:14px">📡 Die Panel-Daten kommen vom Server – sie sind nur im <b>verbundenen Modus</b> der installierten App verfügbar. Offline/lokal gibt es hier nichts zu verwalten.</p></div>';
+    return;
+  }
+  if(adminTab === 'uebersicht') adminTabUebersicht(b);
+  else if(adminTab === 'support') adminTabSupport(b);
+  else if(adminTab === 'freigaben') adminTabFreigaben(b);
+  else if(adminTab === 'rundnachrichten') adminTabRund(b);
+  else if(adminTab === 'nutzer') adminTabNutzer(b);
+  else if(adminTab === 'projekte') adminTabProjekte(b);
+  else if(adminTab === 'versionen') adminTabVersionen(b);
+}
+function adminReload(c){ adminLoadData().then(()=>{ if(currentView === 'admin') adminRenderTab(c); }); }
+function adminPresBy(){ const m = {}; (adminDataCache.presence || []).forEach(p=>{ m[p.account_id] = p; }); return m; }
+function adminDevBy(){ const m = {}; (adminDataCache.devices || []).forEach(d=>{ (m[d.account_id] = m[d.account_id] || []).push(d); }); return m; }
+function adminSetBy(){ const m = {}; (adminDataCache.settingsMeta || []).forEach(s=>{ m[s.account_id] = s; }); return m; }
+
+function adminTabUebersicht(b){
+  const d = adminDataCache, pres = adminPresBy();
+  const online = (d.accounts || []).filter(a=>{ const s = adminStatusOf(pres[a.id]); return s[1] !== 'Offline'; }).length;
+  const stat = (v, l)=>`<div class="card adm-stat"><div class="adm-stat-v">${v}</div><div class="adm-stat-l">${l}</div></div>`;
+  const acts = (d.actions || []).slice(0, 12);
+  b.innerHTML = `
+  <div class="adm-stats">${stat((d.accounts || []).length, '👥 Konten')}${stat(online, '🟢 Gerade online')}${stat(adminOpenCount(), '🆘 Offene Support-Fälle')}${stat(adminGatesCache ? adminGatesCache.length : 0, '🔐 Offene Freigaben')}${stat(d.broadcasts ? d.broadcasts.length : '–', '📣 Rundnachrichten')}${stat(VERSION, '🔢 Installierte Version')}</div>
+  <div class="card"><h4 style="font-size:15px;margin-bottom:8px">👥 Konten-Status</h4>
+    ${(d.accounts || []).map(a=>{ const s = adminStatusOf(pres[a.id]); return `<div class="rowline"><span>${avatarHTML(a.id, 22)} ${esc(displayName(a.id))}${a.is_admin ? ' <span class="adm-pill adm-green">Admin</span>' : ''}</span><span><span class="adm-dot" style="background:${s[0]}"></span>${s[1]}${s[2] ? ' · ' + esc(s[2]) : ''}</span></div>`; }).join('')}
+  </div>
+  <div class="card"><h4 style="font-size:15px;margin-bottom:8px">📜 Admin-Protokoll</h4>
+    ${acts.length ? acts.map(a2=>`<div class="rowline"><span>${esc(ADMIN_ACT_LABELS[a2.action] || a2.action)}${a2.target ? ' · 🎯 ' + esc(displayName(a2.target)) : ''}${a2.detail ? ' – ' + esc(a2.detail) : ''}</span><span style="color:var(--muted)">${new Date(a2.created_at).toLocaleString('de-DE')}</span></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px">📭 Noch keine Admin-Aktionen protokolliert.</p>'}
+  </div>`;
+}
+function adminTabSupport(b){
+  const list = adminDataCache.suggestions || [];
+  const statePill = (s)=> s === 'new' ? '<span class="adm-pill adm-orange">Neu</span>' : s === 'read' ? '<span class="adm-pill adm-blue">Gelesen</span>' : '<span class="adm-pill adm-green">Erledigt</span>';
+  const kindLabel = (k)=> k === 'support' ? '🆘 Support' : k === 'voice' ? '🎙️ Sprachnotiz' : '💡 Vorschlag';
+  b.innerHTML = `
+  <div class="card"><h4 style="font-size:15px;margin-bottom:6px">🆘 Support & Vorschläge (${list.length})</h4>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Alles, was über „Verbesserung vorschlagen" und den Support-Knopf ankommt – mit Absender und Status. Antworten laufen wie bisher über die Chats (Administrator Panel).</p>
+  ${list.length ? list.map(s=>`<div class="adm-case">
+    <div class="adm-case-meta">👤 ${esc(displayName(s.sender_account_id))} · ${new Date(s.created_at).toLocaleString('de-DE')} · ${kindLabel(s.kind)} · ${statePill(s.state)}</div>
+    ${s.subject ? `<div style="font-weight:700">${esc(s.subject)}</div>` : ''}
+    ${s.body ? `<div style="white-space:pre-wrap">${esc(s.body)}</div>` : ''}
+    ${s.audio_url ? `<audio controls src="${esc(s.audio_url)}" style="width:100%;max-width:320px;height:38px;margin-top:6px"></audio>` : ''}
+    ${s.attachment_url ? `<div style="margin-top:6px"><a href="${esc(s.attachment_url)}" target="_blank" style="color:var(--accent)">📎 Anhang öffnen</a></div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:8px">
+      ${s.state === 'new' ? `<button class="btn small ghost" data-sugg-read="${s.id}">👀 Als gelesen markieren</button>` : ''}
+      ${s.state !== 'done' ? `<button class="btn small ghost" data-sugg-done="${s.id}">✅ Als erledigt markieren</button>` : ''}
+      <button class="btn small ghost" data-sugg-chat="${esc(s.sender_account_id)}">💬 Im Chat antworten</button>
+    </div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px">📭 Noch keine Fälle.</p>'}
+  </div>`;
+  const api = BAPI();
+  const setState = async (id, state)=>{
+    if(!api || !api.setSuggestionState){ toast('❌ Keine Server-Verbindung'); return; }
+    const r = await api.setSuggestionState(id, state);
+    toast(r && r.ok ? '✅ Fall aktualisiert' : '❌ ' + ((r && r.error) || 'Fehler'));
+    if(r && r.ok) adminReload($('#content'));
+  };
+  b.querySelectorAll('[data-sugg-read]').forEach(x=>x.addEventListener('click', ()=>setState(x.dataset.suggRead, 'read')));
+  b.querySelectorAll('[data-sugg-done]').forEach(x=>x.addEventListener('click', ()=>setState(x.dataset.suggDone, 'done')));
+  b.querySelectorAll('[data-sugg-chat]').forEach(x=>x.addEventListener('click', ()=>{ chatPartner = 'admin'; go('chats'); }));
+}
+function adminTabFreigaben(b){
+  const list = adminGatesCache || [];
+  b.innerHTML = `
+  <div class="card"><h4 style="font-size:15px;margin-bottom:6px">🔐 Login-Freigaben (${list.length} offen)</h4>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Neue Anmeldungen auf einem weiteren Gerät warten hier auf deine Entscheidung. Abgelaufene Anfragen zeigt die Liste gar nicht erst. Ablehnen ist endgültig für diese Anfrage.</p>
+  ${list.length ? list.map(r=>`<div class="adm-case">
+    <div class="adm-case-meta">👤 ${esc(displayName(r.account_id || r.requester || ''))} · 💻 ${esc(r.device_name || (r.device_key ? 'Gerät ' + String(r.device_key).slice(0, 8) + '…' : 'Unbekanntes Gerät'))}</div>
+    <div style="font-size:13.5px;color:var(--muted)">🕐 Angefragt: ${r.created_at ? new Date(r.created_at).toLocaleString('de-DE') : '–'}${r.expires_at ? ' · ⏳ Gültig bis: ' + new Date(r.expires_at).toLocaleString('de-DE') : ''}</div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn small" data-gate-ok="${r.id}">✅ Annehmen</button>
+      <button class="btn small danger" data-gate-no="${r.id}">❌ Ablehnen</button>
+    </div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px">✅ Keine offenen Freigaben.</p>'}
+  </div>`;
+  const api = BAPI();
+  const decide = async (id, allow)=>{
+    if(!api || !api.loginGateDecide){ toast('❌ Keine Server-Verbindung'); return; }
+    const r = await api.loginGateDecide(id, allow);
+    if(r && r.ok){ toast(allow ? '✅ Login freigegeben' : '❌ Login abgelehnt'); adminReload($('#content')); }
+    else toast('❌ Entscheidung fehlgeschlagen: ' + ((r && r.error) || 'Server-Fehler') + ' – die Anfrage bleibt offen.');
+  };
+  b.querySelectorAll('[data-gate-ok]').forEach(x=>x.addEventListener('click', ()=>decide(x.dataset.gateOk, true)));
+  b.querySelectorAll('[data-gate-no]').forEach(x=>x.addEventListener('click', ()=>confirmDialog('❌ Login ablehnen', 'Diese Anmeldung wird abgelehnt. Das Gerät kann sich mit dieser Anfrage nicht anmelden.', 'Ablehnen', ()=>decide(x.dataset.gateNo, false))));
+}
+function adminTabRund(b){
+  const list = adminDataCache.broadcasts;
+  b.innerHTML = `
+  <div class="card"><h4 style="font-size:15px;margin-bottom:6px">📣 Rundnachrichten ${list ? '(' + list.length + ')' : ''}</h4>
+  ${list ? `<p style="font-size:13px;color:var(--muted)">Eine Nachricht an ALLE Konten (auch an dich selbst). Sie erscheint bei jedem Konto genau EINMAL als Pop-up und lässt sich nur über den Bestätigen-Button schließen – live, wenn die App gerade läuft, plus Windows-Benachrichtigung. Senden darf nur der Admin (Server-RLS).</p>
+  <label class="lbl">✉️ Neue Rundnachricht</label>
+  <textarea class="inp" id="admBcText" rows="3" maxlength="1000" placeholder="Deine Nachricht an alle …"></textarea>
+  <div style="margin-top:10px"><button class="btn small" id="admBcSend">📣 An alle senden</button></div>
+  <hr class="sep">
+  ${list.length ? list.map(bc=>`<div class="adm-case"><div class="adm-case-meta">🕐 ${new Date(bc.created_at).toLocaleString('de-DE')}</div><div style="white-space:pre-wrap">${esc(bc.body)}</div><div style="margin-top:8px"><button class="btn small danger" data-bcdel="${bc.id}">🗑️ Löschen</button></div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px">📭 Noch keine Rundnachrichten gesendet.</p>'}
+  ` : '<p style="font-size:13.5px;color:var(--muted)">⚠️ Die Server-Tabelle <b>broadcasts</b> fehlt noch (Datei <b>main-projects-schema.sql</b> im Supabase-Dashboard ausführen).</p>'}
+  </div>`;
+  const api = BAPI();
+  const sendBtn = b.querySelector('#admBcSend');
+  if(sendBtn) sendBtn.addEventListener('click', async ()=>{
+    const body = b.querySelector('#admBcText').value.trim();
+    if(!body){ toast('⚠️ Bitte eine Nachricht eingeben'); return; }
+    if(!api || !api.adminSendBroadcast){ toast('❌ Keine Server-Verbindung'); return; }
+    sendBtn.disabled = true;
+    const r = await api.adminSendBroadcast(body);
+    toast(r && r.ok ? '📣 Rundnachricht an alle gesendet' : '❌ ' + ((r && r.error) || 'Fehler'));
+    if(r && r.ok) adminReload($('#content')); else sendBtn.disabled = false;
+  });
+  b.querySelectorAll('[data-bcdel]').forEach(x=>x.addEventListener('click', ()=>{
+    confirmDialog('🗑️ Rundnachricht löschen', 'Diese Rundnachricht wird für alle gelöscht und bei keinem Konto mehr angezeigt.', 'Löschen', async ()=>{
+      if(!api || !api.adminDeleteBroadcast){ toast('❌ Keine Server-Verbindung'); return; }
+      const r = await api.adminDeleteBroadcast(x.dataset.bcdel);
+      toast(r && r.ok ? '🗑️ Rundnachricht gelöscht – für alle weg' : '❌ ' + ((r && r.error) || 'Fehler'));
+      if(r && r.ok) adminReload($('#content'));
+    });
+  }));
+}
+function adminTabNutzer(b){
+  const d = adminDataCache, pres = adminPresBy(), devs = adminDevBy(), sets = adminSetBy();
+  b.innerHTML = (d.accounts || []).map(a=>{
+    const s = adminStatusOf(pres[a.id]);
+    const ds = devs[a.id] || [];
+    const sm = sets[a.id];
+    const curRank = (typeof rankFor === 'function') ? rankFor(a.id) : '';
+    return `<div class="card adm-user">
+    <h4 style="font-size:15px">${avatarHTML(a.id, 26)} ${esc(a.display_name || displayName(a.id))} <span style="color:var(--muted);font-size:13px">@${esc(a.username || '')}</span> ${a.is_admin ? '<span class="adm-pill adm-green">Admin</span>' : ''} ${curRank ? '<span class="adm-pill adm-orange">' + esc(curRank) + '</span>' : ''}</h4>
+    <div class="rowline"><span>🟢 Status</span><span><span class="adm-dot" style="background:${s[0]}"></span>${s[1]}${s[2] ? ' · ' + esc(s[2]) : ''}</span></div>
+    <div class="rowline"><span>🕐 Zuletzt aktiv</span><span>${pres[a.id] ? new Date(pres[a.id].last_seen_at).toLocaleString('de-DE') : '–'}</span></div>
+    <div class="rowline"><span>⚙️ Einstellungen</span><span>${sm ? 'Version ' + sm.version + ' · ' + new Date(sm.updated_at).toLocaleString('de-DE') : 'Noch keine gespeichert'}</span></div>
+    <div class="rowline"><span>💻 Geräte</span><span>${ds.length} angemeldet</span></div>
+    ${ds.map(dv=>`<div class="rowline" style="padding-left:14px"><span>💻 ${esc(dv.device_name || 'Gerät')} <span style="color:var(--muted)">(${esc(dv.platform || '')})</span> ${dv.revoked ? '<span class="adm-pill adm-red">Widerrufen</span>' : ''}</span><span style="color:var(--muted)">zuletzt: ${new Date(dv.last_seen_at).toLocaleString('de-DE')}</span></div>`).join('')}
+    <hr class="sep">
+    <div class="adm-editgrid">
+      <div><label class="lbl">✎ Anzeigename</label><input class="inp" data-nu-name="${a.id}" value="${esc(a.display_name || displayName(a.id))}" maxlength="40"></div>
+      <div><label class="lbl">🎖️ Rang</label><select class="inp" data-nu-rank="${a.id}"><option value="">Kein Rang</option><option value="__mod" ${curRank === 'Moderator' ? 'selected' : ''}>Moderator</option><option value="__vip" ${curRank === 'VIP' ? 'selected' : ''}>VIP</option><option value="__custom" ${curRank && curRank !== 'Moderator' && curRank !== 'VIP' ? 'selected' : ''}>Eigener Text …</option></select></div>
+      <div><label class="lbl">🎖️ Rang-Text (bei „Eigener Text")</label><input class="inp" data-nu-ranktxt="${a.id}" value="${curRank && curRank !== 'Moderator' && curRank !== 'VIP' ? esc(curRank) : ''}" maxlength="40" placeholder="z. B. Ehrenmitglied"></div>
+      <div><label class="lbl">🟢 Status setzen</label><select class="inp" data-nu-status="${a.id}">${STATUS_CHOICES.map(([v, ic, lb])=>`<option value="${v}" ${pres[a.id] && pres[a.id].manual_status === v ? 'selected' : ''}>${ic} ${lb}</option>`).join('')}</select></div>
+    </div>
+    <div style="margin-top:10px"><button class="btn small" data-nu-save="${a.id}">💾 Name / Rang / Status speichern</button> <span style="font-size:12.5px;color:var(--muted)" data-nu-msg="${a.id}"></span></div>
+    <hr class="sep">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="password" class="inp" style="max-width:260px" data-nu-pw="${a.id}" placeholder="Neues Passwort (mind. 4 Zeichen)" autocomplete="new-password">
+      <button class="btn small" data-nu-pwset="${a.id}">🔑 Passwort setzen</button>
+      <button class="btn small ghost" data-nu-pwstart="${a.id}">⏮️ Auf Startpasswort zurücksetzen</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn small danger" data-nu-reset="${a.id}">↩️ Daten zurücksetzen (Einstellungen + PIN)</button>
+      <button class="btn small danger" data-nu-pin="${a.id}">🔢 Nur PIN zurücksetzen</button>
+      <button class="btn small danger" data-nu-kick="${a.id}">🚪 Aus allen Logins werfen</button>
+    </div>
+  </div>`; }).join('');
+  const api = BAPI();
+  const msg = (id, t)=>{ const el = b.querySelector('[data-nu-msg="' + id + '"]'); if(el) el.textContent = t; };
+  b.querySelectorAll('[data-nu-save]').forEach(x=>x.addEventListener('click', ()=>{
+    const id = x.dataset.nuSave;
+    confirmDialog('💾 Änderungen speichern', 'Name, Rang und Status von ' + displayName(id) + ' werden serverseitig gespeichert und überall sichtbar. Fortfahren?', 'Speichern', async ()=>{
+      if(!api || BE.mode !== 'server'){ msg(id, '⚠️ Nur im verbundenen Modus möglich.'); return; }
+      const rankSel = b.querySelector('[data-nu-rank="' + id + '"]').value;
+      const rankTxt = b.querySelector('[data-nu-ranktxt="' + id + '"]').value.trim();
+      const newRank = rankSel === '__custom' ? rankTxt.slice(0, 40) : rankSel === '__mod' ? 'Moderator' : rankSel === '__vip' ? 'VIP' : '';
+      const newStatus = b.querySelector('[data-nu-status="' + id + '"]').value;
+      const newName = b.querySelector('[data-nu-name="' + id + '"]').value.trim();
+      const notes = [];
+      try{
+        const rRank = await api.adminSetRank(id, newRank);
+        if(rRank && rRank.missing) notes.push('Rang: noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)');
+        else if(rRank && !rRank.ok) notes.push('Rang: ' + (rRank.error || 'fehlgeschlagen'));
+        const rSt = await api.adminSetStatus(id, newStatus);
+        if(rSt && rSt.missing) notes.push('Status: noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)');
+        else if(rSt && !rSt.ok) notes.push('Status: ' + (rSt.error || 'fehlgeschlagen'));
+        if(newName && newName !== (displayName(id) || '')){
+          const rNm = await api.adminSetName(id, newName);
+          if(rNm && !rNm.ok) notes.push('Name: ' + (rNm.error || 'fehlgeschlagen'));
+        }
+        msg(id, notes.length ? '⚠️ ' + notes.join(' · ') : '✅ Gespeichert – der Server hat bestätigt.');
+        if(!notes.length) setTimeout(()=>adminReload($('#content')), 700);
+      }catch(e){ msg(id, '⚠️ Fehler: ' + (e && e.message || e)); }
+    });
+  }));
+  const pwFlow = async (id, pw)=>{
+    if(!api || !api.adminResetPassword){ toast('❌ Keine Server-Verbindung'); return; }
+    const r = await api.adminResetPassword(id, pw);
+    toast(r && r.ok ? '🔑 Passwort für ' + displayName(id) + ' gesetzt – Sitzungen widerrufen' : '❌ ' + ((r && r.error) || 'Fehler'));
+    if(r && r.ok) adminReload($('#content'));
+  };
+  b.querySelectorAll('[data-nu-pwset]').forEach(x=>x.addEventListener('click', ()=>{
+    const id = x.dataset.nuPwset;
+    const pw = b.querySelector('[data-nu-pw="' + id + '"]').value;
+    if(!pw || pw.length < 4){ toast('⚠️ Bitte ein Passwort mit mind. 4 Zeichen eingeben'); return; }
+    confirmDialog('🔑 Passwort setzen', 'Das Passwort für ' + displayName(id) + ' wird geändert. Das Konto wird aus allen Logins geworfen und muss sich neu anmelden.', 'Passwort setzen', ()=>pwFlow(id, pw));
+  }));
+  b.querySelectorAll('[data-nu-pwstart]').forEach(x=>x.addEventListener('click', ()=>{
+    const id = x.dataset.nuPwstart;
+    confirmDialog('⏮️ Startpasswort', 'Das Passwort für ' + displayName(id) + ' wird auf das Startpasswort zurückgesetzt. Das Konto wird aus allen Logins geworfen.', 'Zurücksetzen', ()=>pwFlow(id, ADMIN_START_PASSWORD));
+  }));
+  b.querySelectorAll('[data-nu-reset]').forEach(x=>x.addEventListener('click', ()=>{
+    const id = x.dataset.nuReset;
+    confirmDialog('↩️ Daten zurücksetzen', 'Einstellungen von ' + displayName(id) + ' werden auf Standard gesetzt und der PIN-Schutz gelöscht.', 'Zurücksetzen', async ()=>{
+      if(!api || !api.adminResetSettings){ toast('❌ Keine Server-Verbindung'); return; }
+      const r = await api.adminResetSettings(id);
+      toast(r && r.ok ? '↩️ Daten von ' + displayName(id) + ' zurückgesetzt' : '❌ ' + ((r && r.error) || 'Fehler'));
+      if(r && r.ok) adminReload($('#content'));
+    });
+  }));
+  b.querySelectorAll('[data-nu-pin]').forEach(x=>x.addEventListener('click', ()=>{
+    const id = x.dataset.nuPin;
+    confirmDialog('🔢 PIN zurücksetzen', 'Der PIN-Schutz von ' + displayName(id) + ' wird gelöscht.', 'PIN löschen', async ()=>{
+      if(!api || !api.adminResetPin){ toast('❌ Keine Server-Verbindung'); return; }
+      const r = await api.adminResetPin(id);
+      toast(r && r.ok ? '🔢 PIN von ' + displayName(id) + ' gelöscht' : '❌ ' + ((r && r.error) || 'Fehler'));
+      if(r && r.ok) adminReload($('#content'));
+    });
+  }));
+  b.querySelectorAll('[data-nu-kick]').forEach(x=>x.addEventListener('click', ()=>{
+    const id = x.dataset.nuKick;
+    confirmDialog('🚪 Aus allen Logins werfen', displayName(id) + ' wird auf allen Geräten abgemeldet (beim nächsten Heartbeat).', 'Auswerfen', async ()=>{
+      if(!api || !api.adminRevoke){ toast('❌ Keine Server-Verbindung'); return; }
+      const r = await api.adminRevoke(id);
+      toast(r && r.ok ? '🚪 ' + displayName(id) + ' wurde aus allen Logins geworfen' : '❌ ' + ((r && r.error) || 'Fehler'));
+      if(r && r.ok) adminReload($('#content'));
+    });
+  }));
+}
+function adminTabProjekte(b){
+  const list = adminDataCache.mainProjects;
+  b.innerHTML = `
+  <div class="card"><h4 style="font-size:15px;margin-bottom:6px">👑 Hauptprojekte ${list ? '(' + list.length + ')' : ''}</h4>
+  ${list ? `<p style="font-size:13px;color:var(--muted);margin-bottom:10px">Diese Projekte stehen bei JEDEM Nutzer in der Liste. Nur der Admin kann sie anlegen, ändern und löschen – der Server erzwingt das (RLS). Änderungen sehen alle automatisch.</p>
+  ${list.map(p=>`<div class="adm-case">
+    <label class="lbl">🏷️ Name</label><input class="inp" data-mp-name="${esc(p.id)}" value="${esc(p.name)}">
+    <label class="lbl">📁 Ordner</label><input class="inp" data-mp-folder="${esc(p.id)}" value="${esc(p.folder || '')}">
+    <label class="lbl">🤝 Partner</label><input class="inp" data-mp-partner="${esc(p.id)}" value="${esc(p.partner || '')}">
+    <label class="lbl">✨ Neuestes Feature</label><input class="inp" data-mp-feature="${esc(p.id)}" value="${esc(p.feature || '')}">
+    <label class="lbl">📌 Status</label><select class="inp" data-mp-status="${esc(p.id)}">${PROJ_STATUSES.map(s=>`<option ${s === p.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" data-mp-save="${esc(p.id)}">💾 Speichern</button><button class="btn small danger" data-mp-del="${esc(p.id)}">🗑️ Löschen</button></div>
+  </div>`).join('')}
+  <div class="adm-case"><div style="font-weight:700;margin-bottom:4px">➕ Neues Hauptprojekt</div>
+    <label class="lbl">🏷️ Name</label><input class="inp" id="admMpNewName" placeholder="Projektname">
+    <label class="lbl">📁 Ordner</label><input class="inp" id="admMpNewFolder" placeholder="z. B. Gaming">
+    <div style="margin-top:10px"><button class="btn small" id="admMpCreate">👑 Hauptprojekt anlegen</button></div>
+  </div>` : '<p style="font-size:13.5px;color:var(--muted)">⚠️ Die Server-Tabelle <b>main_projects</b> fehlt noch. Führe die Datei <b>main-projects-schema.sql</b> im Supabase-Dashboard aus (SQL Editor → einfügen → Run).</p>'}
+  </div>
+  <div class="card"><h4 style="font-size:15px;margin-bottom:6px">ℹ️ Zentrale Info-Texte</h4>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:10px">Die Info-Texte für alle (inkl. 🔮 „Was kommt" auf der Startseite) pflegst du im bestehenden Editor unter Einstellungen → Info – dort steht alles wie bisher, nichts doppelt.</p>
+    <button class="btn small" id="admGoInfo">ℹ️ Info-Texte bearbeiten</button>
+  </div>`;
+  const api = BAPI();
+  const byId = {}; (list || []).forEach(p=>{ byId[p.id] = p; });
+  b.querySelectorAll('[data-mp-save]').forEach(x=>x.addEventListener('click', async ()=>{
+    const id = x.dataset.mpSave; const old = byId[id] || {};
+    const row = { id, name: b.querySelector('[data-mp-name="' + CSS.escape(id) + '"]').value, folder: b.querySelector('[data-mp-folder="' + CSS.escape(id) + '"]').value || 'Sonstiges', partner: b.querySelector('[data-mp-partner="' + CSS.escape(id) + '"]').value, feature: b.querySelector('[data-mp-feature="' + CSS.escape(id) + '"]').value, status: b.querySelector('[data-mp-status="' + CSS.escape(id) + '"]').value, history: Array.isArray(old.history) ? old.history : [], sort: old.sort || 0, created_by: 'b' };
+    if(!api || !api.adminUpsertMainProject){ toast('❌ Keine Server-Verbindung'); return; }
+    const r = await api.adminUpsertMainProject(row);
+    toast(r && r.ok ? '👑 Hauptprojekt gespeichert – gilt für alle' : '❌ ' + ((r && r.error) || 'Fehler'));
+    if(r && r.ok) adminReload($('#content'));
+  }));
+  b.querySelectorAll('[data-mp-del]').forEach(x=>x.addEventListener('click', ()=>{
+    const id = x.dataset.mpDel;
+    confirmDialog('🗑️ Hauptprojekt löschen', 'Hauptprojekt „' + ((byId[id] || {}).name || id) + '" wird für ALLE gelöscht.', 'Löschen', async ()=>{
+      if(!api || !api.adminDeleteMainProject){ toast('❌ Keine Server-Verbindung'); return; }
+      const r = await api.adminDeleteMainProject(id);
+      toast(r && r.ok ? '🗑️ Hauptprojekt gelöscht' : '❌ ' + ((r && r.error) || 'Fehler'));
+      if(r && r.ok) adminReload($('#content'));
+    });
+  }));
+  const createBtn = b.querySelector('#admMpCreate');
+  if(createBtn) createBtn.addEventListener('click', async ()=>{
+    const name = b.querySelector('#admMpNewName').value.trim(); if(!name){ toast('⚠️ Bitte einen Namen eingeben'); return; }
+    const row = { id: 'mp_' + Date.now().toString(36), name, folder: b.querySelector('#admMpNewFolder').value.trim() || 'Sonstiges', status: 'in Arbeit', partner: '', feature: 'Neu angelegt', history: [[new Date().toLocaleDateString('de-DE'), 'Hauptprojekt angelegt 👑']], sort: 90, created_by: 'b' };
+    if(!api || !api.adminUpsertMainProject){ toast('❌ Keine Server-Verbindung'); return; }
+    const r = await api.adminUpsertMainProject(row);
+    toast(r && r.ok ? '👑 Hauptprojekt angelegt' : '❌ ' + ((r && r.error) || 'Fehler'));
+    if(r && r.ok) adminReload($('#content'));
+  });
+  const goInfo = b.querySelector('#admGoInfo');
+  if(goInfo) goInfo.addEventListener('click', ()=>go('settings-info'));
+}
+function adminTabVersionen(b){
+  b.innerHTML = `
+  <div class="card"><h4 style="font-size:15px;margin-bottom:8px">🔢 Versionen</h4>
+    <div class="rowline"><span>📦 Installierte Version</span><span><b>${VERSION}</b></span></div>
+    <div class="rowline"><span>🧯 Rückfall-Liste (FALLBACK_RELEASES)</span><span>${FALLBACK_RELEASES.map(r=>esc(r.ver)).join(' · ')}</span></div>
+    <p style="font-size:13px;color:var(--muted);margin:8px 0 10px">Releases laufen über GitHub (bielrgb/BCF-Home) – die App prüft alle 60 Sekunden, lädt automatisch herunter und installiert erst über den orangenen Neustart-Button. Der volle Verlauf steht im Update-Bereich.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small" id="admGoUpdates">⬆️ Alle Versionen & Verlauf öffnen</button>
+      <button class="btn small ghost" id="admOpenExternal">🪟 Externes Admin-Fenster öffnen</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Das bisherige externe Admin-Fenster bleibt unverändert bestehen – dieses Panel hier in der App deckt dieselben Funktionen ab.</p>
+  </div>`;
+  const gu = b.querySelector('#admGoUpdates'); if(gu) gu.addEventListener('click', ()=>go('settings-updates'));
+  const oe = b.querySelector('#admOpenExternal'); if(oe) oe.addEventListener('click', ()=>{ if(window.bcfAPI && window.bcfAPI.backend) window.bcfAPI.backend.openAdmin(); });
+}
+
 function applyBarHTML(text){
   return `<div class="apply-bar"><span class="apply-bar-text">⏳ ${text||'Änderung ist noch nicht aktiv'}</span><span style="flex:1"></span><button class="btn ghost relaunch-btn" style="display:none">🔄 Jetzt neu starten</button><button class="btn" id="applyBtn">✅ Übernehmen</button></div>`;
 }
@@ -8708,7 +9454,7 @@ function setAllgemein(b, s){
   <div id="nvBox">${newsViewsRowsHTML()}</div>
   <button class="btn ghost small" id="nvToggle" style="margin-top:8px">${newsViewsOpen ? '🔼 Weniger anzeigen' : '🔽 Alle Ansichten anzeigen (' + NEWS_VIEWS.length + ')'}</button>
   <div class="switchline"><span>📰 Hinweis bei neuen Feed-Posts (Badge an der Feeds-Kachel + Glocke)</span><label class="switch"><input type="checkbox" id="agFeedBadge" ${s.feedBadge!==false?'checked':''}><i></i></label></div>
-  ${currentUser==='b' ? '<div class="switchline"><span>🛡️ Admin Panel (nur für dich – öffnet ein extra Fenster)</span><button class="btn small" id="agAdmin">🛡️ Admin Panel öffnen</button></div>' : ''}
+  ${currentUser==='b' ? '<div class="switchline"><span>🛡️ Admin Panel (nur für dich – neu hier in der App, auch über den Schild-Button oben links)</span><span style="display:flex;gap:8px"><button class="btn small" id="agAdminInApp">🛡️ Admin Panel öffnen</button><button class="btn small ghost" id="agAdmin">🪟 Externes Fenster</button></span></div>' : ''}
   <div class="switchline"><span>🔔 Benachrichtigungen am PC (Windows)</span><label class="switch"><input type="checkbox" id="agNotif" ${s.notifDesktop?'checked':''}><i></i></label></div>
   <div class="switchline"><span>🚀 Einrichtungs-Assistenten erneut zeigen</span><button class="btn small ghost" id="agWiz">Öffnen</button></div>
   <div class="switchline"><span>🎂 Geburtsdatum-Fenster (nur Spaß, speichert nichts)</span><button class="btn small ghost" id="agBday">Anzeigen</button></div>
@@ -8739,6 +9485,8 @@ function setAllgemein(b, s){
   b.querySelector('#agResetAll').addEventListener('click', doResetAll);
   const agAdminBtn = b.querySelector('#agAdmin');
   if(agAdminBtn) agAdminBtn.addEventListener('click', ()=>{ if(window.bcfAPI && window.bcfAPI.backend) window.bcfAPI.backend.openAdmin(); });
+  const agAdminInApp = b.querySelector('#agAdminInApp');
+  if(agAdminInApp) agAdminInApp.addEventListener('click', ()=>go('admin'));
   b.querySelectorAll('[data-newsview]').forEach(t=>t.addEventListener('change', ()=>{
     const nv = Object.assign({}, uget('settings', {}).newsViews || {});
     nv[t.dataset.newsview] = t.checked;
@@ -10776,11 +11524,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'1.20.0', date:'2026-12-27' },
   { ver:'1.17.0', date:'2026-12-27' },
   { ver:'1.14.0', date:'2026-12-27' },
   { ver:'1.13.2', date:'2026-12-27' },
-  { ver:'1.13.1', date:'2026-12-26' },
-  { ver:'1.13.0', date:'2026-12-26' }
+  { ver:'1.13.1', date:'2026-12-26' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
@@ -10999,7 +11747,7 @@ async function runServerChecks(b){
   // 4) Wetter-Dienst – echter Live-Abruf (Open-Meteo).
   try{
     await loadWeather(false);
-    if(WEATHER && WEATHER.live) ssSet(b, 'ssWeather', 'ok', 'Live verbunden · ' + WEATHER.temp + '° in Parsberg · Stand ' + WEATHER.stand);
+    if(WEATHER && WEATHER.live) ssSet(b, 'ssWeather', 'ok', 'Live verbunden · ' + WEATHER.temp + '° in ' + (WEATHER.place || 'Parsberg') + ' · Stand ' + WEATHER.stand);
     else ssSet(b, 'ssWeather', 'err', 'Kein Live-Abruf möglich – es werden Ersatzwerte gezeigt');
   }catch(e){ ssSet(b, 'ssWeather', 'err', 'Prüfung fehlgeschlagen'); }
   // 5) News-Feed – echter Live-Abruf (RSS über rss2json).
@@ -11105,6 +11853,7 @@ function setInfo(b, s){
     ${fld('aiFirstVersion','🥇 Erste Version', ai.first_version, 24)}
     ${fld('aiCreated','📅 Erstellt', ai.created_label, 60)}
     ${fld('aiDesign','🎨 Logo & Design', ai.design_label, 80)}
+    <label class="lbl">🔮 „Was kommt" auf der Startseite (ein Punkt pro Zeile – gilt sofort für alle, ohne Update)</label><textarea class="inp" id="aiComing" rows="3" maxlength="600">${esc(ai.coming_soon || '')}</textarea>
     <label class="lbl">🚫 „Bewusst ohne"-Text</label><textarea class="inp" id="aiWithout" rows="3" maxlength="1200">${esc(ai.without_text)}</textarea>
     ${fld('aiFooter','© Fußzeile', ai.footer_text, 240)}
     <div style="margin-top:12px"><button class="btn" id="aiSave">💾 Für alle speichern</button></div>
@@ -11147,6 +11896,7 @@ function setInfo(b, s){
       audience: b.querySelector('#aiAudience').value, app_name: b.querySelector('#aiAppName').value,
       version_label: b.querySelector('#aiVersionLabel').value, first_version: b.querySelector('#aiFirstVersion').value,
       created_label: b.querySelector('#aiCreated').value, design_label: b.querySelector('#aiDesign').value,
+      coming_soon: b.querySelector('#aiComing').value,
       without_text: b.querySelector('#aiWithout').value, footer_text: b.querySelector('#aiFooter').value
     };
     const r = await api.adminSaveAppInfo(data);
