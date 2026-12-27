@@ -1729,6 +1729,26 @@ ipcMain.handle('backend:adminSetStatus', async (_e, args) => {
   return { ok: true };
 });
 
+/* 1.16.0: Oeffentliche Profil-Gestaltung lesen (jedes angemeldete
+   Konto) und schreiben (nur die EIGENE Zeile – das Ziel wird hier
+   erzwungen, nicht aus den Argumenten uebernommen). */
+ipcMain.handle('backend:getPublicProfile', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const target = String((args && args.target) || '');
+  if (!ACCOUNT_IDS.includes(target)) return { ok: false, error: 'Unbekanntes Konto' };
+  const r = await backend.getPublicProfile(target);
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error || 'Abruf fehlgeschlagen' };
+  return { ok: true, data: r.data };
+});
+
+ipcMain.handle('backend:setPublicProfile', async (_e, args) => {
+  const n = needLogin(); if (n) return n;
+  const fx = (args && typeof args.fx === 'object' && args.fx) ? args.fx : {};
+  const r = await backend.setPublicProfile(currentAccountId, fx);
+  if (!r.ok) return { ok: false, missing: !!r.missing, error: r.error || 'Speichern fehlgeschlagen' };
+  return { ok: true };
+});
+
 ipcMain.handle('backend:logout', async () => {
   if (currentAccountId) {
     await backend.upsertPresence(currentAccountId, { last_seen_at: new Date(Date.now() - 10 * 60 * 1000).toISOString() }).catch(() => {});
