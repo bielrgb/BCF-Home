@@ -149,6 +149,7 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     sendSuggestionText: (body) => ipcRenderer.invoke('backend:sendSuggestionText', { body }),
     sendSuggestionVoice: (base64, duration) => ipcRenderer.invoke('backend:sendSuggestionVoice', { base64, duration }),
     sendSupportText: (subject, body) => ipcRenderer.invoke('backend:sendSupportText', { subject, body }),
+    guestSupport: (payload) => ipcRenderer.invoke('backend:guestSupport', payload || {}),
     sendSupportVoice: (base64, duration, subject) => ipcRenderer.invoke('backend:sendSupportVoice', { base64, duration, subject }),
     sendSupportReport: (data) => ipcRenderer.invoke('backend:sendSupportReport', data || {}),
     uploadAvatar: (base64, ext) => ipcRenderer.invoke('backend:uploadAvatar', { base64, ext }),
