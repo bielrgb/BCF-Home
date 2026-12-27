@@ -122,7 +122,7 @@
         <div class="rowline"><span>💻 Geräte</span><span>${devs.length} angemeldet</span></div>
         ${devs.map(d=>`<div class="dev"><span>💻 ${esc(d.device_name || 'Gerät')} ${d.revoked? '<span class="pill red">Widerrufen</span>' : ''}</span><span style="color:var(--muted)">zuletzt: ${new Date(d.last_seen_at).toLocaleString('de-DE')}</span></div>`).join('')}
         <div class="actions">
-          <button class="btn small" data-act="pw" data-id="${a.id}">🔑 Passwort zurücksetzen</button>
+          <span style="font-size:12.5px;color:var(--muted)">🔑 Passwort-Reset nur über ein „Passwort Hilfe"-Ticket des Nutzers (Admin Panel in der App → Support) – der Admin setzt nie ein Passwort.</span>
           <button class="btn small ghost" data-act="settings" data-id="${a.id}">↩️ Einstellungen zurücksetzen</button>
           <button class="btn small ghost" data-act="pin" data-id="${a.id}">🔢 PIN zurücksetzen</button>
           <button class="btn small danger" data-act="kick" data-id="${a.id}">🚪 Aus allen Logins werfen</button>
@@ -216,7 +216,7 @@
     }
 
     const acts = r.actions || [];
-    const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Eintrag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet', broadcast_delete:'🗑️ Rundnachricht gelöscht' };
+    const ACT_LABELS = { password_reset_trigger:'🔑 Passwort-Reset per Ticket ausgelöst (Nutzer vergibt neues Passwort selbst)', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Eintrag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet', broadcast_delete:'🗑️ Rundnachricht gelöscht' };
     html += `<div class="card"><h3>📜 Admin-Protokoll (${acts.length})</h3>
       <p style="font-size:13px;color:var(--muted)">Jede Admin-Aktion wird hier festgehalten – wer sie gemacht hat, was passiert ist und wann. So bleibt alles nachvollziehbar. 🔒</p>
       ${acts.length? acts.map(a2=>`<div class="sugg"><div class="meta">🕐 ${new Date(a2.created_at).toLocaleString('de-DE')} · 👤 Admin: ${esc(NAMES[a2.admin_id] || a2.admin_id)}${a2.target? ' · 🎯 Konto: ' + esc(NAMES[a2.target] || a2.target) : ''}</div><div>${esc(ACT_LABELS[a2.action] || a2.action)}${a2.detail? ' – ' + esc(a2.detail) : ''}</div></div>`).join('') : '<p style="color:var(--muted);font-size:13.5px;margin-top:8px">📭 Noch keine Admin-Aktionen protokolliert.</p>'}
@@ -279,14 +279,11 @@
 
   async function adminAction(act, target){
     const name = NAMES[target] || target;
-    if(act === 'pw'){
-      const pw = prompt('Neues Passwort für ' + name + ' eingeben (mind. 4 Zeichen).\nDas Konto wird danach aus allen Logins geworfen und muss sich neu anmelden:');
-      if(!pw) return;
-      const r = await window.bcfAPI.backend.adminResetPassword(target, pw);
-      toast(r.ok? '🔑 Passwort für ' + name + ' zurückgesetzt' : '❌ ' + (r.error || 'Fehler'));
-      if(r.ok) load();
-      return;
-    }
+    /* 1.21.3: Die fruehere 'pw'-Aktion (Admin tippte ein neues
+       Passwort ein) ist ENTFERNT – Biels Sicherheits-Regel: Der
+       Admin sieht/setzt niemals ein Passwort; ein Reset geht nur
+       ueber ein „Passwort Hilfe"-Ticket des Nutzers im Admin Panel
+       der App (Reiter Support). */
     if(act === 'settings'){
       if(!confirm('Einstellungen von ' + name + ' wirklich auf Standard zurücksetzen (inkl. PIN löschen)?')) return;
       const r = await window.bcfAPI.backend.adminResetSettings(target);
