@@ -315,7 +315,11 @@ async function load(){
   const presence  = results[1].ok ? (results[1].data || []) : [];
   const devices   = results[2].ok ? (results[2].data || []) : [];
   const settingsM = results[3].ok ? (results[3].data || []) : [];
-  const sugg      = results[4].ok ? (results[4].data || []) : [];
+  // 1.25.0: Weggelegte Tickets (Papierkorb der App) tauchen auch hier
+  // NICHT mehr auf – gleiche Datenquelle, gleicher Stand. Vor dem
+  // SQL-Lauf (ticket-papierkorb-schema.sql) ist ticket_trashed
+  // undefined = nicht weggelegt, alles wie bisher.
+  const sugg      = (results[4].ok ? (results[4].data || []) : []).filter(s=>!s.ticket_trashed);
   const acts      = results[5].ok ? (results[5].data || []) : [];
   const mainProjs = results[6].ok ? (results[6].data || []) : null;
   const appInfo   = results[7].ok && results[7].data && results[7].data[0] ? results[7].data[0].data : null;
@@ -430,7 +434,7 @@ async function load(){
     html += '<div class="card"><h3>📣 Rundnachrichten</h3><p style="font-size:13.5px;color:var(--muted)">⚠️ Die Server-Tabelle <b>broadcasts</b> fehlt noch (gleiche SQL-Datei: <b>main-projects-schema.sql</b>).</p></div>';
   }
 
-  const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet', broadcast_delete:'🗑️ Rundnachricht gelöscht' };
+  const ACT_LABELS = { password_reset:'🔑 Passwort zurückgesetzt', password_reset_trigger:'🔑 Passwort-Reset per Ticket ausgelöst', revoke_devices:'🚪 Aus allen Logins geworfen', settings_reset:'↩️ Einstellungen zurückgesetzt', pin_reset:'🔢 PIN gelöscht', suggestion_state:'💡 Vorschlag bearbeitet', main_project_save:'👑 Hauptprojekt gespeichert', main_project_delete:'👑 Hauptprojekt gelöscht', app_info_save:'ℹ️ App-Infos bearbeitet', broadcast_send:'📣 Rundnachricht gesendet', broadcast_delete:'🗑️ Rundnachricht gelöscht', ticket_status:'🎫 Ticket-Status geändert', ticket_pin:'📌 Ticket angepinnt/Pin gelöst', ticket_trash:'🗑️ Ticket in den Papierkorb verschoben', ticket_restore:'↩️ Ticket aus dem Papierkorb wiederhergestellt', ticket_delete_forever:'🗑️ Ticket ENDGÜLTIG gelöscht (samt Verlauf)' };
   html += '<div class="card"><h3>📜 Admin-Protokoll (' + acts.length + ')</h3>'
     + '<p style="font-size:13px;color:var(--muted)">Jede Admin-Aktion wird hier festgehalten – wer sie gemacht hat, was passiert ist und wann. Aktionen aus diesem Panel und aus der App stehen gemeinsam hier. 🔒</p>'
     + (acts.length ? acts.map(a2=>'<div class="sugg"><div class="meta">🕐 ' + new Date(a2.created_at).toLocaleString('de-DE') + ' · 👤 Admin: ' + esc(NAMES[a2.admin_id] || a2.admin_id) + (a2.target ? ' · 🎯 Konto: ' + esc(NAMES[a2.target] || a2.target) : '') + '</div><div>' + esc(ACT_LABELS[a2.action] || a2.action) + (a2.detail ? ' – ' + esc(a2.detail) : '') + '</div></div>').join('')
