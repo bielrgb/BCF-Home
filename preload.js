@@ -169,6 +169,9 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     memorySnooze: (id, minutes) => ipcRenderer.invoke('backend:memorySnooze', { id, minutes }),
     adminSetName: (target, name) => ipcRenderer.invoke('backend:adminSetName', { target, name }),
     adminSetRank: (target, label) => ipcRenderer.invoke('backend:adminSetRank', { target, label }),
-    adminSetStatus: (target, status) => ipcRenderer.invoke('backend:adminSetStatus', { target, status })
+    adminSetStatus: (target, status) => ipcRenderer.invoke('backend:adminSetStatus', { target, status }),
+    // Oeffentliche Profil-Gestaltung (1.16.0): lesen fuer alle, schreiben nur eigenes Konto.
+    getPublicProfile: (target) => ipcRenderer.invoke('backend:getPublicProfile', { target }),
+    setPublicProfile: (fx) => ipcRenderer.invoke('backend:setPublicProfile', { fx })
   }
 });
