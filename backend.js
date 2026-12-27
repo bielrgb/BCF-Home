@@ -627,6 +627,64 @@ class Backend {
     }));
   }
 
+  /* ---------------- Papierkorb (1.25.0, nur Admin) ----------------
+     Weglegen ist ein Soft-Delete ueber die Spalten ticket_trashed /
+     ticket_trashed_at (ticket-papierkorb-schema.sql). Der PATCH zum
+     Weglegen ist serverseitig auf GESCHLOSSENE Tickets begrenzt
+     (Filter ticket_status='geschlossen') – offene Tickets koennen
+     nicht weggelegt werden, auch nicht mit Hand gebastelt. Fehlt die
+     Spalte (SQL nicht gelaufen), kommt { missing:true,
+     trashMissing:true } zurueck und die App zeigt den ehrlichen
+     Hinweis statt eines Fehlers. Fuer den Ticket-Ersteller aendert
+     sich NICHTS: Weggelegte sind geschlossen (state='done') und damit
+     per RLS schon heute fuer ihn unsichtbar. */
+  async trashTicket(id) {
+    const r = await this.rest('/suggestions' + this._q({
+      id: 'eq.' + id, kind: 'eq.support', ticket_status: 'eq.geschlossen'
+    }), {
+      method: 'PATCH',
+      body: { ticket_trashed: true, ticket_trashed_at: new Date().toISOString() },
+      headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingColumn(r)) return { ok: false, missing: true, trashMissing: true, error: r.error };
+    if (r.ok && (!Array.isArray(r.data) || !r.data.length)) return { ok: false, error: 'Nur geschlossene Tickets können in den Papierkorb verschoben werden.' };
+    return r;
+  }
+
+  /* Wiederherstellen: Das Ticket kommt als GESCHLOSSENES Ticket in
+     die normale Eingangs-Liste zurueck (Status bleibt 'geschlossen',
+     fuer den Nutzer weiter unsichtbar wie jedes geschlossene). */
+  async restoreTicket(id) {
+    const r = await this.rest('/suggestions' + this._q({
+      id: 'eq.' + id, kind: 'eq.support', ticket_trashed: 'eq.true'
+    }), {
+      method: 'PATCH',
+      body: { ticket_trashed: false, ticket_trashed_at: null },
+      headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingColumn(r)) return { ok: false, missing: true, trashMissing: true, error: r.error };
+    if (r.ok && (!Array.isArray(r.data) || !r.data.length)) return { ok: false, error: 'Das Ticket liegt nicht im Papierkorb.' };
+    return r;
+  }
+
+  /* Endgueltig loeschen – NUR aus dem Papierkorb (Filter
+     ticket_trashed=true). Der Verlauf in support_replies faellt per
+     ON DELETE CASCADE mit weg. Die DELETE-Policy (nur Admin) kommt
+     aus ticket-papierkorb-schema.sql; ohne sie trifft der DELETE
+     serverseitig keine Zeile (RLS) und es kommt ehrlich „nicht
+     geloescht" zurueck statt eines stillen Erfolgs. */
+  async deleteTicketForever(id) {
+    const r = await this.rest('/suggestions' + this._q({
+      id: 'eq.' + id, kind: 'eq.support', ticket_trashed: 'eq.true'
+    }), {
+      method: 'DELETE',
+      headersExtra: { Prefer: 'return=representation' }
+    });
+    if (!r.ok && this._missingColumn(r)) return { ok: false, missing: true, trashMissing: true, error: r.error };
+    if (r.ok && (!Array.isArray(r.data) || !r.data.length)) return { ok: false, error: 'Nicht gelöscht – das Ticket liegt nicht (mehr) im Papierkorb oder die Server-Rechte fehlen (ticket-papierkorb-schema.sql ausführen).' };
+    return r;
+  }
+
   async listTicketReplies(ticketId) {
     return this.rest('/support_replies' + this._q({
       select: '*', ticket_id: 'eq.' + ticketId,
