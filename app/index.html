@@ -214,7 +214,7 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .modal-wrap .card.wide{max-width:820px}
 /* Mail */
 .mail-layout{display:flex;gap:16px;align-items:flex-start}
-.mail-list{width:340px;flex:none;display:flex;flex-direction:column;gap:8px;max-height:calc(var(--winH,100vh) - 210px);overflow-y:auto;padding-right:4px}
+.mail-list{width:340px;flex:none;display:flex;flex-direction:column;gap:8px;max-height:calc(var(--winH,100vh) - 210px);overflow-y:auto;padding:8px 4px 8px 0;scroll-padding-top:8px}
 .mail-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;cursor:pointer;text-align:left;color:var(--text);width:100%}
 .mail-item:hover{border-color:var(--accent)}
 .mail-item.sel{border-color:rgba(255,255,255,.35);background:var(--surface2)}
@@ -537,6 +537,17 @@ label.lbl{margin:16px 0 7px}
    Anmelde-Leiste direkt oben + News als Karten-Raster ---------- */
 .svc-loginbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-bottom:14px}
 .svc-loginbar .svc-status{flex:1;min-width:210px;font-size:13.5px;color:var(--muted)}
+/* 1.21.0: Eingebetteter Spotify-Player – Glas-Rahmen mit eigener
+   Kopfzeile im Launcher-Stil, die Web-Ansicht fuellt den Rahmen. */
+.sp-card{padding:0;overflow:hidden;margin-bottom:14px}
+.sp-bar{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface2) 55%,transparent)}
+.sp-bar .sp-ic{width:26px;height:26px;flex:none;display:flex}
+.sp-bar .sp-ic svg{width:26px;height:26px}
+.sp-bar .sp-title{font-weight:800;font-size:15.5px}
+.sp-bar .sp-status{flex:1;min-width:190px;font-size:13px;color:var(--muted)}
+.sp-host{height:calc(var(--winH,100vh) - 330px);min-height:470px;background:#0a0f16}
+.sp-host webview{width:100%;height:100%;display:flex}
+.sp-note{padding:12px 16px;font-size:12.5px;color:var(--muted);line-height:1.6;border-top:1px solid var(--border)}
 .svc-news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .svc-news-item{display:flex;gap:12px;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;min-width:0;align-items:flex-start}
 .svc-news-item:hover{border-color:var(--accent)}
@@ -556,7 +567,14 @@ label.lbl{margin:16px 0 7px}
 /* Scroll-Bereiche blenden oben/unten weich aus (mit Abstand zur Kante): */
 #navScroll{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 20px),transparent 100%)}
 .np-list-body,.np-info{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 12px),transparent 100%)}
-.mail-list{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 12px),transparent 100%)}
+/* 1.20.1 (Biel-Bug): KEINE Fade-Maske mehr auf .mail-list. Die Maske
+   blendete die obersten 10 px der Liste aus – die erste Mail-Karte
+   wirkte dadurch oben abgeschnitten und „hinter dem Menue oben"
+   (Suche/Chips/Tipp) versteckt, beim Scrollen verschwanden Karten
+   scheinbar hinter dem Kopfbereich. Die Liste hat jetzt echtes
+   Innen-Abstand oben (padding-top + scroll-padding-top in der
+   .mail-list-Basisregel): erste Karte startet voll sichtbar unter
+   dem Kopf, nichts wird mehr ausgeblendet oder verdeckt. */
 .news-scroll{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 8px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 8px,#000 calc(100% - 10px),transparent 100%)}
 /* ---------- 1.14.1: Dezente Oeffnungs-Animationen (nur transform/
    opacity, kein Layout-Shift, keine Klick-Verschiebung). Aus/Ruduziert
@@ -1991,7 +2009,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.20.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.21.0</div>
 <script>
 
 /* =====================================================================
@@ -2203,7 +2221,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.20.0';
+const VERSION = '1.21.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -3601,18 +3619,21 @@ function showPreLoginSettings(tab){
    ===================================================================== */
 let currentView = 'start';
 let bellOpen = false;
-/* Sidebar-Icons Steam/Xbox/Spotify (1.14.1): echte Marken-Logos
-   statt der alten Linien-Zeichnungen – Pfade aus Simple Icons
-   (CC0), exakt übernommen. Steam: weiße Logo-Formen auf der
-   blauen Steam-Verlauf-Scheibe (EvenOdd-Ausschnitt der Glyphe).
-   Xbox ausdrücklich SCHWARZ-WEISS wie das Original-Logo (weiße
-   Kugel mit X-Ausschnitt auf schwarzer Scheibe) – nicht grün/bunt. */
-const ICON_STEAM = '<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><defs><linearGradient id=\"bcfSteamGrad\" x1=\"0\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"#0f2a4a\"/><stop offset=\"1\" stop-color=\"#1b78c4\"/></linearGradient></defs><circle cx=\"12\" cy=\"12\" r=\"12\" fill=\"url(#bcfSteamGrad)\"/><path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0z M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z\"/></svg>';
-const ICON_XBOX = '<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"12\" fill=\"#0e0e0e\"/><g transform=\"translate(1.68 1.68) scale(0.86)\"><path fill=\"#fff\" d=\"M4.102 21.033C6.211 22.881 8.977 24 12 24c3.026 0 5.789-1.119 7.902-2.967 1.877-1.912-4.316-8.709-7.902-11.417-3.582 2.708-9.779 9.505-7.898 11.417zm11.16-14.406c2.5 2.961 7.484 10.313 6.076 12.912C23.002 17.48 24 14.861 24 12.004c0-3.34-1.365-6.362-3.57-8.536 0 0-.027-.022-.082-.042-.063-.022-.152-.045-.281-.045-.592 0-1.985.434-4.805 3.246zM3.654 3.426c-.057.02-.082.041-.086.042C1.365 5.642 0 8.664 0 12.004c0 2.854.998 5.473 2.661 7.533-1.401-2.605 3.579-9.951 6.08-12.91-2.82-2.813-4.216-3.245-4.806-3.245-.131 0-.223.021-.281.046v-.002zM12 3.551S9.055 1.828 6.755 1.746c-.903-.033-1.454.295-1.521.339C7.379.646 9.659 0 11.984 0H12c2.334 0 4.605.646 6.766 2.085-.068-.046-.615-.372-1.52-.339C14.946 1.828 12 3.545 12 3.545v.006z\"/></g></svg>';
-/* Spotify: offizielles Grün (#1DB954) als Scheibe, die drei
-   schwarzen Klang-Bögen sind Aussparungen des Original-Pfads
-   (schwarze Scheibe darunter) – wie das echte App-Icon. */
-const ICON_SPOTIFY = '<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"11.55\" fill=\"#000\"/><path fill=\"#1DB954\" d=\"M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z\"/></svg>';
+/* Sidebar-Icons Steam/Xbox/Spotify – die ECHTEN Marken-Logos
+   (1.20.1, Biel: keine Nachbau-/Outline-Symbole mehr):
+   Spotify + Xbox: Original-Pfade von Simple Icons (CC0), pur –
+   Spotify-Gruen #1DB954 ohne schwarze Scheibe darunter, Xbox
+   weisse Original-Kugel ohne Scheibe/Verkleinerung (schwarz-weiss
+   wie das Original). Steam: blaue Original-Verlauf-Scheibe mit der
+   echten weissen Steam-Glyphe (Font Awesome „steam-symbol",
+   CC BY 4.0) in Original-Geometrie darauf – die alte EvenOdd-
+   Konstruktion liess die Glyphe links aus der Scheibe ragen und
+   wirkte wie eine Nachzeichnung. Dieselben Konstanten speisen
+   Sidebar, Schnellstart-Kacheln und die Dienst-Bereiche –
+   ueberall identisch das echte Logo. */
+const ICON_STEAM = '<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><defs><linearGradient id=\"bcfSteamGrad\" x1=\"0\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"#0f2a4a\"/><stop offset=\"1\" stop-color=\"#1b78c4\"/></linearGradient></defs><circle cx=\"12\" cy=\"12\" r=\"12\" fill=\"url(#bcfSteamGrad)\"/><g transform=\"translate(2.65 1.85) scale(0.03976)\"><path fill=\"#fff\" d=\"M395.5 177.5c0 33.8-27.5 61-61 61-33.8 0-61-27.3-61-61s27.3-61 61-61c33.5 0 61 27.2 61 61zm52.5.2c0 63-51 113.8-113.7 113.8L225 371.3c-4 43-40.5 76.8-84.5 76.8-40.5 0-74.7-28.8-83-67L0 358V250.7L97.2 290c15.1-9.2 32.2-13.3 52-11.5l71-101.7c.5-62.3 51.5-112.8 114-112.8C397 64 448 115 448 177.7zM203 363c0-34.7-27.8-62.5-62.5-62.5-4.5 0-9 .5-13.5 1.5l26 10.5c25.5 10.2 38 39 27.7 64.5-10.2 25.5-39.2 38-64.7 27.5-10.2-4-20.5-8.3-30.7-12.2 10.5 19.7 31.2 33.2 55.2 33.2 34.7 0 62.5-27.8 62.5-62.5zm207.5-185.3c0-42-34.3-76.2-76.2-76.2-42.3 0-76.5 34.2-76.5 76.2 0 42.2 34.3 76.2 76.5 76.2 41.9.1 76.2-33.9 76.2-76.2z\"/></g></svg>';
+const ICON_XBOX = '<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#fff\" d=\"M4.102 21.033C6.211 22.881 8.977 24 12 24c3.026 0 5.789-1.119 7.902-2.967 1.877-1.912-4.316-8.709-7.902-11.417-3.582 2.708-9.779 9.505-7.898 11.417zm11.16-14.406c2.5 2.961 7.484 10.313 6.076 12.912C23.002 17.48 24 14.861 24 12.004c0-3.34-1.365-6.362-3.57-8.536 0 0-.027-.022-.082-.042-.063-.022-.152-.045-.281-.045-.592 0-1.985.434-4.805 3.246zM3.654 3.426c-.057.02-.082.041-.086.042C1.365 5.642 0 8.664 0 12.004c0 2.854.998 5.473 2.661 7.533-1.401-2.605 3.579-9.951 6.08-12.91-2.82-2.813-4.216-3.245-4.806-3.245-.131 0-.223.021-.281.046v-.002zM12 3.551S9.055 1.828 6.755 1.746c-.903-.033-1.454.295-1.521.339C7.379.646 9.659 0 11.984 0H12c2.334 0 4.605.646 6.766 2.085-.068-.046-.615-.372-1.52-.339C14.946 1.828 12 3.545 12 3.545v.006z\"/></svg>';
+const ICON_SPOTIFY = '<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#1DB954\" d=\"M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z\"/></svg>';
 function defaultNav(){
   // Reihenfolge = Biels Standard-Aufteilung (1.12.0): E-Mail + Labels,
   // Browser + Erinnerungen, Schnellstart, Wetter, Projekte, dann die
@@ -3670,7 +3691,14 @@ function mergeNavWithDefaults(stored, defaults){
     if(seen.has(n.id)) return;
     const d = defById[n.id];
     if(d){
-      out.push({ id: n.id, icon: n.icon || d.icon, text: n.text || d.text, drag: true });
+      /* 1.20.1 (Biel-Bug „Sidebar zeigt Nachbau-Icons"): Bei eingebauten
+         Punkten gewinnt IMMER das aktuelle Standard-Icon, nie das
+         gespeicherte. Alte Versionen hatten Linien-/Outline-Icons in
+         der gespeicherten Liste (und auf dem Server) abgelegt – die
+         ueberlebten so jedes Update, waehrend die Schnellstart-Kacheln
+         laengst die echten Logos zeigten. Nur eigene Punkte (own)
+         behalten ihr gespeichertes Symbol. */
+      out.push({ id: n.id, icon: d.icon, text: n.text || d.text, drag: true });
       seen.add(n.id);
     } else if(n.own || n.id.indexOf('own_') === 0){
       out.push({ id: n.id, icon: n.icon || '⭐', text: n.text || 'Eigener Punkt', drag: true, own: true, ...(n.url ? { url: n.url } : {}) });
@@ -5900,44 +5928,121 @@ function renderXbox(c){
   wireSvcDisconnect(c);
   refreshSvcStatus();
 }
-/* Spotify-Bereich (1.12.0): oben die echten News aus dem offiziellen
-   Spotify-Newsroom (gleiches Muster wie Steam/Xbox: Cache + „Stand:",
-   Aktualisieren, ehrlicher Fehlerhinweis). Darunter die Konto-Karte.
-   EHRLICHE GRENZE: Persoenliche Daten (zuletzt gehoert, eigene
-   Playlists, Top-Titel) gibt es NUR ueber die Spotify-Web-API mit
-   eigener Client-ID + OAuth des Nutzers – das ist noch nicht
-   eingebaut (Assistent wie bei Gmail waere der Weg, siehe
-   VORBEREITUNG-1.12.0.md). Bis dahin zeigt die Karte die Anmeldung
-   ueber die offizielle Spotify-Seite im Browser-Bereich; dort ist
-   nach dem eigenen Login alles echt. KEINE Fake-Songs/Listen. */
+/* Spotify-Bereich (1.21.0, Biel): Spotify ist jetzt DIREKT im
+   Launcher eingebettet – die offizielle Spotify-Webseite laeuft in
+   einem <webview> im Glas-Rahmen mit eigener Kopfzeile, niemand muss
+   die Spotify-App oder den Browser-Bereich oeffnen.
+   DAUER-REGEL (Biel, 27.12.2026): Jede Dienst-Verbindung ist pro
+   Launcher-Konto individuell getrennt. Das Webview nutzt deshalb die
+   Partition „persist:spotify-<konto>" – jedes BCF-Home-Konto hat
+   seine eigene Spotify-Session, kein Konto sieht Anmeldung oder
+   Musik eines anderen, auch nicht beim Konto-Wechsel. Die Anmeldung
+   laeuft auf Spotifys eigener Seite im Rahmen; die App sieht und
+   speichert KEINE Passwoerter. Abmelden = Session dieser Partition
+   loeschen (Main-Prozess, browser:clearSpotifySession).
+   EHRLICHE GRENZE (geprueft, siehe Uebergabe): Die Musik-Wiedergabe
+   selbst braucht Spotifys DRM (Widevine). Das normale Electron der
+   App bringt kein Widevine mit (EME-Probe: NotSupportedError) –
+   Anmeldung, Playlists und alles Stumme geht, aber das Abspielen
+   startet im eingebetteten Player nicht. Der Weg dahin (castLabs-
+   Electron mit Widevine + EVS-Produktiv-Signierung) ist in der
+   1.21.0-Uebergabe beschrieben und eine eigene Entscheidung.
+   Bis dahin steht der Hinweis ehrlich im Player + Knopf in den
+   echten Browser, wo die Musik spielt. KEIN Fake-Abspielen. */
+function spotifyPartition(){
+  return 'persist:spotify-' + String(currentUser || 'gast').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+/* Ehrlicher Anmelde-Status aus der konto-eigenen Spotify-Partition
+   (Main-Prozess prueft nur das Session-Cookie, keine Inhalte). */
+let spotifyStatusTimer = null;
+async function refreshSpotifyStatus(){
+  const els = document.querySelectorAll('[data-spotifystatus]');
+  if(!els.length) return;
+  if(!(window.bcfAPI && window.bcfAPI.browser && window.bcfAPI.browser.spotifyStatus)){
+    els.forEach(el => { el.textContent = 'ℹ️ Statusprüfung geht nur in der installierten App'; });
+    return;
+  }
+  let r = null;
+  try{ r = await window.bcfAPI.browser.spotifyStatus(currentUser); }catch(e){}
+  if(!r || !r.ok) return;
+  els.forEach(el => {
+    el.textContent = r.loggedIn
+      ? '🟢 Angemeldet – eigene Spotify-Session dieses Kontos'
+      : '⚪ Nicht angemeldet – melde dich unten im Player bei Spotify an';
+  });
+}
+/* Abmelden fuer die konto-eigene Spotify-Partition (Player-Kopfzeile
+   + Einstellungen). Loescht nur die Session DIESES Kontos. */
+function wireSpotifyLogout(scope){
+  if(!scope) return;
+  scope.querySelectorAll('[data-spotifylogout]').forEach(btn => btn.addEventListener('click', () => {
+    confirmDialog('🚪 Bei Spotify abmelden?',
+      'Die Spotify-Session DIESES Launcher-Kontos wird gelöscht (Cookies und Webspeicher der eigenen Spotify-Partition). Du bist danach im eingebetteten Player abgemeldet und musst dich neu anmelden. Andere Launcher-Konten sind nicht betroffen. Zugangsdaten speichert die App keine.',
+      '🚪 Ja, abmelden',
+      async () => {
+        if(window.bcfAPI && window.bcfAPI.browser && window.bcfAPI.browser.clearSpotifySession){
+          const r = await window.bcfAPI.browser.clearSpotifySession(currentUser).catch(e => ({ ok:false }));
+          toast(r && r.ok ? '🚪 Spotify-Session gelöscht – abgemeldet' : '❌ Abmelden fehlgeschlagen');
+          if(r && r.ok && currentView === 'spotify') go('spotify');
+        } else {
+          toast('ℹ️ Abmelden geht in der installierten Windows-App.');
+        }
+        refreshSpotifyStatus();
+      });
+  }));
+}
 function renderSpotify(c){
   svcHydrate('spotify');
-  c.innerHTML = `<h2 class="vt"><span class="vt-ic">${ICON_SPOTIFY}</span>Spotify</h2><p class="vsub">News und dein Spotify-Konto – die Anmeldung läuft über die offizielle Spotify-Seite im Browser-Bereich.</p>
-  <div class="card svc-loginbar">
-    <span class="svc-status" data-svcstatus="spotify">Wird geprüft …</span>
-    <button class="btn" id="spotifyLoginBtn">🔑 Bei Spotify anmelden</button>
-  </div>
-  ${svcNewsHTML('spotify')}
-  <h4 class="home-sec">👤 Spotify-Konto</h4>
-  <div class="card" style="padding:22px">
-    <p style="font-size:13.5px;color:var(--muted);line-height:1.65">🔐 Die App speichert <b>keine</b> Spotify-Zugangsdaten. Du meldest dich auf der offiziellen Spotify-Seite im eingebauten Browser an – dort sind deine Playlists und zuletzt gehörten Titel echt zu sehen.</p>
-    <p style="font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:8px">ℹ️ <b>Ehrlich:</b> Zuletzt gehörte Lieder, eigene Playlists und Top-Titel direkt <b>hier</b> in dieser Karte anzuzeigen, geht nur über eine eigene Spotify-Anbindung (Web-API mit deiner eigenen Client-ID + Freigabe, wie beim Gmail-Assistenten). Die ist noch nicht eingebaut – deshalb steht hier nichts Erfundenes, keine Fake-Songs und keine Fake-Listen.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-      <button class="btn ghost" id="spotifyOpenBtn">🎵 Spotify-Webseite öffnen</button>
-      <button class="btn ghost" data-svcdisconnect="spotify">🚪 Trennen (Session löschen)</button>
+  const part = spotifyPartition();
+  c.innerHTML = `<h2 class="vt"><span class="vt-ic">${ICON_SPOTIFY}</span>Spotify</h2><p class="vsub">Dein Spotify – direkt in BCF-Home. Anmelden und deine Musik, alles hier im Launcher, ohne Spotify-App.</p>
+  <div class="card sp-card">
+    <div class="sp-bar">
+      <span class="sp-ic">${ICON_SPOTIFY}</span>
+      <span class="sp-title">Spotify</span>
+      <span class="sp-status" data-spotifystatus>Wird geprüft …</span>
+      <button class="btn small ghost" id="spReload">🔄 Neu laden</button>
+      <button class="btn small ghost" data-spotifylogout="1">🚪 Abmelden</button>
     </div>
-  </div>`;
+    <div class="sp-host" id="spHost"></div>
+    <div class="sp-note">🔐 Die Anmeldung läuft auf Spotifys eigener Seite hier im Rahmen – die App sieht und speichert <b>kein Passwort</b>. Deine Anmeldung bleibt in einer <b>eigenen Session nur für dein Launcher-Konto</b> gespeichert; andere Konten sehen davon nichts.<br>
+    ⚠️ <b>Ehrlich:</b> Das Abspielen selbst startet im eingebetteten Player noch nicht – Spotify schützt die Musik per DRM (Widevine), und das bringt die App-Technik noch nicht mit (geprüft, Stand 1.21.0). Anmelden, Playlists ansehen und verwalten geht. Zum Anhören öffnet der Knopf Spotify in deinem normalen Browser, dort spielt alles wie gewohnt: <button class="btn small" id="spExternal" style="margin-left:6px">🌐 Spotify im Browser öffnen</button></div>
+  </div>
+  ${svcNewsHTML('spotify')}`;
+  const host = c.querySelector('#spHost');
+  const wv = document.createElement('webview');
+  wv.setAttribute('src', 'https://open.spotify.com');
+  wv.setAttribute('partition', part);
+  wv.setAttribute('webpreferences', 'contextIsolation=yes, nodeintegration=no, javascript=yes');
+  wv.addEventListener('dom-ready', () => { applyVolumeToWv(wv, browserVolume()); });
+  let spNavT = null;
+  const onNav = () => { if(spNavT) clearTimeout(spNavT); spNavT = setTimeout(refreshSpotifyStatus, 900); };
+  wv.addEventListener('did-navigate', onNav);
+  wv.addEventListener('did-navigate-in-page', onNav);
+  host.appendChild(wv);
+  c.querySelector('#spReload').addEventListener('click', () => { try{ wv.reload(); }catch(e){} });
+  c.querySelector('#spExternal').addEventListener('click', () => { window.open('https://open.spotify.com', '_blank'); });
   wireSvcNews(c, 'spotify');
-  c.querySelector('#spotifyLoginBtn').addEventListener('click', () => openInAppBrowser('https://accounts.spotify.com/login'));
-  c.querySelector('#spotifyOpenBtn').addEventListener('click', () => openInAppBrowser('https://open.spotify.com/'));
-  wireSvcDisconnect(c);
-  refreshSvcStatus();
+  wireSpotifyLogout(c);
+  refreshSpotifyStatus();
+  if(spotifyStatusTimer) clearInterval(spotifyStatusTimer);
+  spotifyStatusTimer = setInterval(() => {
+    if(currentView !== 'spotify'){ clearInterval(spotifyStatusTimer); spotifyStatusTimer = null; return; }
+    refreshSpotifyStatus();
+  }, 20000);
 }
 /* Abschnitt in den Einstellungen → „Verbundene Accounts": Steam und
    Xbox mit ehrlichem Status, Verbinden (in den Bereich) und Trennen
    (Session löschen). Die alten Platzhalter-Karten für Steam/Xbox in
    der Dienste-Liste sind dafür herausgenommen (dort setzte ein Klick
-   nur ein lokales Häkchen – ein Fake-„Verbunden"). */
+   nur ein lokales Häkchen – ein Fake-„Verbunden").
+   Spotify (1.21.0): eigene Zeile – Spotify ist jetzt DIREKT im
+   Spotify-Bereich eingebettet, mit eigener Session NUR für dieses
+   Launcher-Konto (Dauer-Regel: Verbindungen sind pro Konto getrennt).
+   „Spotify verbinden" führt genau dorthin; Status + Abmelden laufen
+   über die konto-eigene Spotify-Partition, nicht mehr über die
+   gemeinsame Browser-Session. Auch Spotify ist aus der allgemeinen
+   Dienste-Liste oben herausgenommen (dort gab es nur das lokale
+   Fake-Häkchen). */
 function gameServicesHTML(){
   const row = (svc, name, icon, area) => `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border)">
     <span style="width:26px;height:26px;display:flex;flex:none">${icon}</span>
@@ -5945,12 +6050,19 @@ function gameServicesHTML(){
     <button class="btn small" data-svcgo="${area}">Verbinden</button>
     <button class="btn small ghost" data-svcdisconnect="${svc}">Trennen</button>
   </div>`;
+  const spotifyRow = `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border)">
+    <span style="width:26px;height:26px;display:flex;flex:none">${ICON_SPOTIFY}</span>
+    <div style="flex:1;min-width:0"><b>Spotify</b><div style="font-size:12.5px;color:var(--muted)" data-spotifystatus>Wird geprüft …</div>
+    <div style="font-size:12.5px;color:var(--muted)">Direkt im Launcher eingebettet – eigene Session nur für dein Konto</div></div>
+    <button class="btn small" data-svcgo="spotify">Spotify verbinden</button>
+    <button class="btn small ghost" data-spotifylogout="1">Trennen</button>
+  </div>`;
   return `<div class="card" style="padding:16px 18px;margin-top:12px">
     <b>🎮 Verbundene Accounts – Steam, Xbox &amp; Spotify</b>
-    <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">„Verbunden" heißt hier ehrlich nur: Du bist auf der <b>offiziellen Seite des Dienstes im eingebauten Browser angemeldet</b> (Session-Cookies) – die App speichert <b>keine Zugangsdaten und keine Tokens</b>. „Verbinden" bringt dich in den Bereich des Dienstes, „Trennen" löscht die Session des Dienstes im Browser (Abmelden).</p>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">„Verbunden" heißt hier ehrlich nur: Du bist beim Dienst <b>wirklich angemeldet</b> (Session-Cookies) – die App speichert <b>keine Zugangsdaten und keine Tokens</b>. Jede Verbindung gilt <b>nur für dein Launcher-Konto</b> – andere Konten sehen und nutzen sie nicht. Steam/Xbox laufen über die offizielle Seite im eingebauten Browser, <b>Spotify ist direkt im Spotify-Bereich eingebettet</b> (eigene Session pro Konto). „Verbinden" bringt dich in den Bereich des Dienstes, „Trennen" löscht die jeweilige Session (Abmelden).</p>
     ${row('steam', 'Steam', ICON_STEAM, 'steam')}
     ${row('xbox', 'Xbox', ICON_XBOX, 'xbox')}
-    ${row('spotify', 'Spotify', ICON_SPOTIFY, 'spotify')}
+    ${spotifyRow}
   </div>`;
 }
 
@@ -11390,7 +11502,7 @@ function setAccounts(b, s){
     </div>
   </div>
   <div class="grid c2" style="margin-top:12px">
-  ${SERVICES.filter(sv=>sv!=='Gmail' && sv!=='Steam' && sv!=='Xbox').map(sv=>`<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+  ${SERVICES.filter(sv=>sv!=='Gmail' && sv!=='Steam' && sv!=='Xbox' && sv!=='Spotify').map(sv=>`<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <b>${esc(sv)}</b>
     ${connected[sv]? '<span class="pill gruen">Verbunden ✅</span>' : `<button class="btn small" data-connect="${esc(sv)}">Verbinden</button>`}
   </div>
@@ -11515,6 +11627,9 @@ function setAccounts(b, s){
   b.querySelectorAll('[data-svcgo]').forEach(btn=>btn.addEventListener('click', ()=>go(btn.dataset.svcgo)));
   wireSvcDisconnect(b);
   refreshSvcStatus();
+  /* Spotify (1.21.0): Abmelden + Status der konto-eigenen Partition. */
+  wireSpotifyLogout(b);
+  refreshSpotifyStatus();
 }
 /* 1.13.2: Fest eingebaute Rueckfall-Liste fuer „Version wechseln"
    (Einstellungen → Updates). Greift, wenn die GitHub-API nicht
@@ -11524,11 +11639,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'1.21.0', date:'2026-12-27' },
   { ver:'1.20.0', date:'2026-12-27' },
   { ver:'1.17.0', date:'2026-12-27' },
   { ver:'1.14.0', date:'2026-12-27' },
-  { ver:'1.13.2', date:'2026-12-27' },
-  { ver:'1.13.1', date:'2026-12-26' }
+  { ver:'1.13.2', date:'2026-12-27' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
