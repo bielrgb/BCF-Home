@@ -101,6 +101,21 @@ contextBridge.exposeInMainWorld('bcfAPI', {
   onUpdatePanel: (callback) => ipcRenderer.on('update-panel', (_event, data) => callback(data)),
   updatePanelLater: (version) => ipcRenderer.send('update-panel-later', { version: String(version || '') }),
   installUpdate: () => ipcRenderer.send('install-update'),
+  // Eigene Fenster-Knöpfe der rahmenlosen Titelleiste (ab 1.25.0) –
+  // wirken immer auf das Fenster, in dem geklickt wird.
+  winMinimize: () => ipcRenderer.send('win:minimize'),
+  winToggleMaximize: () => ipcRenderer.send('win:toggleMaximize'),
+  winClose: () => ipcRenderer.send('win:close'),
+  onWinMaxState: (callback) => ipcRenderer.on('window-max-state', (_event, maximized) => callback(maximized)),
+  // Admin-Zweitfenster (ab 1.25.0): eigener Prozess mit eigener
+  // Anmeldung – Öffnen, Status (offen + Konto), in den Vordergrund
+  // holen, beide Fenster nebeneinander anordnen.
+  openSecondWindow: () => ipcRenderer.invoke('app:openSecondWindow'),
+  secondWindowStatus: () => ipcRenderer.invoke('app:secondWindowStatus'),
+  focusSecondWindow: () => ipcRenderer.invoke('app:focusSecondWindow'),
+  arrangeWindows: () => ipcRenderer.invoke('app:arrangeWindows'),
+  // Performance-Scan (ab 1.25.0): echte Prozess-/Speicher-Werte.
+  perfInfo: () => ipcRenderer.invoke('app:perfInfo'),
   // Gmail-Anschluss (ab 1.1.3): echter Abruf über die Gmail-API.
   // Die Oberfläche bekommt KEINE Tokens zu sehen – OAuth, Token-Ablage
   // (safeStorage-verschlüsselt) und alle Google-Aufrufe laufen im
@@ -159,6 +174,11 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     ticketReply: (ticketId, body) => ipcRenderer.invoke('backend:ticketReply', { ticketId, body }),
     adminSetTicketStatus: (ticketId, status) => ipcRenderer.invoke('backend:adminSetTicketStatus', { ticketId, status }),
     adminSetTicketPinned: (ticketId, pinned) => ipcRenderer.invoke('backend:adminSetTicketPinned', { ticketId, pinned }),
+    // Papierkorb (ab 1.25.0, nur Admin): geschlossenes Ticket weglegen,
+    // wiederherstellen, endgültig löschen (nur aus dem Papierkorb).
+    adminTrashTicket: (ticketId) => ipcRenderer.invoke('backend:adminTrashTicket', { ticketId }),
+    adminRestoreTicket: (ticketId) => ipcRenderer.invoke('backend:adminRestoreTicket', { ticketId }),
+    adminDeleteTicketForever: (ticketId) => ipcRenderer.invoke('backend:adminDeleteTicketForever', { ticketId }),
     adminUpsertMainProject: (row) => ipcRenderer.invoke('backend:adminUpsertMainProject', { row }),
     adminDeleteMainProject: (id) => ipcRenderer.invoke('backend:adminDeleteMainProject', { id }),
     adminSaveAppInfo: (data) => ipcRenderer.invoke('backend:adminSaveAppInfo', { data }),
