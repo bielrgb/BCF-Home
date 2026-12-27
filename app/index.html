@@ -996,59 +996,6 @@ body.glass-on .talk-head{
 #appVersionTag{position:fixed;right:14px;bottom:10px;z-index:60;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--surface) 55%,transparent);padding:2px 7px;border-radius:6px;pointer-events:none}
 #profileGrip{flex:none;height:9px;cursor:ns-resize;background:transparent;border:0;position:relative;z-index:5;pointer-events:auto}
 
-/* ---------- 1.8.0: CHATBEREICH = VARIANTE 6 „Vollbild & Blasen"
-   (von Biel aus 8 Vorschaubildern gewählt, 1:1 übernommen –
-   ersetzt das Kontakt-Deck aus 1.7.0 restlos) ----------
-   Das Gespräch füllt den ganzen Chatbereich (.chat-v6). Oben
-   links schwebt der Partner-Chip (Bild/Name/Status, Klick →
-   Profilinfo), oben rechts die runde Blasen-Leiste der Kontakte
-   (aktiver Kontakt mit Akzent-Ring, Ungelesen-Zahl als Badge).
-   Die Eingabe schwebt unten mittig, Angepinntes + private Notizen
-   sitzen als Karten unten links. Die Einstellungs-Schublade ist
-   ein schwebendes Panel unter dem Chip. Alle Flächen halb-
-   transparent mit Blur, damit sie auf jedem Chat-Hintergrund
-   (BACKGROUNDS) lesbar bleiben. */
-.chat-v6{position:relative;display:flex;flex-direction:column;height:calc(var(--winH,100vh) - 250px);min-height:600px;border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--sh-card)}
-.v6-msgs{flex:1;min-height:0;padding:96px 110px 190px;background:transparent}
-.v6-pchip{position:absolute;top:16px;left:16px;z-index:30;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:999px;padding:7px 9px 7px 8px;box-shadow:var(--sh-pop);max-width:calc(100% - 340px)}
-.v6-pchip .th-profile{padding:0;margin:0;border-radius:999px}
-.v6-pchip .th-profile:hover{background:transparent}
-.v6-pchip .hname{font-weight:700;font-size:15.5px;display:flex;gap:8px;align-items:center;min-width:0}
-.v6-pchip .hstat{font-size:12px;color:var(--green);margin-top:1px}
-.v6-pchip img,.v6-pchip .avatar-fallback{width:40px;height:40px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:16px}
-.v6-pchip .pdot{border-color:var(--surface)}
-.v6-setbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.v6-setbtn:hover{border-color:var(--accent)}
-.v6-setbtn.on{border-color:var(--accent);color:var(--accent)}
-.v6-bubbles{position:absolute;top:16px;right:16px;z-index:30;display:flex;gap:9px;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:999px;padding:8px 12px;box-shadow:var(--sh-pop)}
-.v6-bubble{position:relative;border-radius:50%;border:1px solid transparent;padding:2px;background:none;cursor:pointer;display:inline-flex;flex:none}
-.v6-bubble:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
-.v6-bubble.act{border-color:var(--accent)}
-.v6-bubble img,.v6-bubble .avatar-fallback{width:42px;height:42px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:17px}
-.v6-bubble .pdot{border-color:var(--surface)}
-.v6-admin-ic{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:20px;border:1px solid var(--border)}
-.v6-unread{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:99px;background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:3}
-.v6-floatin{position:absolute;left:50%;transform:translateX(-50%);bottom:20px;width:880px;max-width:72%;z-index:28}
-.v6-floatin .chat-inputbar{background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:18px;box-shadow:var(--sh-pop);padding:12px 14px 10px}
-.v6-floatin .chat-hint{text-align:center}
-.v6-extras{position:absolute;left:16px;bottom:20px;width:336px;max-width:calc(100% - 32px);display:flex;flex-direction:column;gap:12px;z-index:26;max-height:calc(100% - 200px);overflow-y:auto;padding:2px;scrollbar-width:thin}
-.v6-extras .extra-card{background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sh-pop)}
-.v6-drawer{position:absolute;top:88px;left:16px;width:min(620px,calc(100% - 32px));max-height:calc(100% - 210px);overflow-y:auto;z-index:34;background:color-mix(in srgb,var(--surface) 96%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:18px;padding:16px 18px;box-shadow:var(--sh-pop);flex:none}
-.v6-drawer[hidden]{display:none}
-@media (max-width:1180px){
-  .v6-msgs{padding:96px 40px 190px}
-  .v6-floatin{max-width:88%}
-  .v6-pchip{max-width:calc(100% - 300px)}
-}
-body.glass-on .chat-v6{
-  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);
-  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
-  box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.09)}
-body.glass-on .v6-pchip,body.glass-on .v6-bubbles,body.glass-on .v6-extras .extra-card,body.glass-on .v6-floatin .chat-inputbar,body.glass-on .v6-drawer{
-  background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);
-  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
-  box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.09)}
-
 /* ---------- 1.8.0: Einstellungen → Serverstatus (Punkt 5) ----------
    Liste im Stil der Ersteller-/Made-by-Zeilen (.rowline): links
    der Dienst, rechts der echte Zustand mit Ampel-Punkt. */
@@ -1095,7 +1042,7 @@ body.glass-on .v6-pchip,body.glass-on .v6-bubbles,body.glass-on .v6-extras .extr
 html.bcf-cursor-on, html.bcf-cursor-on body, html.bcf-cursor-on button, html.bcf-cursor-on a,
 html.bcf-cursor-on select, html.bcf-cursor-on label, html.bcf-cursor-on .nav-item,
 html.bcf-cursor-on .acct-card, html.bcf-cursor-on .theme-tile, html.bcf-cursor-on .bubble,
-html.bcf-cursor-on .v6-bubble, html.bcf-cursor-on .card, html.bcf-cursor-on div,
+html.bcf-cursor-on .np-prow, html.bcf-cursor-on .card, html.bcf-cursor-on div,
 html.bcf-cursor-on span{cursor:var(--bcf-cursor) !important}
 html.bcf-cursor-on input, html.bcf-cursor-on textarea{cursor:var(--bcf-cursor-text, var(--bcf-cursor)) !important}
 html.bcf-cursor-on #sidebarResizer{cursor:ew-resize !important}
@@ -1147,17 +1094,14 @@ body.glass-on .chat-empty{
   -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
   box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);
   border:1px solid color-mix(in srgb,var(--border) 80%,#fff 20%)}
-.chat-v6{border-radius:22px}
 .bubble{border-radius:18px}
 /* Glas im KOMPLETTEN Chatbereich (Biels Zusatz): auch die bisher
    fehlenden Variante-6-Elemente bekommen denselben Glas-Look. */
-body.glass-on .v6-setbtn, body.glass-on .v6-admin-ic, body.glass-on .extra-pin,
-body.glass-on .bquote, body.glass-on .chat-empty, body.glass-on .quote-bar,
-body.glass-on .v6-floatin .chat-hint{
+body.glass-on .extra-pin,
+body.glass-on .bquote, body.glass-on .chat-empty, body.glass-on .quote-bar{
   background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);
   -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
   box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.09)}
-body.glass-on .v6-floatin .chat-hint{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* Chat folgt IMMER dem Launcher-Design (1.9.0, Biels Regel): Auch die
    eigenen Blasen bekommen im Glas-Modus den Glas-Schliff (Akzent bleibt,
    dazu feine helle Oberkante + Blur) – kein Chat-Element bleibt in
@@ -1167,17 +1111,6 @@ body.glass-on .v6-floatin .chat-hint{background:transparent;box-shadow:none;-web
 body.glass-on .bubble.me{
   background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%),linear-gradient(180deg,color-mix(in srgb,var(--accent) 84%,#ffffff),var(--accent));
   box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22)}
-/* Punkt 11: Bewegbare Karten + Eingabefeld im Chat. Standard-Position
-   wie bisher; sobald Biel zieht, setzt die App left/top inline und
-   speichert pro Konto. Ziehen nur an der Karten-Überschrift bzw. am
-   Griff der Eingabe – Tippen und Verlauf bleiben voll bedienbar. */
-.v6-extras{overflow:visible;max-height:none}
-.v6-extras .extra-card{position:relative}
-.v6-extras .extra-card h4{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
-.v6-extras .extra-card h4:active{cursor:grabbing}
-.v6-floatin .drag-grip{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
-  text-align:center;color:var(--muted);font-size:11px;letter-spacing:3px;line-height:1;padding:2px 0 5px}
-.v6-floatin .drag-grip:active{cursor:grabbing}
 body.bcf-dragging, body.bcf-dragging *{cursor:grabbing !important;user-select:none !important}
 /* Punkt 12: Reaktionen + Emoji-Picker + Anhänge */
 .bubble{position:relative}
@@ -1218,12 +1151,6 @@ body.bcf-dragging, body.bcf-dragging *{cursor:grabbing !important;user-select:no
 /* Login-Freigabe (Punkt 5): Warte-Overlay auf der Anmeldung */
 #loginWaitOverlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);
   display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-/* Kleine Bildschirme (Punkt 13): nichts abgeschnitten/ueberlappend */
-@media (max-width:1100px){
-  .v6-msgs{padding:88px 24px 170px}
-  .v6-floatin{max-width:94%}
-  .v6-extras{width:300px}
-}
 
 /* =====================================================================
    1.10.0 – NEUE REGELN (ans Ende gestellt, damit sie gewinnen)
@@ -1231,35 +1158,15 @@ body.bcf-dragging, body.bcf-dragging *{cursor:grabbing !important;user-select:no
 /* Punkt 2a: Chat passt sich an kleinere Fenster an – Elemente
    fließen/schrumpen sinnvoll mit, nichts wird abgeschnitten oder
    überlappt (Mindestfenster 960×600 bleibt). */
-@media (max-width:1320px){
-  .v6-extras{width:308px}
-  .v6-pchip{max-width:calc(100% - 320px)}
-}
 @media (max-width:1080px){
-  .v6-extras{width:262px}
-  .v6-bubbles{gap:5px;padding:6px 9px}
-  .v6-bubble img,.v6-bubble .avatar-fallback,.v6-admin-ic{width:36px;height:36px;font-size:15px}
   .bubble{max-width:80%}
-  .v6-drawer{width:calc(100% - 24px);left:12px}
-  .v6-pchip{max-width:calc(100% - 250px)}
-}
-@media (max-height:840px){
-  .chat-v6{min-height:470px}
-  .v6-msgs{padding-top:86px;padding-bottom:160px}
-}
-@media (max-height:700px){
-  .chat-v6{min-height:380px;height:calc(var(--winH,100vh) - 205px)}
-  .v6-msgs{padding-top:80px;padding-bottom:140px}
-  .v6-extras{gap:8px}
 }
 /* Punkt 2b: Größen-Griffe an den bewegbaren Kästchen – dünne Zonen
    an allen Kanten + Ecken, erscheinen beim Darüberfahren. */
 .rsz{position:absolute;z-index:35;opacity:0;transition:opacity .15s;touch-action:none}
 /* 1.11.0, Punkt 8: Kästchen gelockt – keine Griffe, kein Zieh-Cursor */
 body.chat-locked .rsz{display:none!important}
-body.chat-locked .v6-extras .extra-card h4{cursor:default}
-body.chat-locked .drag-grip{cursor:default;opacity:.45}
-.extra-card:hover .rsz,.v6-floatin:hover .rsz{opacity:1}
+.extra-card:hover .rsz{opacity:1}
 .rsz-n{top:-4px;left:14px;right:14px;height:9px;cursor:ns-resize}
 .rsz-s{bottom:-4px;left:14px;right:14px;height:9px;cursor:ns-resize}
 .rsz-e{right:-4px;top:14px;bottom:14px;width:9px;cursor:ew-resize}
@@ -1272,7 +1179,6 @@ body.chat-locked .drag-grip{cursor:default;opacity:.45}
 .extra-card[data-detached="1"]{display:flex;flex-direction:column;overflow:hidden}
 .extra-card[data-detached="1"] .notes-area{flex:1;min-height:44px;resize:none}
 .extra-card[data-detached="1"] .extra-pin{flex:none}
-.v6-floatin[data-detached="1"] .chat-inputbar{height:100%;overflow-y:auto}
 /* Punkt 3b: Emoji-/Anhang-Knöpfe an der Eingabe – neue SVG-Icons,
    KEINE Ränder/Rahmen mehr um die Icons (stehen frei). */
 .tool-btn{border:0;background:transparent;box-shadow:none;border-radius:50%}
@@ -1451,7 +1357,7 @@ body.glass-on .bc-card{background:color-mix(in srgb,var(--surface) 80%,transpare
    Bildschirm; der manuelle Zoom (UI-Skalierung) wirkt zusaetzlich. */
 body[data-display="s"] #content{padding:18px 16px 52px}
 body[data-display="s"] .card{padding:16px 18px}
-body[data-display="s"] .v6-extras{width:262px}
+body[data-display="s"] .chat-np{grid-template-columns:232px minmax(0,1fr) 268px}
 body[data-display="m"] #content{padding:24px 24px 56px}
 body[data-display="xl"] #content{padding:36px 42px 64px}
 /* =====================================================================
@@ -1465,18 +1371,18 @@ body.gfx-fx-off{--sh-soft:none;--sh-card:none;--sh-pop:none;--sh-accent:none}
 body.gfx-fx-off .card,body.gfx-fx-off .acct-card,body.gfx-fx-off .bc-card{box-shadow:none}
 /* Renderqualitaet „Schnell": kein Backdrop-Blur (groesster
    Performance-Fresser auf schwachen Geraeten/Laptops) */
-body.gfx-fast .chat-v6,body.gfx-fast .v6-pchip,body.gfx-fast .v6-bubbles,body.gfx-fast .v6-extras .extra-card,body.gfx-fast .v6-floatin .chat-inputbar,body.gfx-fast .v6-drawer,body.gfx-fast .bc-card,body.gfx-fast .login-wrap .acct-card,body.gfx-fast .login-wrap .login-form{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.gfx-fast .chat-np,body.gfx-fast .np-panel,body.gfx-fast .np-info .extra-card,body.gfx-fast .np-input .chat-inputbar,body.gfx-fast .bc-card,body.gfx-fast .login-wrap .acct-card,body.gfx-fast .login-wrap .login-form{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Glas-Unschärfe-Stärke (Regler): ueberschreibt die Standard-Blur
    der wichtigsten Glas-Flächen mit dem gewaehlten Wert */
-body.glass-on.gfx-blur-set .chat-v6,body.glass-on.gfx-blur-set .v6-pchip,body.glass-on.gfx-blur-set .v6-bubbles,body.glass-on.gfx-blur-set .v6-extras .extra-card,body.glass-on.gfx-blur-set .v6-floatin .chat-inputbar,body.glass-on.gfx-blur-set .v6-drawer,body.glass-on.gfx-blur-set .bc-card{-webkit-backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important;backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important}
+body.glass-on.gfx-blur-set .chat-np,body.glass-on.gfx-blur-set .np-panel,body.glass-on.gfx-blur-set .np-info .extra-card,body.glass-on.gfx-blur-set .np-input .chat-inputbar,body.glass-on.gfx-blur-set .bc-card{-webkit-backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important;backdrop-filter:blur(var(--gfxBlur,22px)) saturate(150%)!important}
 /* Animationen reduziert/aus */
 body.gfx-anim-reduced *{transition-duration:.01s!important;animation-duration:.01s!important}
 body.gfx-anim-off *{animation:none!important;transition:none!important}
 /* Icon-Größe: Sidebar-Symbole + Chat-Blasen */
 body.gfx-icons-small .nav-item .ic{font-size:14px}
 body.gfx-icons-gross .nav-item .ic{font-size:21px}
-body.gfx-icons-small .v6-bubble img,body.gfx-icons-small .v6-bubble .avatar-fallback{width:36px;height:36px}
-body.gfx-icons-gross .v6-bubble img,body.gfx-icons-gross .v6-bubble .avatar-fallback{width:48px;height:48px}
+body.gfx-icons-small .np-admin-ic{width:36px;height:36px}
+body.gfx-icons-gross .np-admin-ic{width:48px;height:48px}
 /* ---------- Start-Animation / Splash (ab 1.11.0) ----------
    Laeuft beim App-Start VOR der Anmeldung: Die freigestellte Logo-
    Kachel (assets/logo-tile.png, transparente Ecken – kein schwarzer
@@ -1500,27 +1406,8 @@ body.gfx-icons-gross .v6-bubble img,body.gfx-icons-gross .v6-bubble .avatar-fall
 @keyframes splashVer{from{opacity:0}to{opacity:1}}
 @keyframes splashOut{from{opacity:1}to{opacity:0;visibility:hidden}}
 
-/* =====================================================================
-   1.12.0 FINALE – Chat-Zonen, Reaktionen iOS-Stil, Laptop-Groessen
-   ---------------------------------------------------------------------
-   CHAT-ZONEN (Biel-Screenshot vom Laptop): Die v6-Buehne ist in feste
-   Zonen gebaut statt schwebender Absolut-Elemente: Kopfzone
-   (Partner-Chip + Kontakt-Blasen nebeneinander), Nachrichten-Zone
-   (scrollt dazwischen), Fusszone (Angepinnt/Notizen links in eigener
-   Spalte, Eingabe daneben). Nichts liegt uebereinander, nichts wird
-   abgeschnitten – auch nicht bei 1366x768 / 1280x720 und 125 % Zoom.
-   Die Frei-Ziehen-Maschinerie aus 1.9.0 loest die Karten nicht mehr
-   aus dem Fluss (applyChatPos ist dafuer stillgelegt). */
-.v6-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px 6px;flex:none;position:relative;z-index:30}
-.v6-pchip{position:relative;top:auto;left:auto;max-width:min(560px,60%);flex:0 1 auto}
-.v6-bubbles{position:relative;top:auto;right:auto;flex:0 0 auto;max-width:44%;overflow-x:auto;scrollbar-width:none}
-.v6-bubbles::-webkit-scrollbar{display:none}
-.v6-msgs{padding:12px 26px 8px}
-.v6-bottom{display:flex;gap:14px;align-items:flex-end;padding:8px 16px 16px;flex:none;position:relative;z-index:27}
-.v6-extras{position:relative;left:auto;bottom:auto;width:330px;max-width:36%;max-height:290px;flex:none}
-.v6-floatin{position:relative;left:auto;transform:none;bottom:auto;width:auto;flex:1 1 auto;max-width:900px;margin:0 auto}
-.v6-drawer{top:96px}
-.chat-v6{min-height:500px}
+/* 1.12.0-FINALE Chat-Zonen wurden mit 1.14.0 durch die festen
+   Drei-Spalten-Zonen des Neon-Plus-Chats ersetzt (s. .chat-np). */
 /* Reaktionen im iOS-Stil (Vorbild WhatsApp iOS, in BCF-Farben):
    Glas-Pille schwebt ueber der unteren Blasen-Ecke, Emoji + Zaehler,
    die eigene Reaktion ist in Akzentfarbe hervorgehoben. */
@@ -1537,7 +1424,6 @@ body.gfx-icons-gross .v6-bubble img,body.gfx-icons-gross .v6-bubble .avatar-fall
 .bubble.them{border-bottom-left-radius:7px}
 .bubble .bmeta{font-size:11px;opacity:.85}
 .bubble .ticks{font-size:11.5px;letter-spacing:.5px;opacity:.95}
-.v6-floatin .chat-inputbar{border-radius:20px}
 /* Anmelde-Fenster etwas groesser (Biel-Wunsch) */
 .login-wrap{max-width:1140px}
 .login-wrap .acct-card{width:172px;flex-basis:172px}
@@ -1547,22 +1433,10 @@ body.gfx-icons-gross .v6-bubble img,body.gfx-icons-gross .v6-bubble .avatar-fall
    rungen. Die Sidebar-Breite bleibt ziehbar wie bisher. */
 @media (max-width:1500px){
   #content{padding:24px 22px 34px}
-  .v6-msgs{padding:12px 20px 8px}
 }
 @media (max-width:1240px){
   #content{padding:20px 16px 28px}
-  .v6-top{padding:12px 12px 4px}
-  .v6-bottom{padding:6px 12px 12px}
-  .v6-pchip{max-width:56%}
-  .v6-pchip img,.v6-pchip .avatar-fallback{width:36px;height:36px}
-  .v6-bubble img,.v6-bubble .avatar-fallback{width:36px;height:36px}
-  .v6-admin-ic{width:36px;height:36px}
   .card{padding:15px 16px}
-}
-@media (max-width:1020px){
-  .v6-bottom{flex-wrap:wrap}
-  .v6-extras{width:100%;max-width:none;max-height:180px;order:2}
-  .v6-floatin{order:1;max-width:none}
 }
 /* Feed: Bildunterschrift + Lightbox (1.12.0) */
 .mf-caption{font-size:13px;color:var(--muted);font-style:italic;margin-top:6px}
@@ -1571,9 +1445,6 @@ body.gfx-icons-gross .v6-bubble img,body.gfx-icons-gross .v6-bubble .avatar-fall
 #imgLightbox .lb-card{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:94vw}
 #imgLightbox img{max-width:min(1150px,94vw);max-height:78vh;border-radius:16px;border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.55);object-fit:contain}
 #imgLightbox .lb-cap{font-size:14px;color:var(--text);background:color-mix(in srgb,var(--surface) 85%,transparent);border:1px solid var(--border);border-radius:999px;padding:6px 16px}
-@media (max-height:820px){
-  .chat-v6{min-height:0;height:calc(var(--winH,100vh) - 224px)}
-}
 /* =====================================================================
    1.12.1 – DESIGN-FIX (Biels freigegebene Vorlage, 1:1):
    Schwebende Glas-Top-Leiste (Titel + Datum links, Suche mittig,
@@ -1777,6 +1648,106 @@ details.bg-group:not([open ]) summary::after{transform:rotate(-90deg)}
 .bg-tile em{display:block;font-style:normal;font-size:11.5px;color:var(--accent);font-weight:800;margin-top:1px}
 .bg-tile:hover{border-color:rgba(255,255,255,.3)}
 .bg-tile.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+/* =====================================================================
+   1.14.0 – CHAT NEU: DREI SPALTEN im Glas „Neon Plus" (N1, von Biel
+   aus der Chat-Varianten-Vorschau gewaehlt). Ersetzt die Variante 6
+   („Vollbild & Blasen", 1.8.0) als Aufbau – ALLE Funktionen bleiben
+   1:1 verdrahtet (gleiche IDs, gleiche Handler, gleiche Daten):
+   Liste links (Partner-Zeilen mit Anwesenheit, letzter Nachricht,
+   Ungelesen-Zahl; Admin-Zeile fuer Konto b), Verlauf Mitte (Kopf
+   mit Partner/Status/Tipp-Anzeige, Nachrichten, Eingabe unten),
+   Info-Spalte rechts (Profil-Karte, Einstellungen per Zahnrad,
+   Angepinnt, Notizen, Medien & Dateien aus dem Chat).
+   Glas-Art N1 „Neon Klassik Plus": dunkles Rauchglas wie ueberall,
+   dazu ein kraeftiges orangefarbenes Neon-Randlicht an den drei
+   Glas-Tafeln (leuchtende Orange-Kante + weicher Glow), Bokeh
+   scheint durch, Icons ohne Kasten, Orange einzige Akzentfarbe.
+   Feste Spalten statt schwebender Elemente – nichts ueberlappt,
+   auch nicht bei 1366x768 / 1280x720; unter ~1020 px Breite
+   rutscht die Info-Spalte als Streifen unter den Verlauf.
+   ===================================================================== */
+.chat-np{position:relative;display:grid;grid-template-columns:264px minmax(0,1fr) 302px;gap:14px;height:calc(var(--winH,100vh) - 250px);min-height:600px;padding:14px;border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:var(--sh-card)}
+.np-panel{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:18px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.30)}
+body.glass-on .chat-np{background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.09)}
+body.glass-on .np-panel{background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.016) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 56%,transparent);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border-color:color-mix(in srgb,var(--accent) 58%,transparent);box-shadow:0 0 16px color-mix(in srgb,var(--accent) 30%,transparent),0 0 46px color-mix(in srgb,var(--accent) 13%,transparent),0 14px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.10)}
+/* Liste links */
+.np-list-head{padding:14px 16px 10px;font-weight:800;font-size:15px;flex:none;display:flex;align-items:center;gap:8px}
+.np-list-body{flex:1;overflow-y:auto;padding:2px 9px 12px;scrollbar-width:thin;min-height:0}
+.np-list-body::-webkit-scrollbar{width:7px}
+.np-list-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.np-prow{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:14px;padding:9px 10px;cursor:pointer;color:var(--text);font-family:var(--font);margin-bottom:3px}
+.np-prow:hover{background:color-mix(in srgb,var(--surface2) 62%,transparent)}
+.np-prow.act{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:color-mix(in srgb,var(--accent) 48%,transparent)}
+.np-prow img,.np-prow .avatar-fallback{width:44px;height:44px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:17px}
+.np-prow .pdot{border-color:var(--surface)}
+.np-prow .pr-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.np-prow .pr-name{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-prow .pr-prev{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.np-prow .pr-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.np-prow .pr-time{font-size:11px;color:var(--muted)}
+.np-unread{min-width:19px;height:19px;border-radius:99px;background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.np-admin-ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:20px;border:1px solid var(--border);flex:none}
+/* Verlauf Mitte */
+.np-head{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid var(--border);flex:none;min-height:62px}
+.np-head .th-profile{flex:1;min-width:0}
+.np-head .th-names{display:flex;flex-direction:column;min-width:0}
+.np-head .hname{font-weight:700;font-size:15.5px;display:flex;gap:8px;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-head .hstat{font-size:12px;color:var(--green);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-head img,.np-head .avatar-fallback{width:40px;height:40px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-weight:800;color:var(--accent);font-size:16px}
+.np-head .pdot{border-color:var(--surface)}
+.np-setbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-left:auto}
+.np-setbtn:hover{border-color:var(--accent)}
+.np-setbtn.on{border-color:var(--accent);color:var(--accent)}
+.np-msgs{flex:1;min-height:0;padding:16px 20px 10px;background:transparent}
+.np-input{flex:none;padding:10px 12px 12px;position:relative}
+.np-input .chat-inputbar{background:color-mix(in srgb,var(--surface2) 55%,transparent);border:1px solid var(--border);border-radius:16px;padding:12px 14px 10px}
+.np-input .chat-hint{text-align:center}
+.np-input .emoji-pop{left:12px}
+/* Info-Spalte rechts */
+.np-info{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:12px;scrollbar-width:thin}
+.np-info::-webkit-scrollbar{width:7px}
+.np-info::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.np-info .extra-card{flex:none}
+.np-profile{text-align:center;padding:18px 14px 14px}
+.np-profile .pavatar{display:inline-flex}
+.np-profile .pdot{width:17px;height:17px}
+.np-profile img,.np-profile .avatar-fallback{border-radius:50%;object-fit:cover}
+.np-profile .pf-name{font-size:17px;font-weight:800;margin-top:9px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.np-profile .pf-status{font-size:13px;margin-top:3px}
+.np-profile .pf-meta{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.55}
+.np-info .chat-settings-drawer{max-height:none;overflow:visible;flex:none}
+.np-setcard h4{margin-bottom:8px}
+.np-media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.np-media-th{padding:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface2);cursor:pointer;height:64px;display:block;width:100%}
+.np-media-th img{width:100%;height:100%;object-fit:cover;display:block}
+.np-media-th:hover{border-color:var(--accent)}
+.np-media-file{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:7px 10px;margin-top:7px;cursor:pointer;color:var(--text);font-family:var(--font);font-size:12.5px}
+.np-media-file:hover{border-color:var(--accent)}
+body.glass-on .np-setbtn,body.glass-on .np-admin-ic,body.glass-on .np-media-th,body.glass-on .np-media-file{background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045)),color-mix(in srgb,var(--surface) 52%,transparent);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+body.glass-on .np-info .extra-card{border-color:color-mix(in srgb,var(--accent) 34%,transparent)}
+@media (max-width:1380px){
+  .chat-np{grid-template-columns:238px minmax(0,1fr) 274px}
+}
+@media (max-width:1180px){
+  .chat-np{grid-template-columns:218px minmax(0,1fr) 250px;gap:10px;padding:10px}
+  .np-msgs{padding:12px 13px 8px}
+  .bubble{max-width:76%}
+}
+@media (max-width:1020px){
+  .chat-np{grid-template-columns:204px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .np-info{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;max-height:236px}
+  .np-info>*{flex:1 1 230px}
+  .np-profile{flex:1 1 200px}
+}
+@media (max-height:840px){
+  .chat-np{min-height:470px}
+}
+@media (max-height:820px){
+  .chat-np{min-height:0;height:calc(var(--winH,100vh) - 224px)}
+}
+@media (max-height:700px){
+  .chat-np{min-height:380px;height:calc(var(--winH,100vh) - 205px)}
+}
 /* ---------- 1.13.0: Sidebar-Ziehen NUR innerhalb der Gruppe ----- */
 .nav-item[data-dragblock]{cursor:grab}
 .nav-item.drag-src{opacity:.4}
@@ -1795,7 +1766,7 @@ details.bg-group:not([open ]) summary::after{transform:rotate(-90deg)}
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 1.13.2</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 1.14.0</div>
 <script>
 
 /* =====================================================================
@@ -2007,7 +1978,7 @@ details.bg-group:not([open ]) summary::after{transform:rotate(-90deg)}
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '1.13.2';
+const VERSION = '1.14.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -2633,17 +2604,189 @@ function avatarHTML(id, size){
   return `<span class="avatar-fallback ${fxCls}" style="width:${size}px;height:${size}px">${a.initial}</span>`;
 }
 /* =====================================================================
-   1.13.0: Hintergrund-Bilder (Einstellungen → Hintergrund). Das
-   Glas-Design ist FEST – wechselbar ist nur das Foto hinter dem
-   Glas (pro Konto, settings.bgImage). Die fuenf Bilder liegen in
+   Hintergrund-Bilder (Einstellungen → Hintergrund). Das Glas-
+   Design ist FEST – wechselbar ist nur das Foto hinter dem Glas
+   (pro Konto, settings.bgImage). Die Bilder liegen in
    app/assets/bg/ und werden auch im Screenshot-/Vorschau-Modus
-   relativ geladen. */
+   relativ geladen.
+   1.14.0: Hintergrund-Paket – 150 Bilder in 10 Richtungen à 15
+   (die fuenf Bilder aus 1.13.0 sind je Richtung das erste). Alle
+   neu erzeugten Bilder sind prozedural gerendert (eigene
+   Erzeugung, lizenzsauber) und dunkel gehalten, damit Glas und
+   Text ueberall gut lesbar bleiben. */
+const BG_GROUPS = [
+  { id:'stadt', name:'Stadt-Bokeh', icon:'🌃' },
+  { id:'neon', name:'Neon-Regen', icon:'🌧️' },
+  { id:'skyline', name:'Skyline bei Nacht', icon:'🌆' },
+  { id:'meer', name:'Meer & Küste', icon:'🌊' },
+  { id:'berge', name:'Berge & Schnee', icon:'🏔️' },
+  { id:'weltraum', name:'Weltraum & Sterne', icon:'🌌' },
+  { id:'wald', name:'Wald & Natur', icon:'🌲' },
+  { id:'abstrakt', name:'Abstrakte Verläufe', icon:'🎨' },
+  { id:'gaming', name:'Gaming & Tech', icon:'🎮' },
+  { id:'sonnenuntergang', name:'Sonnenuntergang', icon:'🌇' },
+];
 const BG_IMAGES = [
-  { id:'stadt-bokeh', name:'Stadt-Bokeh',        file:'bg-stadt-bokeh.jpg', group:'Stadt & Nacht' },
-  { id:'neon-regen',  name:'Neon-Regen',         file:'bg-neon-regen.jpg',  group:'Stadt & Nacht' },
-  { id:'skyline',     name:'Skyline Dämmerung',  file:'bg-skyline.jpg',     group:'Stadt & Nacht' },
-  { id:'meer',        name:'Meer & Sonne',       file:'bg-meer.jpg',        group:'Natur & Meer' },
-  { id:'berge',       name:'Berge im Nebel',     file:'bg-berge.jpg',       group:'Natur & Meer' }
+  // Stadt-Bokeh
+  { id:'stadt-bokeh', name:'Stadt-Bokeh', file:'bg-stadt-bokeh.jpg', group:'stadt' },
+  { id:'stadt-02', name:'Bokeh Blau', file:'bg-stadt-02.jpg', group:'stadt' },
+  { id:'stadt-03', name:'Bokeh Warm', file:'bg-stadt-03.jpg', group:'stadt' },
+  { id:'stadt-04', name:'Lichtermeer', file:'bg-stadt-04.jpg', group:'stadt' },
+  { id:'stadt-05', name:'Nachtlichter', file:'bg-stadt-05.jpg', group:'stadt' },
+  { id:'stadt-06', name:'Bokeh Rot', file:'bg-stadt-06.jpg', group:'stadt' },
+  { id:'stadt-07', name:'Bokeh Grün', file:'bg-stadt-07.jpg', group:'stadt' },
+  { id:'stadt-08', name:'Tiefes Bokeh', file:'bg-stadt-08.jpg', group:'stadt' },
+  { id:'stadt-09', name:'Lichterregen', file:'bg-stadt-09.jpg', group:'stadt' },
+  { id:'stadt-10', name:'Bokeh Violett', file:'bg-stadt-10.jpg', group:'stadt' },
+  { id:'stadt-11', name:'Stadtfunkeln', file:'bg-stadt-11.jpg', group:'stadt' },
+  { id:'stadt-12', name:'Bokeh Gold', file:'bg-stadt-12.jpg', group:'stadt' },
+  { id:'stadt-13', name:'Nacht-Bokeh', file:'bg-stadt-13.jpg', group:'stadt' },
+  { id:'stadt-14', name:'Lichtertanz', file:'bg-stadt-14.jpg', group:'stadt' },
+  { id:'stadt-15', name:'Bokeh Kalt', file:'bg-stadt-15.jpg', group:'stadt' },
+  // Neon-Regen
+  { id:'neon-regen', name:'Neon-Regen', file:'bg-neon-regen.jpg', group:'neon' },
+  { id:'neon-02', name:'Neon-Gasse', file:'bg-neon-02.jpg', group:'neon' },
+  { id:'neon-03', name:'Regenlichter', file:'bg-neon-03.jpg', group:'neon' },
+  { id:'neon-04', name:'Neon Blau', file:'bg-neon-04.jpg', group:'neon' },
+  { id:'neon-05', name:'Neon Pink', file:'bg-neon-05.jpg', group:'neon' },
+  { id:'neon-06', name:'Nasse Straße', file:'bg-neon-06.jpg', group:'neon' },
+  { id:'neon-07', name:'Neon Orange', file:'bg-neon-07.jpg', group:'neon' },
+  { id:'neon-08', name:'Cyber-Regen', file:'bg-neon-08.jpg', group:'neon' },
+  { id:'neon-09', name:'Lichtspiegelung', file:'bg-neon-09.jpg', group:'neon' },
+  { id:'neon-10', name:'Neon Violett', file:'bg-neon-10.jpg', group:'neon' },
+  { id:'neon-11', name:'Regennacht', file:'bg-neon-11.jpg', group:'neon' },
+  { id:'neon-12', name:'Neon Grün', file:'bg-neon-12.jpg', group:'neon' },
+  { id:'neon-13', name:'Schild & Regen', file:'bg-neon-13.jpg', group:'neon' },
+  { id:'neon-14', name:'Neon-Dunst', file:'bg-neon-14.jpg', group:'neon' },
+  { id:'neon-15', name:'Nachtregen', file:'bg-neon-15.jpg', group:'neon' },
+  // Skyline bei Nacht
+  { id:'skyline', name:'Skyline Dämmerung', file:'bg-skyline.jpg', group:'skyline' },
+  { id:'skyline-02', name:'Skyline Nacht', file:'bg-skyline-02.jpg', group:'skyline' },
+  { id:'skyline-03', name:'Skyline Blau', file:'bg-skyline-03.jpg', group:'skyline' },
+  { id:'skyline-04', name:'Wolkenkratzer', file:'bg-skyline-04.jpg', group:'skyline' },
+  { id:'skyline-05', name:'Stadt bei Nacht', file:'bg-skyline-05.jpg', group:'skyline' },
+  { id:'skyline-06', name:'Skyline Orange', file:'bg-skyline-06.jpg', group:'skyline' },
+  { id:'skyline-07', name:'Hochhäuser', file:'bg-skyline-07.jpg', group:'skyline' },
+  { id:'skyline-08', name:'Skyline Dunst', file:'bg-skyline-08.jpg', group:'skyline' },
+  { id:'skyline-09', name:'Lichterstadt', file:'bg-skyline-09.jpg', group:'skyline' },
+  { id:'skyline-10', name:'Skyline Kalt', file:'bg-skyline-10.jpg', group:'skyline' },
+  { id:'skyline-11', name:'Nachtsilhouette', file:'bg-skyline-11.jpg', group:'skyline' },
+  { id:'skyline-12', name:'Skyline Tief', file:'bg-skyline-12.jpg', group:'skyline' },
+  { id:'skyline-13', name:'Stadtpanorama', file:'bg-skyline-13.jpg', group:'skyline' },
+  { id:'skyline-14', name:'Skyline Mond', file:'bg-skyline-14.jpg', group:'skyline' },
+  { id:'skyline-15', name:'Fensterlichter', file:'bg-skyline-15.jpg', group:'skyline' },
+  // Meer & Küste
+  { id:'meer', name:'Meer & Sonne', file:'bg-meer.jpg', group:'meer' },
+  { id:'meer-02', name:'Mondmeer', file:'bg-meer-02.jpg', group:'meer' },
+  { id:'meer-03', name:'Tiefes Blau', file:'bg-meer-03.jpg', group:'meer' },
+  { id:'meer-04', name:'Wellen bei Nacht', file:'bg-meer-04.jpg', group:'meer' },
+  { id:'meer-05', name:'Küste im Mondlicht', file:'bg-meer-05.jpg', group:'meer' },
+  { id:'meer-06', name:'Meeresrauschen', file:'bg-meer-06.jpg', group:'meer' },
+  { id:'meer-07', name:'Horizont', file:'bg-meer-07.jpg', group:'meer' },
+  { id:'meer-08', name:'Stille See', file:'bg-meer-08.jpg', group:'meer' },
+  { id:'meer-09', name:'Meeresglühen', file:'bg-meer-09.jpg', group:'meer' },
+  { id:'meer-10', name:'Nachtmeer', file:'bg-meer-10.jpg', group:'meer' },
+  { id:'meer-11', name:'Wellenkämme', file:'bg-meer-11.jpg', group:'meer' },
+  { id:'meer-12', name:'Tiefsee-Blau', file:'bg-meer-12.jpg', group:'meer' },
+  { id:'meer-13', name:'Mondspiegelung', file:'bg-meer-13.jpg', group:'meer' },
+  { id:'meer-14', name:'Küstenlinie', file:'bg-meer-14.jpg', group:'meer' },
+  { id:'meer-15', name:'Abendmeer', file:'bg-meer-15.jpg', group:'meer' },
+  // Berge & Schnee
+  { id:'berge', name:'Berge im Nebel', file:'bg-berge.jpg', group:'berge' },
+  { id:'berge-02', name:'Nebelberge', file:'bg-berge-02.jpg', group:'berge' },
+  { id:'berge-03', name:'Schneegipfel', file:'bg-berge-03.jpg', group:'berge' },
+  { id:'berge-04', name:'Bergnacht', file:'bg-berge-04.jpg', group:'berge' },
+  { id:'berge-05', name:'Gipfel im Mondlicht', file:'bg-berge-05.jpg', group:'berge' },
+  { id:'berge-06', name:'Täler im Nebel', file:'bg-berge-06.jpg', group:'berge' },
+  { id:'berge-07', name:'Bergkette', file:'bg-berge-07.jpg', group:'berge' },
+  { id:'berge-08', name:'Frostgipfel', file:'bg-berge-08.jpg', group:'berge' },
+  { id:'berge-09', name:'Stille Berge', file:'bg-berge-09.jpg', group:'berge' },
+  { id:'berge-10', name:'Bergdämmerung', file:'bg-berge-10.jpg', group:'berge' },
+  { id:'berge-11', name:'Hohe Täler', file:'bg-berge-11.jpg', group:'berge' },
+  { id:'berge-12', name:'Schneefeld', file:'bg-berge-12.jpg', group:'berge' },
+  { id:'berge-13', name:'Bergsee-Nacht', file:'bg-berge-13.jpg', group:'berge' },
+  { id:'berge-14', name:'Gipfelkreuz', file:'bg-berge-14.jpg', group:'berge' },
+  { id:'berge-15', name:'Winterberge', file:'bg-berge-15.jpg', group:'berge' },
+  // Weltraum & Sterne
+  { id:'weltraum-01', name:'Sternenhimmel', file:'bg-weltraum-01.jpg', group:'weltraum' },
+  { id:'weltraum-02', name:'Milchstraße', file:'bg-weltraum-02.jpg', group:'weltraum' },
+  { id:'weltraum-03', name:'Nebel Violett', file:'bg-weltraum-03.jpg', group:'weltraum' },
+  { id:'weltraum-04', name:'Nebel Blau', file:'bg-weltraum-04.jpg', group:'weltraum' },
+  { id:'weltraum-05', name:'Galaxie', file:'bg-weltraum-05.jpg', group:'weltraum' },
+  { id:'weltraum-06', name:'Sternenstaub', file:'bg-weltraum-06.jpg', group:'weltraum' },
+  { id:'weltraum-07', name:'Kosmos', file:'bg-weltraum-07.jpg', group:'weltraum' },
+  { id:'weltraum-08', name:'Nebel Orange', file:'bg-weltraum-08.jpg', group:'weltraum' },
+  { id:'weltraum-09', name:'Tiefe Sterne', file:'bg-weltraum-09.jpg', group:'weltraum' },
+  { id:'weltraum-10', name:'Sternennacht', file:'bg-weltraum-10.jpg', group:'weltraum' },
+  { id:'weltraum-11', name:'Nebel Grün', file:'bg-weltraum-11.jpg', group:'weltraum' },
+  { id:'weltraum-12', name:'Himmelskörper', file:'bg-weltraum-12.jpg', group:'weltraum' },
+  { id:'weltraum-13', name:'Sternenfeld', file:'bg-weltraum-13.jpg', group:'weltraum' },
+  { id:'weltraum-14', name:'Aurora-Nebel', file:'bg-weltraum-14.jpg', group:'weltraum' },
+  { id:'weltraum-15', name:'Endlose Nacht', file:'bg-weltraum-15.jpg', group:'weltraum' },
+  // Wald & Natur
+  { id:'wald-01', name:'Nebelwald', file:'bg-wald-01.jpg', group:'wald' },
+  { id:'wald-02', name:'Tannendunkel', file:'bg-wald-02.jpg', group:'wald' },
+  { id:'wald-03', name:'Waldlichter', file:'bg-wald-03.jpg', group:'wald' },
+  { id:'wald-04', name:'Tiefer Wald', file:'bg-wald-04.jpg', group:'wald' },
+  { id:'wald-05', name:'Wald im Mondlicht', file:'bg-wald-05.jpg', group:'wald' },
+  { id:'wald-06', name:'Glühwürmchen', file:'bg-wald-06.jpg', group:'wald' },
+  { id:'wald-07', name:'Waldrand', file:'bg-wald-07.jpg', group:'wald' },
+  { id:'wald-08', name:'Mystischer Wald', file:'bg-wald-08.jpg', group:'wald' },
+  { id:'wald-09', name:'Tannenspitzen', file:'bg-wald-09.jpg', group:'wald' },
+  { id:'wald-10', name:'Waldnebel', file:'bg-wald-10.jpg', group:'wald' },
+  { id:'wald-11', name:'Grüne Tiefe', file:'bg-wald-11.jpg', group:'wald' },
+  { id:'wald-12', name:'Waldstille', file:'bg-wald-12.jpg', group:'wald' },
+  { id:'wald-13', name:'Lichtstrahlen', file:'bg-wald-13.jpg', group:'wald' },
+  { id:'wald-14', name:'Nachthain', file:'bg-wald-14.jpg', group:'wald' },
+  { id:'wald-15', name:'Waldsee', file:'bg-wald-15.jpg', group:'wald' },
+  // Abstrakte Verläufe
+  { id:'abstrakt-01', name:'Farbverlauf Tief', file:'bg-abstrakt-01.jpg', group:'abstrakt' },
+  { id:'abstrakt-02', name:'Wellen Orange', file:'bg-abstrakt-02.jpg', group:'abstrakt' },
+  { id:'abstrakt-03', name:'Rauch & Licht', file:'bg-abstrakt-03.jpg', group:'abstrakt' },
+  { id:'abstrakt-04', name:'Verlauf Violett', file:'bg-abstrakt-04.jpg', group:'abstrakt' },
+  { id:'abstrakt-05', name:'Verlauf Blau', file:'bg-abstrakt-05.jpg', group:'abstrakt' },
+  { id:'abstrakt-06', name:'Sanfte Wellen', file:'bg-abstrakt-06.jpg', group:'abstrakt' },
+  { id:'abstrakt-07', name:'Farbnebel', file:'bg-abstrakt-07.jpg', group:'abstrakt' },
+  { id:'abstrakt-08', name:'Verlauf Grün', file:'bg-abstrakt-08.jpg', group:'abstrakt' },
+  { id:'abstrakt-09', name:'Dunkle Seide', file:'bg-abstrakt-09.jpg', group:'abstrakt' },
+  { id:'abstrakt-10', name:'Lichtwirbel', file:'bg-abstrakt-10.jpg', group:'abstrakt' },
+  { id:'abstrakt-11', name:'Verlauf Rot', file:'bg-abstrakt-11.jpg', group:'abstrakt' },
+  { id:'abstrakt-12', name:'Tiefenverlauf', file:'bg-abstrakt-12.jpg', group:'abstrakt' },
+  { id:'abstrakt-13', name:'Nebelschleier', file:'bg-abstrakt-13.jpg', group:'abstrakt' },
+  { id:'abstrakt-14', name:'Farbfluss', file:'bg-abstrakt-14.jpg', group:'abstrakt' },
+  { id:'abstrakt-15', name:'Samtverlauf', file:'bg-abstrakt-15.jpg', group:'abstrakt' },
+  // Gaming & Tech
+  { id:'gaming-01', name:'Tech-Gitter', file:'bg-gaming-01.jpg', group:'gaming' },
+  { id:'gaming-02', name:'Neon-Schaltkreis', file:'bg-gaming-02.jpg', group:'gaming' },
+  { id:'gaming-03', name:'Cyber-Linien', file:'bg-gaming-03.jpg', group:'gaming' },
+  { id:'gaming-04', name:'Gaming-Glow', file:'bg-gaming-04.jpg', group:'gaming' },
+  { id:'gaming-05', name:'Digital-Raster', file:'bg-gaming-05.jpg', group:'gaming' },
+  { id:'gaming-06', name:'Neon-Netz', file:'bg-gaming-06.jpg', group:'gaming' },
+  { id:'gaming-07', name:'Tech-Blau', file:'bg-gaming-07.jpg', group:'gaming' },
+  { id:'gaming-08', name:'Platinenlicht', file:'bg-gaming-08.jpg', group:'gaming' },
+  { id:'gaming-09', name:'Cyber-Orange', file:'bg-gaming-09.jpg', group:'gaming' },
+  { id:'gaming-10', name:'Datenstrom', file:'bg-gaming-10.jpg', group:'gaming' },
+  { id:'gaming-11', name:'Neon-Violett', file:'bg-gaming-11.jpg', group:'gaming' },
+  { id:'gaming-12', name:'Grid-Nacht', file:'bg-gaming-12.jpg', group:'gaming' },
+  { id:'gaming-13', name:'Tech-Tiefe', file:'bg-gaming-13.jpg', group:'gaming' },
+  { id:'gaming-14', name:'Pixel-Glow', file:'bg-gaming-14.jpg', group:'gaming' },
+  { id:'gaming-15', name:'Schaltkreis', file:'bg-gaming-15.jpg', group:'gaming' },
+  // Sonnenuntergang
+  { id:'sonnenuntergang-01', name:'Abendrot', file:'bg-sonnenuntergang-01.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-02', name:'Dämmerung', file:'bg-sonnenuntergang-02.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-03', name:'Sonnenuntergang See', file:'bg-sonnenuntergang-03.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-04', name:'Letztes Licht', file:'bg-sonnenuntergang-04.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-05', name:'Abendhimmel', file:'bg-sonnenuntergang-05.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-06', name:'Glut am Horizont', file:'bg-sonnenuntergang-06.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-07', name:'Dämmerblau', file:'bg-sonnenuntergang-07.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-08', name:'Abendwolken', file:'bg-sonnenuntergang-08.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-09', name:'Sonnenrest', file:'bg-sonnenuntergang-09.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-10', name:'Violette Stunde', file:'bg-sonnenuntergang-10.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-11', name:'Abendstille', file:'bg-sonnenuntergang-11.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-12', name:'Horizontglut', file:'bg-sonnenuntergang-12.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-13', name:'Spätlicht', file:'bg-sonnenuntergang-13.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-14', name:'Nachtbeginn', file:'bg-sonnenuntergang-14.jpg', group:'sonnenuntergang' },
+  { id:'sonnenuntergang-15', name:'Feierabend', file:'bg-sonnenuntergang-15.jpg', group:'sonnenuntergang' },
 ];
 function bgImageById(id){ return BG_IMAGES.find(x=>x.id===id) || BG_IMAGES[0]; }
 function applyBgImage(s){
@@ -7337,27 +7480,29 @@ function cleanupLegacyChatLayout(){
   if(cleaned) DLOG('Alte Chat-Fenster-Anordnung aus 1.1.5 entfernt – feste Struktur ab 1.1.7');
 }
 /* =====================================================================
-   CHAT-AUFBAU (ab 1.8.0) – VARIANTE 6 „Vollbild & Blasen", von Biel
-   aus 8 Vorschaubildern gewaehlt und 1:1 uebernommen. Ersetzt das
-   Kontakt-Deck aus 1.7.0 restlos (keine Deck-Elemente mehr):
-   - Das GESPRAECH fuellt den ganzen Chatbereich (.chat-v6).
-   - PARTNER-CHIP schwebt oben links: Bild/Name klickbar →
-     „Profilinfo" → Partner-Karte (1.7.0), Rang-Abzeichen und
-     Status/„schreibt gerade …" wie gehabt; das Zahnrad daneben
-     oeffnet die Einstellungs-Schublade als schwebendes Panel
-     unter dem Chip.
-   - KONTAKTE als runde BLASEN-LEISTE oben rechts: Avatare mit
-     Anwesenheits-Punkt, aktiver Kontakt mit Akzent-Ring,
-     Ungelesen-Zahl als Badge; Admin-Blase (🛡️) fuer Konto b.
-     Rechtsklick auf eine Blase = das Chat-Menue wie bisher.
-   - EINGABE schwebt unten mittig (.v6-floatin).
-   - ANGEPINNTES + private NOTIZEN als Karten unten links im
-     Gespraech (.v6-extras); Partner-Status steht im Chip und in
-     der Schublade.
+   CHAT-AUFBAU (ab 1.14.0) – DREI SPALTEN im Glas „Neon Plus" (N1),
+   von Biel aus der Chat-Varianten-Vorschau gewaehlt (Drei-Spalten-
+   Aufbau x Neon-Glas N1 „Neon Klassik Plus"). Ersetzt die Variante
+   6 („Vollbild & Blasen", 1.8.0) als Aufbau:
+   - LISTE links: eine Zeile pro Partner (Avatar mit Anwesenheits-
+     Punkt, Name, letzte Nachricht, Zeit, Ungelesen-Zahl; oben
+     angeheftete Chats zuerst), Admin-Zeile (🛡️) fuer Konto b.
+     Klick wechselt das Gespraech, Rechtsklick = Chat-Menue.
+   - VERLAUF Mitte: Kopf mit Partner-Chip (Bild/Name klickbar →
+     „Profilinfo" → Partner-Karte, Rang-Abzeichen, Status/„schreibt
+     gerade …") + Zahnrad fuer die Chat-Einstellungen; darunter der
+     Nachrichten-Verlauf, unten die Eingabe (Zitat-Leiste, Emoji-
+     Picker, Anhang, Senden) – alles wie bisher verdrahtet.
+   - INFO-SPALTE rechts: Profil-Karte des Partners, darunter die
+     Einstellungs-Karte (per Zahnrad ein-/ausgeblendet), dann
+     ANGEPINNTES, private NOTIZEN und MEDIEN & DATEIEN (Bilder/
+     Dateien aus diesem Chat, Klick springt zur Nachricht).
    Alle Funktionen unveraendert: Server-Chats, Senden/Empfangen,
-   Lesebestaetigung, Tippen, Rechtsklick-Menues (Chats + Nach-
-   richten), Einstellungen im Gespraech, Offline-Warteschlange,
-   Notizen im Settings-Sync, Rang-Abzeichen, Glas-Modus.
+   Lesebestaetigung, Tippen, Reaktionen, Rechtsklick-Menues (Chats
+   + Nachrichten), Anhaenge, Einstellungen im Gespraech, Offline-
+   Warteschlange, Notizen im Settings-Sync, Rang-Abzeichen, Glas-
+   Modus. Feste Spalten – keine schwebenden Elemente, keine
+   Ueberlappungen (die 1.1.5-Fenster bleiben entfernt, s. oben).
    ===================================================================== */
 function renderChats(c){
   cleanupLegacyChatLayout();
@@ -7374,19 +7519,22 @@ function renderChats(c){
   // Blasen-Leiste (1.8.0, Variante 6): Admin-Blase fuer Konto b +
   // ein runder Avatar pro Partner (oben angeheftete Chats zuerst,
   // wie bisher im Deck). Ungelesen-Zahl als Badge an der Blase.
-  const adminBubble = isAdmin? `<button class="v6-bubble ${panel?'act':''}" data-partner="admin" title="Administrator Panel – 💡 Vorschläge · 🆘 Support · 🐞 Fehler-Logs"><span class="v6-admin-ic">🛡️</span>${sugg.length? `<span class="v6-unread">${sugg.length}</span>`:''}</button>` : '';
-  const bubbles = partners.slice().sort((a,b)=>{ const pt = chatPinnedList(); const pa = pt.indexOf(a.id), pb = pt.indexOf(b.id); if(pa>=0 && pb>=0) return pa-pb; if(pa>=0) return -1; if(pb>=0) return 1; return 0; }).map(p=>{
+  const adminRow = isAdmin? `<button class="np-prow ${panel?'act':''}" data-partner="admin" title="Administrator Panel – 💡 Vorschläge · 🆘 Support · 🐞 Fehler-Logs"><span class="np-admin-ic">🛡️</span><span class="pr-main"><span class="pr-name">Administrator Panel</span><span class="pr-prev">💡 Vorschläge · 🆘 Support · 🐞 Fehler-Logs</span></span><span class="pr-side">${sugg.length? `<span class="np-unread">${sugg.length}</span>`:''}</span></button>` : '';
+  const listRows = partners.slice().sort((a,b)=>{ const pt = chatPinnedList(); const pa = pt.indexOf(a.id), pb = pt.indexOf(b.id); if(pa>=0 && pb>=0) return pa-pb; if(pa>=0) return -1; if(pb>=0) return 1; return 0; }).map(p=>{
     const msgs = chats[p.id]||[];
     const unread = chatUnreadFor(p.id, msgs);
-    return `<button class="v6-bubble ${chatPartner===p.id?'act':''}" data-partner="${p.id}" title="${esc(displayName(p.id))} – ${esc(statusLabel(p.id))}${chatPinnedList().includes(p.id)? ' · 📌 angeheftet' : ''}"><span class="pavatar">${avatarHTML(p.id,42)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span>${unread? `<span class="v6-unread">${unread}</span>`:''}</button>`;
+    const last = msgs.length? msgs[msgs.length - 1] : null;
+    const lastTxt = !last? 'Noch keine Nachrichten' : (last.att? '📎 ' + (last.att.name || 'Datei') : (last.text? String(last.text).replace(/\s+/g, ' ').slice(0, 60) : (last.audio? '🎙️ Sprachnachricht' : '')));
+    const prev = typingActive(p.id)? '✍️ schreibt gerade …' : ((last && last.from===currentUser? 'Du: ' : '') + lastTxt);
+    return `<button class="np-prow ${chatPartner===p.id?'act':''}" data-partner="${p.id}" title="${esc(displayName(p.id))} – ${esc(statusLabel(p.id))}${chatPinnedList().includes(p.id)? ' · 📌 angeheftet' : ''}"><span class="pavatar">${avatarHTML(p.id,44)}<span class="pdot" style="background:${statusColor(p.id)}"></span></span><span class="pr-main"><span class="pr-name">${esc(displayName(p.id))}${chatPinnedList().includes(p.id)? ' 📌' : ''}</span><span class="pr-prev">${esc(prev)}</span></span><span class="pr-side">${last? `<span class="pr-time">${esc(last.time||'')}</span>`:''}${unread? `<span class="np-unread">${unread}</span>`:''}</span></button>`;
   }).join('');
   const fontFam = (FONTS.find(f=>f[0]===s.chatFont)||FONTS[0])[1];
-  let talkHead = '', talkBody = '', talkFoot = '', drawerHTML = '', extrasHTML = '';
-  const settingsToggleBtn = `<button class="v6-setbtn${chatSettingsOpen? ' on' : ''}" id="chatSettingsToggle" title="${chatSettingsOpen? 'Einstellungen schließen' : 'Chat-Einstellungen'}">⚙️</button>`;
+  let talkHead = '', talkBody = '', talkFoot = '', drawerHTML = '', extrasHTML = '', profileCardHTML = '';
+  const settingsToggleBtn = `<button class="np-setbtn${chatSettingsOpen? ' on' : ''}" id="chatSettingsToggle" title="${chatSettingsOpen? 'Einstellungen schließen' : 'Chat-Einstellungen'}">⚙️</button>`;
   if(panel){
     const items = sugg.slice().reverse();
-    talkHead = `<div class="v6-pchip"><span class="pavatar"><span class="avatar-fallback" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:19px">🛡️</span></span><span class="th-names"><span class="hname">Administrator Panel</span><span class="hstat" style="color:var(--muted)">💡 Vorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</span></span>${settingsToggleBtn}</div>`;
-    talkBody = `<div class="chat-msgs v6-msgs" id="chatMsgs" style="font-family:${fontFam}">
+    talkHead = `<span class="pavatar"><span class="avatar-fallback" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:19px">🛡️</span></span><span class="th-names"><span class="hname">Administrator Panel</span><span class="hstat" style="color:var(--muted)">💡 Vorschläge & 🆘 Support · ${BE.mode==='server' ? 'über euren Server zugestellt' : 'auf diesem Gerät lokal gespeichert'}</span></span>${settingsToggleBtn}`;
+    talkBody = `<div class="chat-msgs np-msgs" id="chatMsgs" style="font-family:${fontFam}">
         ${items.length? items.map(sg=>{
           const isSupp = sg.kind==='support';
           const stateTxt = sg.state==='new' ? ' · 🆕 Neu' : sg.state==='read' ? ' · 👀 Gelesen' : sg.state==='done' ? ' · ✅ Erledigt' : '';
@@ -7400,9 +7548,14 @@ function renderChats(c){
         <div class="cinfo-row"><span class="cinfo-ic">🆘</span><span><b>${suppOnly.length} Support-Anfrage(n)</b><br><span style="color:var(--muted)">inkl. 🐞 Fehler-Logs aus der App</span></span></div>
       </div>
       <button class="btn small ghost" id="infoAdminOpen" style="width:100%;margin-top:10px">🛡️ Admin-Fenster öffnen</button>`;
+    profileCardHTML = `<div class="extra-card np-profile">
+        <span class="pavatar"><span class="avatar-fallback" style="width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);font-size:32px">🛡️</span></span>
+        <div class="pf-name">Administrator Panel</div>
+        <div class="pf-meta">💡 ${suggOnly.length} Vorschläge · 🆘 ${suppOnly.length} Support-Anfragen<br>${BE.mode==='server' ? 'Über euren Server zugestellt' : 'Auf diesem Gerät lokal gespeichert'}</div>
+      </div>`;
   } else {
-    talkHead = `<div class="v6-pchip"><span class="th-profile" id="chatHeadProfile" title="Profilinfo von ${esc(displayName(chatPartner))} ansehen"><span class="pavatar">${avatarHTML(chatPartner,40)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><span class="th-names"><span class="hname">${esc(displayName(chatPartner))} ${rankBadgeHTML(chatPartner)}</span><span class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</span></span></span>${settingsToggleBtn}</div>`;
-    talkBody = `<div class="chat-msgs v6-msgs" id="chatMsgs" style="font-family:${fontFam}">
+    talkHead = `<span class="th-profile" id="chatHeadProfile" title="Profilinfo von ${esc(displayName(chatPartner))} ansehen"><span class="pavatar">${avatarHTML(chatPartner,40)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span><span class="th-names"><span class="hname">${esc(displayName(chatPartner))} ${rankBadgeHTML(chatPartner)}</span><span class="hstat" id="chatHeadStatus">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</span></span></span>${settingsToggleBtn}`;
+    talkBody = `<div class="chat-msgs np-msgs" id="chatMsgs" style="font-family:${fontFam}">
         ${chatTalkHTML(chatPartner)}
       </div>`;
     talkFoot = `<div class="chat-inputbar">${(chatQuote && chatQuote.partner===chatPartner)? `<div class="quote-bar"><span class="qb-ic">↩️</span><span class="qb-tx"><b>${esc(chatQuote.name)}</b><br><span>${esc(chatQuote.text)}</span></span><button class="qb-x" id="quoteCancel" title="Zitat entfernen">✕</button></div>` : ''}<div class="chat-inputrow">
@@ -7427,20 +7580,36 @@ function renderChats(c){
       </div>
       <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small ghost" id="chatGoDesign" style="flex:1">🖼️ Hintergrund & Schrift ändern</button><button class="btn small ghost" id="chatGoTones" style="flex:1">🔔 Chat-Töne</button></div>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn small ghost" id="chatWaToggle" style="flex:1">${s.chatWa === false ? '🖼️ WhatsApp-Hintergrund: Aus' : '🖼️ WhatsApp-Hintergrund: An'}</button></div>
-      <p style="font-size:12px;color:var(--muted);margin-top:6px">📌 Angepinnt, 📝 Notizen und das Eingabefeld haben feste, sichere Plätze: Partner-Chip und Kontakt-Blasen oben in ihrer eigenen Kopfzone, die Karten unten links in ihrer Spalte, die Eingabe daneben – so überlappt auch auf kleinen Laptop-Fenstern nichts und nichts wird abgeschnitten. Der WhatsApp-Hintergrund ist der Standard in allen Chats und lässt sich hier an- und ausschalten (wirkt, solange kein eigener Hintergrund gewählt ist).</p>
+      <p style="font-size:12px;color:var(--muted);margin-top:6px">📌 Angepinnt, 📝 Notizen, Medien und das Eingabefeld haben feste, sichere Plätze: Chat-Liste links, Verlauf in der Mitte, Profil, Angepinnt, Notizen und Medien rechts in der Info-Spalte, die Eingabe unten in der Mitte – so überlappt auch auf kleinen Laptop-Fenstern nichts und nichts wird abgeschnitten. Der WhatsApp-Hintergrund ist der Standard in allen Chats und lässt sich hier an- und ausschalten (wirkt, solange kein eigener Hintergrund gewählt ist).</p>
       <h4 class="sub" style="margin-top:16px">ℹ️ Rund um die Chats</h4>
       <div class="chat-settings-grid">
         <div class="cinfo-row"><span class="cinfo-ic">🔒</span><span><b>Nur ihr fünf</b><br><span style="color:var(--muted)">Die Chats sind nur für BCF – privat, ohne fremde Konten.</span></span></div>
         <div class="cinfo-row"><span class="cinfo-ic">🎨</span><span><b>Chat-Design</b><br><span style="color:var(--muted)">Hintergrund, Schriftart und Töne stellst du in den Einstellungen ein.</span></span></div>
       </div>`;
-    // Unten links im Gespraech (1.8.0, Variante 6): Angepinntes und
-    // private Notizen als schwebende Karten – alles mit vorhandenen
-    // Daten. Der Partner-Status steht im Chip oben links und in der
-    // Einstellungs-Schublade.
+    // Info-Spalte rechts (1.14.0, Drei-Spalten-Aufbau): Profil-
+    // Karte (oben, s. profileCardHTML), Angepinntes, private
+    // Notizen und Medien & Dateien als Karten untereinander –
+    // alles mit vorhandenen Daten. Der Partner-Status steht in
+    // der Profil-Karte, im Verlauf-Kopf und in der Einstellungs-
+    // Karte.
     const myNotes = (uget('chatNotes', {}))[chatPartner] || '';
     const pinKeys = chatPinsFor(chatPartner);
     const pinMsgs = pMsgs.filter(mm=>pinKeys.includes(msgKey(mm)));
-    extrasHTML = `<div class="v6-extras">
+    profileCardHTML = `<div class="extra-card np-profile">
+        <span class="pavatar">${avatarHTML(chatPartner, 76)}<span class="pdot" style="background:${statusColor(chatPartner)}"></span></span>
+        <div class="pf-name">${esc(displayName(chatPartner))} ${rankBadgeHTML(chatPartner)}</div>
+        <div class="pf-status">${typingActive(chatPartner)? '<span style="color:var(--green)">✍️ schreibt gerade …</span>' : statusLineHTML(chatPartner)}</div>
+        <div class="pf-meta">💬 ${pMsgs.length} Nachrichten · ${pUnread? pUnread + ' ungelesen' : 'Alles gelesen'}</div>
+        <button class="btn small ghost" id="npProfileOpen" style="margin-top:10px">👤 Profilinfo ansehen</button>
+      </div>`;
+    const mediaMsgs = pMsgs.filter(mm=>mm.att);
+    const mediaImgs = mediaMsgs.filter(mm=>mm.att.isImg && (mm.att.url || mm.att.path));
+    const mediaFiles = mediaMsgs.filter(mm=>!(mm.att.isImg && (mm.att.url || mm.att.path)));
+    const mediaHTML = `<div class="extra-card" id="npMediaCard">
+        <h4>🖼️ Medien & Dateien</h4>
+        ${mediaMsgs.length? (mediaImgs.length? `<div class="np-media-grid">${mediaImgs.map(mm=>`<button class="np-media-th" data-pinkey="${esc(msgKey(mm))}" title="${esc(mm.att.name || 'Bild')}">${mm.att.url? `<img src="${esc(mm.att.url)}" alt="">` : `<img data-attpath="${esc(mm.att.path)}" alt="">`}</button>`).join('')}</div>` : '') + mediaFiles.map(mm=>`<button class="np-media-file" data-pinkey="${esc(msgKey(mm))}"><span>📎</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(mm.att.name || 'Datei')}</span><span style="color:var(--muted)">${fmtBytes(mm.att.size || 0)}</span></button>`).join('') : '<p class="extra-sub" style="margin-bottom:0">Noch keine Medien oder Dateien in diesem Chat. Bilder und Dateien, die ihr euch schickt, tauchen hier auf.</p>'}
+      </div>`;
+    extrasHTML = `
       <div class="extra-card" id="v6PinCard">
         <h4>📌 Angepinnt</h4>
         ${pinMsgs.length? pinMsgs.map(mm=>`<button class="extra-pin" data-pinkey="${esc(msgKey(mm))}"><span class="ep-meta">${esc(mm.time||'')} · ${esc(displayName(mm.from))}</span><br>${esc(String(mm.text || '🎙️ Sprachnachricht').replace(/\s+/g, ' ').slice(0, 140))}</button>`).join('') : '<p class="extra-sub" style="margin-bottom:0">Noch nichts angepinnt. Per Rechtsklick auf eine Nachricht kannst du sie anpinnen – sie taucht dann hier auf.</p>'}
@@ -7451,17 +7620,27 @@ function renderChats(c){
         <textarea class="inp notes-area" id="chatNotes" rows="4" placeholder="Notizen zu diesem Chat …">${esc(myNotes)}</textarea>
         <div class="extra-state" id="chatNotesState"></div>
       </div>
-    </div>`;
+      ${mediaHTML}`;
   }
   c.innerHTML = `
   <h2 class="vt">💬 Chats</h2>
   <p class="vsub">${chatModeLine()}</p>
   <div style="margin:-6px 0 20px"><button class="btn small ghost" id="chatsRefresh">🔄 Chats aktualisieren</button></div>
-  <div class="chat-v6" id="chatStage" style="background:${bg.css}">
-    <div class="v6-top">${talkHead}<div class="v6-bubbles">${adminBubble}${bubbles}</div></div>
-    <div class="chat-settings-drawer v6-drawer" id="chatSettingsDrawer"${chatSettingsOpen? '' : ' hidden'}>${drawerHTML}</div>
-    ${talkBody}
-    <div class="v6-bottom">${extrasHTML}<div class="v6-floatin">${talkFoot}</div></div>
+  <div class="chat-np" id="chatStage" style="background:${bg.css}">
+    <aside class="np-panel np-list">
+      <div class="np-list-head">💬 Chats</div>
+      <div class="np-list-body">${adminRow}${listRows}</div>
+    </aside>
+    <section class="np-panel np-main">
+      <div class="np-head">${talkHead}</div>
+      ${talkBody}
+      <div class="np-input">${talkFoot}</div>
+    </section>
+    <aside class="np-panel np-info">
+      ${profileCardHTML}
+      <div class="chat-settings-drawer extra-card np-setcard" id="chatSettingsDrawer"${chatSettingsOpen? '' : ' hidden'}><h4>⚙️ Chat-Einstellungen</h4>${drawerHTML}</div>
+      ${extrasHTML}
+    </aside>
   </div>`;
   if(!panel){
     const msgs = uget('chats', {})[chatPartner]||[];
@@ -7487,6 +7666,8 @@ function renderChats(c){
   // des offenen Gespraechs → kleines Menue mit „Profilinfo".
   const hpBtn = c.querySelector('#chatHeadProfile');
   if(hpBtn) hpBtn.addEventListener('click', (e)=>{ e.stopPropagation(); showCtx(e.clientX, e.clientY, 'partner', chatPartner); });
+  const poBtn = c.querySelector('#npProfileOpen');
+  if(poBtn) poBtn.addEventListener('click', (e)=>{ e.stopPropagation(); showCtx(e.clientX, e.clientY, 'partner', chatPartner); });
   const qcBtn = c.querySelector('#quoteCancel'); if(qcBtn) qcBtn.addEventListener('click', ()=>{ chatQuote = null; renderChats(c); });
   c.querySelectorAll('#chatMsgs .bubble[data-mkey]').forEach(bEl=>{
     bEl.addEventListener('contextmenu', (e)=>{ e.preventDefault(); showCtx(e.clientX, e.clientY, 'msg', chatPartner, bEl.dataset.mkey); });
@@ -7503,7 +7684,7 @@ function renderChats(c){
     const emBtn = c.querySelector('#chatEmojiBtn');
     if(emBtn) emBtn.addEventListener('click', (e)=>{
       e.stopPropagation();
-      const bar = c.querySelector('.v6-floatin .chat-inputbar'); if(!bar) return;
+      const bar = c.querySelector('.np-input .chat-inputbar'); if(!bar) return;
       const old = bar.querySelector('.emoji-pop'); if(old){ old.remove(); return; }
       const pop = buildEmojiPop((em)=>{ insertAtCursor($('#chatInp'), em); emojiRemember(em); pop.remove(); });
       bar.appendChild(pop);
@@ -10123,13 +10304,13 @@ function setAccounts(b, s){
    leerer Fehler-Kasten statt Liste). Die Download-Links zeigen
    direkt auf die Release-Dateien (releases/download/…) und laufen
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
-   aelteste streichen. Stand dieser Liste: 1.13.2 bis 1.11.0. */
+   aelteste streichen. Stand dieser Liste: 1.14.0 bis 1.12.0. */
 const FALLBACK_RELEASES = [
+  { ver:'1.14.0', date:'2026-12-27' },
   { ver:'1.13.2', date:'2026-12-27' },
   { ver:'1.13.1', date:'2026-12-26' },
   { ver:'1.13.0', date:'2026-12-26' },
-  { ver:'1.12.0', date:'2026-12-26' },
-  { ver:'1.11.0', date:'2026-12-26' }
+  { ver:'1.12.0', date:'2026-12-26' }
 ];
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
@@ -10235,17 +10416,18 @@ async function setUpdates(b, s){
 }
 /* ---------- Einstellungen → Hintergrund (1.13.0, Biel) ----------
    Das Glas-Design ist fest und NICHT aenderbar – wechselbar ist
-   nur das Bild hinter dem Glas. Auswahl in zwei aufklappbaren
-   Gruppen (wie in der freigegebenen Vorschau); Klick wechselt
-   sofort (applyBgImage), gespeichert pro Konto (bgImage). */
+   nur das Bild hinter dem Glas. Auswahl in aufklappbaren Gruppen
+   (wie in der freigegebenen Vorschau); Klick wechselt sofort
+   (applyBgImage), gespeichert pro Konto (bgImage).
+   1.14.0: Zehn Richtungen à 15 Bilder (BG_GROUPS/BG_IMAGES). */
 function setHintergrund(b, s){
   const cur = bgImageById(s && s.bgImage).id;
-  const groups = [...new Set(BG_IMAGES.map(x=>x.group))];
+  const curGroup = bgImageById(s && s.bgImage).group;
   b.innerHTML = `<h3>🖼️ Hintergrund</h3>
-  <p style="font-size:13.5px;color:var(--muted);line-height:1.6">Das Glas-Design bleibt immer gleich – nur das <b style="color:var(--text)">Bild hinter dem Glas</b> kannst du wechseln. Es scheint durch alle Glasflächen durch. Die Auswahl gilt nur für dein Konto und ist sofort aktiv.</p>
-  ${groups.map(g=>`<details class="bg-group" ${BG_IMAGES.find(x=>x.id===cur).group===g ? 'open' : ''}>
-    <summary>${g==='Stadt & Nacht' ? '🌃' : '🌅'} ${esc(g)}</summary>
-    <div class="bg-grid">${BG_IMAGES.filter(x=>x.group===g).map(x=>`<button class="bg-tile ${x.id===cur ? 'sel' : ''}" data-bg="${x.id}"><img src="assets/bg/${x.file}" alt=""><span>${esc(x.name)}</span>${x.id===cur ? '<em>● Aktiv</em>' : ''}</button>`).join('')}</div>
+  <p style="font-size:13.5px;color:var(--muted);line-height:1.6">Das Glas-Design bleibt immer gleich – nur das <b style="color:var(--text)">Bild hinter dem Glas</b> kannst du wechseln. Es scheint durch alle Glasflächen durch. Die Auswahl gilt nur für dein Konto und ist sofort aktiv. <b style="color:var(--text)">150 Bilder in zehn Richtungen</b> – einfach eine Richtung aufklappen und ein Bild antippen.</p>
+  ${BG_GROUPS.map(g=>`<details class="bg-group" ${curGroup===g.id ? 'open' : ''}>
+    <summary>${g.icon} ${esc(g.name)} <span style="color:var(--muted);font-weight:600;font-size:12.5px">· ${BG_IMAGES.filter(x=>x.group===g.id).length} Bilder</span></summary>
+    <div class="bg-grid">${BG_IMAGES.filter(x=>x.group===g.id).map(x=>`<button class="bg-tile ${x.id===cur ? 'sel' : ''}" data-bg="${x.id}"><img src="assets/bg/${x.file}" alt="" loading="lazy"><span>${esc(x.name)}</span>${x.id===cur ? '<em>● Aktiv</em>' : ''}</button>`).join('')}</div>
   </details>`).join('')}`;
   b.querySelectorAll('[data-bg]').forEach(btn=>btn.addEventListener('click', ()=>{
     saveSettings({ bgImage: btn.dataset.bg });
@@ -10949,7 +11131,7 @@ function applyChatPos(scope){
      Funktion bleibt als Aufrufpunkt bestehen und raeumt nur evtl.
      alte Inline-Positionen (aus einer 1.9.0-Sitzung) weg. */
   const stage = scope.querySelector('#chatStage'); if(!stage) return;
-  ['#v6PinCard', '#v6NoteCard', '.v6-floatin'].forEach(sel=>{
+  ['#v6PinCard', '#v6NoteCard', '.np-input'].forEach(sel=>{
     const el = scope.querySelector(sel); if(!el) return;
     if(el.dataset.detached === '1'){ el.removeAttribute('style'); delete el.dataset.detached; }
   });
