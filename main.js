@@ -1612,25 +1612,28 @@ ipcMain.on('adblock:setEnabled', (_e, on) => {
 ipcMain.handle('adblock:getState', () => ({ enabled: adblockEnabled, blocked: adblockBlockedTotal }));
 
 /* =====================================================================
-   STEAM / XBOX (1.12.0-Vorbereitung) – ehrlicher Session-Status
+   XBOX (1.12.0-Vorbereitung) – ehrlicher Session-Status
    ---------------------------------------------------------------------
-   Die App speichert KEINE Steam-/Xbox-Zugangsdaten und KEINE Tokens.
+   Die App speichert KEINE Xbox-Zugangsdaten und KEINE Tokens.
    „Verbunden" heisst nur: In der Browser-Session (Partition
    persist:bcf-browser) liegt eine erkannte Anmelde-Session der
    offiziellen Seite (Cookie-Nachweis unten). „Trennen" loescht die
-   Cookies + den Webspeicher dieser Dienste in genau dieser Session
+   Cookies + den Webspeicher dieses Dienstes in genau dieser Session
    (echtes Abmelden auf der offiziellen Seite). Es werden nur
    Dienst-Namen und Zaehler geloggt – niemals Cookie-Werte.
+   (Steam lief bis 2.1.0 über denselben Weg und hat seit 2.2.0 die
+   echte API-Anbindung weiter unten – eigener STEAM-ANSCHLUSS-Block.)
    ===================================================================== */
 const SERVICE_COOKIE_DOMAINS = {
-  steam: ['steamcommunity.com', 'steampowered.com'],
   xbox: ['xbox.com', 'live.com', 'microsoft.com', 'microsoftonline.com']
   /* 2.1.0: Spotify ist hier RAUS – der alte Webview-Weg (Cookie-
      Nachweis auf open.spotify.com) ist ersetzt durch die echte
-     API-Anbindung weiter unten (eigener SPOTIFY-ANSCHLUSS-Block). */
+     API-Anbindung weiter unten (eigener SPOTIFY-ANSCHLUSS-Block).
+     2.2.0: Steam ist hier ebenfalls RAUS – der alte Session-Weg
+     (Cookie-Nachweis auf steamcommunity.com) ist ersetzt durch die
+     echte Steam-Web-API-Anbindung (eigener STEAM-ANSCHLUSS-Block). */
 };
 const SERVICE_CLEAR_ORIGINS = {
-  steam: ['https://steamcommunity.com', 'https://store.steampowered.com', 'https://help.steampowered.com', 'https://login.steampowered.com'],
   xbox: ['https://www.xbox.com', 'https://account.xbox.com', 'https://login.live.com', 'https://account.microsoft.com']
 };
 function serviceDomainMatch(cookieDomain, domains) {
@@ -1642,10 +1645,6 @@ async function serviceLoggedIn(service) {
   if (!domains) return false;
   try {
     const cookies = await browserSession().cookies.get({});
-    if (service === 'steam') {
-      // Steam setzt nach der Anmeldung das Cookie „steamLoginSecure".
-      return cookies.some(c => c.name === 'steamLoginSecure' && serviceDomainMatch(c.domain, domains));
-    }
     // Xbox/Microsoft: Anmelde-Cookies der Microsoft-Anmeldung
     // (login.live.com) oder ein Auth-Cookie direkt auf xbox.com.
     return cookies.some(c => /^(MSPAuth|MSPProf|WLSSC)$/i.test(c.name) && serviceDomainMatch(c.domain, domains))
@@ -1653,10 +1652,11 @@ async function serviceLoggedIn(service) {
   } catch (e) { return false; }
 }
 ipcMain.handle('browser:serviceStatus', async () => ({
-  steam: await serviceLoggedIn('steam'),
   xbox: await serviceLoggedIn('xbox')
   /* 2.1.0: Kein Spotify mehr hier – der Spotify-Status kommt aus
-     der API-Anbindung (spotify:status), nicht mehr aus Cookies. */
+     der API-Anbindung (spotify:status), nicht mehr aus Cookies.
+     2.2.0: Kein Steam mehr hier – der Steam-Status kommt aus der
+     Steam-Web-API-Anbindung (steam:getState), nicht aus Cookies. */
 }));
 ipcMain.handle('browser:clearServiceSession', async (_e, args) => {
   const service = String((args && args.service) || '');
@@ -3721,6 +3721,278 @@ function startWidevineCdm() {
     }
   } catch (e) { /* CDM-Start darf die App nie blockieren */ }
 }
+
+/* =====================================================================
+   STEAM-ANSCHLUSS (2.2.0, Biel) – Steam Web API
+   ---------------------------------------------------------------------
+   Ersetzt die alte Steam-Ansicht (News + Browser-Session-Hinweis aus
+   1.12.0) durch einen eigenen Steam-Bereich mit echten Daten:
+   - Der persönliche Steam-API-Key + die SteamID werden pro
+     Launcher-Konto per Einrichtungs-Assistenten eingetippt und
+     liegen safeStorage-verschlüsselt in bcf-steam.bin
+     ({ [konto]: { apiKey, steamId, steamName } }) – getrennt pro
+     Konto (Dauer-Regel), nie im Code, nie auf dem Server, der Key
+     wird NIEMALS geloggt. Ohne System-Verschlüsselung ehrlich nur
+     im Arbeitsspeicher (kein Klartext auf Platte).
+   - Daten über die offizielle Steam Web API (steam.js): Profil,
+     Level, zuletzt gespielt, Bibliothek, Freundesliste, Erfolge,
+     Wunschliste (Store, nur ansehen). KEINE Käufe, KEINE Kauf-
+     historie – Biel hat das ausdrücklich gekippt.
+   - Spiele starten über den Steam-Client des PCs
+     (steam://rungameid/<appid> per shell.openExternal).
+   - Ehrliche Zustände: kein Key → Assistent; Profil privat → die
+     API liefert nichts, die App sagt das und erklärt die nötige
+     Steam-Einstellung; API-Fehler → Fehlerkarte mit Erneut-Knopf.
+   ===================================================================== */
+const steamMod = require('./steam.js');
+
+let steamConns = {};
+let steamConnsLoaded = false;
+let steamPersistEncrypted = true;
+function steamFile() { return userFile('bcf-steam.bin'); }
+function loadSteamConns() {
+  if (steamConnsLoaded) return;
+  steamConnsLoaded = true;
+  try {
+    const f = steamFile();
+    if (!fs.existsSync(f)) return;
+    const buf = fs.readFileSync(f);
+    let text = null;
+    if (safeStorage.isEncryptionAvailable()) {
+      try { text = safeStorage.decryptString(buf); } catch (e) { text = null; }
+    }
+    if (text == null) {
+      diagLog('STEAM', 'Verbindungs-Datei vorhanden, aber nicht entschlüsselbar – Verbindungen werden ignoriert (bitte neu einrichten)');
+      return;
+    }
+    const parsed = JSON.parse(text);
+    if (parsed && typeof parsed === 'object') steamConns = parsed;
+  } catch (e) { /* kaputte Datei darf den Start nicht blockieren */ }
+}
+function saveSteamConns() {
+  try {
+    if (!safeStorage.isEncryptionAvailable()) {
+      steamPersistEncrypted = false;
+      diagLog('STEAM', 'OFFENER PUNKT: safeStorage nicht verfügbar – Steam-Verbindungen werden NICHT auf Platte gespeichert (nur Arbeitsspeicher, kein Klartext)');
+      return;
+    }
+    fs.writeFileSync(steamFile(), safeStorage.encryptString(JSON.stringify(steamConns)));
+  } catch (e) {
+    diagLog('STEAM', 'Verbindungs-Speichern fehlgeschlagen: ' + (e && e.message ? e.message : e));
+  }
+}
+function steamOwner(args) {
+  const o = args && args.owner;
+  return ACCOUNT_IDS.includes(o) ? o : (currentAccountId || 'local');
+}
+function steamEntry(owner) {
+  loadSteamConns();
+  const e = steamConns[owner];
+  return (e && e.apiKey && e.steamId) ? e : null;
+}
+function steamSetEntry(owner, entry) {
+  loadSteamConns();
+  if (entry) steamConns[owner] = entry;
+  else delete steamConns[owner];
+  saveSteamConns();
+}
+function steamNeedConn(owner) {
+  const entry = steamEntry(owner);
+  if (!entry) {
+    const err = new Error('Steam ist für dieses Konto noch nicht eingerichtet – es fehlt der API-Key (Assistent im Steam-Bereich)');
+    err.notConnected = true;
+    throw err;
+  }
+  return entry;
+}
+function steamApiFail(e) {
+  const msg = e && e.message ? e.message : String(e);
+  return {
+    ok: false,
+    notConnected: !!(e && e.notConnected),
+    keyInvalid: !!e && (e.status === 401 || e.status === 403 || e.code === 'http_401' || e.code === 'http_403'),
+    error: msg
+  };
+}
+
+ipcMain.handle('steam:getState', async (_e, args) => {
+  const owner = steamOwner(args);
+  const entry = steamEntry(owner);
+  return {
+    ok: true,
+    connected: !!entry,
+    steamId: entry ? entry.steamId : '',
+    steamName: entry ? (entry.steamName || '') : '',
+    persisted: steamPersistEncrypted
+  };
+});
+
+/* Einrichtung: Key prüfen, SteamID (oder Vanity/Profil-Link)
+   auflösen, Profil zur Bestätigung lesen, dann verschlüsselt
+   pro Konto ablegen. Der Key selbst wird nie geloggt. */
+ipcMain.handle('steam:setup', async (_e, args) => {
+  const owner = steamOwner(args);
+  let apiKey = '';
+  try {
+    apiKey = steamMod.validateApiKey(args && args.apiKey);
+  } catch (e) {
+    diagLog('STEAM', 'Assistent: API-Key wegen falschen Formats abgelehnt (Konto ' + owner + ')');
+    return { ok: false, error: e.message };
+  }
+  let steamId = '';
+  try {
+    steamId = await steamMod.resolveSteamId(apiKey, args && args.idInput);
+  } catch (e) {
+    diagLog('STEAM', 'Assistent: SteamID-Auflösung fehlgeschlagen (Konto ' + owner + '): ' + (e && e.message ? e.message : e));
+    return steamApiFail(e);
+  }
+  let profile = null;
+  try { profile = await steamMod.mySummary(apiKey, steamId); } catch (e) { profile = null; }
+  if (!profile) {
+    diagLog('STEAM', 'Assistent: Profil zur SteamID nicht lesbar (Konto ' + owner + ') – Key oder ID passt nicht');
+    return { ok: false, error: 'Steam hat zu dieser SteamID kein Profil geliefert – stimmen API-Key und SteamID/Profil-Link?' };
+  }
+  steamSetEntry(owner, { apiKey, steamId, steamName: profile.name || '' });
+  diagLog('STEAM', 'Assistent: Verbindung eingerichtet (Konto ' + owner + ', Steam-Nutzer ' + (profile.name || steamId) + ', verschlüsselt gespeichert: ' + steamPersistEncrypted + ')');
+  return { ok: true, steamId, profile, persisted: steamPersistEncrypted };
+});
+
+ipcMain.handle('steam:disconnect', async (_e, args) => {
+  const owner = steamOwner(args);
+  steamSetEntry(owner, null);
+  diagLog('STEAM', 'Verbindung getrennt (Konto ' + owner + ') – nur Key + SteamID dieses Kontos wurden gelöscht');
+  return { ok: true };
+});
+
+/* Übersicht: Profil + Level + zuletzt gespielt + Statistik aus der
+   Bibliothek + „Wer spielt gerade was". Teil-Fehler bleiben ehrlich
+   pro Abschnitt (partial), statt alles kippen zu lassen. */
+ipcMain.handle('steam:overview', async (_e, args) => {
+  const owner = steamOwner(args);
+  let entry;
+  try { entry = steamNeedConn(owner); } catch (e) { return steamApiFail(e); }
+  const { apiKey, steamId } = entry;
+  const safe = (p, dflt) => p.then(v => ({ v })).catch(e => ({ err: e, v: dflt }));
+  const [profileR, levelR, recentR, ownedR, friendsR] = await Promise.all([
+    safe(steamMod.mySummary(apiKey, steamId), null),
+    safe(steamMod.steamLevel(apiKey, steamId), null),
+    safe(steamMod.recentlyPlayed(apiKey, steamId, 10), []),
+    safe(steamMod.ownedGames(apiKey, steamId), { available: false, games: [], total: 0 }),
+    safe(steamMod.friends(apiKey, steamId), [])
+  ]);
+  if (profileR.err && !profileR.v) return steamApiFail(profileR.err);
+  const profile = profileR.v;
+  const owned = ownedR.v || { available: false, games: [], total: 0 };
+  const games = owned.games || [];
+  const totalMinutes = games.reduce((s, g) => s + (g.playtimeForever || 0), 0);
+  const twoWeeksMinutes = games.reduce((s, g) => s + (g.playtime2Weeks || 0), 0);
+  const top5 = games.slice().sort((a, b) => b.playtimeForever - a.playtimeForever).slice(0, 5);
+  const friendList = friendsR.v || [];
+  const playingNow = friendList.filter(f => f.inGame);
+  /* Privat-Erkennung: Sichtbarkeit != 3 (öffentlich) ODER die
+     Bibliothek kommt leer-privat zurück. Der Hinweis erklärt dann,
+     was auf Steam auf „öffentlich" muss. */
+  const isPrivate = !!profile && (profile.visibility !== 3 || !owned.available);
+  if (profile && profile.name && entry.steamName !== profile.name) {
+    steamSetEntry(owner, { apiKey, steamId, steamName: profile.name });
+  }
+  return {
+    ok: true,
+    profile,
+    level: levelR.v,
+    recent: recentR.v || [],
+    stats: { totalMinutes, twoWeeksMinutes, totalGames: owned.total || games.length, top5 },
+    playingNow,
+    friendsCount: friendList.length,
+    isPrivate,
+    partial: {
+      level: !!levelR.err, recent: !!recentR.err,
+      library: !!ownedR.err || !owned.available, friends: !!friendsR.err
+    }
+  };
+});
+
+ipcMain.handle('steam:friends', async (_e, args) => {
+  const owner = steamOwner(args);
+  let entry;
+  try { entry = steamNeedConn(owner); } catch (e) { return steamApiFail(e); }
+  try {
+    const friends = await steamMod.friends(entry.apiKey, entry.steamId);
+    return { ok: true, friends };
+  } catch (e) { return steamApiFail(e); }
+});
+
+/* Level eines Freundes für die Mini-Profilkarte (wird erst beim
+   Öffnen der Karte geladen – nicht für die ganze Liste). */
+ipcMain.handle('steam:friendLevel', async (_e, args) => {
+  const owner = steamOwner(args);
+  let entry;
+  try { entry = steamNeedConn(owner); } catch (e) { return steamApiFail(e); }
+  const sid = String((args && args.steamId) || '');
+  if (!steamMod.isSteamId64(sid)) return { ok: false, error: 'Ungültige SteamID' };
+  try {
+    const level = await steamMod.steamLevel(entry.apiKey, sid);
+    return { ok: true, level };
+  } catch (e) { return steamApiFail(e); }
+});
+
+ipcMain.handle('steam:library', async (_e, args) => {
+  const owner = steamOwner(args);
+  let entry;
+  try { entry = steamNeedConn(owner); } catch (e) { return steamApiFail(e); }
+  try {
+    const owned = await steamMod.ownedGames(entry.apiKey, entry.steamId);
+    return { ok: true, available: owned.available, games: owned.games, total: owned.total };
+  } catch (e) { return steamApiFail(e); }
+});
+
+ipcMain.handle('steam:achievements', async (_e, args) => {
+  const owner = steamOwner(args);
+  let entry;
+  try { entry = steamNeedConn(owner); } catch (e) { return steamApiFail(e); }
+  const appId = String((args && args.appId) || '');
+  if (!/^\d+$/.test(appId)) return { ok: false, error: 'Ungültige Spiel-ID' };
+  try {
+    const r = await steamMod.gameAchievements(entry.apiKey, entry.steamId, appId);
+    return Object.assign({ ok: true }, r);
+  } catch (e) { return steamApiFail(e); }
+});
+
+ipcMain.handle('steam:wishlist', async (_e, args) => {
+  const owner = steamOwner(args);
+  let entry;
+  try { entry = steamNeedConn(owner); } catch (e) { return steamApiFail(e); }
+  try {
+    const r = await steamMod.wishlist(entry.steamId);
+    return { ok: true, available: r.available, items: r.items };
+  } catch (e) { return steamApiFail(e); }
+});
+
+/* Spiel über den Steam-Client starten / Store-Seite im Client
+   öffnen – die Links baut steam.js (steam://rungameid/<appid>). */
+ipcMain.handle('steam:launch', async (_e, args) => {
+  const appId = String((args && args.appId) || '');
+  if (!/^\d+$/.test(appId)) return { ok: false, error: 'Ungültige Spiel-ID' };
+  const url = steamMod.launchUrl(appId);
+  try {
+    await shell.openExternal(url);
+    diagLog('STEAM', 'Spiel-Start an den Steam-Client übergeben (App ' + appId + ')');
+    return { ok: true, url };
+  } catch (e) {
+    return { ok: false, error: 'Der Steam-Client konnte nicht geöffnet werden: ' + (e && e.message ? e.message : e) };
+  }
+});
+ipcMain.handle('steam:openStore', async (_e, args) => {
+  const appId = String((args && args.appId) || '');
+  if (!/^\d+$/.test(appId)) return { ok: false, error: 'Ungültige Spiel-ID' };
+  const url = steamMod.storeUrl(appId);
+  try {
+    await shell.openExternal(url);
+    return { ok: true, url };
+  } catch (e) {
+    return { ok: false, error: 'Der Steam-Client konnte nicht geöffnet werden: ' + (e && e.message ? e.message : e) };
+  }
+});
 
 
 // --- App-Start -----------------------------------------------------------
