@@ -126,8 +126,21 @@ label.lbl{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
    Glühen. Die alten .acct-card-Regeln oben greifen nicht mehr (die
    Klasse wird an der Anmeldung nicht mehr ausgegeben); das Verhalten
    (Klick = Auswahl, Passwort-Zeile darunter, Sperre) ist unveraendert. */
-.acct-cards{gap:30px}
-.acct-circle{width:150px;flex:0 1 150px;min-width:0;text-align:center;cursor:pointer;background:transparent;border:0;padding:0}
+/* 2.0.2 (Biel, nur Layout, OHNE Zeitstrahl): ALLE 5 Profil-Kreise in
+   EINER Reihe – Spalten etwas schmaler (140 statt 150 px) und
+   Abstand 14 statt 30 px, kein Umbruch (nowrap). Rechnung: 5×140 +
+   4×14 = 756 px ≤ 820 px Karten-Innenbreite (880 − 2×30 Padding) –
+   passt an PC (1920) und Laptop (1366), Kreis selbst bleibt 108 px
+   (Variante 2 unverändert). */
+.acct-cards{gap:14px;flex-wrap:nowrap}
+.acct-circle{width:140px;flex:0 1 140px;min-width:0;text-align:center;cursor:pointer;background:transparent;border:0;padding:0}
+/* 2.0.2 (Biel): Das gewählte Profilbild steht GROSS (80 px, rund)
+   mittig ÜBER der Passwort-Zeile und wechselt bei der Auswahl sofort
+   mit (Verdrahtung im Kreis-Klick-Handler). */
+#loginSelAvatar{display:flex;justify-content:center;margin:0 0 6px}
+#loginSelAvatar img,#loginSelAvatar .avatar-fallback{width:80px;height:80px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(255,255,255,.16),0 12px 26px rgba(0,0,0,.45)}
+#loginSelAvatar img{display:block}
+#loginSelAvatar .avatar-fallback{display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#3a4a63,#1d2739);font-size:32px;font-weight:800;color:#fff}
 .acct-av{width:108px;height:108px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#3a4a63,#1d2739);box-shadow:0 0 0 3px rgba(255,255,255,.14),0 16px 34px rgba(0,0,0,.45);overflow:hidden;transition:box-shadow .18s ease,transform .18s ease}
 .acct-av img,.acct-av .avatar-fallback{width:108px;height:108px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;color:#fff;background:transparent;margin:0}
 .acct-circle:hover .acct-av{box-shadow:0 0 0 3px rgba(255,150,60,.55),0 0 22px rgba(255,140,0,.25),0 16px 34px rgba(0,0,0,.45)}
@@ -1164,7 +1177,15 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Update-Button und Mini-Zeile im Fuß ihren Platz behalten. Oben
    links bleiben Logo/Navigation sauber. Die Profil-Karte öffnet oben
    rechts als feste Ansicht (kein Drag-Fenster). */
-#profileArea{flex:none;margin:10px 12px 6px;padding:9px 12px;display:flex;gap:11px;align-items:center;background:linear-gradient(165deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.28);position:relative}
+#profileArea{flex:none;margin:10px 12px 6px;padding:9px 8px;display:flex;gap:8px;align-items:center;background:linear-gradient(165deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.28);position:relative}
+/* 2.0.2: Namens-Zeile im Profil-Block als Flex-Zeile – der Name
+   darf kürzen (Ellipsis), das Rang-Abzeichen daneben bleibt immer
+   voll sichtbar (flex:none, ausserhalb der .nm-Clip-Box). Die
+   leicht schmaleren Abstände oben geben der Zeile den Platz, den
+   das Abzeichen braucht (bei Standard-Sidebar 290 px gemessen). */
+#profileArea .pn-row{display:flex;align-items:center;min-width:0}
+#profileArea .pn-row .nm{flex:0 1 auto;min-width:0;-webkit-mask-image:none;mask-image:none}
+#ownRankSlot{flex:none;display:inline-flex}
 #profileArea img,#profileArea .avatar-fallback{width:40px;height:40px;font-size:17px}
 #profileArea .pinfo{flex:1;min-width:0}
 #profileArea .nm{font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1227,11 +1248,20 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Kaesten (.cpanel::before) gibt es nicht mehr – klare, durchgehende
    Rahmen in der Theme-Farbe statt Farbverlauf-Balken. Darunter
    (Seite scrollt weiter): Notizen, Angepinntes, Partner-Status. */
-/* Rang-Abzeichen (Punkt 5): Admin in Gold mit Krone, Member dezent.
-   Der Rang kommt echt aus accounts.is_admin (s. accountRankKey). */
+/* Rang-Abzeichen: 2.0.2 Rang-Leiter Mitglied → Supporter →
+   Moderator → Admin (Biel). Admin in Gold mit Krone – NUR Konto b
+   (harte Regel in accountRankKey). Mitglied bekommt KEIN Abzeichen
+   (sauberer Standard). Der Rang liegt serverseitig in
+   accounts.rank_label (s. accountRankKey). */
 .rank-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:2px 9px;white-space:nowrap;flex:none;vertical-align:middle;line-height:1.5}
 .rank-admin{background:linear-gradient(180deg,#ffe9a8,#f5b301);color:#4a3200;border:1px solid #c98f04;box-shadow:0 2px 8px rgba(245,179,1,.35)}
-.rank-member{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.rank-moderator{background:rgba(53,208,127,.15);color:#7fe6ae;border:1px solid rgba(53,208,127,.5)}
+.rank-supporter{background:rgba(94,168,255,.15);color:#9cc8ff;border:1px solid rgba(94,168,255,.5)}
+/* Mini-Variante im eigenen Profil-Block unten links (2.0.2, Biel):
+   schoen klein, passt neben den Anzeigenamen. */
+.rank-badge.rank-mini{font-size:10px;padding:1px 6px;gap:3px;letter-spacing:.03em;line-height:1.45;margin-left:6px}
+#ownRankSlot .rank-badge{cursor:pointer}
+#ownRankSlot:empty{margin:0}
 .chat-shell{display:flex;flex-direction:column;gap:16px;height:calc(var(--winH,100vh) - 250px);min-height:600px}
 .chat-deck{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;flex:none;scrollbar-width:thin}
 .chat-deck::-webkit-scrollbar{height:8px}
@@ -1532,8 +1562,40 @@ body.chat-locked .rsz{display:none!important}
 .emoji-pop .ep-grid button{font-size:22px;padding:3px}
 .emoji-pop .ep-h{font-size:11.5px;font-weight:700;color:var(--muted);margin:4px 0 3px;letter-spacing:.02em}
 .emoji-pop .ep-none{font-size:13px;color:var(--muted);padding:8px 2px}
-/* Punkt 4: Rang-Abzeichen fuer individuelle Raenge (Admin-vergeben) */
-.rank-custom{border-color:var(--accent);color:var(--accent)}
+/* 2.0.2: RANG-ÜBERSICHT als Zeitstrahl (Variante C wie „Was ist neu",
+   von Biel freigegeben: „Ja, Zeitstrahl bei der Rang-Übersicht") –
+   gleiche Werte wie #wnModal: Glas-Fenster mit Neon-Rand, Kopf-Chip,
+   durchgehende Linie mit Leucht-Punkten. Punkte je Rang: Mitglied =
+   dezent grau, Supporter = Blau #5ea8ff, Moderator = Gruen #35d07f,
+   Admin = Gold #f5b301. Für ALLE Konten lesbar (Klick aufs eigene
+   Abzeichen unten links + Eintrag in Einstellungen → Konto); nur der
+   Admin sieht darin zusaetzlich die Vergabe-Steuerung. */
+#rankModal .rk-box{position:relative;width:100%;max-width:600px}
+#rankModal .card{position:relative;max-width:100%;border-radius:22px;padding:22px 22px 18px;color:#eef2f8;background:linear-gradient(165deg,rgba(38,48,66,.88),rgba(18,24,38,.92));border:0;box-shadow:0 0 0 1.5px rgba(255,150,60,.55),0 0 26px rgba(255,140,0,.18),0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+#rankModal .rk-cap{position:absolute;top:-14px;left:22px;z-index:2;font-size:12px;font-weight:800;letter-spacing:.5px;color:#1c1206;background:linear-gradient(180deg,#ffb03a,#ff8a00);padding:5px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(255,140,0,.4)}
+#rankModal .rk-h1{font-size:23px;font-weight:800;margin:8px 0 2px}
+#rankModal .rk-sub{color:#9aa7ba;font-size:13.5px;margin-bottom:16px;line-height:1.5}
+#rankModal .rk-tl{position:relative;margin-left:9px;padding-left:26px}
+#rankModal .rk-tl::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,150,60,.65),rgba(255,255,255,.12))}
+#rankModal .rk-ev{position:relative;padding:7px 0 11px}
+#rankModal .rk-ev::before{content:'';position:absolute;left:-31.5px;top:12px;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+#rankModal .rk-ev.rk-supporter::before{background:#5ea8ff;box-shadow:0 0 0 3px rgba(94,168,255,.2),0 0 10px rgba(94,168,255,.45)}
+#rankModal .rk-ev.rk-moderator::before{background:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.2),0 0 10px rgba(53,208,127,.45)}
+#rankModal .rk-ev.rk-admin::before{background:#f5b301;box-shadow:0 0 0 3px rgba(245,179,1,.25),0 0 12px rgba(245,179,1,.6)}
+#rankModal .rk-t{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#rankModal .rk-d{color:#aeb9ca;font-size:13px;margin-top:2px;line-height:1.55}
+#rankModal .rk-hold{font-size:12.5px;color:#8b96a9;margin-top:3px}
+#rankModal .rk-hold b{color:#dbe4f0;font-weight:700}
+#rankModal .rk-close{margin-top:16px;width:100%;text-align:center;font-family:var(--font);font-weight:800;font-size:15.5px;color:#1c1206;background:linear-gradient(180deg,#ffb03a,#ff8a00);border:0;border-radius:13px;padding:13px 0;box-shadow:0 8px 22px rgba(255,140,0,.35);cursor:pointer}
+#rankModal .rk-adm{margin-top:14px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}
+#rankModal .rk-adm h4{font-size:15px;margin:0 0 4px}
+#rankModal .rk-adm .rk-note{font-size:12.5px;color:#9aa7ba;line-height:1.5;margin-bottom:10px}
+#rankModal .rk-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06)}
+#rankModal .rk-row:first-of-type{border-top:0}
+#rankModal .rk-row .rk-who{flex:1;min-width:0;font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px}
+#rankModal .rk-row select.inp{width:auto;flex:none;max-width:170px;padding:6px 9px;font-size:13px}
+#rankModal .rk-fixed{font-size:12.5px;color:#f5c542;font-weight:800;white-space:nowrap}
+#rankModal .rk-msg{font-size:12px;color:#9aa7ba}
 /* Punkt 7: Erinnerungen (Variante-4-Aufbau, Variante-3-Tages-Karte,
    Variante-2-Detail) im Launcher-Design; Schatten wie im Rest der
    App (Karten tragen ihre Schatten bereits über .card). */
@@ -2500,7 +2562,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 2.0.1</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 2.0.2</div>
 <script>
 
 /* =====================================================================
@@ -2712,7 +2774,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '2.0.1';
+const VERSION = '2.0.2';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -4435,6 +4497,7 @@ function showLogin(){
         </div>`; }).join('')}
     </div>
     <div class="login-form">
+      <div id="loginSelAvatar">${avatarHTML(loginSel, 80)}</div>
       <label class="lbl" id="loginPwLabel">🔑 Passwort für <b id="loginWho" style="${fxNameStyleAttr(loginSel, loginFxFor(loginSel))}">${esc(loginFullName(loginSel))}</b></label>
       <input class="inp" id="loginPw" type="password" placeholder="Passwort eingeben" value="${esc(remembered)}">
       <label class="checkline" id="loginRemRow"><input type="checkbox" id="loginRem" ${remembered?'checked':''}> <span>Anmeldung auf diesem PC merken 💾</span></label>
@@ -4544,6 +4607,8 @@ function showLogin(){
       loginSel = c.dataset.acct;
       document.querySelectorAll('.acct-circle').forEach(x=>x.classList.toggle('sel', x.dataset.acct===loginSel));
       const whoEl = $('#loginWho'); whoEl.textContent = loginFullName(loginSel); whoEl.setAttribute('style', fxNameStyleAttr(loginSel, loginFxFor(loginSel)));
+      // 2.0.2: Grosses Bild über dem Passwort-Feld wechselt sofort mit.
+      const saEl = $('#loginSelAvatar'); if(saEl) saEl.innerHTML = avatarHTML(loginSel, 80);
       $('#loginPw').value = LS.get('remember_'+loginSel, '');
       $('#loginRem').checked = !!LS.get('remember_'+loginSel, '');
       $('#loginErr').classList.add('hidden');
@@ -5463,7 +5528,7 @@ function renderShell(){
           <button class="btn small" id="ownAdd" style="width:100%">+ Eigenen Punkt hinzufügen</button>
         </div>
       </div>
-      <div id="profileArea"><span id="profileAvatarBtn" title="Profil öffnen">${avatarHTML(currentUser,40)}</span><div class="pinfo"><div class="nm" id="profileNameBtn" title="Profil öffnen">${fxNameHTML(currentUser)}</div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button>${profileFx().statusText ? `<div class="pstat-text" title="${esc(profileFx().statusText)}">${esc(profileFx().statusText)}</div>` : ''}</div><button id="profileCardBtn" title="Profil öffnen">🎨</button><button id="btnSettings" class="gear" title="Einstellungen">⚙️</button><div id="statusMenu" class="status-menu hidden"></div></div>
+      <div id="profileArea"><span id="profileAvatarBtn" title="Profil öffnen">${avatarHTML(currentUser,40)}</span><div class="pinfo"><div class="pn-row"><div class="nm" id="profileNameBtn" title="Profil öffnen">${fxNameHTML(currentUser)}</div><span id="ownRankSlot">${rankBadgeHTML(currentUser, true)}</span></div><button class="status-btn" id="statusBtn" title="Status ändern"><span class="sdot" id="statusDot" style="background:var(--green)"></span><span class="st" id="statusText">Angemeldet</span><span style="color:var(--muted);font-size:11px">▾</span></button>${profileFx().statusText ? `<div class="pstat-text" title="${esc(profileFx().statusText)}">${esc(profileFx().statusText)}</div>` : ''}</div><button id="profileCardBtn" title="Profil öffnen">🎨</button><button id="btnSettings" class="gear" title="Einstellungen">⚙️</button><div id="statusMenu" class="status-menu hidden"></div></div>
       <div id="sidebarFooter"><span class="mini">BCF-Home · ${VERSION}</span><span id="connChip"></span><span id="updateHint" class="hidden">⬆️ Update bereit – bitte neu starten</span><button id="updateRestartBtn" class="hidden" title="Update installieren und neu starten">🔄 Jetzt neu starten<span class="upd-badge" aria-hidden="true">!</span></button></div>
       <div id="sidebarResizer" title="Sidebar-Breite ziehen"></div>
     </aside>
@@ -9572,15 +9637,12 @@ function openPartnerCard(id){
         <b style="font-size:14.5px">👑 Admin: Konto verwalten</b>
         <p style="font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5">Nur du als Admin siehst das hier. Änderungen werden serverseitig gespeichert und ins Admin-Protokoll geschrieben.</p>
         <label class="fld"><span>🏷️ Rang (wird überall angezeigt)</span>
-          <span style="display:flex;gap:8px">
-            <select class="inp" id="ptnRankSel" style="flex:1">
-              <option value="">⭐ Member (Standard)</option>
-              <option value="__mod">🛡️ Moderator</option>
-              <option value="__vip">🌟 VIP</option>
-              <option value="__custom">✏️ Eigener Text …</option>
-            </select>
-            <input class="inp" id="ptnRankTxt" maxlength="40" placeholder="Eigener Rang (max. 40 Zeichen)" style="flex:1;display:none">
-          </span>
+          <select class="inp" id="ptnRankSel" style="width:100%">
+            <option value="">Mitglied (Standard)</option>
+            <option value="__sup">🛠️ Supporter</option>
+            <option value="__mod">🛡️ Moderator</option>
+          </select>
+          <span style="font-size:12px;color:var(--muted)">Rang-Leiter: Mitglied · Supporter · Moderator. „Admin" ist nur Biel und nicht vergebbar.</span>
         </label>
         <label class="fld"><span>🟢 Status setzen</span>
           <select class="inp" id="ptnStatusSel">
@@ -9599,14 +9661,10 @@ function openPartnerCard(id){
   </div>`;
   document.body.appendChild(wrap);
   if(currentUser === 'b'){
-    const rankSel = wrap.querySelector('#ptnRankSel'), rankTxt = wrap.querySelector('#ptnRankTxt');
-    const curRank = accountInfo(id).rank || '';
+    const rankSel = wrap.querySelector('#ptnRankSel');
     if(rankSel){
-      if(!curRank) rankSel.value = '';
-      else if(curRank === 'Moderator') rankSel.value = '__mod';
-      else if(curRank === 'VIP') rankSel.value = '__vip';
-      else { rankSel.value = '__custom'; rankTxt.style.display = ''; rankTxt.value = curRank; }
-      rankSel.addEventListener('change', ()=>{ rankTxt.style.display = rankSel.value === '__custom' ? '' : 'none'; });
+      const curKey = accountRankKey(id);
+      rankSel.value = curKey === 'moderator' ? '__mod' : curKey === 'supporter' ? '__sup' : '';
     }
     const stSel = wrap.querySelector('#ptnStatusSel');
     if(stSel){ const p = BE.presence[id]; stSel.value = (p && p.status) || 'online'; }
@@ -9615,16 +9673,17 @@ function openPartnerCard(id){
       const msg = wrap.querySelector('#ptnAdminMsg');
       const api = BAPI();
       if(!api || BE.mode !== 'server'){ if(msg) msg.textContent = '⚠️ Nur im verbundenen Modus möglich.'; return; }
-      const newRank = rankSel.value === '__custom' ? rankTxt.value.trim().slice(0, 40)
-        : rankSel.value === '__mod' ? 'Moderator' : rankSel.value === '__vip' ? 'VIP' : '';
+      const newRank = rankSel.value === '__mod' ? 'Moderator' : rankSel.value === '__sup' ? 'Supporter' : '';
       const newStatus = stSel.value;
       const newName = wrap.querySelector('#ptnNameInp').value.trim();
       saveBtn.disabled = true; if(msg) msg.textContent = '⏳ Speichern …';
       const notes = [];
       try{
-        const rRank = await api.adminSetRank(id, newRank);
-        if(rRank && rRank.missing) notes.push('Rang: noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)');
-        else if(rRank && !rRank.ok) notes.push('Rang: ' + (rRank.error || 'fehlgeschlagen'));
+        if(newRank !== null){
+          const rRank = await api.adminSetRank(id, newRank);
+          if(rRank && rRank.missing) notes.push('Rang: noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)');
+          else if(rRank && !rRank.ok) notes.push('Rang: ' + (rRank.error || 'fehlgeschlagen'));
+        }
         const rSt = await api.adminSetStatus(id, newStatus);
         if(rSt && rSt.missing) notes.push('Status: noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)');
         else if(rSt && !rSt.ok) notes.push('Status: ' + (rSt.error || 'fehlgeschlagen'));
@@ -11782,13 +11841,16 @@ function adminTabRund(b){
 }
 function adminTabNutzer(b){
   const d = adminDataCache, pres = adminPresBy(), devs = adminDevBy(), sets = adminSetBy();
-  b.innerHTML = (d.accounts || []).map(a=>{
+  b.innerHTML = `<div class="card" style="margin-bottom:12px"><b style="font-size:15px">🏅 Ränge</b>
+    <p style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.55">Die Rang-Übersicht im Zeitstrahl zeigt alle Ränge samt Erklärung und Trägern – dort vergibst du die Ränge auch direkt (Mitglied · Supporter · Moderator). <b>Admin ist und bleibt nur Biel</b> und ist für andere nicht vergebbar.</p>
+    <div style="margin-top:9px"><button class="btn small" id="admRankOverview">🏅 Rang-Übersicht &amp; Vergabe öffnen</button></div>
+  </div>` + (d.accounts || []).map(a=>{
     const s = adminStatusOf(pres[a.id]);
     const ds = devs[a.id] || [];
     const sm = sets[a.id];
-    const curRank = (typeof rankFor === 'function') ? rankFor(a.id) : '';
+    const curKey = accountRankKey(a.id);
     return `<div class="card adm-user">
-    <h4 style="font-size:15px">${avatarHTML(a.id, 26)} ${esc(a.display_name || displayName(a.id))} <span style="color:var(--muted);font-size:13px">@${esc(a.username || '')}</span> ${a.is_admin ? '<span class="adm-pill adm-green">Admin</span>' : ''} ${curRank ? '<span class="adm-pill adm-orange">' + esc(curRank) + '</span>' : ''}</h4>
+    <h4 style="font-size:15px">${avatarHTML(a.id, 26)} ${esc(a.display_name || displayName(a.id))} <span style="color:var(--muted);font-size:13px">@${esc(a.username || '')}</span> ${curKey === 'admin' ? '<span class="adm-pill adm-green">👑 Admin</span>' : (curKey !== 'member' ? '<span class="adm-pill adm-orange">' + esc(RANK_DEFS[curKey].label) + '</span>' : '')}</h4>
     <div class="rowline"><span>🟢 Status</span><span><span class="adm-dot" style="background:${s[0]}"></span>${s[1]}${s[2] ? ' · ' + esc(s[2]) : ''}</span></div>
     <div class="rowline"><span>🕐 Zuletzt aktiv</span><span>${pres[a.id] ? new Date(pres[a.id].last_seen_at).toLocaleString('de-DE') : '–'}</span></div>
     <div class="rowline"><span>⚙️ Einstellungen</span><span>${sm ? 'Version ' + sm.version + ' · ' + new Date(sm.updated_at).toLocaleString('de-DE') : 'Noch keine gespeichert'}</span></div>
@@ -11797,8 +11859,8 @@ function adminTabNutzer(b){
     <hr class="sep">
     <div class="adm-editgrid">
       <div><label class="lbl">✎ Anzeigename</label><input class="inp" data-nu-name="${a.id}" value="${esc(a.display_name || displayName(a.id))}" maxlength="40"></div>
-      <div><label class="lbl">🎖️ Rang</label><select class="inp" data-nu-rank="${a.id}"><option value="">Kein Rang</option><option value="__mod" ${curRank === 'Moderator' ? 'selected' : ''}>Moderator</option><option value="__vip" ${curRank === 'VIP' ? 'selected' : ''}>VIP</option><option value="__custom" ${curRank && curRank !== 'Moderator' && curRank !== 'VIP' ? 'selected' : ''}>Eigener Text …</option></select></div>
-      <div><label class="lbl">🎖️ Rang-Text (bei „Eigener Text")</label><input class="inp" data-nu-ranktxt="${a.id}" value="${curRank && curRank !== 'Moderator' && curRank !== 'VIP' ? esc(curRank) : ''}" maxlength="40" placeholder="z. B. Ehrenmitglied"></div>
+      <div><label class="lbl">🎖️ Rang</label>${a.id === 'b' ? '<div class="inp" style="display:flex;align-items:center;background:var(--surface2);color:#f5c542;font-weight:800">👑 Admin (fest – nur Biel)</div>' : `<select class="inp" data-nu-rank="${a.id}"><option value="">Mitglied (Standard)</option><option value="__sup" ${curKey === 'supporter' ? 'selected' : ''}>🛠️ Supporter</option><option value="__mod" ${curKey === 'moderator' ? 'selected' : ''}>🛡️ Moderator</option></select>`}</div>
+      <div><label class="lbl">🎖️ Rang-System</label><div style="font-size:12.5px;color:var(--muted);line-height:1.5;padding-top:7px">Mitglied · Supporter · Moderator – „Admin" ist nur Biel und steht hier bewusst nicht zur Auswahl.</div></div>
       <div><label class="lbl">🟢 Status setzen</label><select class="inp" data-nu-status="${a.id}">${STATUS_CHOICES.map(([v, ic, lb])=>`<option value="${v}" ${pres[a.id] && pres[a.id].manual_status === v ? 'selected' : ''}>${ic} ${lb}</option>`).join('')}</select></div>
     </div>
     <div style="margin-top:10px"><button class="btn small" data-nu-save="${a.id}">💾 Name / Rang / Status speichern</button> <span style="font-size:12.5px;color:var(--muted)" data-nu-msg="${a.id}"></span></div>
@@ -11811,21 +11873,27 @@ function adminTabNutzer(b){
     </div>
   </div>`; }).join('');
   const api = BAPI();
+  const rkOvBtn = b.querySelector('#admRankOverview');
+  if(rkOvBtn) rkOvBtn.addEventListener('click', ()=>openRankOverview(true));
   const msg = (id, t)=>{ const el = b.querySelector('[data-nu-msg="' + id + '"]'); if(el) el.textContent = t; };
   b.querySelectorAll('[data-nu-save]').forEach(x=>x.addEventListener('click', ()=>{
     const id = x.dataset.nuSave;
     confirmDialog('💾 Änderungen speichern', 'Name, Rang und Status von ' + displayName(id) + ' werden serverseitig gespeichert und überall sichtbar. Fortfahren?', 'Speichern', async ()=>{
       if(!api || BE.mode !== 'server'){ msg(id, '⚠️ Nur im verbundenen Modus möglich.'); return; }
-      const rankSel = b.querySelector('[data-nu-rank="' + id + '"]').value;
-      const rankTxt = b.querySelector('[data-nu-ranktxt="' + id + '"]').value.trim();
-      const newRank = rankSel === '__custom' ? rankTxt.slice(0, 40) : rankSel === '__mod' ? 'Moderator' : rankSel === '__vip' ? 'VIP' : '';
+      // 2.0.2: Rang nur aus der Leiter (Mitglied/Supporter/Moderator).
+      // Konto b hat gar kein Auswahl-Feld (Admin fest) → Rang-Teil
+      // wird übersprungen; „Admin" ist für andere nicht auswählbar.
+      const rankSelEl = b.querySelector('[data-nu-rank="' + id + '"]');
+      const newRank = !rankSelEl ? null : rankSelEl.value === '__mod' ? 'Moderator' : rankSelEl.value === '__sup' ? 'Supporter' : '';
       const newStatus = b.querySelector('[data-nu-status="' + id + '"]').value;
       const newName = b.querySelector('[data-nu-name="' + id + '"]').value.trim();
       const notes = [];
       try{
-        const rRank = await api.adminSetRank(id, newRank);
-        if(rRank && rRank.missing) notes.push('Rang: noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)');
-        else if(rRank && !rRank.ok) notes.push('Rang: ' + (rRank.error || 'fehlgeschlagen'));
+        if(newRank !== null){
+          const rRank = await api.adminSetRank(id, newRank);
+          if(rRank && rRank.missing) notes.push('Rang: noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)');
+          else if(rRank && !rRank.ok) notes.push('Rang: ' + (rRank.error || 'fehlgeschlagen'));
+        }
         const rSt = await api.adminSetStatus(id, newStatus);
         if(rSt && rSt.missing) notes.push('Status: noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)');
         else if(rSt && !rSt.ok) notes.push('Status: ' + (rSt.error || 'fehlgeschlagen'));
@@ -12894,26 +12962,37 @@ function typingActive(id){
   if(!p || !p.typing_at) return false;
   return p.typing_to === currentUser && (Date.now() - new Date(p.typing_at).getTime() < 7000);
 }
-/* ---------- Rang-Abzeichen (ab 1.7.0, Punkt 5) ----------
+/* ---------- Rang-System (2.0.2, Biel) ----------
+   RANG-LEITER: Mitglied (Standard) → Supporter → Moderator → Admin.
    Der Rang wird ECHT aus den Server-Daten abgeleitet: Der Pull
-   liefert fuer jedes Konto accounts.is_admin mit (listAccounts);
-   applyChatPull/applyPullData uebernehmen die Werte nach BE.ranks
-   (+ lokaler Cache srvRanks fuer den Start/offline). Noch keine
-   Server-Daten da → Fallback auf die bisherige App-Regel (Konto
-   'b' ist der Admin, wie in isAdminUser). Wiederverwendbare
-   Komponente: RANK_DEFS ist die einzige Stelle, an der spaeter
-   weitere Raenge ergaenzt werden. */
+   liefert fuer jedes Konto accounts.rank_label mit (listAccounts,
+   seit 1.10.0); applyChatPull/applyPullData uebernehmen die Werte
+   nach BE.accountInfo (+ lokaler Cache srvAccountInfo fuer den
+   Start/offline). Gespeichert wird serverseitig pro Konto –
+   geräteübergreifend gleich, für alle in der Übersicht sichtbar.
+   Gesetzt wird er nur vom Admin (api.adminSetRank → Main erzwingt
+   needAdmin und lehnt Konto b als Ziel ab).
+   🔒 HARTE REGEL (Biel): Admin ist und bleibt AUSSCHLIESSLICH
+   Konto 'b' (Biel) mit allen Rechten – accountRankKey gibt 'admin'
+   NUR für 'b' zurück. Ein gespeichertes „Admin"/is_admin bei einem
+   anderen Konto wird ignoriert (kein Gold, keine Admin-Marke).
+   Alt-Bestände: „Moderator" → moderator, „VIP" → supporter; die
+   früheren Freitext-Ränge ersetzt die Leiter (→ Mitglied, der Admin
+   kann den Rang in der Übersicht neu vergeben). */
 const RANK_DEFS = {
-  admin:  { label:'Admin',  icon:'👑', cls:'rank-admin' },
-  member: { label:'Member', icon:'',   cls:'rank-member' },
-  custom: { label:'',       icon:'🏷️', cls:'rank-custom' }
+  member:    { key:'member',    label:'Mitglied',  icon:'',   cls:'',              desc:'Der Standard für alle. Chatten, Feed ansehen und posten, E-Mails lesen – alle normalen Bereiche nutzen.' },
+  supporter: { key:'supporter', label:'Supporter', icon:'🛠️', cls:'rank-supporter', desc:'Hilft anderen bei Fragen und Problemen, meldet Fehler weiter und ist Ansprechperson im Team.' },
+  moderator: { key:'moderator', label:'Moderator', icon:'🛡️', cls:'rank-moderator', desc:'Achtet auf Ordnung in Chats und Feed, hilft dem Admin und kann bei Problemen eingreifen.' },
+  admin:     { key:'admin',     label:'Admin',     icon:'👑', cls:'rank-admin',     desc:'Volle Rechte: Konten und Ränge verwalten, Inhalte und Einstellungen pflegen, Support und Admin Panel. Diesen Rang trägt nur Biel – es gibt genau einen Admin.' }
 };
+const RANK_LADDER = ['member', 'supporter', 'moderator', 'admin'];
 function applyAccountRanks(accounts){
   if(!Array.isArray(accounts)) return;
   const m = {}; const info = {};
   accounts.forEach(a=>{ if(a && a.id){ m[a.id] = !!a.is_admin; info[a.id] = { name: a.display_name || '', rank: a.rank_label || '' }; } });
   BE.ranks = m; BE.accountInfo = info;
   try{ LS.set('srvRanks', m); LS.set('srvAccountInfo', info); }catch(e){}
+  refreshOwnRankBadge();
 }
 /* 1.10.0: Server-Anzeigename + individueller Rang eines Kontos
    (live aus listAccounts, sonst zuletzt bekannter Cache). */
@@ -12923,20 +13002,116 @@ function accountInfo(id){
   return (c && c[id]) || { name: '', rank: '' };
 }
 function accountRankKey(id){
-  if(id === 'b') return 'admin'; // Rang von b ist geschuetzt: immer Admin
-  // 1.10.0: individueller Rang (serverseitig, Admin-vergeben) schlaegt den Standard-Rang
-  if(accountInfo(id).rank) return 'custom';
-  const m = BE.ranks || LS.get('srvRanks', null);
-  if(m && Object.prototype.hasOwnProperty.call(m, id)) return m[id] ? 'admin' : 'member';
+  // 🔒 Admin NUR für Konto b – fest verdrahtet, kein Weg daran vorbei.
+  if(id === 'b') return 'admin';
+  const lbl = (accountInfo(id).rank || '').trim().toLowerCase();
+  if(lbl === 'moderator') return 'moderator';
+  if(lbl === 'supporter' || lbl === 'vip') return 'supporter';
+  // 'admin' bei fremden Konten wird bewusst IGNORIERT (Biels Regel:
+  // er ist und bleibt der einzige Admin) – genauso ein serverseitiges
+  // is_admin-Flag fremder Konten: Es verleiht hier KEINEN Admin-Rang.
   return 'member';
 }
-function rankBadgeHTML(id){
-  if(accountRankKey(id) === 'custom'){
-    const lbl = accountInfo(id).rank;
-    return `<span class="rank-badge rank-custom" title="Rang: ${esc(lbl)}">🏷️ ${esc(lbl)}</span>`;
+/* Kanonischer Rangschlüssel eines Kontos (Leiter-Stufe). */
+function rankFor(id){ return accountRankKey(id); }
+/* Abzeichen: Mitglied → KEINS (sauberer Standard). mini = kleine
+   Variante für den eigenen Profil-Block unten links (2.0.2). */
+function rankBadgeHTML(id, mini){
+  const key = accountRankKey(id);
+  if(key === 'member') return '';
+  const r = RANK_DEFS[key];
+  return `<span class="rank-badge ${r.cls}${mini ? ' rank-mini' : ''}" title="Rang: ${r.label}">${r.icon ? r.icon + ' ' : ''}${r.label}</span>`;
+}
+/* Eigenes Abzeichen unten links nach jedem Server-Abgleich frisch
+   zeichnen (Rang kann sich ohne Neustart ändern). */
+function refreshOwnRankBadge(){
+  const slot = document.getElementById('ownRankSlot');
+  if(slot) slot.innerHTML = rankBadgeHTML(currentUser, true);
+}
+function rankHolders(key){
+  return ACCOUNTS.filter(a=>accountRankKey(a.id) === key);
+}
+/* ---------- Rang-Übersicht im Zeitstrahl-Stil (2.0.2, Biel) ----------
+   Für JEDES Konto lesbar: Rang-Leiter als Zeitstrahl (Variante C),
+   Erklärung pro Rang + wer ihn aktuell trägt. Öffnen: Klick aufs
+   eigene Abzeichen unten links, Eintrag in Einstellungen → Konto
+   oder im Admin Panel. adminMode=true zeigt ZUSÄTZLICH die Vergabe
+   – greift aber nur, wenn der Eingeloggte wirklich der Admin ist
+   (isAdminUser); normale Nutzer bekommen reine Anzeige ohne
+   jegliche Änderungs-Elemente. */
+function closeRankOverview(){
+  const w = document.getElementById('rankModal');
+  if(w) w.remove();
+}
+function openRankOverview(adminMode){
+  closeRankOverview();
+  const admin = !!adminMode && isAdminUser();
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-wrap';
+  wrap.id = 'rankModal';
+  const stations = RANK_LADDER.map(key=>{
+    const r = RANK_DEFS[key];
+    const holders = rankHolders(key);
+    const names = holders.length ? holders.map(a=>esc(displayName(a.id))).join(', ') : '– niemand –';
+    return `<div class="rk-ev rk-${key}">
+      <div class="rk-t">${r.icon ? '<span class="ic">' + r.icon + '</span>' : ''}${r.label}</div>
+      <div class="rk-d">${r.desc}</div>
+      <div class="rk-hold">Träger: <b>${names}</b></div>
+    </div>`;
+  }).join('');
+  const admBlock = admin ? `<div class="rk-adm">
+      <h4>🎖️ Ränge vergeben</h4>
+      <p class="rk-note">Nur du als Admin siehst das hier. Änderungen werden serverseitig gespeichert und gelten überall – ohne Neustart. <b>Admin ist nicht vergebbar</b>: Diesen Rang trägst nur du (Biel), für immer.</p>
+      ${ACCOUNTS.map(a=>{
+        const key = accountRankKey(a.id);
+        const ctrl = a.id === 'b'
+          ? '<span class="rk-fixed">👑 Admin – fest, nur Biel</span>'
+          : `<select class="inp" data-rk-sel="${a.id}"><option value="member" ${key === 'member' ? 'selected' : ''}>Mitglied</option><option value="supporter" ${key === 'supporter' ? 'selected' : ''}>🛠️ Supporter</option><option value="moderator" ${key === 'moderator' ? 'selected' : ''}>🛡️ Moderator</option></select><button class="btn small" data-rk-save="${a.id}">💾 Speichern</button><span class="rk-msg" data-rk-msg="${a.id}"></span>`;
+        return `<div class="rk-row"><span class="rk-who">${avatarHTML(a.id, 28)}<span>${esc(displayName(a.id))}</span>${rankBadgeHTML(a.id)}</span>${ctrl}</div>`;
+      }).join('')}
+    </div>` : '';
+  wrap.innerHTML = `<div class="rk-box"><span class="rk-cap">🏅 RÄNGE</span><div class="card">
+    <div class="rk-h1">🏅 Rang-Übersicht</div>
+    <div class="rk-sub">So sind die Ränge in BCF-Home aufgebaut – von Mitglied bis Admin. Du siehst zu jedem Rang, was er bedeutet und wer ihn gerade trägt. Ränge vergibt nur der Admin.</div>
+    <div class="rk-tl">${stations}</div>
+    ${admBlock}
+    <button class="rk-close" id="rkClose">Schließen</button>
+  </div></div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', (e)=>{ if(e.target === wrap) closeRankOverview(); });
+  wrap.querySelector('#rkClose').addEventListener('click', closeRankOverview);
+  if(admin){
+    const api = BAPI();
+    wrap.querySelectorAll('[data-rk-save]').forEach(btn=>btn.addEventListener('click', async ()=>{
+      const id = btn.dataset.rkSave;
+      if(id === 'b') return; // doppelte Schranke: für b gibt es gar keinen Speichern-Knopf
+      const sel = wrap.querySelector('[data-rk-sel="' + id + '"]');
+      const msg = wrap.querySelector('[data-rk-msg="' + id + '"]');
+      if(!api || BE.mode !== 'server'){ if(msg) msg.textContent = '⚠️ Nur im verbundenen Modus möglich.'; return; }
+      const key = sel ? sel.value : 'member';
+      // „Admin" ist in der Auswahl gar nicht vorhanden – hier kann
+      // also nie mehr als Moderator herauskommen.
+      const label = key === 'moderator' ? 'Moderator' : key === 'supporter' ? 'Supporter' : '';
+      btn.disabled = true; if(msg) msg.textContent = '⏳ Speichern …';
+      try{
+        const r = await api.adminSetRank(id, label);
+        if(r && r.missing){ if(msg) msg.textContent = '⚠️ Noch nicht eingerichtet (admin-user-edit-schema.sql fehlt)'; }
+        else if(r && !r.ok){ if(msg) msg.textContent = '⚠️ ' + (r.error || 'Fehlgeschlagen'); }
+        else {
+          // Lokal sofort übernehmen (wirkt ohne Neustart); der
+          // Server bleibt beim nächsten Pull die Wahrheit.
+          const cur = accountInfo(id);
+          if(!BE.accountInfo) BE.accountInfo = {};
+          BE.accountInfo[id] = { name: cur.name || '', rank: label };
+          try{ const c = LS.get('srvAccountInfo', {}) || {}; c[id] = BE.accountInfo[id]; LS.set('srvAccountInfo', c); }catch(e){}
+          toast('🎖️ Rang von ' + displayName(id) + ' ist jetzt: ' + (label || 'Mitglied'));
+          openRankOverview(true);
+          return;
+        }
+      }catch(e){ if(msg) msg.textContent = '⚠️ Fehler: ' + (e && e.message || e); }
+      btn.disabled = false;
+    }));
   }
-  const r = RANK_DEFS[accountRankKey(id)] || RANK_DEFS.member;
-  return `<span class="rank-badge ${r.cls}" title="Rang: ${r.label}">${r.icon ? r.icon + ' ' : ''}${r.label}</span>`;
 }
 let lastTypingPing = 0;
 function backendTypingPing(partner){
@@ -12995,6 +13170,16 @@ function wireStatusButton(){
       el.addEventListener('click', (e)=>{ e.stopPropagation(); showCtx(e.clientX, e.clientY, 'profile', currentUser); });
     }
   });
+  // 2.0.2: Klick aufs EIGENE Rang-Abzeichen (unten links) oeffnet die
+  // Rang-Übersicht (Zeitstrahl, nur lesen) – Listener sitzt auf dem
+  // Slot, weil applyAccountRanks nur dessen Inhalt neu zeichnet.
+  const rkSlot = $('#ownRankSlot');
+  if(rkSlot && !rkSlot.dataset.rwired){
+    rkSlot.dataset.rwired = '1';
+    rkSlot.addEventListener('click', (e)=>{
+      if(e.target.closest('.rank-badge')){ e.stopPropagation(); openRankOverview(false); }
+    });
+  }
   /* FIX (1.1.3): Das Menü wurde bisher NIRGENDS mit Einträgen gefüllt –
      renderShell() erzeugte nur ein leeres <div id="statusMenu">, und
      querySelectorAll('[data-status]') fand folglich keine Buttons.
@@ -14464,11 +14649,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'2.0.2', date:'2026-12-28' },
   { ver:'2.0.1', date:'2026-12-28' },
   { ver:'2.0.0', date:'2026-12-28' },
   { ver:'1.25.0', date:'2026-12-27' },
-  { ver:'1.24.0', date:'2026-12-27' },
-  { ver:'1.23.0', date:'2026-12-27' }
+  { ver:'1.24.0', date:'2026-12-27' }
 ];
 /* 2.0.1 (Biel): Versionsliste GROSS anzeigen. Die Liste (#relList)
    wird als DOM-Knoten ins Overlay gehaengt – Aufklappen, Installieren-
@@ -14752,6 +14937,12 @@ function setKonto(b, s){
   <label class="lbl">🔑 Passwort wiederholen</label>
   <input class="inp" id="kPw2" type="password" placeholder="Wiederholen">
   <p id="kErr" style="color:var(--red);font-size:13px;margin-top:8px" class="hidden"></p>
+  <h4 class="sub">🏅 Mein Rang</h4>
+  <div class="card" style="padding:14px 16px">
+    <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><b>Dein Rang:</b><span id="kOwnRank">${rankBadgeHTML(currentUser) || '<span style="color:var(--muted)">Mitglied (Standard – kein Abzeichen)</span>'}</span></div>
+    <p style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.55">Die Rang-Übersicht zeigt alle Ränge im Zeitstrahl, was sie bedeuten und wer welchen Rang gerade trägt. Ränge vergibt nur der Admin.</p>
+    <div style="margin-top:10px"><button class="btn small" id="kRankOverview">🏅 Rang-Übersicht öffnen</button></div>
+  </div>
   <h4 class="sub">📦 Sicherung</h4>
   <div class="card" style="padding:14px 16px">
     <b>Eigenes Profil sichern &amp; wiederherstellen</b>
@@ -14768,6 +14959,8 @@ function setKonto(b, s){
   <p style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6">🔒 Seit der verbundenen Version (1.1.0) gelten Passwort, Anzeigename und Profilbild über euren Server auf allen deinen Geräten. Der Anmeldename deiner Karte (z. B. b oder edin) bleibt fest – dein @-Name oben ist nur die Anzeige in BCF-Home.</p>`;
   const expBtn = b.querySelector('#kExport');
   if(expBtn) expBtn.addEventListener('click', exportProfile);
+  const rkBtn = b.querySelector('#kRankOverview');
+  if(rkBtn) rkBtn.addEventListener('click', ()=>openRankOverview(false));
   const impBtn = b.querySelector('#kImport'), impFile = b.querySelector('#kImportFile');
   if(impBtn && impFile){ impBtn.addEventListener('click', ()=>impFile.click()); impFile.addEventListener('change', ()=>{ importProfileFile(impFile.files[0]); impFile.value=''; }); }
   b.querySelector('#avFile').addEventListener('change', e=>{
