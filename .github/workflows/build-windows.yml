@@ -30,7 +30,23 @@ jobs:
       - name: Bilddateien aus Base64-Kopien erstellen (Logo und Icon)
         run: node scripts/prepare-assets.js
 
+      # 2.1.0: castLabs EVS (VMP-Signing für die Spotify-Wiedergabe).
+      # Der afterPack-Hook (scripts/afterpack-evs.js) signiert das
+      # gepackte Paket – aber NUR, wenn die Secrets EVS_ACCOUNT_NAME
+      # und EVS_PASSWD gesetzt sind. Ohne sie überspringt er sauber
+      # (Log-Zeile) und der Build bleibt grün; Spotify-Wiedergabe ist
+      # in so einem Build dann ehrlich deaktiviert.
+      - name: Python einrichten (für castLabs EVS)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: EVS-Client installieren
+        run: python -m pip install --upgrade castlabs-evs
+
       - name: Installer bauen und ans Release hängen
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVS_ACCOUNT_NAME: ${{ secrets.EVS_ACCOUNT_NAME }}
+          EVS_PASSWD: ${{ secrets.EVS_PASSWD }}
         run: npx electron-builder --win --publish always
