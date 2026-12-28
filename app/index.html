@@ -701,6 +701,48 @@ span.sp-now-cover{display:flex;align-items:center;justify-content:center;font-si
 .sp-now-vol{display:flex;align-items:center;gap:7px;font-size:14px;flex:none;color:var(--muted)}
 .sp-now-vol input[type=range]{width:96px;accent-color:var(--accent)}
 .sp-now-dev{font-size:12.5px;color:var(--muted);flex:none;line-height:1.5}
+/* 2.2.0: Eigener Steam-Bereich – Übersicht (Profil/Statistik/Wer
+   spielt was), Freundesliste mit Status, Spiele-Bibliothek als
+   ZEITSTRAHL (Biels Wahl: Glas-Linie wie bei Spotify, Cover als
+   Stations-Punkt), Erfolge pro Spiel, Wunschliste nur zum Ansehen
+   mit Sale-Markierung. Alles im selben Rauchglas/Orange-Standard. */
+.st-tl{position:relative;margin-left:6px}
+.st-tl::before{content:'';position:absolute;left:31px;top:10px;bottom:10px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,150,60,.55),rgba(255,255,255,.10))}
+.st-station{position:relative;padding:6px 8px 6px 4px;border-radius:14px}
+.st-station:hover{background:color-mix(in srgb,var(--surface2) 65%,transparent)}
+.st-st-head{display:flex;align-items:center;gap:13px;cursor:pointer}
+.st-cover{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;background:var(--surface2);border:2px solid var(--border);position:relative;z-index:1}
+span.st-cover{display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;color:var(--muted)}
+.st-st-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.st-st-main b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-st-main span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-st-btns{display:flex;gap:6px;flex:none}
+.st-ach{margin:8px 0 6px 69px;padding:13px 15px;background:var(--surface2);border:1px solid var(--border);border-radius:14px}
+.st-ach-bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--border) 70%,transparent);overflow:hidden;margin:8px 0 4px}
+.st-ach-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb03a,#ff8a00)}
+.st-ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;margin-top:10px}
+.st-ach-item{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;min-width:0}
+.st-ach-item img{width:40px;height:40px;border-radius:9px;flex:none;background:var(--surface2)}
+.st-ach-item b{display:block;font-size:13px;line-height:1.35}
+.st-ach-item span{display:block;font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+.st-ach-item.locked{opacity:.62}
+.st-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.st-stat{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
+.st-stat b{display:block;font-size:20px;margin-top:2px}
+.st-stat span{font-size:12.5px;color:var(--muted)}
+.st-friend{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:14px;cursor:pointer;min-width:0}
+.st-friend:hover{background:color-mix(in srgb,var(--surface2) 65%,transparent)}
+.st-friend .st-av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:var(--surface2);border:2px solid var(--border)}
+.st-friend.ingame .st-av{border-color:#35d07f}
+.st-friend.online .st-av{border-color:#5ea8ff}
+.st-dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.st-dot.g{background:#35d07f}.st-dot.b{background:#5ea8ff}.st-dot.o{background:#ffb03a}.st-dot.x{background:#8a8f98}
+.st-mini{margin:4px 0 10px 66px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:14px}
+.st-wish-cover{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:12px;display:block;background:var(--surface)}
+span.st-wish-cover{display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:var(--muted)}
+.st-sale{display:inline-block;font-size:12px;font-weight:800;color:#10240f;background:linear-gradient(180deg,#7ee787,#35d07f);border-radius:7px;padding:2px 7px}
+.st-oldprice{color:var(--muted);text-decoration:line-through;font-size:12.5px;margin-right:6px}
+.st-price{font-size:15px;font-weight:700}
 .svc-news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .svc-news-item{display:flex;gap:12px;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;min-width:0;align-items:flex-start}
 .svc-news-item:hover{border-color:var(--accent)}
@@ -1213,8 +1255,8 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Akzent-Linie, gesetzte Schrift; im Glas-Modus glasig wie alle
    Karten). Vier Schritte: Console vorbereiten, Testnutzer eintragen,
    Client-ID hierher bringen (JSON-Datei oder Einfügen), Verbinden. */
-#gmailWizard,#spotifyWizard{position:fixed;inset:0;z-index:220;background:rgba(10,8,6,.74);overflow-y:auto;padding:34px 18px;display:flex;justify-content:center;align-items:flex-start}
-#gmailWizard .wz-card,#spotifyWizard .wz-card{width:min(780px,100%)}
+#gmailWizard,#spotifyWizard,#steamWizard{position:fixed;inset:0;z-index:220;background:rgba(10,8,6,.74);overflow-y:auto;padding:34px 18px;display:flex;justify-content:center;align-items:flex-start}
+#gmailWizard .wz-card,#spotifyWizard .wz-card,#steamWizard .wz-card{width:min(780px,100%)}
 .wz-steps{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
 .wz-step{border:1px solid var(--border);background:var(--surface2);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer}
 .wz-step.cur{color:var(--accent-text);background:var(--accent);border-color:var(--accent)}
@@ -2634,7 +2676,7 @@ body.glass-on #bellPanel,body.gfx-fast #bellPanel,body.glass-on.gfx-blur-set:not
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 2.1.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 2.2.0</div>
 <script>
 
 /* =====================================================================
@@ -2846,7 +2888,7 @@ body.glass-on #bellPanel,body.gfx-fast #bellPanel,body.glass-on.gfx-blur-set:not
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -6260,7 +6302,7 @@ const VIEW_TITLES = {
   chats:['Chats',''], erinnerungen:['Erinnerungen','Termine, Geburtstage & Co.'],
   browser:['Browser','Surfen direkt in BCF-Home'], projekte:['Projekte','Deine Projekte im Überblick'],
   wetter:['Wetter','Wetter für deinen Ort'], schnellstart:['Schnellstart','Deine wichtigsten Bereiche'],
-  instagram:['Instagram','News & dein Profil'], steam:['Steam','News & dein Konto'],
+  instagram:['Instagram','News & dein Profil'], steam:['Steam','Spiele, Freunde & Erfolge'],
   xbox:['Xbox','News & dein Konto'], spotify:['Spotify','News & deine Musik'],
   tickets:['Support Tickets','Deine Anfragen an den Administrator – mit Verlauf & Status'],
   admin:['Admin Panel','Nur für den Administrator']
@@ -7635,21 +7677,22 @@ function openInAppBrowser(url){
   go('browser');
 }
 /* =====================================================================
-   STEAM- & XBOX-BEREICHE (1.12.0-Vorbereitung, Swarm-Auftrag)
+   DIENSTE-NEWS + XBOX-BEREICH (1.12.0-Vorbereitung, Swarm-Auftrag)
    ---------------------------------------------------------------------
    News: echte oeffentliche Feeds ueber denselben rss2json-Weg wie
    Startseiten-/Instagram-News (Steam: offizieller Steam-News-Feed;
-   Xbox: Xbox Wire DACH, Fallback Xbox Wire EN). Der letzte gute
-   Stand wird pro Konto lokal zwischengespeichert (mit Zeitstempel
-   „Stand: …“) – faellt der Live-Abruf aus, zeigt der Bereich den
-   Cache und sagt das ehrlich, statt leer zu bleiben. Ohne Cache
-   steht eine ehrliche Fehlermeldung da.
-   Konten: Die App speichert KEINE Zugangsdaten/Tokens. „Verbunden"
-   heisst nur: erkannte Anmelde-Session auf der offiziellen Seite im
-   eingebauten Browser (Cookie-Nachweis im Main-Prozess). Die Steam-/
-   Xbox-Seiten werden NICHT nachgebaut und NICHT ausgelesen – nach
-   der eigenen Anmeldung zeigt der Browser-Bereich die echte Seite
-   (Freundesliste, Chats, Guard-Abfrage inklusive).
+   Xbox: Xbox Wire DACH, Fallback Xbox Wire EN; Spotify: Newsroom).
+   Der letzte gute Stand wird pro Konto lokal zwischengespeichert
+   (mit Zeitstempel „Stand: …“) – faellt der Live-Abruf aus, zeigt
+   der Bereich den Cache und sagt das ehrlich, statt leer zu
+   bleiben. Ohne Cache steht eine ehrliche Fehlermeldung da.
+   Xbox-Konto: Die App speichert KEINE Zugangsdaten/Tokens.
+   „Verbunden" heisst nur: erkannte Anmelde-Session auf der
+   offiziellen Seite im eingebauten Browser (Cookie-Nachweis im
+   Main-Prozess). Die Xbox-Seiten werden NICHT nachgebaut.
+   Steam hat seit 2.2.0 seinen eigenen Bereich mit echter Web-API-
+   Anbindung weiter unten (der alte Session-Platzhalter ist ersetzt;
+   nur die Steam-News bleiben hier). Spotify ebenso seit 2.1.0.
    ===================================================================== */
 const SVC_NEWS = {
   steam: { items:null, loading:false, error:false, ts:0, filter:'alle',
@@ -7662,7 +7705,7 @@ const SVC_NEWS = {
            feeds:['https://newsroom.spotify.com/feed/'],
            source:'Spotify Newsroom „For the Record" (offiziell)' }
 };
-let SVC_STATUS = { steam:false, xbox:false }; // 2.1.0: Spotify-Status kommt aus der API-Anbindung, nicht mehr hier
+let SVC_STATUS = { xbox:false }; // 2.1.0: Spotify-Status aus der API-Anbindung · 2.2.0: Steam-Status ebenso (steam:getState), nicht mehr hier
 function svcRenderFn(kind){
   if(kind === 'steam') return renderSteam;
   if(kind === 'spotify') return renderSpotify;
@@ -7789,27 +7832,432 @@ function wireSvcDisconnect(scope){
       });
   }));
 }
+/* Steam-Bereich (2.2.0, Biel): KEINE Browser-Session-Ansicht mehr –
+   der alte Platzhalter (News + „melde dich im Browser an", 1.12.0)
+   ist ersetzt durch einen eigenen Bereich mit ECHTEN Daten über die
+   offizielle Steam Web API (steam.js, Main-Prozess):
+   - Verbindung pro Launcher-Konto: persönlicher Steam-API-Key +
+     SteamID, per Einrichtungs-Assistenten eingetippt, safeStorage-
+     verschlüsselt nur für dieses Konto (bcf-steam.bin).
+   - Übersicht: Profil-Karte (Avatar, Level, Status), zuletzt
+     gespielt, Spielzeit-Statistik, „Wer spielt gerade was".
+   - Freundesliste mit Status-Sortierung + Mini-Profilkarte.
+   - Spiele-Bibliothek als ZEITSTRAHL-LISTE (Biels Wahl): Glas-
+     Linie, Cover als Stations-Punkt, Klick startet das Spiel über
+     den Steam-Client (steam://rungameid). Erfolge pro Spiel
+     aufklappbar (mit Fortschritt in Prozent).
+   - Wunschliste NUR zum Ansehen (Preise DE/EUR + Sale-Markierung).
+     KEINE Käufe, KEINE Kaufhistorie – Biel hat das gekippt.
+   - Ehrliche Zustände: kein Key → Assistent; Profil privat →
+     Hinweis mit der nötigen Steam-Einstellung; API-Fehler →
+     Fehlerkarte mit Erneut-Knopf. Keine Fake-Daten. */
+function STAPI(){ return (window.bcfAPI && window.bcfAPI.steam) || null; }
+let ST = null;
+function steamResetState(){
+  ST = { state:null, view:'overview', overview:null, friends:null, friendsLoaded:false,
+    friendOpen:'', friendLevels:{}, library:null, libraryLoaded:false, libAvailable:true,
+    libFilter:'', libShown:100, libOpenApp:'', ach:{}, wishlist:null, wishlistLoaded:false,
+    wishAvailable:true, loading:false, error:'' };
+}
+steamResetState();
+function steamFmtHours(min){
+  const m = Number(min || 0);
+  if(m <= 0) return '0 Std.';
+  const h = m / 60;
+  if(h < 10) return (Math.round(h * 10) / 10).toLocaleString('de-DE') + ' Std.';
+  return Math.round(h).toLocaleString('de-DE') + ' Std.';
+}
+function steamFmtDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+function steamFmtDateTime(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: 'short' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+}
+function steamDotClass(f){
+  if(f && f.inGame) return 'g';
+  if(f && f.personaState > 0) return 'b';
+  return 'x';
+}
+function steamCoverHTML(game, letterCls){
+  const letter = esc(String((game && game.name) || 'S').trim().charAt(0).toUpperCase() || 'S');
+  if(game && game.cover) return `<img class="st-cover" src="${esc(game.cover)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;st-cover&quot;>${letter}</span>'">`;
+  return `<span class="st-cover">${letter}</span>`;
+}
 function renderSteam(c){
   svcHydrate('steam');
-  c.innerHTML = `<h2 class="vt"><span class="vt-ic">${ICON_STEAM}</span>Steam</h2><p class="vsub">News und dein Steam-Konto – die Anmeldung läuft über die offizielle Steam-Seite im Browser-Bereich.</p>
-  <div class="card svc-loginbar">
-    <span class="svc-status" data-svcstatus="steam">Wird geprüft …</span>
-    <button class="btn" id="steamLoginBtn">🔑 Bei Steam anmelden</button>
-  </div>
-  ${svcNewsHTML('steam')}
-  <h4 class="home-sec">👤 Steam-Konto</h4>
-  <div class="card" style="padding:22px">
-    <p style="font-size:13.5px;color:var(--muted);line-height:1.65">🔐 Die App speichert <b>keine</b> Steam-Zugangsdaten und liest <b>nichts</b> aus deinem Konto aus. Du meldest dich auf der offiziellen Steam-Seite im eingebauten Browser an – dort läuft auch die Steam-Guard-Abfrage wie gewohnt. Nach der Anmeldung sind deine echte Freundesliste und deine Chats dort die echten Steam-Seiten; hier wird nichts nachgebaut.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-      <button class="btn ghost" id="steamFriendsBtn">👥 Freundesliste bei Steam öffnen</button>
-      <button class="btn ghost" data-svcdisconnect="steam">🚪 Trennen (Session löschen)</button>
+  const head = `<h2 class="vt"><span class="vt-ic">${ICON_STEAM}</span>Steam</h2><p class="vsub">Deine Spiele, Freunde und Erfolge – direkt in BCF-Home. Klick auf ein Spiel startet es über deinen Steam-Client.</p>`;
+  c.innerHTML = `${head}<div id="stMain"><div class="card" style="padding:22px"><p style="font-size:13.5px;color:var(--muted)">⏳ Steam wird geladen …</p></div></div>
+  ${svcNewsHTML('steam')}`;
+  wireSvcNews(c, 'steam');
+  steamBoot(c);
+}
+async function steamBoot(c){
+  const main = document.getElementById('stMain');
+  if(!main) return;
+  const api = STAPI();
+  if(!api){
+    main.innerHTML = `<div class="card" style="padding:22px" data-steam-state="no-api"><b>ℹ️ Steam geht nur in der installierten Windows-App</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">In dieser Vorschau gibt es keine Steam-Anbindung – es wird nichts vorgetäuscht.</p></div>`;
+    return;
+  }
+  let st = null;
+  try{ st = await api.getState(currentUser); }catch(e){}
+  ST.state = st && st.ok ? st : { connected: false };
+  if(currentView !== 'steam') return;
+  if(!ST.state.connected){
+    main.innerHTML = `<div class="card" style="padding:26px" data-steam-state="no-key">
+      <div style="font-size:34px;margin-bottom:8px">🧭</div>
+      <b style="font-size:16.5px">Steam ist für dein Konto noch nicht eingerichtet</b>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:8px">Es fehlt dein <b>persönlicher Steam-API-Key</b> (kostenlos, einmalig). Der Einrichtungs-Assistent führt Schritt für Schritt durch – du musst <b>nie eine Datei anfassen</b>. Key + SteamID speichert die App <b>verschlüsselt und nur für dein Launcher-Konto</b> – kein anderes Konto sieht deine Steam-Daten.</p>
+      <div style="margin-top:14px"><button class="btn" id="stSetupBtn">🧭 Steam einrichten</button></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.6">🔐 Die App speichert <b>kein Steam-Passwort</b> – nur den API-Key, mit dem Steam deine öffentlichen Profil-Daten zeigt (Spiele, Freunde, Erfolge).</p>
+    </div>`;
+    main.querySelector('#stSetupBtn').addEventListener('click', openSteamWizard);
+    return;
+  }
+  ST.view = 'overview';
+  steamRenderMain();
+  steamLoadOverview();
+}
+function steamRenderMain(){
+  const main = document.getElementById('stMain');
+  if(!main) return;
+  if(ST.view === 'friends') main.innerHTML = steamFriendsHTML();
+  else if(ST.view === 'library') main.innerHTML = steamLibraryHTML();
+  else if(ST.view === 'wishlist') main.innerHTML = steamWishlistHTML();
+  else main.innerHTML = steamOverviewHTML();
+  steamWireMain(main);
+}
+function steamTabsHTML(){
+  const cnt = (n) => (n == null ? '' : ' (' + n + ')');
+  const libCount = ST.libraryLoaded ? (ST.library || []).length : (ST.overview && ST.overview.stats ? ST.overview.stats.totalGames : null);
+  const frCount = ST.friendsLoaded ? (ST.friends || []).length : (ST.overview ? ST.overview.friendsCount : null);
+  const tabs = [['overview', '🏠 Übersicht'], ['friends', '👥 Freunde' + cnt(frCount)], ['library', '🎮 Bibliothek' + cnt(libCount)], ['wishlist', '🎁 Wunschliste']];
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${tabs.map(([k, l]) => `<button class="btn small ${ST.view === k ? '' : 'ghost'}" data-st-tab="${k}">${l}</button>`).join('')}</div>`;
+}
+function steamErrorHTML(){
+  return `<div class="card" style="padding:26px" data-steam-state="error">
+    <div style="font-size:34px;margin-bottom:8px">⚠️</div>
+    <b style="font-size:16.5px">Steam-Daten konnten nicht geladen werden</b>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:8px">${esc(ST.error || 'Unbekannter Fehler')} – es wird nichts vorgetäuscht. Prüfe kurz deine Internetverbindung und versuch es dann noch einmal.</p>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" id="stRetryBtn">🔄 Erneut versuchen</button>
+      <button class="btn ghost" id="stWizardBtn3">🧭 Einrichtung prüfen</button>
     </div>
   </div>`;
-  wireSvcNews(c, 'steam');
-  c.querySelector('#steamLoginBtn').addEventListener('click', () => openInAppBrowser('https://steamcommunity.com/login/'));
-  c.querySelector('#steamFriendsBtn').addEventListener('click', () => openInAppBrowser('https://steamcommunity.com/my/friends/'));
-  wireSvcDisconnect(c);
-  refreshSvcStatus();
+}
+function steamPrivateHTML(){
+  return `<div class="card" style="padding:18px 20px;margin-bottom:14px;border-left:4px solid var(--accent)" data-steam-private="1">
+    <b style="font-size:15px">🔒 Dein Steam-Profil ist (teilweise) privat</b>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:6px">Darum liefert Steam für Spiele, Spielzeiten und Erfolge <b>keine oder nur wenige Daten</b> – das ist kein Fehler der App. So geht es auf: In <b>Steam</b> → dein Profil → <b>Profil bearbeiten</b> → <b>Privatsphäre</b> → <b>Mein Profil: Öffentlich</b> und <b>Spieldetails: Öffentlich</b> stellen. Danach hier einfach neu laden.</p>
+  </div>`;
+}
+function steamWireMain(main){
+  const api = STAPI(); if(!api) return;
+  main.querySelectorAll('[data-st-tab]').forEach(b => b.addEventListener('click', () => {
+    ST.view = b.dataset.stTab;
+    steamRenderMain();
+    if(ST.view === 'friends') steamLoadFriends();
+    if(ST.view === 'library') steamLoadLibrary();
+    if(ST.view === 'wishlist') steamLoadWishlist();
+    if(ST.view === 'overview' && !ST.overview) steamLoadOverview();
+  }));
+  const retry = main.querySelector('#stRetryBtn');
+  if(retry) retry.addEventListener('click', () => { ST.error = ''; steamBoot(document.getElementById('content')); });
+  const wz3 = main.querySelector('#stWizardBtn3');
+  if(wz3) wz3.addEventListener('click', openSteamWizard);
+  const dc = main.querySelector('#stDisconnectBtn');
+  if(dc) dc.addEventListener('click', () => {
+    confirmDialog('🚪 Steam trennen?',
+      'Die Steam-Verbindung DIESES Launcher-Kontos wird gelöscht (nur der gespeicherte API-Key + die SteamID dieses Kontos). Andere Launcher-Konten sind nicht betroffen. Dein Steam-Konto selbst bleibt unverändert.',
+      '🚪 Ja, trennen',
+      async () => {
+        const r = await api.disconnect(currentUser).catch(() => ({ ok: false }));
+        toast(r && r.ok ? '🚪 Steam getrennt' : '❌ Trennen fehlgeschlagen');
+        if(r && r.ok){ steamResetState(); go('steam'); }
+      });
+  });
+  const wz = main.querySelector('#stWizardBtn');
+  if(wz) wz.addEventListener('click', openSteamWizard);
+  /* Übersicht: „Wer spielt was" + Zuletzt-gespielt-Karten */
+  main.querySelectorAll('[data-st-goto-friends]').forEach(el => el.addEventListener('click', () => {
+    ST.view = 'friends'; steamRenderMain(); steamLoadFriends();
+  }));
+  main.querySelectorAll('[data-st-launch]').forEach(el => el.addEventListener('click', () => steamLaunchGame(el.dataset.stLaunch)));
+  /* Freunde: Mini-Profilkarte auf/zu */
+  main.querySelectorAll('[data-st-friend]').forEach(el => el.addEventListener('click', () => {
+    const id = el.dataset.stFriend;
+    ST.friendOpen = ST.friendOpen === id ? '' : id;
+    steamRenderMain();
+    if(ST.friendOpen) steamLoadFriendLevel(id);
+  }));
+  main.querySelectorAll('[data-st-profile]').forEach(el => el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if(el.dataset.stProfile) openInAppBrowser(el.dataset.stProfile);
+  }));
+  /* Bibliothek: Filter, Start, Erfolge, Mehr laden */
+  const filter = main.querySelector('#stLibFilter');
+  if(filter) filter.addEventListener('input', () => {
+    ST.libFilter = filter.value;
+    ST.libShown = 100;
+    const pos = filter.selectionStart;
+    steamRenderMain();
+    const f2 = document.querySelector('#stLibFilter');
+    if(f2){ f2.focus(); try{ f2.setSelectionRange(pos, pos); }catch(e){} }
+  });
+  main.querySelectorAll('[data-st-ach-toggle]').forEach(b => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const appId = b.dataset.stAchToggle;
+    ST.libOpenApp = ST.libOpenApp === appId ? '' : appId;
+    steamRenderMain();
+    if(ST.libOpenApp) steamLoadAchievements(appId);
+  }));
+  const more = main.querySelector('#stLibMoreBtn');
+  if(more) more.addEventListener('click', () => { ST.libShown += 100; steamRenderMain(); });
+  /* Wunschliste: im Steam-Client öffnen (nur ansehen, kein Kauf) */
+  main.querySelectorAll('[data-st-store]').forEach(b => b.addEventListener('click', async () => {
+    const r = await api.openStore(b.dataset.stStore).catch(() => ({ ok: false }));
+    if(!r || !r.ok) toast('❌ Steam-Client konnte nicht geöffnet werden');
+  }));
+}
+async function steamLaunchGame(appId){
+  const api = STAPI(); if(!api || !appId) return;
+  const r = await api.launch(appId).catch(() => ({ ok: false }));
+  if(r && r.ok) toast('▶️ Spiel wird im Steam-Client gestartet …');
+  else toast('❌ Start über den Steam-Client hat nicht geklappt – läuft Steam bei dir?');
+}
+/* ---------- Übersicht ---------- */
+async function steamLoadOverview(){
+  const api = STAPI(); if(!api || ST.loading) return;
+  ST.loading = true;
+  try{
+    const r = await api.overview(currentUser);
+    if(r && r.ok){ ST.overview = r; ST.error = ''; }
+    else { ST.error = (r && r.error) || 'Steam hat nicht geantwortet.'; }
+  }catch(e){ ST.error = String(e && e.message || e); }
+  ST.loading = false;
+  if(currentView === 'steam' && ST.view === 'overview') steamRenderMain();
+}
+function steamOverviewHTML(){
+  if(ST.error && !ST.overview) return steamTabsHTML() + steamErrorHTML();
+  const o = ST.overview;
+  if(!o) return steamTabsHTML() + '<div class="card" style="padding:22px"><p style="font-size:13.5px;color:var(--muted)">⏳ Deine Steam-Daten werden geladen …</p></div>';
+  const p = o.profile || {};
+  const s = o.stats || { totalMinutes: 0, twoWeeksMinutes: 0, totalGames: 0, top5: [] };
+  const recent = o.recent || [];
+  const playing = o.playingNow || [];
+  return `${steamTabsHTML()}
+  <div class="card" style="padding:20px 22px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      ${p.avatar ? `<img src="${esc(p.avatar)}" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--border)" onerror="this.remove()">` : ''}
+      <div style="flex:1;min-width:200px">
+        <b style="font-size:19px">${esc(p.name || 'Steam')}</b>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px"><span class="st-dot ${steamDotClass(p)}"></span> ${esc(p.inGame ? 'Im Spiel: ' + (p.gameName || '') : (p.stateLabel || 'Offline'))}${o.level != null ? ' · ⭐ Steam-Level ' + o.level : ''}</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:2px">SteamID ${esc(p.steamId || ST.state.steamId || '')}${p.created ? ' · dabei seit ' + steamFmtDate(p.created) : ''}${p.country ? ' · ' + esc(p.country) : ''}${ST.state.persisted === false ? ' · ⚠️ Verbindung gilt nur bis zum App-Neustart (keine System-Verschlüsselung)' : ''}</div>
+      </div>
+      <button class="btn small ghost" id="stWizardBtn">🧭 Einrichtung</button>
+      <button class="btn small ghost" id="stDisconnectBtn">🚪 Trennen</button>
+    </div>
+  </div>
+  ${o.isPrivate ? steamPrivateHTML() : ''}
+  <div class="st-stat-grid">
+    <div class="st-stat"><span>⏱️ Gesamt-Spielzeit</span><b>${steamFmtHours(s.totalMinutes)}</b></div>
+    <div class="st-stat"><span>🎮 Spiele in der Bibliothek</span><b>${s.totalGames}</b></div>
+    <div class="st-stat"><span>🕑 Letzte 2 Wochen</span><b>${steamFmtHours(s.twoWeeksMinutes)}</b></div>
+    <div class="st-stat"><span>👥 Freunde</span><b>${o.friendsCount || 0}</b></div>
+  </div>
+  <h4 class="home-sec">👀 Wer spielt gerade was</h4>
+  ${playing.length
+    ? `<div class="card" style="padding:12px 14px;margin-bottom:14px">${playing.map(f => `<div class="st-friend ingame" data-st-goto-friends="1">
+        ${f.avatarMedium ? `<img class="st-av" src="${esc(f.avatarMedium)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+        <div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(f.name)}</b><div style="font-size:12.5px;color:#35d07f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🎮 ${esc(f.gameName || 'Im Spiel')}</div></div>
+      </div>`).join('')}</div>`
+    : '<div class="card" style="padding:16px 18px;margin-bottom:14px"><p style="font-size:13.5px;color:var(--muted)">Gerade spielt keiner deiner Freunde – oder die Freundesliste ist privat.</p></div>'}
+  <h4 class="home-sec">🏆 Deine Top-Spiele (Spielzeit)</h4>
+  ${s.top5 && s.top5.length
+    ? `<div class="card" style="padding:12px 14px;margin-bottom:14px">${s.top5.map((g, i) => `<div class="st-friend" data-st-launch="${esc(g.appId)}" title="Spiel im Steam-Client starten">
+        <b style="width:22px;text-align:center;color:var(--muted);flex:none">${i + 1}</b>
+        ${steamCoverHTML(g)}
+        <div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(g.name)}</b><div style="font-size:12.5px;color:var(--muted)">${steamFmtHours(g.playtimeForever)}${g.lastPlayed ? ' · zuletzt ' + steamFmtDate(g.lastPlayed) : ''}</div></div>
+        <span style="flex:none">▶️</span>
+      </div>`).join('')}</div>`
+    : '<div class="card" style="padding:16px 18px;margin-bottom:14px"><p style="font-size:13.5px;color:var(--muted)">Noch keine Spielzeiten da.</p></div>'}
+  <h4 class="home-sec">🕑 Zuletzt gespielt</h4>
+  ${recent.length
+    ? `<div class="sp-pl-grid">${recent.map(g => `<div class="sp-pl-card" data-st-launch="${esc(g.appId)}" tabindex="0" role="button" title="Spiel im Steam-Client starten">
+        ${g.cover ? `<img class="st-wish-cover" src="${esc(g.cover)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;st-wish-cover&quot;>${esc(String(g.name || 'S').charAt(0).toUpperCase())}</span>'">` : `<span class="st-wish-cover">${esc(String(g.name || 'S').charAt(0).toUpperCase())}</span>`}
+        <b>${esc(g.name)}</b>
+        <div class="sp-pl-sub">${steamFmtHours(g.playtimeForever)} gesamt${g.playtime2Weeks != null ? ' · ' + steamFmtHours(g.playtime2Weeks) + ' in 2 Wochen' : ''}</div>
+      </div>`).join('')}</div>`
+    : '<div class="card" style="padding:16px 18px"><p style="font-size:13.5px;color:var(--muted)">Keine zuletzt gespielten Spiele gefunden.</p></div>'}`;
+}
+/* ---------- Freundesliste ---------- */
+async function steamLoadFriends(){
+  const api = STAPI(); if(!api || ST.friendsLoaded || ST.loading) return;
+  ST.loading = true;
+  try{
+    const r = await api.friends(currentUser);
+    if(r && r.ok){ ST.friends = r.friends || []; ST.friendsLoaded = true; ST.error = ''; }
+    else ST.error = (r && r.error) || 'Freundesliste konnte nicht geladen werden.';
+  }catch(e){ ST.error = String(e && e.message || e); }
+  ST.loading = false;
+  if(currentView === 'steam' && ST.view === 'friends') steamRenderMain();
+}
+async function steamLoadFriendLevel(steamId){
+  const api = STAPI(); if(!api || ST.friendLevels[steamId] !== undefined) return;
+  ST.friendLevels[steamId] = '…';
+  try{
+    const r = await api.friendLevel(currentUser, steamId);
+    ST.friendLevels[steamId] = (r && r.ok && r.level != null) ? r.level : '?';
+  }catch(e){ ST.friendLevels[steamId] = '?'; }
+  if(currentView === 'steam' && ST.view === 'friends' && ST.friendOpen === steamId) steamRenderMain();
+}
+function steamFriendMiniHTML(f){
+  const lvl = ST.friendLevels[f.steamId];
+  return `<div class="st-mini" data-st-mini="${esc(f.steamId)}">
+    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+      ${f.avatar ? `<img src="${esc(f.avatar)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--border)" onerror="this.remove()">` : ''}
+      <div style="flex:1;min-width:190px">
+        <b style="font-size:16px">${esc(f.name)}</b>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;line-height:1.6">
+          <span class="st-dot ${steamDotClass(f)}"></span> ${esc(f.inGame ? 'Im Spiel: ' + (f.gameName || '') : (f.stateLabel || 'Offline'))}<br>
+          ⭐ Steam-Level: <b data-st-level="${esc(f.steamId)}">${lvl === undefined ? '…' : esc(String(lvl))}</b><br>
+          ${f.personaState === 0 && f.lastLogoff ? '🕑 Zuletzt online: ' + steamFmtDateTime(f.lastLogoff) + '<br>' : ''}
+          ${f.friendsSince ? '🤝 Freunde seit: ' + steamFmtDate(f.friendsSince) + '<br>' : ''}
+          ${f.created ? '📅 Steam-Konto seit: ' + steamFmtDate(f.created) : ''}
+        </div>
+      </div>
+      ${f.profileUrl ? `<button class="btn small ghost" data-st-profile="${esc(f.profileUrl)}">🌐 Steam-Profil öffnen</button>` : ''}
+    </div>
+  </div>`;
+}
+function steamFriendsHTML(){
+  if(ST.error && !ST.friendsLoaded) return steamTabsHTML() + steamErrorHTML();
+  const list = ST.friends || [];
+  return `${steamTabsHTML()}
+  <div class="card" style="padding:14px 16px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:16px">👥 Freundesliste</b><span style="font-size:12.5px;color:var(--muted)">${ST.friendsLoaded ? list.length + ' Freunde · im Spiel zuerst, dann online' : 'wird geladen …'}</span></div>
+    ${!ST.friendsLoaded ? '<p style="font-size:13.5px;color:var(--muted)">⏳ Freunde werden geladen …</p>'
+      : (list.length ? list.map(f => `<div class="st-friend ${f.inGame ? 'ingame' : (f.personaState > 0 ? 'online' : '')}" data-st-friend="${esc(f.steamId)}" title="Mini-Profil ansehen">
+          ${f.avatarMedium ? `<img class="st-av" src="${esc(f.avatarMedium)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+          <div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(f.name)}</b>
+          <div style="font-size:12.5px;${f.inGame ? 'color:#35d07f' : 'color:var(--muted)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.inGame ? '🎮 ' + esc(f.gameName || 'Im Spiel') : esc(f.stateLabel || 'Offline')}${f.personaState === 0 && f.lastLogoff ? ' · zuletzt ' + steamFmtDateTime(f.lastLogoff) : ''}</div></div>
+          <span class="st-dot ${steamDotClass(f)}"></span>
+        </div>${ST.friendOpen === f.steamId ? steamFriendMiniHTML(f) : ''}`).join('')
+      : '<p style="font-size:13.5px;color:var(--muted)">Keine Freunde gefunden – oder deine Freundesliste ist auf Steam privat gestellt.</p>')}
+  </div>`;
+}
+/* ---------- Bibliothek (Zeitstrahl) + Erfolge ---------- */
+async function steamLoadLibrary(){
+  const api = STAPI(); if(!api || ST.libraryLoaded || ST.loading) return;
+  ST.loading = true;
+  try{
+    const r = await api.library(currentUser);
+    if(r && r.ok){ ST.library = r.games || []; ST.libAvailable = r.available !== false; ST.libraryLoaded = true; ST.error = ''; }
+    else ST.error = (r && r.error) || 'Bibliothek konnte nicht geladen werden.';
+  }catch(e){ ST.error = String(e && e.message || e); }
+  ST.loading = false;
+  if(currentView === 'steam' && ST.view === 'library') steamRenderMain();
+}
+async function steamLoadAchievements(appId){
+  const api = STAPI(); if(!api || ST.ach[appId]) return;
+  ST.ach[appId] = { loading: true };
+  try{
+    const r = await api.achievements(currentUser, appId);
+    ST.ach[appId] = (r && r.ok) ? r : { available: false, reason: 'error', error: (r && r.error) || 'Erfolge konnten nicht geladen werden.', items: [], total: 0, unlocked: 0, percent: 0 };
+  }catch(e){ ST.ach[appId] = { available: false, reason: 'error', error: String(e && e.message || e), items: [], total: 0, unlocked: 0, percent: 0 }; }
+  if(currentView === 'steam' && ST.view === 'library' && ST.libOpenApp === appId) steamRenderMain();
+}
+function steamAchHTML(g){
+  const a = ST.ach[g.appId];
+  if(!a || a.loading) return `<div class="st-ach" data-st-ach="${esc(g.appId)}"><p style="font-size:13px;color:var(--muted)">⏳ Erfolge werden geladen …</p></div>`;
+  if(!a.available){
+    const txt = a.reason === 'no_achievements'
+      ? 'Dieses Spiel hat keine Steam-Erfolge.'
+      : (a.reason === 'stats_locked'
+        ? 'Steam gibt die Erfolge für dieses Spiel gerade nicht heraus (Statistik gesperrt oder Profil zu privat).'
+        : ('Erfolge konnten nicht geladen werden' + (a.error ? ': ' + a.error : '')));
+    return `<div class="st-ach" data-st-ach="${esc(g.appId)}"><p style="font-size:13px;color:var(--muted);line-height:1.6">🏆 ${esc(txt)}</p></div>`;
+  }
+  const unlockedItems = a.items.filter(i => i.achieved);
+  const lockedItems = a.items.filter(i => !i.achieved);
+  const itemHTML = (i) => `<div class="st-ach-item ${i.achieved ? '' : 'locked'}">
+      ${i.icon ? `<img src="${esc(i.icon)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+      <div style="min-width:0"><b>${i.achieved ? '✅ ' : '🔒 '}${esc(i.name)}${i.hidden ? ' 🙈' : ''}</b>
+      ${i.description ? `<span>${esc(i.description)}</span>` : ''}
+      ${i.achieved && i.unlockTime ? `<span>Freigeschaltet: ${steamFmtDate(i.unlockTime)}</span>` : ''}</div>
+    </div>`;
+  return `<div class="st-ach" data-st-ach="${esc(g.appId)}">
+    <b style="font-size:14px">🏆 Erfolge: ${a.unlocked} von ${a.total} freigeschaltet (${a.percent} %)</b>
+    <div class="st-ach-bar"><i style="width:${a.percent}%"></i></div>
+    ${unlockedItems.length ? `<div class="st-ach-grid">${unlockedItems.map(itemHTML).join('')}</div>` : '<p style="font-size:13px;color:var(--muted);margin-top:8px">Noch keine Erfolge freigeschaltet – wird Zeit! 🎮</p>'}
+    ${lockedItems.length ? `<div class="lbl" style="margin-top:12px">🔒 Noch gesperrt (${lockedItems.length})</div><div class="st-ach-grid">${lockedItems.slice(0, 24).map(itemHTML).join('')}</div>${lockedItems.length > 24 ? `<p style="font-size:12px;color:var(--muted);margin-top:8px">… und ${lockedItems.length - 24} weitere gesperrte Erfolge.</p>` : ''}` : ''}
+  </div>`;
+}
+function steamLibraryHTML(){
+  if(ST.error && !ST.libraryLoaded) return steamTabsHTML() + steamErrorHTML();
+  const all = ST.library || [];
+  const q = ST.libFilter.trim().toLowerCase();
+  const list = q ? all.filter(g => g.name.toLowerCase().includes(q)) : all;
+  const shown = list.slice(0, ST.libShown);
+  return `${steamTabsHTML()}
+  ${ST.libraryLoaded && !ST.libAvailable ? steamPrivateHTML() : ''}
+  <div style="display:flex;gap:9px;margin-bottom:12px;align-items:center;flex-wrap:wrap">
+    <input class="inp" id="stLibFilter" placeholder="🔍 Spiel suchen oder filtern …" value="${esc(ST.libFilter)}" style="flex:1;min-width:200px">
+    <span style="font-size:12.5px;color:var(--muted)">${ST.libraryLoaded ? list.length + ' von ' + all.length + ' Spielen' : 'wird geladen …'}</span>
+  </div>
+  <div class="card" style="padding:16px 18px">
+    ${!ST.libraryLoaded ? '<p style="font-size:13.5px;color:var(--muted)">⏳ Bibliothek wird geladen …</p>'
+      : (shown.length ? `<div class="st-tl">${shown.map(g => `<div class="st-station" data-st-game="${esc(g.appId)}">
+          <div class="st-st-head" data-st-launch="${esc(g.appId)}" title="Spiel im Steam-Client starten">
+            ${steamCoverHTML(g)}
+            <div class="st-st-main"><b>${esc(g.name)}</b><span>${steamFmtHours(g.playtimeForever)}${g.lastPlayed ? ' · zuletzt gespielt ' + steamFmtDate(g.lastPlayed) : ' · noch nie gespielt'}</span></div>
+            <span style="flex:none" title="Starten">▶️</span>
+          </div>
+          <div class="st-st-btns" style="margin:4px 0 2px 69px"><button class="btn small ghost" data-st-ach-toggle="${esc(g.appId)}">🏆 Erfolge ${ST.libOpenApp === g.appId ? 'zuklappen' : 'ansehen'}</button></div>
+          ${ST.libOpenApp === g.appId ? steamAchHTML(g) : ''}
+        </div>`).join('')}</div>
+        ${list.length > shown.length ? `<div style="text-align:center;margin-top:14px"><button class="btn ghost" id="stLibMoreBtn">⬇️ Mehr laden (${shown.length} von ${list.length})</button></div>` : ''}`
+      : '<p style="font-size:13.5px;color:var(--muted)">' + (q ? 'Kein Spiel passt zu deiner Suche.' : 'Deine Bibliothek ist leer – oder Steam gibt sie wegen deiner Privatsphäre-Einstellung nicht heraus.') + '</p>')}
+  </div>`;
+}
+/* ---------- Wunschliste (nur ansehen) ---------- */
+async function steamLoadWishlist(){
+  const api = STAPI(); if(!api || ST.wishlistLoaded || ST.loading) return;
+  ST.loading = true;
+  try{
+    const r = await api.wishlist(currentUser);
+    if(r && r.ok){ ST.wishlist = r.items || []; ST.wishAvailable = r.available !== false; ST.wishlistLoaded = true; ST.error = ''; }
+    else ST.error = (r && r.error) || 'Wunschliste konnte nicht geladen werden.';
+  }catch(e){ ST.error = String(e && e.message || e); }
+  ST.loading = false;
+  if(currentView === 'steam' && ST.view === 'wishlist') steamRenderMain();
+}
+function steamPriceHTML(it){
+  if(it.free) return '<span class="st-price">Kostenlos</span>';
+  if(it.priceFinal == null) return '<span style="font-size:12.5px;color:var(--muted)">Preis gerade nicht verfügbar</span>';
+  const fmt = (cents) => (cents / 100).toLocaleString('de-DE', { style: 'currency', currency: it.currency || 'EUR' });
+  const finalTxt = it.priceText || fmt(it.priceFinal);
+  if(it.discountPercent > 0) return `<span class="st-sale">−${it.discountPercent} %</span> <span class="st-oldprice">${fmt(it.priceInitial)}</span><span class="st-price">${esc(finalTxt)}</span>`;
+  return `<span class="st-price">${esc(finalTxt)}</span>`;
+}
+function steamWishlistHTML(){
+  if(ST.error && !ST.wishlistLoaded) return steamTabsHTML() + steamErrorHTML();
+  const list = ST.wishlist || [];
+  return `${steamTabsHTML()}
+  <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.6">👀 Nur zum Ansehen: Preise aus dem Steam-Store (Deutschland, EUR). Kaufen geht hier bewusst <b>nicht</b> – dafür öffnet der Knopf am Spiel die Seite im Steam-Client.</p>
+  ${ST.wishlistLoaded && !ST.wishAvailable ? steamPrivateHTML() : ''}
+  ${!ST.wishlistLoaded ? '<div class="card" style="padding:22px"><p style="font-size:13.5px;color:var(--muted)">⏳ Wunschliste wird geladen …</p></div>'
+    : (list.length ? `<div class="sp-pl-grid">${list.map(it => `<div class="sp-pl-card" style="cursor:default" data-st-wish="${esc(it.appId)}">
+        ${it.cover ? `<img class="st-wish-cover" src="${esc(it.cover)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;st-wish-cover&quot;>${esc(String(it.name || 'S').charAt(0).toUpperCase())}</span>'">` : `<span class="st-wish-cover">${esc(String(it.name || 'S').charAt(0).toUpperCase())}</span>`}
+        <b>${esc(it.name)}</b>
+        <div style="margin-top:6px">${steamPriceHTML(it)}</div>
+        <div style="margin-top:10px"><button class="btn small ghost" data-st-store="${esc(it.appId)}">🎮 Im Steam-Client öffnen</button></div>
+      </div>`).join('')}</div>`
+    : '<div class="card" style="padding:18px 20px"><p style="font-size:13.5px;color:var(--muted)">Deine Wunschliste ist leer – oder Steam gibt sie wegen deiner Privatsphäre-Einstellung nicht heraus.</p></div>')}`;
 }
 function renderXbox(c){
   svcHydrate('xbox');
@@ -8574,17 +9022,199 @@ function wireSpotifyDisconnect(scope){
       });
   }));
 }
-/* Abschnitt in den Einstellungen → „Verbundene Accounts": Steam und
-   Xbox mit ehrlichem Status, Verbinden (in den Bereich) und Trennen
-   (Session löschen). Die alten Platzhalter-Karten für Steam/Xbox in
+/* ---------- Steam-Einrichtungs-Assistent (2.2.0, Muster: Spotify) ---
+   3 Schritte: 1) API-Key auf der Steam-Seite holen, 2) Key + SteamID
+   (oder Profil-Link) hier eintragen – die App prüft beides gegen
+   Steam und speichert sie verschlüsselt nur für dieses Konto,
+   3) Fertig. Fortschritt wird pro Konto gemerkt. */
+let twzCur = 1;
+let twzProfile = null;
+function twzState(){ return uget('steamWizard', { step: 1, done: false }); }
+function twzSave(patch){ const st = Object.assign(twzState(), patch || {}); uset('steamWizard', st); return st; }
+async function openSteamWizard(){
+  const api = STAPI();
+  twzProfile = null;
+  if(api && api.getState){ try{ const st = await api.getState(currentUser); if(st && st.connected) twzProfile = { name: st.steamName || '', steamId: st.steamId || '' }; }catch(e){} }
+  const st = twzState();
+  twzCur = st.step || 1;
+  if(twzProfile && twzCur < 2) twzCur = 2;
+  let ov = document.getElementById('steamWizard');
+  if(!ov){
+    ov = document.createElement('div');
+    ov.id = 'steamWizard';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', (e) => { if(e.target === ov) closeSteamWizard(); });
+  }
+  twzRender();
+}
+function closeSteamWizard(){
+  const ov = document.getElementById('steamWizard');
+  if(ov) ov.remove();
+  if(currentView === 'steam'){ steamResetState(); go('steam'); }
+  if(currentView === 'settings') renderSettings($('#content'), 'accounts');
+}
+function twzGo(n){ twzCur = Math.min(3, Math.max(1, n)); twzSave({ step: twzCur }); twzRender(); }
+function twzStepsHTML(){
+  const names = ['1️⃣ API-Key holen', '2️⃣ Key + SteamID', '3️⃣ Fertig'];
+  const doneFlags = [twzCur > 1, !!twzProfile || twzCur > 2, !!twzState().done];
+  return `<div class="wz-steps">${names.map((nm, i) => `<button class="wz-step ${twzCur === i + 1 ? 'cur' : (doneFlags[i] ? 'done' : '')}" data-twzgo="${i + 1}">${doneFlags[i] && twzCur !== i + 1 ? '✅ ' : ''}${nm}</button>`).join('')}</div>`;
+}
+function twzRender(){
+  const ov = document.getElementById('steamWizard');
+  if(!ov) return;
+  let body = '';
+  if(twzCur === 1) body = twzStep1HTML();
+  else if(twzCur === 2) body = twzStep2HTML();
+  else body = twzStep3HTML();
+  ov.innerHTML = `<div class="card wz-card">
+    <div style="display:flex;align-items:flex-start;gap:10px">
+      <div style="flex:1;min-width:0"><b style="font-size:19px">🧭 Steam Schritt für Schritt einrichten</b>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.55">Einmalige Einrichtung (ca. 3 Minuten). Du musst <b>nie eine Datei anfassen</b> – dieser Assistent führt dich und speichert alles selbst. Die Verbindung gilt <b>nur für dein Launcher-Konto</b>.</p></div>
+      <button class="btn ghost small" id="twzClose" title="Assistent schließen">✕</button>
+    </div>
+    ${twzStepsHTML()}
+    <hr class="sep">
+    <div id="twzBody">${body}</div>
+    <div class="wz-nav">
+      ${twzCur > 1 ? '<button class="btn ghost" id="twzBack">⬅️ Zurück</button>' : ''}
+      ${twzCur < 3 ? '<button class="btn" id="twzNext">Weiter ➡️</button>' : (twzState().done ? '<button class="btn" id="twzFinish">🎉 Fertig</button>' : '')}
+      <button class="btn ghost" id="twzLater">Später fortsetzen</button>
+    </div>
+  </div>`;
+  ov.querySelector('#twzClose').addEventListener('click', closeSteamWizard);
+  ov.querySelector('#twzLater').addEventListener('click', closeSteamWizard);
+  const back = ov.querySelector('#twzBack'); if(back) back.addEventListener('click', () => twzGo(twzCur - 1));
+  const next = ov.querySelector('#twzNext'); if(next) next.addEventListener('click', () => twzGo(twzCur + 1));
+  const fin = ov.querySelector('#twzFinish'); if(fin) fin.addEventListener('click', closeSteamWizard);
+  ov.querySelectorAll('[data-twzgo]').forEach(b => b.addEventListener('click', () => twzGo(+b.dataset.twzgo)));
+  twzWireStep();
+}
+function twzStep1HTML(){
+  return `<b style="font-size:16px">Schritt 1: Deinen Steam-API-Key holen (kostenlos)</b>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
+    <button class="btn" onclick="window.open('https://steamcommunity.com/dev/apikey','_blank')">🌐 Steam-API-Key-Seite öffnen</button>
+  </div>
+  <hr class="sep">
+  <ol class="wz-klicks">
+    <li>Melde dich dort mit <b>deinem eigenen Steam-Konto</b> an (Steam Guard wie gewohnt – die App bekommt dein Passwort nie zu sehen).</li>
+    <li>Trage als <b>Domainname</b> z. B. <b>BCF-Home</b> ein, setze den Haken bei den Bedingungen und klicke auf <b>Registrieren</b>.</li>
+    <li>Steam zeigt dir deinen persönlichen <b>Key</b> (32 Zeichen) – den brauchst du im nächsten Schritt.</li>
+  </ol>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Du deinen Key von der Steam-Seite hast.</p>
+  <div class="wz-hintbox">🔒 Der Key ist wie ein Ausweis für deine <b>öffentlichen</b> Steam-Daten. Zeige ihn niemandem und tippe ihn nur hier in der App ein – nie in einen Chat.</div>`;
+}
+function twzStep2HTML(){
+  const statusLine = twzProfile
+    ? `<p class="wz-status">✅ <b>Verbunden als ${esc(twzProfile.name || 'Steam')}</b> (SteamID ${esc(twzProfile.steamId || '')}). Du kannst die Verbindung hier ersetzen.</p>`
+    : `<p class="wz-status">ℹ️ Noch keine Steam-Verbindung für dein Konto hinterlegt.</p>`;
+  return `<b style="font-size:16px">Schritt 2: Key + SteamID hier eintragen</b>
+  ${statusLine}
+  <label class="lbl">🔑 Steam-API-Key</label>
+  <input class="inp" id="twzKey" placeholder="32 Zeichen, z. B. 0123ABCD…" autocomplete="off">
+  <div class="wz-status" id="twzKeyState"></div>
+  <label class="lbl">🆔 Deine SteamID oder dein Profil-Link</label>
+  <input class="inp" id="twzId" placeholder="z. B. 7656119… oder https://steamcommunity.com/id/deinname" autocomplete="off">
+  <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">Den Link findest du in Steam an deinem Profil (oben rechts dein Name → Profil). Ein Profil-Name statt der Zahl geht auch – die App löst ihn für dich auf.</p>
+  <div style="margin-top:12px"><button class="btn" id="twzSave">💾 Prüfen &amp; speichern</button></div>
+  <div class="wz-status" id="twzSaveState"></div>
+  <div class="wz-hintbox">🔒 Key + SteamID werden nur <b>lokal und verschlüsselt</b> auf diesem PC gespeichert, getrennt für dein Launcher-Konto – nicht im Code, nicht auf dem Server.</div>`;
+}
+function twzStep3HTML(){
+  const st = twzState();
+  return `<b style="font-size:16px">Schritt 3: Fertig 🎉</b>
+  ${st.done || twzProfile ? '<div class="wz-hintbox" style="border-left-color:var(--green)">✅ <b>Verbunden!</b> Deine Spiele, Freunde und Erfolge warten im Steam-Bereich.</div>' : '<div class="wz-hintbox">⚠️ Noch nicht verbunden – bitte zuerst Schritt 2 erledigen (Key + SteamID prüfen &amp; speichern).</div>'}
+  <ol class="wz-klicks">
+    <li>Im Steam-Bereich siehst du deine <b>Übersicht</b> mit Profil, Spielzeit-Statistik und „Wer spielt gerade was".</li>
+    <li>Deine <b>Bibliothek</b> liegt als Zeitstrahl-Liste bereit – ein Klick startet das Spiel über deinen Steam-Client.</li>
+    <li><b>Wichtig für volle Daten:</b> Stelle in Steam dein Profil + die Spieldetails auf <b>Öffentlich</b> (Profil bearbeiten → Privatsphäre), sonst gibt Steam Spiele und Erfolge nicht heraus – der Bereich sagt dir das dann auch ehrlich.</li>
+  </ol>
+  <div style="margin-top:12px"><button class="btn" id="twzGoSteam" ${st.done || twzProfile ? '' : 'disabled'}>🎮 Zum Steam-Bereich</button></div>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Im Steam-Bereich deine Spiele erscheinen.</p>`;
+}
+function twzWireStep(){
+  const ov = document.getElementById('steamWizard');
+  if(!ov) return;
+  const keyInp = ov.querySelector('#twzKey');
+  if(keyInp) keyInp.addEventListener('input', () => {
+    const box = ov.querySelector('#twzKeyState');
+    if(!box) return;
+    const v = keyInp.value.trim();
+    if(!v){ box.innerHTML = ''; return; }
+    box.innerHTML = /^[0-9a-fA-F]{32}$/.test(v)
+      ? '<span style="color:var(--green)">✅ Format stimmt – 32 Zeichen</span>'
+      : '<span style="color:#ff6b6b">🔴 Format stimmt noch nicht – der Key hat 32 Zeichen (Zahlen + a–f)</span>';
+  });
+  const saveBtn = ov.querySelector('#twzSave');
+  if(saveBtn) saveBtn.addEventListener('click', async () => {
+    const api = STAPI();
+    const box = ov.querySelector('#twzSaveState');
+    const apiKey = keyInp ? keyInp.value.trim() : '';
+    const idInp = ov.querySelector('#twzId');
+    const idInput = idInp ? idInp.value.trim() : '';
+    if(!api || !api.setup){ if(box) box.innerHTML = 'ℹ️ Speichern geht nur in der installierten App.'; return; }
+    if(box) box.innerHTML = '⏳ Wird bei Steam geprüft …';
+    const r = await api.setup(currentUser, { apiKey, idInput }).catch(e => ({ ok: false, error: String(e && e.message || e) }));
+    if(r && r.ok){
+      twzProfile = { name: (r.profile && r.profile.name) || '', steamId: r.steamId || '' };
+      twzSave({ step: 3, done: true });
+      if(box) box.innerHTML = '<span style="color:var(--green)">✅ Verbunden als ' + esc(twzProfile.name || 'Steam') + (r.persisted ? ' (verschlüsselt gespeichert)' : ' – gilt aber nur bis zum App-Neustart (keine System-Verschlüsselung)') + '. Weiter zu Schritt 3!</span>';
+      twzGo(3);
+    } else if(box){
+      box.innerHTML = '<span style="color:#ff6b6b">❌ ' + esc((r && r.error) || 'Speichern fehlgeschlagen') + '</span>';
+    }
+  });
+  const goBtn = ov.querySelector('#twzGoSteam');
+  if(goBtn) goBtn.addEventListener('click', closeSteamWizard);
+}
+/* ---------- Einstellungen → Verbindungen: Steam-Zeile (2.2.0) ----- */
+async function refreshSteamAccountStatus(){
+  const els = document.querySelectorAll('[data-steamaccstatus]');
+  if(!els.length) return;
+  const api = STAPI();
+  if(!api || !api.getState){
+    els.forEach(el => { el.textContent = 'ℹ️ Statusprüfung geht nur in der installierten App'; });
+    return;
+  }
+  let st = null;
+  try{ st = await api.getState(currentUser); }catch(e){}
+  els.forEach(el => {
+    el.textContent = st && st.connected
+      ? '🟢 Verbunden als ' + (st.steamName || 'Steam') + ' – eigene Verbindung nur für dein Konto'
+      : '⚪ Nicht verbunden – im Steam-Bereich einrichten (Assistent)';
+  });
+}
+function wireSteamDisconnect(scope){
+  if(!scope) return;
+  scope.querySelectorAll('[data-steamdisconnect]').forEach(btn => btn.addEventListener('click', () => {
+    confirmDialog('🚪 Steam trennen?',
+      'Die Steam-Verbindung DIESES Launcher-Kontos wird gelöscht (nur der gespeicherte API-Key + die SteamID dieses Kontos). Andere Launcher-Konten sind nicht betroffen. Dein Steam-Konto selbst bleibt unverändert.',
+      '🚪 Ja, trennen',
+      async () => {
+        const api = STAPI();
+        if(api && api.disconnect){
+          const r = await api.disconnect(currentUser).catch(() => ({ ok: false }));
+          toast(r && r.ok ? '🚪 Steam getrennt' : '❌ Trennen fehlgeschlagen');
+          if(r && r.ok) steamResetState();
+        } else {
+          toast('ℹ️ Trennen geht in der installierten Windows-App.');
+        }
+        refreshSteamAccountStatus();
+      });
+  }));
+}
+/* Abschnitt in den Einstellungen → „Verbundene Accounts": Xbox mit
+   ehrlichem Session-Status (Browser), Steam + Spotify mit echten
+   API-Anbindungen. Die alten Platzhalter-Karten für Steam/Xbox in
    der Dienste-Liste sind dafür herausgenommen (dort setzte ein Klick
    nur ein lokales Häkchen – ein Fake-„Verbunden").
    Spotify (2.1.0): eigene Zeile – Status + Trennen laufen über die
    neue API-Anbindung (spotify:status / spotify:disconnect, Token pro
    Launcher-Konto im Main-Prozess). „Spotify öffnen" führt in den
-   eigenen Spotify-Bereich. Auch Spotify ist aus der allgemeinen
-   Dienste-Liste oben herausgenommen (dort gab es nur das lokale
-   Fake-Häkchen). */
+   eigenen Spotify-Bereich.
+   Steam (2.2.0): eigene Zeile – Status + Trennen laufen über die
+   Steam-Web-API-Anbindung (steam:getState / steam:disconnect, Key
+   pro Launcher-Konto im Main-Prozess). „Steam öffnen" führt in den
+   eigenen Steam-Bereich. */
 function gameServicesHTML(){
   const row = (svc, name, icon, area) => `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border)">
     <span style="width:26px;height:26px;display:flex;flex:none">${icon}</span>
@@ -8599,10 +9229,17 @@ function gameServicesHTML(){
     <button class="btn small" data-svcgo="spotify">Spotify öffnen</button>
     <button class="btn small ghost" data-spotifydisconnect="1">Trennen</button>
   </div>`;
+  const steamRow = `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border)">
+    <span style="width:26px;height:26px;display:flex;flex:none">${ICON_STEAM}</span>
+    <div style="flex:1;min-width:0"><b>Steam</b><div style="font-size:12.5px;color:var(--muted)" data-steamaccstatus>Wird geprüft …</div>
+    <div style="font-size:12.5px;color:var(--muted)">Eigener Bereich in BCF-Home – Verbindung per Steam-API-Key, nur für dein Konto</div></div>
+    <button class="btn small" data-svcgo="steam">Steam öffnen</button>
+    <button class="btn small ghost" data-steamdisconnect="1">Trennen</button>
+  </div>`;
   return `<div class="card" style="padding:16px 18px;margin-top:12px">
     <b>🎮 Verbundene Accounts – Steam, Xbox &amp; Spotify</b>
-    <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">„Verbunden" heißt hier ehrlich nur: Du bist beim Dienst <b>wirklich angemeldet</b> – die App speichert <b>keine Passwörter</b>. Jede Verbindung gilt <b>nur für dein Launcher-Konto</b> – andere Konten sehen und nutzen sie nicht. Steam/Xbox laufen über die offizielle Seite im eingebauten Browser (Session-Cookies), <b>Spotify läuft direkt im eigenen Spotify-Bereich</b> (Verbindung per offizieller Spotify-Anmeldung, Token verschlüsselt nur für dein Konto). „Verbinden/Öffnen" bringt dich in den Bereich des Dienstes, „Trennen" löscht die jeweilige Verbindung.</p>
-    ${row('steam', 'Steam', ICON_STEAM, 'steam')}
+    <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">„Verbunden" heißt hier ehrlich nur: Du bist beim Dienst <b>wirklich verbunden</b> – die App speichert <b>keine Passwörter</b>. Jede Verbindung gilt <b>nur für dein Launcher-Konto</b> – andere Konten sehen und nutzen sie nicht. Xbox läuft über die offizielle Seite im eingebauten Browser (Session-Cookies), <b>Steam und Spotify laufen direkt in ihren eigenen Bereichen</b> (Steam per API-Key, Spotify per Anmeldung – beides verschlüsselt nur für dein Konto). „Verbinden/Öffnen" bringt dich in den Bereich des Dienstes, „Trennen" löscht die jeweilige Verbindung.</p>
+    ${steamRow}
     ${row('xbox', 'Xbox', ICON_XBOX, 'xbox')}
     ${spotifyRow}
   </div>`;
@@ -15484,10 +16121,11 @@ function setAccounts(b, s){
     renderSettings($('#content'), 'accounts');
     toast('📧 Adresse hinterlegt');
   });
-  /* Steam & Xbox (1.12.0-Vorbereitung): eigener ehrlicher Abschnitt
-     unter den übrigen Diensten – Status aus der echten Browser-
-     Session, Verbinden springt in den Bereich, Trennen loescht die
-     Session (siehe gameServicesHTML weiter oben). */
+  /* Steam, Xbox & Spotify: eigener ehrlicher Abschnitt unter den
+     übrigen Diensten (siehe gameServicesHTML weiter oben). Xbox:
+     Status aus der echten Browser-Session. Steam (2.2.0) +
+     Spotify (2.1.0): Status + Trennen der API-Anbindungen,
+     jeweils pro Launcher-Konto getrennt. */
   b.insertAdjacentHTML('beforeend', gameServicesHTML());
   b.querySelectorAll('[data-svcgo]').forEach(btn=>btn.addEventListener('click', ()=>go(btn.dataset.svcgo)));
   wireSvcDisconnect(b);
@@ -15495,6 +16133,9 @@ function setAccounts(b, s){
   /* Spotify (2.1.0): Status + Trennen der API-Anbindung (pro Konto). */
   wireSpotifyDisconnect(b);
   refreshSpotifyAccountStatus();
+  /* Steam (2.2.0): Status + Trennen der API-Anbindung (pro Konto). */
+  wireSteamDisconnect(b);
+  refreshSteamAccountStatus();
 }
 /* 1.13.2: Fest eingebaute Rueckfall-Liste fuer „Version wechseln"
    (Einstellungen → Updates). Greift, wenn die GitHub-API nicht
@@ -15504,11 +16145,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'2.2.0', date:'2026-12-28' },
   { ver:'2.1.0', date:'2026-12-28' },
   { ver:'2.0.4', date:'2026-12-28' },
   { ver:'2.0.3', date:'2026-12-28' },
-  { ver:'2.0.2', date:'2026-12-28' },
-  { ver:'2.0.1', date:'2026-12-28' }
+  { ver:'2.0.2', date:'2026-12-28' }
 ];
 /* 2.0.1 (Biel): Versionsliste GROSS anzeigen. Die Liste (#relList)
    wird als DOM-Knoten ins Overlay gehaengt – Aufklappen, Installieren-
