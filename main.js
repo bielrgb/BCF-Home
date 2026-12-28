@@ -1624,13 +1624,14 @@ ipcMain.handle('adblock:getState', () => ({ enabled: adblockEnabled, blocked: ad
    ===================================================================== */
 const SERVICE_COOKIE_DOMAINS = {
   steam: ['steamcommunity.com', 'steampowered.com'],
-  xbox: ['xbox.com', 'live.com', 'microsoft.com', 'microsoftonline.com'],
-  spotify: ['spotify.com']
+  xbox: ['xbox.com', 'live.com', 'microsoft.com', 'microsoftonline.com']
+  /* 2.1.0: Spotify ist hier RAUS – der alte Webview-Weg (Cookie-
+     Nachweis auf open.spotify.com) ist ersetzt durch die echte
+     API-Anbindung weiter unten (eigener SPOTIFY-ANSCHLUSS-Block). */
 };
 const SERVICE_CLEAR_ORIGINS = {
   steam: ['https://steamcommunity.com', 'https://store.steampowered.com', 'https://help.steampowered.com', 'https://login.steampowered.com'],
-  xbox: ['https://www.xbox.com', 'https://account.xbox.com', 'https://login.live.com', 'https://account.microsoft.com'],
-  spotify: ['https://open.spotify.com', 'https://accounts.spotify.com', 'https://www.spotify.com']
+  xbox: ['https://www.xbox.com', 'https://account.xbox.com', 'https://login.live.com', 'https://account.microsoft.com']
 };
 function serviceDomainMatch(cookieDomain, domains) {
   const d = String(cookieDomain || '').replace(/^\./, '');
@@ -1645,10 +1646,6 @@ async function serviceLoggedIn(service) {
       // Steam setzt nach der Anmeldung das Cookie „steamLoginSecure".
       return cookies.some(c => c.name === 'steamLoginSecure' && serviceDomainMatch(c.domain, domains));
     }
-    if (service === 'spotify') {
-      // Spotify setzt nach der Anmeldung das Cookie „sp_dc" (Session).
-      return cookies.some(c => c.name === 'sp_dc' && serviceDomainMatch(c.domain, domains));
-    }
     // Xbox/Microsoft: Anmelde-Cookies der Microsoft-Anmeldung
     // (login.live.com) oder ein Auth-Cookie direkt auf xbox.com.
     return cookies.some(c => /^(MSPAuth|MSPProf|WLSSC)$/i.test(c.name) && serviceDomainMatch(c.domain, domains))
@@ -1657,8 +1654,9 @@ async function serviceLoggedIn(service) {
 }
 ipcMain.handle('browser:serviceStatus', async () => ({
   steam: await serviceLoggedIn('steam'),
-  xbox: await serviceLoggedIn('xbox'),
-  spotify: await serviceLoggedIn('spotify')
+  xbox: await serviceLoggedIn('xbox')
+  /* 2.1.0: Kein Spotify mehr hier – der Spotify-Status kommt aus
+     der API-Anbindung (spotify:status), nicht mehr aus Cookies. */
 }));
 ipcMain.handle('browser:clearServiceSession', async (_e, args) => {
   const service = String((args && args.service) || '');
@@ -1689,60 +1687,15 @@ ipcMain.handle('browser:clearServiceSession', async (_e, args) => {
 });
 
 /* =====================================================================
-   SPOTIFY-EINBETTUNG (1.21.0, Biel) – eigene Session PRO LAUNCHER-KONTO
+   SPOTIFY-WEBVIEW (1.21.0) – IN 2.1.0 ENTFERNT
    ---------------------------------------------------------------------
-   Dauer-Regel (Biel, 27.12.2026): Jede Dienst-Verbindung ist pro
-   Launcher-Konto individuell getrennt – eigene Session, kein
-   Vermischen. Der Spotify-Bereich bettet die Spotify-Webseite in
-   einem <webview> mit Partition „persist:spotify-<konto>" ein; hier
-   liegen Status-Pruefung und Abmelden (Session loeschen) fuer genau
-   diese Partition. Das Muster (Partition pro Dienst + Konto) ist die
-   Vorlage fuer spaetere Einbettungen (Steam/Xbox folgen spaeter).
-   Die Konto-ID wird streng bereinigt (nur a-z/0-9, max. 12 Zeichen),
-   damit aus dem Renderer keine fremde Partition angesprochen wird.
+   Die alte Einbettung der Spotify-Webseite (webview mit Partition
+   „Spotify-Partition pro Konto", Cookie-Status und die alten Browser-IPC-Wege) ist komplett entfernt. Spotify läuft
+   jetzt über die echte API-Anbindung (Web Playback SDK + Web API,
+   OAuth + PKCE pro Launcher-Konto) – siehe den SPOTIFY-ANSCHLUSS-
+   Block weiter unten. Die alten Partitionen werden beim ersten
+   Start von 2.1.0 einmalig bereinigt (migrateSpotifyPartitions210).
    ===================================================================== */
-function spotifyPartitionName(account) {
-  const a = String(account || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
-  return a ? 'persist:spotify-' + a : null;
-}
-function spotifySessionFor(account) {
-  const p = spotifyPartitionName(account);
-  return p ? session.fromPartition(p) : null;
-}
-ipcMain.handle('browser:spotifyStatus', async (_e, args) => {
-  const ses = spotifySessionFor(args && args.account);
-  if (!ses) return { ok: false, loggedIn: false, error: 'Konto fehlt' };
-  try {
-    const cookies = await ses.cookies.get({});
-    // Spotify setzt nach der Anmeldung das Session-Cookie „sp_dc".
-    const loggedIn = cookies.some(c => c.name === 'sp_dc' && serviceDomainMatch(c.domain, SERVICE_COOKIE_DOMAINS.spotify));
-    return { ok: true, loggedIn };
-  } catch (e) {
-    return { ok: false, loggedIn: false, error: 'Statusprüfung fehlgeschlagen' };
-  }
-});
-ipcMain.handle('browser:clearSpotifySession', async (_e, args) => {
-  const ses = spotifySessionFor(args && args.account);
-  if (!ses) return { ok: false, error: 'Konto fehlt' };
-  let removed = 0;
-  try {
-    const cookies = await ses.cookies.get({});
-    for (const c of cookies) {
-      const host = String(c.domain || '').replace(/^\./, '');
-      const url = (c.secure ? 'https://' : 'http://') + host + (c.path || '/');
-      try { await ses.cookies.remove(url, c.name); removed++; } catch (e) { /* einzelnes Cookie evtl. schon weg */ }
-    }
-    try {
-      await ses.clearStorageData({ storages: ['localstorage', 'indexdb', 'cachestorage', 'serviceworkers', 'shadercache', 'websql', 'filesystem'] });
-    } catch (e) { /* Speicher evtl. leer */ }
-    if (ses.cookies.flushStore) await ses.cookies.flushStore().catch(() => {});
-  } catch (e) {
-    diagLog('BROWSER', 'Spotify-Session loeschen FEHLER: ' + String((e && e.message) || e));
-    return { ok: false, error: 'Löschen fehlgeschlagen' };
-  }
-  diagLog('BROWSER', 'Spotify-Session getrennt (Konto ' + String(args && args.account) + ', ' + removed + ' Cookies gelöscht)');
-  return { ok: true, removed };
-});
 
 /* =====================================================================
    FREUNDE-FENSTER (1.12.0-Vorbereitung) – wie die Steam-Freundesliste
@@ -2423,6 +2376,11 @@ function sanitizeAppInfo(data) {
     created_label: str(data.created_label, 60),
     design_label: str(data.design_label, 80),
     coming_soon: str(data.coming_soon, 600),
+    /* 2.1.0: Spotify-Freigabe-Liste (Admin-Einstellung, Biels Slot-
+       Regel) – nur gültige Konto-IDs überleben, Rest wird ehrlich
+       verworfen. Standard (leer) heißt: b,c,f,edin. */
+    spotify_slots: String(data.spotify_slots == null ? '' : data.spotify_slots)
+      .split(',').map((s) => s.trim().toLowerCase()).filter((id) => ACCOUNT_IDS.includes(id)).join(','),
     without_text: str(data.without_text, 1200),
     footer_text: str(data.footer_text, 240)
   };
@@ -3180,6 +3138,590 @@ ipcMain.handle('gmail:getBody', async (_e, args) => {
   }
 });
 
+/* =====================================================================
+   SPOTIFY-ANSCHLUSS (2.1.0, Biel) – Web Playback SDK + Web API
+   ---------------------------------------------------------------------
+   Ersetzt die alte Webview-Einbettung (1.21.0) komplett:
+   - OAuth 2.0 Authorization Code + PKCE (S256, state) pro Launcher-
+     Konto gegen accounts.spotify.com. KEIN Client Secret (Public
+     Client). Die Client ID kommt aus dem Einrichtungs-Assistenten
+     und liegt safeStorage-verschlüsselt in bcf-spotify-config.bin
+     (app-global, Muster: Gmail-Assistent). Solange sie fehlt, meldet
+     die App ehrlich „Spotify noch nicht eingerichtet".
+   - Tokens pro Launcher-Konto in bcf-spotify.bin (safeStorage-
+     verschlüsselt, Muster: bcf-gmail.bin). Ohne System-Verschlüsse-
+     lung ehrlich nur im Arbeitsspeicher (kein Klartext auf Platte).
+     Tokens werden NIEMALS geloggt.
+   - EIN Loopback-Server auf dem FESTEN Port 47842 (127.0.0.1):
+     /spotify-callback (OAuth-Rücksprung), /spotify-player (versteckte
+     SDK-Player-Seite), /spotify-token (Access Token für die SDK-
+     Seite, nur Loopback), /spotify-sdk-event (Geräte-ID + Fehler
+     der SDK zurück an die App). Die Redirect-URI muss in der
+     Spotify-App exakt http://127.0.0.1:47842/spotify-callback sein.
+   - Das SDK läuft in einem versteckten Fenster (Partition
+     persist:spotify-sdk – die einzige Spotify-Partition, die es noch
+     gibt). Gerät heißt „BCF-Home". Steuerung läuft über die Web API.
+   - SDK-Fehler (playback_error = EVS-Signierung fehlt, account_error
+     = Free-Konto) werden EHRLICH an die Oberfläche durchgereicht –
+     die App tut nie so, als würde etwas spielen.
+   - Widevine: Beim Start wird components.whenReady() angestoßen
+     (castLabs ECS lädt das CDM; auf Stock-Electron wirkungslos).
+   ===================================================================== */
+const spotifyMod = require('./spotify.js');
+
+/* ---------- Client-ID (Assistent, app-global) ---------- */
+let spotifyCfg = { clientId: '' };
+let spotifyCfgSource = ''; // 'assistent' | ''
+let spotifyCfgPersisted = true;
+function spotifyCfgFile() { return userFile('bcf-spotify-config.bin'); }
+function loadSpotifyConfig() {
+  try {
+    const f = spotifyCfgFile();
+    if (fs.existsSync(f) && safeStorage.isEncryptionAvailable()) {
+      const parsed = JSON.parse(safeStorage.decryptString(fs.readFileSync(f)));
+      if (parsed && String(parsed.clientId || '').trim()) {
+        spotifyCfg = { clientId: String(parsed.clientId).trim() };
+        spotifyCfgSource = 'assistent';
+      }
+    }
+  } catch (e) { /* ohne Config ehrlich „nicht eingerichtet" */ }
+}
+loadSpotifyConfig();
+function saveSpotifyConfigUser(cfg) {
+  if (!safeStorage.isEncryptionAvailable()) { spotifyCfgPersisted = false; return false; }
+  try {
+    fs.writeFileSync(spotifyCfgFile(), safeStorage.encryptString(JSON.stringify(cfg)));
+    spotifyCfgPersisted = true;
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------- Tokens pro Launcher-Konto ---------- */
+/* { [konto]: { accessToken, refreshToken, expiresAt, spotifyUserId,
+   displayName, product, email, scopes } } */
+let spotifyTokens = {};
+let spotifyTokensLoaded = false;
+let spotifyPersistEncrypted = true;
+function spotifyTokenFile() { return userFile('bcf-spotify.bin'); }
+function loadSpotifyTokens() {
+  if (spotifyTokensLoaded) return;
+  spotifyTokensLoaded = true;
+  try {
+    const f = spotifyTokenFile();
+    if (!fs.existsSync(f)) return;
+    const buf = fs.readFileSync(f);
+    let text = null;
+    if (safeStorage.isEncryptionAvailable()) {
+      try { text = safeStorage.decryptString(buf); } catch (e) { text = null; }
+    }
+    if (text == null) {
+      diagLog('SPOTIFY', 'Token-Datei vorhanden, aber nicht entschlüsselbar – Verbindungen werden ignoriert (bitte neu verbinden)');
+      return;
+    }
+    const parsed = JSON.parse(text);
+    if (parsed && typeof parsed === 'object') spotifyTokens = parsed;
+  } catch (e) { /* kaputte Datei darf den Start nicht blockieren */ }
+}
+function saveSpotifyTokens() {
+  try {
+    if (!safeStorage.isEncryptionAvailable()) {
+      spotifyPersistEncrypted = false;
+      diagLog('SPOTIFY', 'OFFENER PUNKT: safeStorage nicht verfügbar – Spotify-Tokens werden NICHT auf Platte gespeichert (nur Arbeitsspeicher, kein Klartext)');
+      return;
+    }
+    fs.writeFileSync(spotifyTokenFile(), safeStorage.encryptString(JSON.stringify(spotifyTokens)));
+  } catch (e) {
+    diagLog('SPOTIFY', 'Token-Speichern fehlgeschlagen: ' + (e && e.message ? e.message : e));
+  }
+}
+function spotifyOwner(args) {
+  const o = args && args.owner;
+  return ACCOUNT_IDS.includes(o) ? o : (currentAccountId || 'local');
+}
+function spotifyEntry(owner) {
+  loadSpotifyTokens();
+  return spotifyTokens[owner] || null;
+}
+function spotifySetEntry(owner, entry) {
+  loadSpotifyTokens();
+  if (entry) spotifyTokens[owner] = entry;
+  else delete spotifyTokens[owner];
+  saveSpotifyTokens();
+  spotifyAccessCache.delete(owner);
+}
+
+/* Access Token beschaffen: gespeicherten nutzen, sonst per Refresh
+   Token erneuern (Rotation: neues Refresh-Token zurückschreiben). */
+const spotifyAccessCache = new Map(); // owner -> { token, expiresAt }
+async function spotifyAccessToken(owner, forceRefresh) {
+  const entry = spotifyEntry(owner);
+  if (!entry || !entry.refreshToken) return null;
+  const cached = spotifyAccessCache.get(owner);
+  if (!forceRefresh && cached && cached.expiresAt > Date.now() + 30000) return cached.token;
+  if (!forceRefresh && entry.accessToken && entry.expiresAt > Date.now() + 30000) {
+    spotifyAccessCache.set(owner, { token: entry.accessToken, expiresAt: entry.expiresAt });
+    return entry.accessToken;
+  }
+  if (!spotifyCfg.clientId) return null;
+  const r = await spotifyMod.refreshAccessToken(spotifyCfg.clientId, entry.refreshToken);
+  const updated = Object.assign({}, entry, {
+    accessToken: r.accessToken,
+    expiresAt: r.expiresAt,
+    refreshToken: r.refreshToken || entry.refreshToken // Rotation übernehmen
+  });
+  spotifySetEntry(owner, updated);
+  spotifyAccessCache.set(owner, { token: r.accessToken, expiresAt: r.expiresAt });
+  return r.accessToken;
+}
+/* API-Aufruf mit ehrlicher Fehlerweitergabe; bei 401 EINMAL mit
+   frischem Token wiederholen (danach gilt der Fehler). */
+async function spotifyCall(owner, fn) {
+  const token = await spotifyAccessToken(owner, false);
+  if (!token) { const e = new Error('Spotify ist für dieses Konto nicht verbunden'); e.notConnected = true; throw e; }
+  try {
+    return await fn(token);
+  } catch (e) {
+    if (e && e.status === 401) {
+      const fresh = await spotifyAccessToken(owner, true).catch(() => null);
+      if (fresh) return await fn(fresh);
+    }
+    throw e;
+  }
+}
+function spotifyPublicProfile(entry) {
+  if (!entry) return null;
+  return {
+    spotifyUserId: entry.spotifyUserId || '',
+    displayName: entry.displayName || '',
+    product: entry.product || '',
+    email: entry.email || ''
+  };
+}
+
+/* ---------- Loopback-Server + SDK-Player-Fenster ---------- */
+let spotifyServer = null;
+let spotifyServerError = '';
+let spotifyPendingAuth = null; // { state, verifier, owner, resolve, reject, timer }
+let spotifyPlayerWin = null;
+let spotifyDeviceId = '';
+let spotifySdkError = '';      // letzter ehrlicher SDK-Fehler ('' = keiner)
+let spotifySdkReady = false;
+
+function spotifyPushEvent(data) {
+  try {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('spotify:playerEvent', data);
+  } catch (e) {}
+}
+function spotifyHandleSdkEvent(data) {
+  const kind = String((data && data.kind) || '');
+  if (kind === 'ready') {
+    spotifyDeviceId = String(data.deviceId || '');
+    spotifySdkReady = true;
+    spotifySdkError = '';
+    diagLog('SPOTIFY', 'SDK-Player bereit (Gerät „' + spotifyMod.DEVICE_NAME + '")');
+  } else if (kind === 'not_ready') {
+    spotifySdkReady = false;
+    diagLog('SPOTIFY', 'SDK-Player nicht bereit (Gerät offline)');
+  } else if (kind === 'playback_error' || kind === 'account_error' ||
+             kind === 'authentication_error' || kind === 'initialization_error' || kind === 'sdk_missing') {
+    spotifySdkError = kind;
+    diagLog('SPOTIFY', 'SDK-Fehler: ' + kind + (data && data.message ? ' – ' + String(data.message).slice(0, 160) : ''));
+  }
+  spotifyPushEvent(data || {});
+}
+
+function ensureSpotifyServer() {
+  if (spotifyServer) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      try {
+        const u = new URL(req.url, 'http://127.0.0.1:' + spotifyMod.LOOPBACK_PORT);
+        if (u.pathname === spotifyMod.CALLBACK_PATH) {
+          const p = spotifyPendingAuth;
+          const gotState = u.searchParams.get('state');
+          const err = u.searchParams.get('error');
+          const code = u.searchParams.get('code');
+          if (!p) {
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(spotifyMod.errorPage('Es läuft gerade keine Anmeldung – bitte in BCF-Home neu starten.'));
+            return;
+          }
+          if (gotState !== p.state) {
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(spotifyMod.errorPage('Sicherheitsprüfung fehlgeschlagen (state).'));
+            p.reject(new Error('Sicherheitsprüfung fehlgeschlagen (state)'));
+            return;
+          }
+          if (err) {
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(spotifyMod.errorPage('Spotify meldet: ' + err));
+            p.reject(new Error('Spotify meldet: ' + err));
+            return;
+          }
+          if (!code) {
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(spotifyMod.errorPage('Kein Code von Spotify erhalten.'));
+            p.reject(new Error('Kein Code von Spotify erhalten'));
+            return;
+          }
+          // Erfolgsseite kommt erst nach dem Token-Tausch (im Connect-
+          // Ablauf) – hier nur den Code weiterreichen.
+          p.resolve({ code, res });
+          return;
+        }
+        if (u.pathname === spotifyMod.PLAYER_PATH) {
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(spotifyMod.playerPage());
+          return;
+        }
+        if (u.pathname === '/spotify-token') {
+          // Nur Loopback (Server bindet ausschließlich 127.0.0.1).
+          // Liefert das Token des AKTUELL angemeldeten Launcher-Kontos
+          // an die versteckte SDK-Seite – sonst nichts.
+          const owner = currentAccountId || 'local';
+          spotifyAccessToken(owner, false)
+            .then((token) => {
+              res.writeHead(200, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify(token ? { accessToken: token } : {}));
+            })
+            .catch(() => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{}'); });
+          return;
+        }
+        if (u.pathname === '/spotify-sdk-event' && req.method === 'POST') {
+          let body = '';
+          req.on('data', (c) => { body += c; if (body.length > 8192) req.destroy(); });
+          req.on('end', () => {
+            let data = {};
+            try { data = JSON.parse(body || '{}'); } catch (e) {}
+            spotifyHandleSdkEvent(data);
+            res.writeHead(204); res.end();
+          });
+          return;
+        }
+        res.writeHead(404); res.end();
+      } catch (e) {
+        try { res.writeHead(500); res.end(); } catch (e2) {}
+      }
+    });
+    srv.on('error', (e) => {
+      spotifyServerError = (e && e.code === 'EADDRINUSE')
+        ? 'Der Spotify-Port ' + spotifyMod.LOOPBACK_PORT + ' ist schon belegt – läuft BCF-Home vielleicht zweimal?'
+        : String((e && e.message) || e);
+      diagLog('SPOTIFY', 'Loopback-Server FEHLER: ' + spotifyServerError);
+      resolve(false);
+    });
+    srv.listen(spotifyMod.LOOPBACK_PORT, '127.0.0.1', () => {
+      spotifyServer = srv;
+      spotifyServerError = '';
+      diagLog('SPOTIFY', 'Loopback-Server läuft auf 127.0.0.1:' + spotifyMod.LOOPBACK_PORT);
+      resolve(true);
+    });
+  });
+}
+
+function ensureSpotifyPlayerWindow() {
+  if (spotifyPlayerWin && !spotifyPlayerWin.isDestroyed()) return spotifyPlayerWin;
+  spotifyPlayerWin = new BrowserWindow({
+    width: 320, height: 200, show: false,
+    webPreferences: {
+      partition: 'persist:spotify-sdk',
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true
+    }
+  });
+  spotifyPlayerWin.on('closed', () => { spotifyPlayerWin = null; spotifySdkReady = false; spotifyDeviceId = ''; });
+  spotifyPlayerWin.loadURL('http://127.0.0.1:' + spotifyMod.LOOPBACK_PORT + spotifyMod.PLAYER_PATH).catch(() => {});
+  diagLog('SPOTIFY', 'Verstecktes SDK-Player-Fenster erstellt (Partition persist:spotify-sdk)');
+  return spotifyPlayerWin;
+}
+function closeSpotifyPlayerWindow() {
+  if (spotifyPlayerWin && !spotifyPlayerWin.isDestroyed()) { try { spotifyPlayerWin.destroy(); } catch (e) {} }
+  spotifyPlayerWin = null;
+  spotifySdkReady = false;
+  spotifyDeviceId = '';
+}
+
+/* ---------- IPC: Einrichtung + Status ---------- */
+ipcMain.handle('spotify:getConfig', async () => {
+  return { ok: true, configured: !!spotifyCfg.clientId, clientId: spotifyCfg.clientId || '', source: spotifyCfgSource, persisted: spotifyCfgPersisted, redirectUri: spotifyMod.REDIRECT_URI };
+});
+ipcMain.handle('spotify:setConfig', async (_e, args) => {
+  let clientId = '';
+  try {
+    clientId = spotifyMod.validateClientId(args && args.clientId);
+  } catch (e) {
+    diagLog('SPOTIFY', 'Assistent: Client-ID wegen falschen Formats abgelehnt');
+    return { ok: false, error: e.message };
+  }
+  spotifyCfg = { clientId };
+  spotifyCfgSource = 'assistent';
+  const persisted = saveSpotifyConfigUser(spotifyCfg);
+  diagLog('SPOTIFY', 'Assistent: Client-ID gespeichert (Format ok, dauerhaft verschlüsselt abgelegt: ' + persisted + ')');
+  return { ok: true, configured: true, persisted };
+});
+
+ipcMain.handle('spotify:status', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  const entry = spotifyEntry(owner);
+  return {
+    ok: true,
+    configured: !!spotifyCfg.clientId,
+    connected: !!(entry && entry.refreshToken),
+    profile: spotifyPublicProfile(entry),
+    deviceId: spotifyDeviceId,
+    sdkReady: spotifySdkReady,
+    sdkError: spotifySdkError,
+    serverError: spotifyServerError,
+    persistEncrypted: spotifyPersistEncrypted
+  };
+});
+
+/* ---------- IPC: Verbinden (OAuth + PKCE, Loopback) ---------- */
+ipcMain.handle('spotify:connect', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  if (!spotifyCfg.clientId) {
+    diagLog('SPOTIFY', 'Verbinden abgelehnt: Keine Client-ID hinterlegt (Spotify noch nicht eingerichtet)');
+    return { ok: false, notConfigured: true, error: 'Spotify noch nicht eingerichtet – es fehlt die Client-ID (Assistent im Spotify-Bereich)' };
+  }
+  if (spotifyPendingAuth) return { ok: false, error: 'Es läuft schon eine Spotify-Anmeldung – bitte kurz warten' };
+  const serverOk = await ensureSpotifyServer();
+  if (!serverOk) return { ok: false, error: spotifyServerError || 'Der lokale Spotify-Server konnte nicht starten' };
+  diagLog('SPOTIFY', 'OAuth-Verbindung gestartet (Konto ' + owner + ')');
+  let pendingVerifier = '';
+  try {
+    const result = await new Promise((resolve, reject) => {
+      const state = spotifyMod.makeState();
+      const verifier = spotifyMod.makeVerifier();
+      pendingVerifier = verifier;
+      const timer = setTimeout(() => {
+        if (spotifyPendingAuth) { spotifyPendingAuth = null; reject(new Error('Zeitüberschreitung – keine Rückmeldung aus dem Browser (5 Minuten)')); }
+      }, 5 * 60 * 1000);
+      spotifyPendingAuth = {
+        state, verifier, owner,
+        resolve: (v) => { clearTimeout(timer); spotifyPendingAuth = null; resolve(v); },
+        reject: (e) => { clearTimeout(timer); spotifyPendingAuth = null; reject(e); },
+        timer
+      };
+      const url = spotifyMod.buildAuthUrl(spotifyCfg.clientId, state, spotifyMod.challengeFor(verifier));
+      shell.openExternal(url).catch(() => {});
+      diagLog('SPOTIFY', 'Zustimmungsbildschirm im Browser geöffnet (Loopback-Port ' + spotifyMod.LOOPBACK_PORT + ')');
+    });
+    const tok = await spotifyMod.exchangeCode(spotifyCfg.clientId, result.code, pendingVerifier);
+    return await spotifyFinishConnect(owner, tok, result.res);
+  } catch (e) {
+    const msg = e && e.message ? e.message : String(e);
+    diagLog('SPOTIFY', 'OAuth-Verbindung fehlgeschlagen (Konto ' + owner + '): ' + msg);
+    return { ok: false, error: msg };
+  }
+});
+async function spotifyFinishConnect(owner, tok, res) {
+  try {
+    if (!tok || !tok.refreshToken) {
+      if (res) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(spotifyMod.errorPage('Spotify hat kein dauerhaftes Token geliefert.')); }
+      return { ok: false, error: 'Spotify hat kein dauerhaftes Token geliefert. Bitte den Zugriff in den Spotify-Kontoeinstellungen einmal entziehen und neu verbinden.' };
+    }
+    const me = await spotifyMod.apiCalls.me(tok.accessToken).catch(() => null);
+    const entry = {
+      accessToken: tok.accessToken,
+      refreshToken: tok.refreshToken,
+      expiresAt: tok.expiresAt,
+      spotifyUserId: (me && me.id) || '',
+      displayName: (me && me.displayName) || (me && me.display_name) || '',
+      product: (me && me.product) || '',
+      email: (me && me.email) || '',
+      scopes: tok.scope || spotifyMod.SCOPES
+    };
+    spotifySetEntry(owner, entry);
+    if (res) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(spotifyMod.successPage(entry.displayName)); }
+    diagLog('SPOTIFY', 'OAuth: Konto ' + owner + ' verbunden (Spotify-Nutzer ' + (entry.spotifyUserId || '?') + ', Produkt ' + (entry.product || '?') + ', verschlüsselt gespeichert: ' + spotifyPersistEncrypted + ')');
+    ensureSpotifyPlayerWindow();
+    return { ok: true, profile: spotifyPublicProfile(entry) };
+  } catch (e) {
+    if (res) { try { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(spotifyMod.errorPage(e.message)); } catch (e2) {} }
+    return { ok: false, error: e && e.message ? e.message : String(e) };
+  }
+}
+
+ipcMain.handle('spotify:disconnect', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  spotifySetEntry(owner, null);
+  if ((currentAccountId || 'local') === owner) closeSpotifyPlayerWindow();
+  diagLog('SPOTIFY', 'Verbindung getrennt (Konto ' + owner + ') – nur der Token-Eintrag dieses Kontos wurde gelöscht');
+  return { ok: true };
+});
+
+ipcMain.handle('spotify:ensurePlayer', async () => {
+  const serverOk = await ensureSpotifyServer();
+  if (!serverOk) return { ok: false, error: spotifyServerError || 'Loopback-Server startet nicht' };
+  ensureSpotifyPlayerWindow();
+  return { ok: true, deviceId: spotifyDeviceId, sdkReady: spotifySdkReady, sdkError: spotifySdkError };
+});
+
+/* ---------- IPC: Daten + Steuerung (Web API) ---------- */
+function spotifyApiFail(e) {
+  const msg = e && e.message ? e.message : String(e);
+  return { ok: false, notConnected: !!(e && e.notConnected), error: msg };
+}
+ipcMain.handle('spotify:playlists', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  try {
+    const data = await spotifyCall(owner, (tok) => spotifyMod.apiCalls.playlists(tok, 50, 0));
+    const items = ((data && data.items) || []).map(spotifyMod.slimPlaylist).filter(Boolean);
+    return { ok: true, items, total: (data && data.total) || items.length };
+  } catch (e) { return spotifyApiFail(e); }
+});
+ipcMain.handle('spotify:playlistTracks', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  const id = String((args && args.id) || '');
+  const offset = Math.max(0, Number((args && args.offset) || 0));
+  if (!id) return { ok: false, error: 'Playlist fehlt' };
+  try {
+    const data = await spotifyCall(owner, (tok) => spotifyMod.apiCalls.playlistTracks(tok, id, 50, offset));
+    const items = ((data && data.items) || []).map((it) => spotifyMod.slimTrack(it && it.track, it && it.added_at)).filter(Boolean);
+    return { ok: true, items, total: (data && data.total) || 0, offset };
+  } catch (e) { return spotifyApiFail(e); }
+});
+ipcMain.handle('spotify:liked', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  const offset = Math.max(0, Number((args && args.offset) || 0));
+  try {
+    const data = await spotifyCall(owner, (tok) => spotifyMod.apiCalls.likedTracks(tok, 50, offset));
+    const items = ((data && data.items) || []).map((it) => spotifyMod.slimTrack(it && it.track, it && it.added_at)).filter(Boolean);
+    return { ok: true, items, total: (data && data.total) || 0, offset };
+  } catch (e) { return spotifyApiFail(e); }
+});
+ipcMain.handle('spotify:search', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  const q = String((args && args.q) || '').trim();
+  if (!q) return { ok: true, items: [] };
+  try {
+    const data = await spotifyCall(owner, (tok) => spotifyMod.apiCalls.searchTracks(tok, q, 20));
+    const items = ((data && data.tracks && data.tracks.items) || []).map((t) => spotifyMod.slimTrack(t, null)).filter(Boolean);
+    return { ok: true, items };
+  } catch (e) { return spotifyApiFail(e); }
+});
+ipcMain.handle('spotify:playerState', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  try {
+    const data = await spotifyCall(owner, (tok) => spotifyMod.apiCalls.playerState(tok));
+    if (!data || !data.item) return { ok: true, state: null, deviceId: spotifyDeviceId, sdkError: spotifySdkError };
+    return {
+      ok: true,
+      state: {
+        isPlaying: !!data.is_playing,
+        progressMs: Number(data.progress_ms || 0),
+        durationMs: Number((data.item && data.item.duration_ms) || 0),
+        shuffle: !!data.shuffle_state,
+        repeat: data.repeat_state || 'off',
+        volume: (data.device && Number.isFinite(data.device.volume_percent)) ? data.device.volume_percent : null,
+        deviceName: (data.device && data.device.name) || '',
+        deviceId: (data.device && data.device.id) || '',
+        track: spotifyMod.slimTrack(data.item, null),
+        contextUri: (data.context && data.context.uri) || ''
+      },
+      deviceId: spotifyDeviceId,
+      sdkError: spotifySdkError
+    };
+  } catch (e) { return spotifyApiFail(e); }
+});
+ipcMain.handle('spotify:queue', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  try {
+    const data = await spotifyCall(owner, (tok) => spotifyMod.apiCalls.queue(tok));
+    const items = ((data && data.queue) || []).map((t) => spotifyMod.slimTrack(t, null)).filter(Boolean);
+    return { ok: true, items, current: data && data.currently_playing ? spotifyMod.slimTrack(data.currently_playing, null) : null };
+  } catch (e) { return spotifyApiFail(e); }
+});
+ipcMain.handle('spotify:devices', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  try {
+    const data = await spotifyCall(owner, (tok) => spotifyMod.apiCalls.devices(tok));
+    const devices = ((data && data.devices) || []).map((d) => ({ id: d.id, name: d.name, type: d.type, isActive: !!d.is_active, volume: d.volume_percent }));
+    return { ok: true, devices, ownDeviceId: spotifyDeviceId };
+  } catch (e) { return spotifyApiFail(e); }
+});
+function spotifyDeviceArg(args) {
+  const d = String((args && args.deviceId) || '') || spotifyDeviceId;
+  return d || undefined;
+}
+async function spotifyControl(owner, fn) {
+  try { await spotifyCall(owner, fn); return { ok: true }; }
+  catch (e) { return spotifyApiFail(e); }
+}
+ipcMain.handle('spotify:play', async (_e, args) => {
+  const owner = spotifyOwner(args);
+  const body = {};
+  if (args && args.contextUri) body.context_uri = String(args.contextUri);
+  if (args && Array.isArray(args.uris) && args.uris.length) body.uris = args.uris.map(String);
+  if (args && args.offsetUri) body.offset = { uri: String(args.offsetUri) };
+  else if (args && Number.isFinite(args.offsetPosition)) body.offset = { position: Math.max(0, Number(args.offsetPosition)) };
+  return spotifyControl(owner, (tok) => spotifyMod.apiCalls.play(tok, spotifyDeviceArg(args), body));
+});
+ipcMain.handle('spotify:pause', async (_e, args) => spotifyControl(spotifyOwner(args), (tok) => spotifyMod.apiCalls.pause(tok, spotifyDeviceArg(args))));
+ipcMain.handle('spotify:next', async (_e, args) => spotifyControl(spotifyOwner(args), (tok) => spotifyMod.apiCalls.next(tok, spotifyDeviceArg(args))));
+ipcMain.handle('spotify:previous', async (_e, args) => spotifyControl(spotifyOwner(args), (tok) => spotifyMod.apiCalls.previous(tok, spotifyDeviceArg(args))));
+ipcMain.handle('spotify:seek', async (_e, args) => spotifyControl(spotifyOwner(args), (tok) => spotifyMod.apiCalls.seek(tok, spotifyDeviceArg(args), Number((args && args.positionMs) || 0))));
+ipcMain.handle('spotify:volume', async (_e, args) => spotifyControl(spotifyOwner(args), (tok) => spotifyMod.apiCalls.volume(tok, spotifyDeviceArg(args), Number((args && args.pct) || 0))));
+ipcMain.handle('spotify:shuffle', async (_e, args) => spotifyControl(spotifyOwner(args), (tok) => spotifyMod.apiCalls.shuffle(tok, spotifyDeviceArg(args), !!(args && args.on))));
+ipcMain.handle('spotify:repeat', async (_e, args) => {
+  const mode = ['off', 'context', 'track'].includes(args && args.mode) ? args.mode : 'off';
+  return spotifyControl(spotifyOwner(args), (tok) => spotifyMod.apiCalls.repeat(tok, spotifyDeviceArg(args), mode));
+});
+ipcMain.handle('spotify:transfer', async (_e, args) => {
+  const deviceId = String((args && args.deviceId) || '') || spotifyDeviceId;
+  if (!deviceId) return { ok: false, error: 'Das BCF-Home-Gerät ist noch nicht bereit – bitte einen Moment warten' };
+  return spotifyControl(spotifyOwner(args), (tok) => spotifyMod.apiCalls.transfer(tok, deviceId, !!(args && args.play)));
+});
+
+/* ---------- Migration: alte Webview-Partitionen weg (einmalig) ------
+   1.21.0 legte pro Konto eine eigene Spotify-Webview-Partition an
+   (Webview-Session der Spotify-Webseite). Die fliegt in 2.1.0 raus:
+   Beim ersten Start werden die Sessions geleert und die Partitions-
+   Ordner gelöscht. Einmal-Flag in userData, damit es nie wieder
+   läuft. Die neue SDK-Partition „persist:spotify-sdk" bleibt. */
+async function migrateSpotifyPartitions210() {
+  try {
+    const flag = userFile('bcf-spotify-migration-210.done');
+    if (fs.existsSync(flag)) return;
+    const partsDir = path.join(app.getPath('userData'), 'Partitions');
+    let names = [];
+    try { names = fs.readdirSync(partsDir); } catch (e) { /* kein Ordner = nichts zu tun */ }
+    const old = names.filter((n) => /^spotify-(b|c|f|edin|m)$/.test(n));
+    for (const n of old) {
+      try {
+        const ses = session.fromPartition('persist:' + n);
+        await ses.clearStorageData();
+        await ses.clearCache().catch(() => {});
+      } catch (e) { /* Session evtl. schon weg */ }
+      try { fs.rmSync(path.join(partsDir, n), { recursive: true, force: true }); } catch (e) { /* Ordner evtl. gesperrt */ }
+      diagLog('SPOTIFY', 'Migration 2.1.0: alte Webview-Partition „persist:' + n + '" entfernt');
+    }
+    try { fs.writeFileSync(flag, new Date().toISOString(), 'utf8'); } catch (e) {}
+    if (old.length) diagLog('SPOTIFY', 'Migration 2.1.0 abgeschlossen: ' + old.length + ' alte Spotify-Partition(en) bereinigt');
+  } catch (e) {
+    diagLog('SPOTIFY', 'Migration 2.1.0 FEHLER (nicht kritisch): ' + String((e && e.message) || e));
+  }
+}
+
+/* ---------- Widevine-CDM-Start (castLabs ECS) ----------
+   components.whenReady() stößt das Laden des Widevine-CDM an. Gibt
+   es auf Stock-Electron nicht (dort wirkungslos) – deshalb bewacht.
+   Blockiert den Start NICHT (Promise läuft im Hintergrund). */
+function startWidevineCdm() {
+  try {
+    const el = require('electron');
+    if (el.components && typeof el.components.whenReady === 'function') {
+      diagLog('SPOTIFY', 'Widevine-CDM wird geladen (castLabs-Komponenten) …');
+      el.components.whenReady()
+        .then(() => diagLog('SPOTIFY', 'Widevine-CDM bereit'))
+        .catch((e) => diagLog('SPOTIFY', 'Widevine-CDM FEHLER: ' + String((e && e.message) || e)));
+    } else {
+      diagLog('SPOTIFY', 'Kein castLabs-Komponenten-System in diesem Electron – Widevine-Wiedergabe nicht möglich (ehrlicher Hinweis in der App)');
+    }
+  } catch (e) { /* CDM-Start darf die App nie blockieren */ }
+}
+
 
 // --- App-Start -----------------------------------------------------------
 
@@ -3212,6 +3754,11 @@ app.whenReady().then(() => {
   diagLog('START', 'BCF-Home ' + app.getVersion() + ' gestartet · OS: ' + os.platform() + ' ' + os.release() + ' (' + os.arch() + ') · userData: ' + app.getPath('userData') + ' · Logdatei: ' + LOG_FILE);
   clearLoginLocksOnStart();
   setupBrowserSession();
+  /* 2.1.0: Widevine-CDM-Ladung anstoßen (Spotify-Wiedergabe) und die
+     alten Webview-Partitionen einmalig bereinigen – beides läuft im
+     Hintergrund und blockiert den Start nicht. */
+  startWidevineCdm();
+  migrateSpotifyPartitions210();
   createMainWindow();
   // Server-Gesundheits-Check beim Start (nur ins Log, blockiert nichts).
   backend.ping()
