@@ -75,10 +75,6 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     // „Trennen" = Session des Dienstes im Browser loeschen.
     serviceStatus: () => ipcRenderer.invoke('browser:serviceStatus'),
     clearServiceSession: (service) => ipcRenderer.invoke('browser:clearServiceSession', { service }),
-    // Spotify-Einbettung (1.21.0): Status + Abmelden fuer die eigene
-    // Spotify-Session DIESES Launcher-Kontos (Partition pro Konto).
-    spotifyStatus: (account) => ipcRenderer.invoke('browser:spotifyStatus', { account }),
-    clearSpotifySession: (account) => ipcRenderer.invoke('browser:clearSpotifySession', { account }),
     onDownloadDone: (callback) => ipcRenderer.on('browser:download-done', (_event, data) => callback(data))
   },
   // AdBlocker (ab 1.12.0-Vorbereitung): Zustand an den Main-Prozess
@@ -130,6 +126,36 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     getBody: (owner, addr, gid) => ipcRenderer.invoke('gmail:getBody', { owner, addr, gid }),
     cancelFetch: () => ipcRenderer.invoke('gmail:cancelFetch'),
     onProgress: (callback) => ipcRenderer.on('gmail:progress', (_event, data) => callback(data))
+  },
+  // Spotify-Anschluss (ab 2.1.0): Web Playback SDK + Web API.
+  // Die Oberfläche bekommt KEINE Tokens zu sehen – OAuth + PKCE,
+  // Token-Ablage (safeStorage-verschlüsselt, pro Launcher-Konto)
+  // und alle Spotify-Aufrufe laufen im Main-Prozess. Die Client-ID
+  // nimmt der Einrichtungs-Assistent entgegen (getConfig/setConfig).
+  spotify: {
+    getConfig: () => ipcRenderer.invoke('spotify:getConfig'),
+    setConfig: (cfg) => ipcRenderer.invoke('spotify:setConfig', cfg || {}),
+    status: (owner) => ipcRenderer.invoke('spotify:status', { owner }),
+    connect: (owner) => ipcRenderer.invoke('spotify:connect', { owner }),
+    disconnect: (owner) => ipcRenderer.invoke('spotify:disconnect', { owner }),
+    ensurePlayer: () => ipcRenderer.invoke('spotify:ensurePlayer'),
+    playlists: (owner) => ipcRenderer.invoke('spotify:playlists', { owner }),
+    playlistTracks: (owner, id, offset) => ipcRenderer.invoke('spotify:playlistTracks', { owner, id, offset }),
+    liked: (owner, offset) => ipcRenderer.invoke('spotify:liked', { owner, offset }),
+    search: (owner, q) => ipcRenderer.invoke('spotify:search', { owner, q }),
+    playerState: (owner) => ipcRenderer.invoke('spotify:playerState', { owner }),
+    queue: (owner) => ipcRenderer.invoke('spotify:queue', { owner }),
+    devices: (owner) => ipcRenderer.invoke('spotify:devices', { owner }),
+    play: (owner, args) => ipcRenderer.invoke('spotify:play', Object.assign({ owner }, args || {})),
+    pause: (owner, args) => ipcRenderer.invoke('spotify:pause', Object.assign({ owner }, args || {})),
+    next: (owner, args) => ipcRenderer.invoke('spotify:next', Object.assign({ owner }, args || {})),
+    previous: (owner, args) => ipcRenderer.invoke('spotify:previous', Object.assign({ owner }, args || {})),
+    seek: (owner, positionMs, args) => ipcRenderer.invoke('spotify:seek', Object.assign({ owner, positionMs }, args || {})),
+    volume: (owner, pct, args) => ipcRenderer.invoke('spotify:volume', Object.assign({ owner, pct }, args || {})),
+    shuffle: (owner, on, args) => ipcRenderer.invoke('spotify:shuffle', Object.assign({ owner, on }, args || {})),
+    repeat: (owner, mode, args) => ipcRenderer.invoke('spotify:repeat', Object.assign({ owner, mode }, args || {})),
+    transfer: (owner, args) => ipcRenderer.invoke('spotify:transfer', Object.assign({ owner }, args || {})),
+    onPlayerEvent: (callback) => ipcRenderer.on('spotify:playerEvent', (_event, data) => callback(data))
   },
   backend: {
     ping: () => ipcRenderer.invoke('backend:ping'),
