@@ -655,17 +655,52 @@ label.lbl{margin:16px 0 7px}
    Anmelde-Leiste direkt oben + News als Karten-Raster ---------- */
 .svc-loginbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-bottom:14px}
 .svc-loginbar .svc-status{flex:1;min-width:210px;font-size:13.5px;color:var(--muted)}
-/* 1.21.0: Eingebetteter Spotify-Player – Glas-Rahmen mit eigener
-   Kopfzeile im Launcher-Stil, die Web-Ansicht fuellt den Rahmen. */
-.sp-card{padding:0;overflow:hidden;margin-bottom:14px}
-.sp-bar{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface2) 55%,transparent)}
-.sp-bar .sp-ic{width:26px;height:26px;flex:none;display:flex}
-.sp-bar .sp-ic svg{width:26px;height:26px}
-.sp-bar .sp-title{font-weight:800;font-size:15.5px}
-.sp-bar .sp-status{flex:1;min-width:190px;font-size:13px;color:var(--muted)}
-.sp-host{height:calc(var(--winH,100vh) - 330px);min-height:470px;background:#0a0f16}
-.sp-host webview{width:100%;height:100%;display:flex}
-.sp-note{padding:12px 16px;font-size:12.5px;color:var(--muted);line-height:1.6;border-top:1px solid var(--border)}
+/* 2.1.0: Eigener Spotify-Bereich – Playlist-Glas-Karten, Zeitstrahl-
+   Songlisten (Variante C: Glas-Linie + Leucht-Punkt, hier das runde
+   Cover als Stations-Punkt), aktive Station mit orangem Leucht-Ring
+   + Equalizer-Animation, Jetzt-läuft-Leiste im normalen BCF-Design. */
+.sp-pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.sp-pl-card{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:14px;cursor:pointer;min-width:0;transition:border-color .15s,transform .15s}
+.sp-pl-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.sp-pl-card b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:10px}
+.sp-pl-cover{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block;background:var(--surface)}
+.sp-pl-liked{display:flex;align-items:center;justify-content:center;font-size:52px;background:linear-gradient(140deg,#5038a8,#7a5cff);border-radius:12px;aspect-ratio:1/1}
+.sp-pl-nocover{display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--muted)}
+.sp-pl-sub{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-tl{position:relative;margin-left:6px}
+.sp-tl::before{content:'';position:absolute;left:25px;top:10px;bottom:10px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,150,60,.55),rgba(255,255,255,.10))}
+.sp-tl-day{font-size:11.5px;font-weight:800;letter-spacing:2px;color:#ffb03a;margin:14px 0 4px 58px;text-transform:uppercase}
+.sp-tl-day:first-child{margin-top:2px}
+.sp-station{position:relative;display:flex;align-items:center;gap:13px;padding:7px 8px 7px 6px;border-radius:14px;cursor:pointer}
+.sp-station:hover{background:color-mix(in srgb,var(--surface2) 65%,transparent)}
+.sp-station.sp-nobplay{cursor:default}
+.sp-st-cover{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:var(--surface2);border:2px solid var(--border);position:relative;z-index:1}
+span.sp-st-cover{display:flex;align-items:center;justify-content:center;font-size:17px}
+.sp-station.active .sp-st-cover{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent),0 0 16px 2px color-mix(in srgb,var(--accent) 55%,transparent);animation:spPulse 1.6s ease-in-out infinite}
+@keyframes spPulse{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent),0 0 12px 1px color-mix(in srgb,var(--accent) 45%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 60%,transparent),0 0 20px 4px color-mix(in srgb,var(--accent) 65%,transparent)}}
+.sp-st-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.sp-st-main b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-st-main span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-st-idx{color:var(--muted);font-weight:600;margin-right:8px;font-size:12.5px}
+.sp-st-dur{font-size:12.5px;color:var(--muted);flex:none}
+.sp-eq{display:flex;align-items:flex-end;gap:2.5px;height:15px;flex:none}
+.sp-eq i{width:3.5px;border-radius:2px;background:var(--accent);animation:spEq .9s ease-in-out infinite}
+.sp-eq i:nth-child(2){animation-delay:.25s}.sp-eq i:nth-child(3){animation-delay:.5s}
+@keyframes spEq{0%,100%{height:5px}50%{height:15px}}
+.sp-nowbar{position:sticky;bottom:10px;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding:12px 16px;border-radius:18px;background:linear-gradient(165deg,color-mix(in srgb,var(--surface2) 92%,transparent),color-mix(in srgb,var(--surface) 94%,transparent));border:1px solid var(--border);box-shadow:0 14px 34px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.sp-now-cover{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;background:var(--surface2)}
+span.sp-now-cover{display:flex;align-items:center;justify-content:center;font-size:22px}
+.sp-now-main{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}
+.sp-now-main b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-now-main>span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-now-progress{height:7px;border-radius:99px;background:color-mix(in srgb,var(--border) 70%,transparent);cursor:pointer;margin-top:6px;overflow:hidden}
+.sp-now-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb03a,#ff8a00)}
+.sp-now-times{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.sp-now-btns{display:flex;align-items:center;gap:6px;flex:none}
+.sp-now-btns .sp-on{color:var(--accent);border-color:var(--accent)}
+.sp-now-vol{display:flex;align-items:center;gap:7px;font-size:14px;flex:none;color:var(--muted)}
+.sp-now-vol input[type=range]{width:96px;accent-color:var(--accent)}
+.sp-now-dev{font-size:12.5px;color:var(--muted);flex:none;line-height:1.5}
 .svc-news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .svc-news-item{display:flex;gap:12px;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;min-width:0;align-items:flex-start}
 .svc-news-item:hover{border-color:var(--accent)}
@@ -1178,8 +1213,8 @@ body.glass-on .nav-item.active{background:rgba(255,255,255,.06);box-shadow:inset
    Akzent-Linie, gesetzte Schrift; im Glas-Modus glasig wie alle
    Karten). Vier Schritte: Console vorbereiten, Testnutzer eintragen,
    Client-ID hierher bringen (JSON-Datei oder Einfügen), Verbinden. */
-#gmailWizard{position:fixed;inset:0;z-index:220;background:rgba(10,8,6,.74);overflow-y:auto;padding:34px 18px;display:flex;justify-content:center;align-items:flex-start}
-#gmailWizard .wz-card{width:min(780px,100%)}
+#gmailWizard,#spotifyWizard{position:fixed;inset:0;z-index:220;background:rgba(10,8,6,.74);overflow-y:auto;padding:34px 18px;display:flex;justify-content:center;align-items:flex-start}
+#gmailWizard .wz-card,#spotifyWizard .wz-card{width:min(780px,100%)}
 .wz-steps{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
 .wz-step{border:1px solid var(--border);background:var(--surface2);color:var(--muted);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer}
 .wz-step.cur{color:var(--accent-text);background:var(--accent);border-color:var(--accent)}
@@ -2599,7 +2634,7 @@ body.glass-on #bellPanel,body.gfx-fast #bellPanel,body.glass-on.gfx-blur-set:not
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 2.0.4</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 2.1.0</div>
 <script>
 
 /* =====================================================================
@@ -2811,7 +2846,7 @@ body.glass-on #bellPanel,body.gfx-fast #bellPanel,body.glass-on.gfx-blur-set:not
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '2.0.4';
+const VERSION = '2.1.0';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -7627,7 +7662,7 @@ const SVC_NEWS = {
            feeds:['https://newsroom.spotify.com/feed/'],
            source:'Spotify Newsroom „For the Record" (offiziell)' }
 };
-let SVC_STATUS = { steam:false, xbox:false, spotify:false };
+let SVC_STATUS = { steam:false, xbox:false }; // 2.1.0: Spotify-Status kommt aus der API-Anbindung, nicht mehr hier
 function svcRenderFn(kind){
   if(kind === 'steam') return renderSteam;
   if(kind === 'spotify') return renderSpotify;
@@ -7798,142 +7833,756 @@ function renderXbox(c){
   wireSvcDisconnect(c);
   refreshSvcStatus();
 }
-/* Spotify-Bereich (1.21.0, Biel): Spotify ist jetzt DIREKT im
-   Launcher eingebettet – die offizielle Spotify-Webseite laeuft in
-   einem <webview> im Glas-Rahmen mit eigener Kopfzeile, niemand muss
-   die Spotify-App oder den Browser-Bereich oeffnen.
-   DAUER-REGEL (Biel, 27.12.2026): Jede Dienst-Verbindung ist pro
-   Launcher-Konto individuell getrennt. Das Webview nutzt deshalb die
-   Partition „persist:spotify-<konto>" – jedes BCF-Home-Konto hat
-   seine eigene Spotify-Session, kein Konto sieht Anmeldung oder
-   Musik eines anderen, auch nicht beim Konto-Wechsel. Die Anmeldung
-   laeuft auf Spotifys eigener Seite im Rahmen; die App sieht und
-   speichert KEINE Passwoerter. Abmelden = Session dieser Partition
-   loeschen (Main-Prozess, browser:clearSpotifySession).
-   EHRLICHE GRENZE (geprueft, siehe Uebergabe): Die Musik-Wiedergabe
-   selbst braucht Spotifys DRM (Widevine). Das normale Electron der
-   App bringt kein Widevine mit (EME-Probe: NotSupportedError) –
-   Anmeldung, Playlists und alles Stumme geht, aber das Abspielen
-   startet im eingebetteten Player nicht. Der Weg dahin (castLabs-
-   Electron mit Widevine + EVS-Produktiv-Signierung) ist in der
-   1.21.0-Uebergabe beschrieben und eine eigene Entscheidung.
-   Bis dahin steht der Hinweis ehrlich im Player + Knopf in den
-   echten Browser, wo die Musik spielt. KEIN Fake-Abspielen. */
-function spotifyPartition(){
-  return 'persist:spotify-' + String(currentUser || 'gast').toLowerCase().replace(/[^a-z0-9]/g, '');
+/* Spotify-Bereich (2.1.0, Biel): KEINE Webversion mehr – der alte
+   open.spotify.com-Webview (1.21.0) ist komplett entfernt. Neuer
+   eigener Bereich im BCF-Home-Design auf Basis der offiziellen
+   Spotify Web Playback SDK + Web API (Plan spotify-widevine-plan):
+   - Anmeldung per OAuth + PKCE pro Launcher-Konto (Main-Prozess,
+     spotify.js) – die App sieht und speichert KEIN Passwort.
+   - Client ID kommt aus dem Einrichtungs-Assistenten (wie Gmail).
+   - Übersicht im normalen BCF-Design: Status-Kopfkarte, Playlist-
+     Glas-Karten, Liked Songs als erster Eintrag.
+   - Song-Listen im ZEITSTRAHL-Stil (Biels Wahl): Glas-Linie links,
+     rundes Cover (40×40) als Stations-Punkt, aktive Station mit
+     orange leuchtendem Ring + Equalizer-Animation, Liked Songs mit
+     Datums-Gruppen, Pagination in 50er-Schritten.
+   - Jetzt-läuft-Leiste im normalen BCF-Design, Suche mit Treffer-
+     Karten, Warteschlange-Ansicht (Ideen von Clemens' Muse, von
+     Biel freigegeben).
+   SLOT-REGEL (Biel): Spotify gibt es nur für Konten auf der
+   Freigabe-Liste (app_info.spotify_slots, Admin-Einstellung,
+   Standard b,c,f,edin). Konto m bekommt KEIN Spotify – stattdessen
+   einen ehrlichen Hinweis. KEINE Fake-Daten, KEINE Fake-Wiedergabe:
+   Free-Konto → Inhalte sichtbar, Abspielen deaktiviert (Spotify-
+   Regel); unsignierter Build (SDK playback_error) → ehrlicher
+   Hinweis „wird mit der Signierung aktiviert". */
+const SPOTIFY_DEFAULT_SLOTS = ['b', 'c', 'f', 'edin'];
+function SPAPI(){ return (window.bcfAPI && window.bcfAPI.spotify) || null; }
+function spotifySlots(){
+  const raw = effectiveAppInfo().spotify_slots;
+  let list = [];
+  if(typeof raw === 'string') list = raw.split(',');
+  else if(Array.isArray(raw)) list = raw.slice();
+  list = list.map(x => String(x || '').trim().toLowerCase()).filter(id => ACCOUNTS.some(a => a.id === id));
+  return list.length ? list : SPOTIFY_DEFAULT_SLOTS.slice();
 }
-/* 1.21.1 (Biel): Spotify oeffnet standardmaessig auf der ANMELDE-
-   Seite, nicht auf der Startseite. Startziel nach echter Session
-   des aktiven Kontos: keine Session → offizielle Spotify-Anmeldung
-   (accounts.spotify.com, nach der Anmeldung leitet Spotify selbst
-   zurueck in den Web-Player); Session da → direkt der Player.
-   Ist der Status mal nicht pruefbar, gilt die Anmeldeseite – wer
-   schon angemeldet ist, wird von Spotify von dort automatisch in
-   den Player weitergeleitet. Die Anmeldung bleibt in der konto-
-   eigenen Partition gespeichert (persist: aus 1.21.0): einmal
-   anmelden, beim naechsten Oeffnen sofort angemeldet. „Spotify
-   verbinden" (Einstellungen) und der Spotify-Bereich sind EIN
-   Ablauf: Verbinden springt hierher, der Status dort liest dieselbe
-   Session (refreshSpotifyStatus / data-spotifystatus). */
-const SPOTIFY_PLAYER_URL = 'https://open.spotify.com';
-const SPOTIFY_LOGIN_URL = 'https://accounts.spotify.com/login?continue=' + encodeURIComponent('https://open.spotify.com/');
-function spotifyStartUrl(loggedIn){ return loggedIn ? SPOTIFY_PLAYER_URL : SPOTIFY_LOGIN_URL; }
-async function spotifySessionLoggedIn(){
-  if(!(window.bcfAPI && window.bcfAPI.browser && window.bcfAPI.browser.spotifyStatus)) return false;
-  try{ const r = await window.bcfAPI.browser.spotifyStatus(currentUser); return !!(r && r.ok && r.loggedIn); }catch(e){ return false; }
+function spotifyAllowedFor(id){ return spotifySlots().includes(String(id || currentUser || '')); }
+let SPOT = null;
+function spotifyResetState(){
+  SPOT = { status:null, config:null, view:'overview', playlists:[], playlistsLoaded:false,
+    likedTotal:0, likedFirst:[], currentList:null, tracks:[], total:0, nextOffset:0,
+    loading:false, player:null, queue:[], queueCurrent:null, searchQ:'', searchItems:[],
+    deviceId:'', sdkReady:false, sdkError:'', eventsBound:false };
 }
-/* Ehrlicher Anmelde-Status aus der konto-eigenen Spotify-Partition
-   (Main-Prozess prueft nur das Session-Cookie, keine Inhalte). */
-let spotifyStatusTimer = null;
-async function refreshSpotifyStatus(){
-  const els = document.querySelectorAll('[data-spotifystatus]');
+spotifyResetState();
+function spotifyIsPremium(){
+  const p = SPOT.status && SPOT.status.profile && SPOT.status.profile.product;
+  return String(p || '').toLowerCase() === 'premium';
+}
+/* Ehrliche Wiedergabe-Sperren: '' = Abspielen erlaubt. */
+function spotifyPlaybackBlock(){
+  if(!SPOT.status || !SPOT.status.connected) return 'not-connected';
+  if(SPOT.sdkError === 'account_error') return 'free';
+  if(SPOT.sdkError === 'playback_error') return 'unsigned';
+  if(SPOT.status.profile && !spotifyIsPremium()) return 'free';
+  return '';
+}
+function spotifyBlockText(block){
+  if(block === 'free') return '🔒 Mit einem Spotify-Free-Konto zeigt BCF-Home deine Inhalte, aber Abspielen geht nur mit Spotify Premium (das ist eine Regel von Spotify, keine App-Sperre).';
+  if(block === 'unsigned') return '🔒 Abspielen geht mit diesem Build noch nicht — die Spotify-Freigabe (Signierung) fehlt noch. Sobald BCF-Home signiert ist, spielt die Musik direkt hier.';
+  if(block === 'not-connected') return '🔒 Erst mit Spotify verbinden, dann kannst du abspielen.';
+  return '';
+}
+function spotifyFmtMs(ms){
+  const s = Math.max(0, Math.round(Number(ms || 0) / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function spotifyDayLabel(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d)) return '';
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const day = new Date(d); day.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - day) / 86400000);
+  if(diff === 0) return 'Heute';
+  if(diff === 1) return 'Gestern';
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
+}
+function spotifyMirrorUpdate(status){
+  const m = status && status.connected && status.profile
+    ? { connected: true, displayName: status.profile.displayName || '', product: status.profile.product || '', spotifyUserId: status.profile.spotifyUserId || '' }
+    : { connected: false };
+  const prev = uget('spotifyMirror', null);
+  if(JSON.stringify(prev) !== JSON.stringify(m)){ uset('spotifyMirror', m); scheduleSyncPush(); }
+}
+async function spotifyLoadStatus(){
+  const api = SPAPI();
+  if(!api || !api.status){
+    SPOT.status = { configured: false, connected: false, profile: null };
+    return SPOT.status;
+  }
+  let cfg = null, st = null;
+  try{ cfg = await api.getConfig(); }catch(e){}
+  try{ st = await api.status(currentUser); }catch(e){}
+  SPOT.config = cfg;
+  SPOT.status = st && st.ok ? st : { configured: !!(cfg && cfg.configured), connected: false, profile: null };
+  if(st && st.deviceId) SPOT.deviceId = st.deviceId;
+  if(st && typeof st.sdkReady === 'boolean') SPOT.sdkReady = st.sdkReady;
+  if(st && st.sdkError) SPOT.sdkError = st.sdkError;
+  spotifyMirrorUpdate(SPOT.status);
+  return SPOT.status;
+}
+function spotifyBindPlayerEvents(){
+  const api = SPAPI();
+  if(!api || !api.onPlayerEvent || SPOT.eventsBound) return;
+  SPOT.eventsBound = true;
+  api.onPlayerEvent((data) => {
+    if(!data) return;
+    if(data.kind === 'ready'){ SPOT.deviceId = data.deviceId || SPOT.deviceId; SPOT.sdkReady = true; SPOT.sdkError = ''; }
+    else if(data.kind === 'not_ready'){ SPOT.sdkReady = false; }
+    else if(['playback_error', 'account_error', 'authentication_error', 'initialization_error', 'sdk_missing'].includes(data.kind)){ SPOT.sdkError = data.kind; }
+    if(currentView === 'spotify') spotifyUpdatePlaybackChrome();
+  });
+}
+function spotifyUpdatePlaybackChrome(){
+  document.querySelectorAll('[data-spotify-block]').forEach(el => {
+    const block = spotifyPlaybackBlock();
+    el.innerHTML = block ? esc(spotifyBlockText(block)) : '';
+    el.style.display = block ? '' : 'none';
+  });
+  const bar = document.getElementById('spNowBar');
+  if(bar && SPOT.player){ bar.outerHTML = spotifyNowBarHTML(); spotifyWireNowBar(document); }
+}
+/* ---------- Übersicht ---------- */
+function spotifyStatusCardHTML(){
+  const st = SPOT.status || {};
+  const p = st.profile || {};
+  const block = spotifyPlaybackBlock();
+  return `<div class="card" style="padding:20px 22px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <span style="width:40px;height:40px;display:flex;flex:none">${ICON_SPOTIFY}</span>
+      <div style="flex:1;min-width:200px">
+        <b style="font-size:16.5px">🟢 Verbunden als ${esc(p.displayName || p.spotifyUserId || 'Spotify')}</b>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px">${p.product === 'premium' ? '⭐ Spotify Premium' : 'Spotify ' + esc(p.product || '')} · Gerät „BCF-Home" ${SPOT.sdkReady ? 'ist bereit' : 'wird vorbereitet …'}${st.persistEncrypted === false ? ' · ⚠️ Verbindung gilt nur bis zum App-Neustart (keine System-Verschlüsselung)' : ''}</div>
+      </div>
+      <button class="btn small ghost" id="spQueueBtn">⏭️ Warteschlange</button>
+      <button class="btn small ghost" id="spWizardBtn2">🧭 Einrichtung</button>
+      <button class="btn small ghost" id="spDisconnectBtn">🚪 Trennen</button>
+    </div>
+    <div data-spotify-block style="${block ? '' : 'display:none'};margin-top:12px;font-size:13.5px;line-height:1.6;background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:11px 14px">${block ? esc(spotifyBlockText(block)) : ''}</div>
+  </div>`;
+}
+function spotifyOverviewHTML(){
+  const likedCard = `<div class="sp-pl-card" data-sp-open-liked="1" tabindex="0" role="button" title="Liked Songs öffnen">
+      <div class="sp-pl-cover sp-pl-liked">💜</div>
+      <b>Liked Songs</b>
+      <div class="sp-pl-sub">${SPOT.likedTotal} Songs · deine Lieblingslieder</div>
+    </div>`;
+  const cards = SPOT.playlists.map(pl => `<div class="sp-pl-card" data-sp-open-playlist="${esc(pl.id)}" data-sp-pl-name="${esc(pl.name)}" data-sp-pl-uri="${esc(pl.uri)}" tabindex="0" role="button" title="Playlist öffnen">
+      ${pl.cover ? `<img class="sp-pl-cover" src="${esc(pl.cover)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;sp-pl-cover sp-pl-nocover&quot;>🎵</div>'">` : '<div class="sp-pl-cover sp-pl-nocover">🎵</div>'}
+      <b>${esc(pl.name)}</b>
+      <div class="sp-pl-sub">${pl.total} Songs${pl.owner ? ' · von ' + esc(pl.owner) : ''}</div>
+    </div>`).join('');
+  return `${spotifyStatusCardHTML()}
+  <form id="spSearchForm" style="display:flex;gap:9px;margin-bottom:14px">
+    <input class="inp" id="spSearchInput" placeholder="🔍 Songs suchen …" value="${esc(SPOT.searchQ)}" style="flex:1">
+    <button class="btn" type="submit">Suchen</button>
+  </form>
+  <h4 class="home-sec">🎵 Deine Playlists</h4>
+  ${SPOT.playlistsLoaded
+    ? `<div class="sp-pl-grid">${likedCard}${cards}</div>${SPOT.playlists.length ? '' : '<p style="font-size:13.5px;color:var(--muted);margin-top:10px">Noch keine Playlists gefunden – deine Liked Songs sind oben schon da.</p>'}`
+    : '<p style="font-size:13.5px;color:var(--muted)">⏳ Playlists werden geladen …</p>'}
+  ${spotifyNowBarHTML()}`;
+}
+/* ---------- Zeitstrahl-Songlisten ---------- */
+function spotifyStationHTML(track, opts){
+  const o = opts || {};
+  const active = !!(SPOT.player && SPOT.player.track && SPOT.player.track.uri === track.uri);
+  const block = spotifyPlaybackBlock();
+  return `<div class="sp-station ${active ? 'active' : ''} ${block ? 'sp-nobplay' : ''}" data-sp-track="${esc(track.uri)}" data-sp-idx="${o.index != null ? o.index : ''}" title="${block ? esc(spotifyBlockText(block)) : 'Abspielen'}">
+    ${track.cover ? `<img class="sp-st-cover" src="${esc(track.cover)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;sp-st-cover sp-st-nocover&quot;>🎵</span>'">` : '<span class="sp-st-cover sp-st-nocover">🎵</span>'}
+    <div class="sp-st-main">
+      <b>${o.index != null && o.showIndex ? `<span class="sp-st-idx">${o.index + 1}</span>` : ''}${esc(track.name)}</b>
+      <span>${esc(track.artists)}${track.album ? ' · ' + esc(track.album) : ''}</span>
+    </div>
+    ${active ? '<span class="sp-eq" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}
+    <span class="sp-st-dur">${spotifyFmtMs(track.durationMs)}</span>
+  </div>`;
+}
+function spotifyTimelineHTML(items, opts){
+  const o = opts || {};
+  if(!items.length) return '<p style="font-size:13.5px;color:var(--muted)">Hier sind noch keine Songs.</p>';
+  let html = '<div class="sp-tl">';
+  let lastDay = null;
+  items.forEach((t, i) => {
+    if(o.groupByDay){
+      const label = spotifyDayLabel(t.addedAt) || 'Früher';
+      if(label !== lastDay){ html += `<div class="sp-tl-day">${esc(label)}</div>`; lastDay = label; }
+    }
+    html += spotifyStationHTML(t, { index: i, showIndex: !!o.showIndex });
+  });
+  return html + '</div>';
+}
+function spotifyListHTML(){
+  const L = SPOT.currentList || { name: 'Songs', type: 'playlist' };
+  const more = SPOT.tracks.length < SPOT.total;
+  return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn small ghost" id="spBackBtn">⬅️ Übersicht</button>
+      <b style="font-size:17px">${L.type === 'liked' ? '💜' : '🎵'} ${esc(L.name)}</b>
+      <span style="font-size:13px;color:var(--muted)">${SPOT.total} Songs</span>
+    </div>
+    <div class="card" style="padding:18px 20px">
+      ${SPOT.loading && !SPOT.tracks.length ? '<p style="font-size:13.5px;color:var(--muted)">⏳ Songs werden geladen …</p>' : spotifyTimelineHTML(SPOT.tracks, { groupByDay: L.type === 'liked', showIndex: L.type === 'playlist' })}
+      ${more ? `<div style="text-align:center;margin-top:14px"><button class="btn ghost" id="spMoreBtn">⬇️ Mehr laden (${SPOT.tracks.length} von ${SPOT.total})</button></div>` : ''}
+    </div>
+    ${spotifyNowBarHTML()}`;
+}
+function spotifySearchHTML(){
+  return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn small ghost" id="spBackBtn">⬅️ Übersicht</button>
+      <b style="font-size:17px">🔍 Suche: „${esc(SPOT.searchQ)}"</b>
+    </div>
+    <form id="spSearchForm" style="display:flex;gap:9px;margin-bottom:14px">
+      <input class="inp" id="spSearchInput" placeholder="🔍 Songs suchen …" value="${esc(SPOT.searchQ)}" style="flex:1">
+      <button class="btn" type="submit">Suchen</button>
+    </form>
+    ${SPOT.loading ? '<p style="font-size:13.5px;color:var(--muted)">⏳ Suche läuft …</p>'
+      : (SPOT.searchItems.length
+        ? `<div class="sp-pl-grid">${SPOT.searchItems.map(t => `<div class="sp-pl-card" data-sp-search-track="${esc(t.uri)}" tabindex="0" role="button" title="Abspielen">
+            ${t.cover ? `<img class="sp-pl-cover" src="${esc(t.cover)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;sp-pl-cover sp-pl-nocover&quot;>🎵</div>'">` : '<div class="sp-pl-cover sp-pl-nocover">🎵</div>'}
+            <b>${esc(t.name)}</b>
+            <div class="sp-pl-sub">${esc(t.artists)}${t.album ? ' · ' + esc(t.album) : ''} · ${spotifyFmtMs(t.durationMs)}</div>
+          </div>`).join('')}</div>`
+        : '<p style="font-size:13.5px;color:var(--muted)">Keine Treffer gefunden.</p>')}
+    ${spotifyNowBarHTML()}`;
+}
+function spotifyQueueHTML(){
+  const cur = SPOT.queueCurrent;
+  return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn small ghost" id="spBackBtn">⬅️ Übersicht</button>
+      <b style="font-size:17px">⏭️ Warteschlange</b>
+    </div>
+    <div class="card" style="padding:18px 20px">
+      ${cur ? `<div class="lbl" style="margin-top:0">▶️ Läuft gerade</div>${spotifyTimelineHTML([cur], {})}<hr class="sep">` : ''}
+      <div class="lbl" style="margin-top:0">⏭️ Als Nächstes</div>
+      ${SPOT.loading && !SPOT.queue.length ? '<p style="font-size:13.5px;color:var(--muted)">⏳ Warteschlange wird geladen …</p>' : spotifyTimelineHTML(SPOT.queue, {})}
+    </div>
+    ${spotifyNowBarHTML()}`;
+}
+/* ---------- Jetzt-läuft-Leiste ---------- */
+function spotifyNowBarHTML(){
+  const pl = SPOT.player;
+  const block = spotifyPlaybackBlock();
+  if(!pl || !pl.track){
+    return `<div class="sp-nowbar" id="spNowBar">
+      <div class="sp-now-main"><b>🎵 Gerade läuft nichts</b><span>${SPOT.deviceId ? 'Tippe auf einen Song – er spielt auf dem Gerät „BCF-Home".' : 'Der Player wird vorbereitet …'}</span></div>
+      ${SPOT.deviceId ? '<button class="btn small ghost" id="spTransferBtn">📥 Hierher holen</button>' : ''}
+    </div>`;
+  }
+  const t = pl.track;
+  const pct = pl.durationMs > 0 ? Math.min(100, Math.max(0, (pl.progressMs / pl.durationMs) * 100)) : 0;
+  const repIcon = pl.repeat === 'track' ? '🔂' : '🔁';
+  return `<div class="sp-nowbar" id="spNowBar">
+    ${t.cover ? `<img class="sp-now-cover" src="${esc(t.cover)}" alt="" onerror="this.outerHTML='<span class=&quot;sp-now-cover sp-st-nocover&quot;>🎵</span>'">` : '<span class="sp-now-cover sp-st-nocover">🎵</span>'}
+    <div class="sp-now-main">
+      <b>${esc(t.name)}</b><span>${esc(t.artists)}</span>
+      <div class="sp-now-progress" id="spSeekBar" title="Klicken zum Springen"><i style="width:${pct}%"></i></div>
+      <div class="sp-now-times"><span>${spotifyFmtMs(pl.progressMs)}</span><span>${spotifyFmtMs(pl.durationMs)}</span></div>
+    </div>
+    <div class="sp-now-btns">
+      <button class="btn small ghost ${pl.shuffle ? 'sp-on' : ''}" id="spShuffleBtn" title="Shuffle ${pl.shuffle ? 'aus' : 'an'}">🔀</button>
+      <button class="btn small ghost" id="spPrevBtn" title="Zurück">⏮️</button>
+      <button class="btn small" id="spPlayPauseBtn" title="${pl.isPlaying ? 'Pause' : 'Abspielen'}" ${block ? 'disabled' : ''}>${pl.isPlaying ? '⏸️' : '▶️'}</button>
+      <button class="btn small ghost" id="spNextBtn" title="Weiter">⏭️</button>
+      <button class="btn small ghost ${pl.repeat !== 'off' ? 'sp-on' : ''}" id="spRepeatBtn" title="Wiederholen: ${esc(pl.repeat)}">${repIcon}</button>
+    </div>
+    <label class="sp-now-vol" title="Lautstärke">🔊<input type="range" id="spVolume" min="0" max="100" value="${pl.volume != null ? pl.volume : 80}"></label>
+    <div class="sp-now-dev">🎧 Läuft auf: <b>${esc(pl.deviceName || '–')}</b>${SPOT.deviceId && pl.deviceId && pl.deviceId !== SPOT.deviceId ? '<br><button class="btn small ghost" id="spTransferBtn" style="margin-top:5px">📥 Hierher holen</button>' : ''}</div>
+  </div>`;
+}
+function spotifyWireNowBar(scope){
+  const api = SPAPI(); if(!api) return;
+  const dev = () => ({ deviceId: SPOT.deviceId || undefined });
+  const q = (sel) => scope.querySelector(sel);
+  const pp = q('#spPlayPauseBtn');
+  if(pp) pp.addEventListener('click', async () => {
+    if(SPOT.player && SPOT.player.isPlaying) await api.pause(currentUser, dev()).catch(() => {});
+    else await api.play(currentUser, dev()).catch(() => {});
+    setTimeout(spotifyRefreshPlayer, 450);
+  });
+  const nx = q('#spNextBtn'); if(nx) nx.addEventListener('click', async () => { await api.next(currentUser, dev()).catch(() => {}); setTimeout(spotifyRefreshPlayer, 450); });
+  const pv = q('#spPrevBtn'); if(pv) pv.addEventListener('click', async () => { await api.previous(currentUser, dev()).catch(() => {}); setTimeout(spotifyRefreshPlayer, 450); });
+  const sh = q('#spShuffleBtn'); if(sh) sh.addEventListener('click', async () => { await api.shuffle(currentUser, !(SPOT.player && SPOT.player.shuffle), dev()).catch(() => {}); setTimeout(spotifyRefreshPlayer, 450); });
+  const rp = q('#spRepeatBtn'); if(rp) rp.addEventListener('click', async () => {
+    const cur = (SPOT.player && SPOT.player.repeat) || 'off';
+    const nextMode = cur === 'off' ? 'context' : (cur === 'context' ? 'track' : 'off');
+    await api.repeat(currentUser, nextMode, dev()).catch(() => {});
+    setTimeout(spotifyRefreshPlayer, 450);
+  });
+  const vol = q('#spVolume'); if(vol) vol.addEventListener('change', () => { api.volume(currentUser, +vol.value, dev()).catch(() => {}); });
+  const seek = q('#spSeekBar');
+  if(seek) seek.addEventListener('click', (e) => {
+    if(!SPOT.player || !SPOT.player.durationMs) return;
+    const r = seek.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / Math.max(1, r.width)));
+    api.seek(currentUser, Math.round(SPOT.player.durationMs * ratio), dev()).catch(() => {});
+    setTimeout(spotifyRefreshPlayer, 450);
+  });
+  const tr = q('#spTransferBtn');
+  if(tr) tr.addEventListener('click', async () => {
+    const r = await api.transfer(currentUser, { deviceId: SPOT.deviceId, play: true }).catch(() => ({ ok: false }));
+    toast(r && r.ok ? '📥 Wiedergabe läuft jetzt hier in BCF-Home' : '❌ Hierher holen hat nicht geklappt');
+    setTimeout(spotifyRefreshPlayer, 600);
+  });
+}
+async function spotifyRefreshPlayer(){
+  const api = SPAPI();
+  if(!api || !SPOT.status || !SPOT.status.connected) return;
+  try{
+    const r = await api.playerState(currentUser);
+    if(r && r.ok){
+      SPOT.player = r.state || null;
+      if(r.deviceId) SPOT.deviceId = r.deviceId;
+      if(r.sdkError) SPOT.sdkError = r.sdkError;
+    }
+  }catch(e){ /* ehrlich still – nächster Abruf versucht es wieder */ }
+  if(currentView === 'spotify'){
+    const bar = document.getElementById('spNowBar');
+    if(bar){ bar.outerHTML = spotifyNowBarHTML(); spotifyWireNowBar(document); }
+    spotifyUpdateActiveStations();
+  }
+}
+function spotifyUpdateActiveStations(){
+  const cur = SPOT.player && SPOT.player.track && SPOT.player.track.uri;
+  document.querySelectorAll('[data-sp-track]').forEach(el => {
+    const active = !!cur && el.dataset.spTrack === cur;
+    el.classList.toggle('active', active);
+  });
+}
+let spotifyPollTimer = null;
+function spotifyStartPolling(){
+  if(spotifyPollTimer) clearInterval(spotifyPollTimer);
+  spotifyPollTimer = setInterval(() => {
+    if(currentView !== 'spotify'){ clearInterval(spotifyPollTimer); spotifyPollTimer = null; return; }
+    spotifyRefreshPlayer();
+  }, 5000);
+}
+/* ---------- Haupt-Render ---------- */
+function renderSpotify(c){
+  svcHydrate('spotify');
+  const head = `<h2 class="vt"><span class="vt-ic">${ICON_SPOTIFY}</span>Spotify</h2><p class="vsub">Deine Musik – direkt in BCF-Home, ohne Spotify-App. Eigener Bereich mit deinen Playlists, Liked Songs und Player.</p>`;
+  if(!spotifyAllowedFor(currentUser)){
+    const names = spotifySlots().map(id => { const a = ACCOUNTS.find(x => x.id === id); return a ? a.name : id; }).join(', ');
+    c.innerHTML = `${head}
+    <div class="card" style="padding:26px" data-spotify-state="blocked">
+      <div style="font-size:34px;margin-bottom:8px">🔒</div>
+      <b style="font-size:16.5px">Spotify ist für dieses Konto nicht freigegeben</b>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:8px">Spotify erlaubt in BCF-Home nur <b>5 Plätze</b> – freigegeben sind aktuell: <b>${esc(names)}</b>. Dein Konto ist nicht dabei, deshalb gibt es hier keinen Spotify-Bereich. Alles andere in BCF-Home läuft für dich ganz normal weiter.<br><br>Der Admin (Biel) kann die Freigabe jederzeit im Admin-Panel ändern, falls ein Platz frei wird.</p>
+    </div>
+    ${svcNewsHTML('spotify')}`;
+    wireSvcNews(c, 'spotify');
+    return;
+  }
+  c.innerHTML = `${head}<div id="spMain"><div class="card" style="padding:22px"><p style="font-size:13.5px;color:var(--muted)">⏳ Spotify wird geladen …</p></div></div>
+  ${svcNewsHTML('spotify')}`;
+  wireSvcNews(c, 'spotify');
+  spotifyBoot(c);
+}
+async function spotifyBoot(c){
+  spotifyBindPlayerEvents();
+  await spotifyLoadStatus();
+  const main = document.getElementById('spMain');
+  if(!main || currentView !== 'spotify') return;
+  const api = SPAPI();
+  if(!api){
+    main.innerHTML = `<div class="card" style="padding:22px" data-spotify-state="no-api"><b>ℹ️ Spotify geht nur in der installierten Windows-App</b><p style="font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6">In dieser Vorschau gibt es keine Spotify-Anbindung – es wird nichts vorgetäuscht.</p></div>`;
+    return;
+  }
+  if(!SPOT.status.configured){
+    main.innerHTML = `<div class="card" style="padding:26px" data-spotify-state="no-client-id">
+      <div style="font-size:34px;margin-bottom:8px">🧭</div>
+      <b style="font-size:16.5px">Spotify ist noch nicht eingerichtet</b>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:8px">Es fehlt die <b>Client-ID</b> aus einer eigenen Spotify-App. Der Einrichtungs-Assistent führt Schritt für Schritt durch (ca. 5 Minuten, einmalig) – du musst <b>nie eine Datei anfassen</b>, die App speichert die ID selbst und verschlüsselt.</p>
+      <div style="margin-top:14px"><button class="btn" id="spSetupBtn">🧭 Spotify einrichten</button></div>
+    </div>`;
+    main.querySelector('#spSetupBtn').addEventListener('click', openSpotifyWizard);
+    return;
+  }
+  if(!SPOT.status.connected){
+    main.innerHTML = `<div class="card" style="padding:26px" data-spotify-state="not-connected">
+      <div style="font-size:34px;margin-bottom:8px">🎵</div>
+      <b style="font-size:16.5px">Verbinde dein Spotify-Konto</b>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:8px">Ein Klick öffnet die <b>offizielle Spotify-Anmeldung</b> in deinem Browser. Die App sieht und speichert <b>kein Passwort</b> – sie bekommt nur eine Verbindung für <b>dein Launcher-Konto</b>, getrennt von allen anderen Konten.</p>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn" id="spConnectBtn">🎵 Mit Spotify verbinden</button>
+        <button class="btn ghost" id="spWizardBtn">🧭 Einrichtung ansehen</button>
+      </div>
+      <div class="wz-status" id="spConnectState"></div>
+    </div>`;
+    main.querySelector('#spWizardBtn').addEventListener('click', openSpotifyWizard);
+    main.querySelector('#spConnectBtn').addEventListener('click', spotifyConnectFlow);
+    return;
+  }
+  /* Verbunden: Player-Fenster anstoßen + Daten laden */
+  try{ await api.ensurePlayer(); }catch(e){}
+  SPOT.view = 'overview';
+  spotifyRenderMain();
+  spotifyLoadOverview();
+  spotifyRefreshPlayer();
+  spotifyStartPolling();
+}
+async function spotifyConnectFlow(){
+  const api = SPAPI(); if(!api) return;
+  const box = document.getElementById('spConnectState');
+  if(box) box.innerHTML = '⏳ Browser ist geöffnet – bitte dort bei Spotify anmelden und den Zugriff erlauben …';
+  const r = await api.connect(currentUser).catch(e => ({ ok: false, error: String(e && e.message || e) }));
+  if(r && r.ok){
+    toast('🎵 Spotify verbunden – willkommen!');
+    spotifyResetStateKeepEvents();
+    go('spotify');
+  } else if(r && r.notConfigured){
+    openSpotifyWizard();
+  } else if(box){
+    box.innerHTML = '<span style="color:#ff6b6b">❌ ' + esc((r && r.error) || 'Verbindung fehlgeschlagen') + '</span>';
+  }
+}
+function spotifyResetStateKeepEvents(){
+  const bound = SPOT.eventsBound;
+  spotifyResetState();
+  SPOT.eventsBound = bound;
+}
+async function spotifyLoadOverview(){
+  const api = SPAPI(); if(!api || SPOT.playlistsLoaded || SPOT.loading) return;
+  SPOT.loading = true;
+  try{
+    const [pl, liked] = await Promise.all([
+      api.playlists(currentUser).catch(() => ({ ok: false, items: [] })),
+      api.liked(currentUser, 0).catch(() => ({ ok: false, items: [], total: 0 }))
+    ]);
+    if(pl && pl.ok) SPOT.playlists = pl.items || [];
+    if(liked && liked.ok){ SPOT.likedTotal = liked.total || 0; SPOT.likedFirst = liked.items || []; }
+    SPOT.playlistsLoaded = true;
+  }catch(e){ /* ehrlich: Liste bleibt leer, Status-Karte sagt den Stand */ }
+  SPOT.loading = false;
+  if(currentView === 'spotify' && SPOT.view === 'overview') spotifyRenderMain();
+}
+function spotifyRenderMain(){
+  const main = document.getElementById('spMain');
+  if(!main) return;
+  if(SPOT.view === 'list') main.innerHTML = spotifyListHTML();
+  else if(SPOT.view === 'search') main.innerHTML = spotifySearchHTML();
+  else if(SPOT.view === 'queue') main.innerHTML = spotifyQueueHTML();
+  else main.innerHTML = spotifyOverviewHTML();
+  spotifyWireMain(main);
+}
+function spotifyWireMain(main){
+  const api = SPAPI(); if(!api) return;
+  const form = main.querySelector('#spSearchForm');
+  if(form) form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = main.querySelector('#spSearchInput').value.trim();
+    if(!q) return;
+    SPOT.searchQ = q; SPOT.view = 'search'; SPOT.loading = true; SPOT.searchItems = [];
+    spotifyRenderMain();
+    try{ const r = await api.search(currentUser, q); if(r && r.ok) SPOT.searchItems = r.items || []; }catch(err){}
+    SPOT.loading = false;
+    if(currentView === 'spotify' && SPOT.view === 'search') spotifyRenderMain();
+  });
+  const qb = main.querySelector('#spQueueBtn');
+  if(qb) qb.addEventListener('click', async () => {
+    SPOT.view = 'queue'; SPOT.loading = true; spotifyRenderMain();
+    try{ const r = await api.queue(currentUser); if(r && r.ok){ SPOT.queue = r.items || []; SPOT.queueCurrent = r.current || null; } }catch(err){}
+    SPOT.loading = false;
+    if(currentView === 'spotify' && SPOT.view === 'queue') spotifyRenderMain();
+  });
+  const dc = main.querySelector('#spDisconnectBtn');
+  if(dc) dc.addEventListener('click', () => {
+    confirmDialog('🚪 Spotify trennen?',
+      'Die Spotify-Verbindung DIESES Launcher-Kontos wird gelöscht (nur das gespeicherte Verbindungs-Token dieses Kontos). Andere Launcher-Konten sind nicht betroffen. Zugangsdaten speichert die App keine.',
+      '🚪 Ja, trennen',
+      async () => {
+        const r = await api.disconnect(currentUser).catch(() => ({ ok: false }));
+        toast(r && r.ok ? '🚪 Spotify getrennt' : '❌ Trennen fehlgeschlagen');
+        if(r && r.ok){ spotifyResetStateKeepEvents(); spotifyMirrorUpdate(null); go('spotify'); }
+      });
+  });
+  const wz = main.querySelector('#spWizardBtn2');
+  if(wz) wz.addEventListener('click', openSpotifyWizard);
+  const back = main.querySelector('#spBackBtn');
+  if(back) back.addEventListener('click', () => { SPOT.view = 'overview'; spotifyRenderMain(); });
+  main.querySelectorAll('[data-sp-open-playlist]').forEach(el => el.addEventListener('click', () => {
+    spotifyOpenList({ type: 'playlist', id: el.dataset.spOpenPlaylist, name: el.dataset.spPlName, uri: el.dataset.spPlUri });
+  }));
+  const liked = main.querySelector('[data-sp-open-liked]');
+  if(liked) liked.addEventListener('click', () => spotifyOpenList({ type: 'liked', id: '', name: 'Liked Songs', uri: '' }));
+  const more = main.querySelector('#spMoreBtn');
+  if(more) more.addEventListener('click', () => spotifyLoadListPage(true));
+  main.querySelectorAll('[data-sp-track]').forEach(el => el.addEventListener('click', () => {
+    if(SPOT.view === 'queue') return; // In der Warteschlange kein Springen vortäuschen
+    const uri = el.dataset.spTrack;
+    const track = SPOT.tracks.find(t => t.uri === uri);
+    if(track) spotifyPlayTrack(track, SPOT.tracks.indexOf(track));
+  }));
+  main.querySelectorAll('[data-sp-search-track]').forEach(el => el.addEventListener('click', () => {
+    const track = SPOT.searchItems.find(t => t.uri === el.dataset.spSearchTrack);
+    if(track) spotifyPlayTrack(track, -1);
+  }));
+  spotifyWireNowBar(main);
+}
+function spotifyOpenList(list){
+  SPOT.currentList = list;
+  SPOT.view = 'list';
+  SPOT.tracks = list.type === 'liked' ? SPOT.likedFirst.slice() : [];
+  SPOT.total = list.type === 'liked' ? SPOT.likedTotal : 0;
+  SPOT.nextOffset = SPOT.tracks.length;
+  spotifyRenderMain();
+  if(list.type !== 'liked' || SPOT.tracks.length < 50) spotifyLoadListPage(false);
+  else spotifyRenderMain();
+}
+async function spotifyLoadListPage(append){
+  const api = SPAPI(); if(!api || !SPOT.currentList || SPOT.loading) return;
+  SPOT.loading = true;
+  const L = SPOT.currentList;
+  const offset = append ? SPOT.nextOffset : 0;
+  try{
+    const r = L.type === 'liked'
+      ? await api.liked(currentUser, offset)
+      : await api.playlistTracks(currentUser, L.id, offset);
+    if(r && r.ok){
+      SPOT.tracks = append ? SPOT.tracks.concat(r.items || []) : (r.items || []);
+      SPOT.total = r.total || SPOT.tracks.length;
+      SPOT.nextOffset = offset + 50;
+    }
+  }catch(e){ /* ehrlich still – Liste zeigt den bisherigen Stand */ }
+  SPOT.loading = false;
+  if(currentView === 'spotify' && SPOT.view === 'list') spotifyRenderMain();
+}
+async function spotifyPlayTrack(track, index){
+  const api = SPAPI(); if(!api || !track) return;
+  const block = spotifyPlaybackBlock();
+  if(block){ toast(spotifyBlockText(block)); return; }
+  const args = { deviceId: SPOT.deviceId || undefined };
+  const L = SPOT.currentList;
+  if(SPOT.view === 'list' && L && L.type === 'playlist' && L.uri){
+    args.contextUri = L.uri;
+    args.offsetUri = track.uri;
+  } else if(SPOT.view === 'list' && SPOT.tracks.length){
+    args.uris = SPOT.tracks.map(t => t.uri);
+    args.offsetPosition = Math.max(0, index);
+  } else {
+    args.uris = [track.uri];
+  }
+  const r = await api.play(currentUser, args).catch(() => ({ ok: false }));
+  if(!r || !r.ok) toast('❌ Abspielen hat nicht geklappt – läuft der Player schon? Sonst gleich noch einmal tippen.');
+  setTimeout(spotifyRefreshPlayer, 600);
+}
+/* ---------- Einrichtungs-Assistent (Muster: Gmail-Assistent) ------ */
+let swzCur = 1;
+let swzCfg = null;
+function swzState(){ return uget('spotifyWizard', { step: 1, done: false }); }
+function swzSave(patch){ const st = Object.assign(swzState(), patch || {}); uset('spotifyWizard', st); return st; }
+async function openSpotifyWizard(){
+  const api = SPAPI();
+  swzCfg = null;
+  if(api && api.getConfig){ try{ swzCfg = await api.getConfig(); }catch(e){ swzCfg = null; } }
+  const st = swzState();
+  swzCur = st.step || 1;
+  if(swzCfg && swzCfg.configured && swzCur < 2) swzCur = 2;
+  let ov = document.getElementById('spotifyWizard');
+  if(!ov){
+    ov = document.createElement('div');
+    ov.id = 'spotifyWizard';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', (e) => { if(e.target === ov) closeSpotifyWizard(); });
+  }
+  swzRender();
+}
+function closeSpotifyWizard(){
+  const ov = document.getElementById('spotifyWizard');
+  if(ov) ov.remove();
+  if(currentView === 'spotify') go('spotify');
+  if(currentView === 'settings') renderSettings($('#content'), 'accounts');
+}
+function swzGo(n){ swzCur = Math.min(3, Math.max(1, n)); swzSave({ step: swzCur }); swzRender(); }
+function swzStepsHTML(){
+  const names = ['1️⃣ Spotify-App', '2️⃣ Client-ID', '3️⃣ Verbinden'];
+  const doneFlags = [swzCur > 1, !!(swzCfg && swzCfg.configured) || swzCur > 2, !!swzState().done];
+  return `<div class="wz-steps">${names.map((nm, i) => `<button class="wz-step ${swzCur === i + 1 ? 'cur' : (doneFlags[i] ? 'done' : '')}" data-swzgo="${i + 1}">${doneFlags[i] && swzCur !== i + 1 ? '✅ ' : ''}${nm}</button>`).join('')}</div>`;
+}
+function swzRender(){
+  const ov = document.getElementById('spotifyWizard');
+  if(!ov) return;
+  let body = '';
+  if(swzCur === 1) body = swzStep1HTML();
+  else if(swzCur === 2) body = swzStep2HTML();
+  else body = swzStep3HTML();
+  ov.innerHTML = `<div class="card wz-card">
+    <div style="display:flex;align-items:flex-start;gap:10px">
+      <div style="flex:1;min-width:0"><b style="font-size:19px">🧭 Spotify Schritt für Schritt einrichten</b>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.55">Einmalige Einrichtung (ca. 5 Minuten). Du musst <b>nie eine Datei anfassen</b> – dieser Assistent führt dich und speichert alles selbst. Nur der Admin macht das einmal für alle; danach verbindet jedes Konto sein eigenes Spotify.</p></div>
+      <button class="btn ghost small" id="swzClose" title="Assistent schließen">✕</button>
+    </div>
+    ${swzStepsHTML()}
+    <hr class="sep">
+    <div id="swzBody">${body}</div>
+    <div class="wz-nav">
+      ${swzCur > 1 ? '<button class="btn ghost" id="swzBack">⬅️ Zurück</button>' : ''}
+      ${swzCur < 3 ? '<button class="btn" id="swzNext">Weiter ➡️</button>' : (swzState().done ? '<button class="btn" id="swzFinish">🎉 Fertig</button>' : '')}
+      <button class="btn ghost" id="swzLater">Später fortsetzen</button>
+    </div>
+  </div>`;
+  ov.querySelector('#swzClose').addEventListener('click', closeSpotifyWizard);
+  ov.querySelector('#swzLater').addEventListener('click', closeSpotifyWizard);
+  const back = ov.querySelector('#swzBack'); if(back) back.addEventListener('click', () => swzGo(swzCur - 1));
+  const next = ov.querySelector('#swzNext'); if(next) next.addEventListener('click', () => swzGo(swzCur + 1));
+  const fin = ov.querySelector('#swzFinish'); if(fin) fin.addEventListener('click', closeSpotifyWizard);
+  ov.querySelectorAll('[data-swzgo]').forEach(b => b.addEventListener('click', () => swzGo(+b.dataset.swzgo)));
+  swzWireStep();
+}
+function swzStep1HTML(){
+  return `<b style="font-size:16px">Schritt 1: Eigene Spotify-App anlegen</b>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
+    <button class="btn" onclick="window.open('https://developer.spotify.com/dashboard','_blank')">🌐 Spotify-Dashboard öffnen</button>
+  </div>
+  <hr class="sep">
+  <ol class="wz-klicks">
+    <li>Im Dashboard auf <b>„Create app"</b> klicken.</li>
+    <li>App-Name: <b>BCF-Home</b> · Beschreibung z. B. „Privater Player für BCF-Home".</li>
+    <li>Bei <b>Redirect URIs</b> GENAU diese Adresse eintragen (kein Leerzeichen, kein https):<br><code style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:3px 9px;display:inline-block;margin-top:5px">http://127.0.0.1:47842/spotify-callback</code></li>
+    <li>Bei „Which API/SDKs are you planning to use?" <b>Web API</b> und <b>Web Playback SDK</b> anhaken → <b>Save</b>.</li>
+    <li>In der App unter <b>Settings → User Management</b> die Spotify-Konten der Runde eintragen (Name + E-Mail des Spotify-Kontos) – ohne Eintrag blockt Spotify die Anmeldung. Es gibt <b>5 Plätze</b>.</li>
+  </ol>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Die App <b>BCF-Home</b> im Dashboard steht und die Redirect-URI exakt so eingetragen ist.</p>`;
+}
+function swzStep2HTML(){
+  const cfg = swzCfg || {};
+  const statusLine = cfg.configured
+    ? `<p class="wz-status">✅ <b>Client-ID ist hinterlegt</b> (${esc(cfg.clientId || '')}). Du kannst sie hier ersetzen.</p>`
+    : `<p class="wz-status">ℹ️ Noch keine Client-ID hinterlegt.</p>`;
+  return `<b style="font-size:16px">Schritt 2: Client-ID hier eintragen</b>
+  ${statusLine}
+  <ol class="wz-klicks">
+    <li>Im Spotify-Dashboard die App <b>BCF-Home</b> öffnen → <b>Settings</b>.</li>
+    <li>Dort steht die <b>Client ID</b> (32 Zeichen) – kopieren und hier einfügen. Ein Client-Secret braucht BCF-Home <b>nicht</b>.</li>
+  </ol>
+  <label class="lbl">🔑 Client-ID</label>
+  <input class="inp" id="swzClientId" placeholder="32 Zeichen, z. B. 0123abcd…" value="${esc(cfg.configured ? (cfg.clientId || '') : '')}">
+  <div class="wz-status" id="swzIdState"></div>
+  <div style="margin-top:12px"><button class="btn" id="swzSaveCfg">💾 Speichern</button></div>
+  <div class="wz-status" id="swzSaveState"></div>
+  <div class="wz-hintbox">🔒 Die Client-ID wird nur <b>lokal und verschlüsselt</b> auf diesem PC gespeichert – nicht im Code, nicht auf dem Server.</div>`;
+}
+function swzStep3HTML(){
+  const cfg = swzCfg || {};
+  const st = swzState();
+  return `<b style="font-size:16px">Schritt 3: Dein Spotify verbinden</b>
+  ${st.done ? '<div class="wz-hintbox" style="border-left-color:var(--green)">✅ <b>Verbunden!</b> Deine Musik wartet im Spotify-Bereich.</div>' : ''}
+  ${cfg.configured ? '' : '<div class="wz-hintbox">⚠️ Es ist noch <b>keine Client-ID</b> hinterlegt – bitte zuerst Schritt 2 erledigen.</div>'}
+  <ol class="wz-klicks">
+    <li>Unten auf <b>„Mit Spotify verbinden"</b> – dein Browser öffnet die offizielle Spotify-Anmeldung.</li>
+    <li>Mit <b>deinem eigenen Spotify-Konto</b> anmelden und den Zugriff für BCF-Home erlauben.</li>
+    <li>Danach steht hier und im Spotify-Bereich <b>„Verbunden"</b>.</li>
+  </ol>
+  <div style="margin-top:12px"><button class="btn" id="swzConnect" ${cfg.configured ? '' : 'disabled'}>🎵 Mit Spotify verbinden</button></div>
+  <div class="wz-status" id="swzResult"></div>
+  <p class="wz-status">✅ <b>Fertig, wenn:</b> Im Spotify-Bereich deine Playlists erscheinen.</p>
+  <div class="wz-hintbox">⭐ <b>Ehrlich:</b> Abspielen in der App geht nur mit <b>Spotify Premium</b> (Spotify-Regel). Mit Free siehst du deine Inhalte, aber der Player bleibt stumm – die App sagt das dann auch so.<br>🔒 Und: Die Musik spielt erst, wenn BCF-Home zusätzlich die Spotify-Freigabe (Signierung) hat – bis dahin zeigt die App ehrlich einen Hinweis statt Fake-Wiedergabe.</div>`;
+}
+function swzWireStep(){
+  const ov = document.getElementById('spotifyWizard');
+  if(!ov) return;
+  const idInp = ov.querySelector('#swzClientId');
+  if(idInp) idInp.addEventListener('input', () => {
+    const box = ov.querySelector('#swzIdState');
+    if(!box) return;
+    const v = idInp.value.trim();
+    if(!v){ box.innerHTML = ''; return; }
+    box.innerHTML = /^[0-9a-fA-F]{32}$/.test(v)
+      ? '<span style="color:var(--green)">✅ Format stimmt – 32 Zeichen</span>'
+      : '<span style="color:#ff6b6b">🔴 Format stimmt noch nicht – die Client-ID hat 32 Zeichen (Zahlen + a–f)</span>';
+  });
+  const saveBtn = ov.querySelector('#swzSaveCfg');
+  if(saveBtn) saveBtn.addEventListener('click', async () => {
+    const api = SPAPI();
+    const box = ov.querySelector('#swzSaveState');
+    const clientId = idInp ? idInp.value.trim() : '';
+    if(!api || !api.setConfig){ if(box) box.innerHTML = 'ℹ️ Speichern geht nur in der installierten App.'; return; }
+    const r = await api.setConfig({ clientId }).catch(() => ({ ok: false }));
+    if(r && r.ok){
+      swzCfg = { configured: true, clientId, persisted: r.persisted };
+      swzSave({ step: 2 });
+      if(box) box.innerHTML = '<span style="color:var(--green)">✅ Gespeichert' + (r.persisted ? ' (verschlüsselt auf diesem PC)' : ' – gilt aber nur bis zum App-Neustart (keine System-Verschlüsselung)') + '. Weiter zu Schritt 3!</span>';
+    } else if(box){
+      box.innerHTML = '<span style="color:#ff6b6b">❌ ' + esc((r && r.error) || 'Speichern fehlgeschlagen') + '</span>';
+    }
+  });
+  const connBtn = ov.querySelector('#swzConnect');
+  if(connBtn) connBtn.addEventListener('click', async () => {
+    const api = SPAPI();
+    const box = ov.querySelector('#swzResult');
+    if(!api || !api.connect){ if(box) box.innerHTML = 'ℹ️ Verbinden geht nur in der installierten App.'; return; }
+    if(box) box.innerHTML = '⏳ Browser ist geöffnet – bitte dort anmelden …';
+    const r = await api.connect(currentUser).catch(e => ({ ok: false, error: String(e && e.message || e) }));
+    if(r && r.ok){
+      swzSave({ done: true });
+      if(box) box.innerHTML = '<span style="color:var(--green)">✅ Verbunden als ' + esc((r.profile && (r.profile.displayName || r.profile.spotifyUserId)) || 'Spotify') + '!</span>';
+      swzRender();
+    } else if(box){
+      box.innerHTML = '<span style="color:#ff6b6b">❌ ' + esc((r && r.error) || 'Verbindung fehlgeschlagen') + '</span>';
+    }
+  });
+}
+/* ---------- Einstellungen → Verbindungen: Spotify-Zeile ---------- */
+async function refreshSpotifyAccountStatus(){
+  const els = document.querySelectorAll('[data-spotifyaccstatus]');
   if(!els.length) return;
-  if(!(window.bcfAPI && window.bcfAPI.browser && window.bcfAPI.browser.spotifyStatus)){
+  if(!spotifyAllowedFor(currentUser)){
+    els.forEach(el => { el.textContent = '🔒 Für dieses Konto nicht freigegeben (Admin-Liste im Admin-Panel)'; });
+    return;
+  }
+  const api = SPAPI();
+  if(!api || !api.status){
     els.forEach(el => { el.textContent = 'ℹ️ Statusprüfung geht nur in der installierten App'; });
     return;
   }
-  let r = null;
-  try{ r = await window.bcfAPI.browser.spotifyStatus(currentUser); }catch(e){}
-  if(!r || !r.ok) return;
+  await spotifyLoadStatus();
+  const st = SPOT.status || {};
   els.forEach(el => {
-    el.textContent = r.loggedIn
-      ? '🟢 Angemeldet – eigene Spotify-Session dieses Kontos'
-      : '⚪ Nicht angemeldet – die Spotify-Anmeldung öffnet sich im Spotify-Bereich direkt';
+    el.textContent = !st.configured
+      ? '⚪ Noch nicht eingerichtet – es fehlt die Client-ID (Assistent im Spotify-Bereich)'
+      : (st.connected
+        ? '🟢 Verbunden als ' + ((st.profile && (st.profile.displayName || st.profile.spotifyUserId)) || 'Spotify') + ' – eigene Verbindung nur für dein Konto'
+        : '⚪ Nicht verbunden – im Spotify-Bereich verbinden');
   });
 }
-/* Abmelden fuer die konto-eigene Spotify-Partition (Player-Kopfzeile
-   + Einstellungen). Loescht nur die Session DIESES Kontos. */
-function wireSpotifyLogout(scope){
+function wireSpotifyDisconnect(scope){
   if(!scope) return;
-  scope.querySelectorAll('[data-spotifylogout]').forEach(btn => btn.addEventListener('click', () => {
-    confirmDialog('🚪 Bei Spotify abmelden?',
-      'Die Spotify-Session DIESES Launcher-Kontos wird gelöscht (Cookies und Webspeicher der eigenen Spotify-Partition). Du bist danach im eingebetteten Player abgemeldet und musst dich neu anmelden. Andere Launcher-Konten sind nicht betroffen. Zugangsdaten speichert die App keine.',
-      '🚪 Ja, abmelden',
+  scope.querySelectorAll('[data-spotifydisconnect]').forEach(btn => btn.addEventListener('click', () => {
+    confirmDialog('🚪 Spotify trennen?',
+      'Die Spotify-Verbindung DIESES Launcher-Kontos wird gelöscht (nur das gespeicherte Verbindungs-Token dieses Kontos). Andere Launcher-Konten sind nicht betroffen. Zugangsdaten speichert die App keine.',
+      '🚪 Ja, trennen',
       async () => {
-        if(window.bcfAPI && window.bcfAPI.browser && window.bcfAPI.browser.clearSpotifySession){
-          const r = await window.bcfAPI.browser.clearSpotifySession(currentUser).catch(e => ({ ok:false }));
-          toast(r && r.ok ? '🚪 Spotify-Session gelöscht – abgemeldet' : '❌ Abmelden fehlgeschlagen');
-          if(r && r.ok && currentView === 'spotify') go('spotify');
+        const api = SPAPI();
+        if(api && api.disconnect){
+          const r = await api.disconnect(currentUser).catch(() => ({ ok: false }));
+          toast(r && r.ok ? '🚪 Spotify getrennt' : '❌ Trennen fehlgeschlagen');
+          if(r && r.ok){ spotifyResetStateKeepEvents(); spotifyMirrorUpdate(null); }
         } else {
-          toast('ℹ️ Abmelden geht in der installierten Windows-App.');
+          toast('ℹ️ Trennen geht in der installierten Windows-App.');
         }
-        refreshSpotifyStatus();
+        refreshSpotifyAccountStatus();
       });
   }));
-}
-function renderSpotify(c){
-  svcHydrate('spotify');
-  const part = spotifyPartition();
-  c.innerHTML = `<h2 class="vt"><span class="vt-ic">${ICON_SPOTIFY}</span>Spotify</h2><p class="vsub">Dein Spotify – direkt in BCF-Home. Anmelden und deine Musik, alles hier im Launcher, ohne Spotify-App.</p>
-  <div class="card sp-card">
-    <div class="sp-bar">
-      <span class="sp-ic">${ICON_SPOTIFY}</span>
-      <span class="sp-title">Spotify</span>
-      <span class="sp-status" data-spotifystatus>Wird geprüft …</span>
-      <button class="btn small ghost" id="spReload">🔄 Neu laden</button>
-      <button class="btn small ghost" data-spotifylogout="1">🚪 Abmelden</button>
-    </div>
-    <div class="sp-host" id="spHost"></div>
-    <div class="sp-note">🔐 Die Anmeldung läuft auf Spotifys eigener Seite hier im Rahmen – die App sieht und speichert <b>kein Passwort</b>. Deine Anmeldung bleibt in einer <b>eigenen Session nur für dein Launcher-Konto</b> gespeichert; andere Konten sehen davon nichts.<br>
-    ⚠️ <b>Ehrlich:</b> Das Abspielen selbst startet im eingebetteten Player noch nicht – Spotify schützt die Musik per DRM (Widevine), und das bringt die App-Technik noch nicht mit (geprüft, Stand 1.21.0). Anmelden, Playlists ansehen und verwalten geht. Zum Anhören öffnet der Knopf Spotify in deinem normalen Browser, dort spielt alles wie gewohnt: <button class="btn small" id="spExternal" style="margin-left:6px">🌐 Spotify im Browser öffnen</button></div>
-  </div>
-  ${svcNewsHTML('spotify')}`;
-  const host = c.querySelector('#spHost');
-  const wv = document.createElement('webview');
-  /* 1.21.1: Startziel erst nach der echten Session-Pruefung setzen –
-     ohne Session die Anmeldeseite, mit Session direkt der Player
-     (spotifyStartUrl oben). Bis dahin bleibt der Rahmen leer. */
-  wv.setAttribute('partition', part);
-  wv.setAttribute('webpreferences', 'contextIsolation=yes, nodeintegration=no, javascript=yes');
-  wv.addEventListener('dom-ready', () => { applyVolumeToWv(wv, browserVolume()); });
-  let spNavT = null;
-  const onNav = () => { if(spNavT) clearTimeout(spNavT); spNavT = setTimeout(refreshSpotifyStatus, 900); };
-  wv.addEventListener('did-navigate', onNav);
-  wv.addEventListener('did-navigate-in-page', onNav);
-  host.appendChild(wv);
-  spotifySessionLoggedIn().then(loggedIn => { if(wv.isConnected) wv.setAttribute('src', spotifyStartUrl(loggedIn)); });
-  c.querySelector('#spReload').addEventListener('click', () => { try{ wv.reload(); }catch(e){} });
-  c.querySelector('#spExternal').addEventListener('click', () => { window.open('https://open.spotify.com', '_blank'); });
-  wireSvcNews(c, 'spotify');
-  wireSpotifyLogout(c);
-  refreshSpotifyStatus();
-  if(spotifyStatusTimer) clearInterval(spotifyStatusTimer);
-  spotifyStatusTimer = setInterval(() => {
-    if(currentView !== 'spotify'){ clearInterval(spotifyStatusTimer); spotifyStatusTimer = null; return; }
-    refreshSpotifyStatus();
-  }, 20000);
 }
 /* Abschnitt in den Einstellungen → „Verbundene Accounts": Steam und
    Xbox mit ehrlichem Status, Verbinden (in den Bereich) und Trennen
    (Session löschen). Die alten Platzhalter-Karten für Steam/Xbox in
    der Dienste-Liste sind dafür herausgenommen (dort setzte ein Klick
    nur ein lokales Häkchen – ein Fake-„Verbunden").
-   Spotify (1.21.0): eigene Zeile – Spotify ist jetzt DIREKT im
-   Spotify-Bereich eingebettet, mit eigener Session NUR für dieses
-   Launcher-Konto (Dauer-Regel: Verbindungen sind pro Konto getrennt).
-   „Spotify verbinden" führt genau dorthin; Status + Abmelden laufen
-   über die konto-eigene Spotify-Partition, nicht mehr über die
-   gemeinsame Browser-Session. Auch Spotify ist aus der allgemeinen
+   Spotify (2.1.0): eigene Zeile – Status + Trennen laufen über die
+   neue API-Anbindung (spotify:status / spotify:disconnect, Token pro
+   Launcher-Konto im Main-Prozess). „Spotify öffnen" führt in den
+   eigenen Spotify-Bereich. Auch Spotify ist aus der allgemeinen
    Dienste-Liste oben herausgenommen (dort gab es nur das lokale
    Fake-Häkchen). */
 function gameServicesHTML(){
@@ -7945,14 +8594,14 @@ function gameServicesHTML(){
   </div>`;
   const spotifyRow = `<div style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border)">
     <span style="width:26px;height:26px;display:flex;flex:none">${ICON_SPOTIFY}</span>
-    <div style="flex:1;min-width:0"><b>Spotify</b><div style="font-size:12.5px;color:var(--muted)" data-spotifystatus>Wird geprüft …</div>
-    <div style="font-size:12.5px;color:var(--muted)">Direkt im Launcher eingebettet – eigene Session nur für dein Konto</div></div>
-    <button class="btn small" data-svcgo="spotify">Spotify verbinden</button>
-    <button class="btn small ghost" data-spotifylogout="1">Trennen</button>
+    <div style="flex:1;min-width:0"><b>Spotify</b><div style="font-size:12.5px;color:var(--muted)" data-spotifyaccstatus>Wird geprüft …</div>
+    <div style="font-size:12.5px;color:var(--muted)">Eigener Bereich in BCF-Home – Verbindung per Spotify-Anmeldung, nur für dein Konto</div></div>
+    <button class="btn small" data-svcgo="spotify">Spotify öffnen</button>
+    <button class="btn small ghost" data-spotifydisconnect="1">Trennen</button>
   </div>`;
   return `<div class="card" style="padding:16px 18px;margin-top:12px">
     <b>🎮 Verbundene Accounts – Steam, Xbox &amp; Spotify</b>
-    <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">„Verbunden" heißt hier ehrlich nur: Du bist beim Dienst <b>wirklich angemeldet</b> (Session-Cookies) – die App speichert <b>keine Zugangsdaten und keine Tokens</b>. Jede Verbindung gilt <b>nur für dein Launcher-Konto</b> – andere Konten sehen und nutzen sie nicht. Steam/Xbox laufen über die offizielle Seite im eingebauten Browser, <b>Spotify ist direkt im Spotify-Bereich eingebettet</b> (eigene Session pro Konto). „Verbinden" bringt dich in den Bereich des Dienstes, „Trennen" löscht die jeweilige Session (Abmelden).</p>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55">„Verbunden" heißt hier ehrlich nur: Du bist beim Dienst <b>wirklich angemeldet</b> – die App speichert <b>keine Passwörter</b>. Jede Verbindung gilt <b>nur für dein Launcher-Konto</b> – andere Konten sehen und nutzen sie nicht. Steam/Xbox laufen über die offizielle Seite im eingebauten Browser (Session-Cookies), <b>Spotify läuft direkt im eigenen Spotify-Bereich</b> (Verbindung per offizieller Spotify-Anmeldung, Token verschlüsselt nur für dein Konto). „Verbinden/Öffnen" bringt dich in den Bereich des Dienstes, „Trennen" löscht die jeweilige Verbindung.</p>
     ${row('steam', 'Steam', ICON_STEAM, 'steam')}
     ${row('xbox', 'Xbox', ICON_XBOX, 'xbox')}
     ${spotifyRow}
@@ -10779,6 +11428,7 @@ const APP_INFO_DEFAULTS = {
   first_version: '1.0.0',
   created_label: '25. Dezember 2026',
   design_label: 'Offizielles BCF-Logo',
+  spotify_slots: 'b,c,f,edin',
   coming_soon: 'Eigene Gruppen in der Sidebar werden weiter verfeinert\nDas Admin-Benachrichtigungs-Fenster wird später gemeinsam mit Biel überarbeitet\nDie Profil-Gestaltung bekommt den letzten Feinschliff',
   without_text: '🚫 Kein WhatsApp · 🚫 Keine Zahlungsdaten · 🚫 Keine Werbung · 🚫 Kein Tracking · 🚫 Keine Analyse-Tools · 🚫 Keine Cookies · 🚫 Keine Standortdaten · 🚫 Keine Online-Registrierung · 🚫 Keine Weitergabe von Daten · 🚫 Keine Adminrechte nötig · ✅ Eigener Server in der EU (Frankfurt) nur für eure fünf Konten · ✅ Passwörter nur gehasht auf dem Server',
   footer_text: '© 2026 BCF. Alle Rechte vorbehalten. Privates Projekt – nicht zum Weiterverkauf.'
@@ -12150,6 +12800,15 @@ function adminTabProjekte(b){
       </div>
     </div>
   </div>
+  <div class="card"><h4 style="font-size:15px;margin-bottom:6px">🎵 Spotify-Freigabe (Plätze)</h4>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Spotify erlaubt für BCF-Home nur <b>5 Plätze</b> (Entwickler-Modus). Nur die angehakten Konten sehen den Spotify-Bereich – alle anderen bekommen einen ehrlichen Hinweis. Standard: <b>Biel, Clemens, Francesco, Edin</b> – der 5. Platz bleibt frei für eine mögliche neue Person. Änderung gilt sofort für alle (zentrale App-Info, <i>spotify_slots</i>).</p>
+    ${appInfoState.available ? '' : '<p style="font-size:12.5px;color:#ffd23e;margin-bottom:8px">⚠️ Die Server-Tabelle <b>app_info</b> fehlt noch – bis dahin gilt die Standard-Liste (B/C/F/E) und es wird nichts zentral gespeichert.</p>'}
+    <div id="admSpotifySlots">
+      ${ACCOUNTS.map(a => '<label style="display:flex;align-items:center;gap:9px;padding:7px 2px;font-size:14px;cursor:pointer"><input type="checkbox" data-spslot="' + a.id + '" ' + (spotifySlots().includes(a.id) ? 'checked' : '') + ' style="width:17px;height:17px;accent-color:var(--accent)"> ' + esc(a.name) + ' <span style="color:var(--muted);font-size:12.5px">(Konto ' + a.id + ')</span></label>').join('')}
+    </div>
+    <div style="margin-top:10px"><button class="btn" id="admSpotifySlotsSave" type="button">💾 Freigabe speichern</button></div>
+    <div class="wz-status" id="admSpotifySlotsState"></div>
+  </div>
   <div class="card"><h4 style="font-size:15px;margin-bottom:6px">ℹ️ Übrige Info-Texte</h4>
     <p style="font-size:13.5px;color:var(--muted);margin-bottom:10px">Die übrigen Info-Texte für alle (Titel, Zeilen, Fußzeile …) pflegst du weiter im Editor unter Einstellungen → Info. Nur die „Was kommt"-Liste ist hierher ins Panel gezogen (mit Vorschau) — sie wird dort nicht mehr doppelt geführt, der Wert bleibt beim Speichern dort unverändert erhalten.</p>
     <button class="btn small" id="admGoInfo">ℹ️ Info-Texte bearbeiten</button>
@@ -12217,6 +12876,22 @@ function adminTabProjekte(b){
   }
   const goInfo = b.querySelector('#admGoInfo');
   if(goInfo) goInfo.addEventListener('click', ()=>go('settings-info'));
+  /* 2.1.0: Spotify-Freigabe speichern (Admin-Einstellung, keine
+     harte Verdrahtung) – läuft über denselben serverseitigen Weg
+     wie alle App-Infos (adminSaveAppInfo, main.js prüft needAdmin,
+     Server per RLS). Max. 5 Plätze (Spotify-Entwickler-Modus). */
+  const spsSave = b.querySelector('#admSpotifySlotsSave');
+  if(spsSave) spsSave.addEventListener('click', async ()=>{
+    const box = b.querySelector('#admSpotifySlotsState');
+    const sel = Array.from(b.querySelectorAll('[data-spslot]')).filter(x => x.checked).map(x => x.dataset.spslot);
+    if(sel.length > 5){ if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Spotify erlaubt nur 5 Plätze – bitte einen Haken entfernen.</span>'; return; }
+    if(!api || !api.adminSaveAppInfo){ toast('❌ Keine Server-Verbindung'); return; }
+    if(!appInfoState.available && appInfoState.missing){ toast('❌ Server-Tabelle app_info fehlt – zuerst die SQL-Datei ausführen'); return; }
+    const data = Object.assign({}, effectiveAppInfo(), { spotify_slots: sel.join(',') });
+    const r = await api.adminSaveAppInfo(data);
+    if(r && r.ok){ applyAppInfo(data); if(box) box.innerHTML = '<span style="color:var(--green)">✅ Gespeichert – freigegeben: ' + (sel.join(', ') || 'niemand') + '</span>'; toast('🎵 Spotify-Freigabe gespeichert – gilt sofort für alle'); }
+    else { if(box) box.innerHTML = '<span style="color:#ff6b6b">❌ Speichern fehlgeschlagen: ' + esc((r && r.error) || 'Server-Fehler') + '</span>'; }
+  });
 }
 function adminTabVersionen(b){
   b.innerHTML = `
@@ -12759,6 +13434,7 @@ function applySettingsBlob(row){
   if(blob.connected) uset('connected', blob.connected);
   if(blob.chatNotes) uset('chatNotes', blob.chatNotes); // 1.7.0: private Chat-Notizen im selben Sync-Blob (keine neue SQL)
   if(blob.chatUnreadSrv) uset('chatUnreadSrv', blob.chatUnreadSrv); // 1.22.0: Gelesen-Stand aus dem Sync-Blob übernehmen
+  if(blob.spotify) uset('spotifyMirror', blob.spotify); // 2.1.0: Spotify-Status-Spiegel übernehmen
   if(blob.mailAddresses){ uset('mailAddresses', blob.mailAddresses); syncMailFlags(); } // 1.1.7: Flags sofort an die eine Gmail-Quelle angleichen
   if(blob.activeMail !== undefined) uset('activeMail', blob.activeMail);
   if(blob.displayName !== undefined){
@@ -12785,6 +13461,7 @@ function scheduleSyncPush(immediate){
       connected: uget('connected', {}),
       chatNotes: uget('chatNotes', {}),
       chatUnreadSrv: uget('chatUnreadSrv', {}), // 1.22.0: Gelesen-Stand reist im Sync-Blob mit (Wahrheit bleibt read_at)
+      spotify: uget('spotifyMirror', null), // 2.1.0: nur geheimnisfreier Verbindungs-Status (verbunden + Anzeige-Name + Produkt), NIE Tokens
       mailAddresses: mailAddresses(),
       activeMail: uget('activeMail', ''),
       displayName: acctCfg(currentUser).displayName || ''
@@ -14815,9 +15492,9 @@ function setAccounts(b, s){
   b.querySelectorAll('[data-svcgo]').forEach(btn=>btn.addEventListener('click', ()=>go(btn.dataset.svcgo)));
   wireSvcDisconnect(b);
   refreshSvcStatus();
-  /* Spotify (1.21.0): Abmelden + Status der konto-eigenen Partition. */
-  wireSpotifyLogout(b);
-  refreshSpotifyStatus();
+  /* Spotify (2.1.0): Status + Trennen der API-Anbindung (pro Konto). */
+  wireSpotifyDisconnect(b);
+  refreshSpotifyAccountStatus();
 }
 /* 1.13.2: Fest eingebaute Rueckfall-Liste fuer „Version wechseln"
    (Einstellungen → Updates). Greift, wenn die GitHub-API nicht
@@ -14827,11 +15504,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'2.1.0', date:'2026-12-28' },
   { ver:'2.0.4', date:'2026-12-28' },
   { ver:'2.0.3', date:'2026-12-28' },
   { ver:'2.0.2', date:'2026-12-28' },
-  { ver:'2.0.1', date:'2026-12-28' },
-  { ver:'2.0.0', date:'2026-12-28' }
+  { ver:'2.0.1', date:'2026-12-28' }
 ];
 /* 2.0.1 (Biel): Versionsliste GROSS anzeigen. Die Liste (#relList)
    wird als DOM-Knoten ins Overlay gehaengt – Aufklappen, Installieren-
@@ -15565,6 +16242,7 @@ function setInfo(b, s){
       version_label: b.querySelector('#aiVersionLabel').value, first_version: b.querySelector('#aiFirstVersion').value,
       created_label: b.querySelector('#aiCreated').value, design_label: b.querySelector('#aiDesign').value,
       coming_soon: (effectiveAppInfo().coming_soon || ''), // 1.21.3: wird im Admin Panel gepflegt – hier nur unveraendert erhalten
+      spotify_slots: (effectiveAppInfo().spotify_slots || ''), // 2.1.0: wird im Admin Panel gepflegt – hier nur unveraendert erhalten
       without_text: b.querySelector('#aiWithout').value, footer_text: b.querySelector('#aiFooter').value
     };
     const r = await api.adminSaveAppInfo(data);
