@@ -735,6 +735,29 @@ label.lbl{margin:16px 0 7px}
 #wnModal .wn-d{color:#aeb9ca;font-size:13px;margin-top:1px}
 #wnModal .wn-time{font-size:11.5px;color:#8b96a9;white-space:nowrap;margin-left:8px}
 #wnModal .wn-close{margin-top:16px;width:100%;text-align:center;font-family:var(--font);font-weight:800;font-size:15.5px;color:#1c1206;background:linear-gradient(180deg,#ffb03a,#ff8a00);border:0;border-radius:13px;padding:13px 0;box-shadow:0 8px 22px rgba(255,140,0,.35);cursor:pointer}
+/* 2.0.4 (Biel): WILLKOMMENS-FENSTER im Zeitstrahl-Stil (Variante C
+   wie „Was ist neu" / Rang-Übersicht 2.0.2): Glas-Karte mit Neon-
+   Rand und Kopf-Chip, Begrüßung oben, darunter die Schritte des
+   ersten Starts als Zeitstrahl-Stationen (senkrechte Linie mit
+   Leucht-Punkten: aktuell = orange leuchtend, kommende = dezent)
+   und „Los geht's" als einziger Button – er schließt das Fenster
+   und lässt die Fenster-Queue (2.0.4) weiterlaufen. In-App-Fenster
+   im BCF-Design, KEIN separates OS-Fenster. */
+#welcomeModal .wc-box{position:relative;width:100%;max-width:600px}
+#welcomeModal .card{position:relative;max-width:100%;border-radius:22px;padding:22px 22px 18px;color:#eef2f8;background:linear-gradient(165deg,rgba(38,48,66,.88),rgba(18,24,38,.92));border:0;box-shadow:0 0 0 1.5px rgba(255,150,60,.55),0 0 26px rgba(255,140,0,.18),0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);max-height:calc(100vh - 44px);overflow-y:auto}
+#welcomeModal .wc-cap{position:absolute;top:-14px;left:22px;z-index:2;font-size:12px;font-weight:800;letter-spacing:.5px;color:#1c1206;background:linear-gradient(180deg,#ffb03a,#ff8a00);padding:5px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(255,140,0,.4)}
+#welcomeModal .wc-h1{font-size:23px;font-weight:800;margin:8px 0 2px}
+#welcomeModal .wc-sub{color:#9aa7ba;font-size:13.5px;margin-bottom:6px;line-height:1.55}
+#welcomeModal .wc-tl{position:relative;margin:14px 0 4px 9px;padding-left:26px}
+#welcomeModal .wc-tl::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(255,150,60,.65),rgba(255,255,255,.12))}
+#welcomeModal .wc-ev{position:relative;padding:7px 0 9px}
+#welcomeModal .wc-ev::before{content:'';position:absolute;left:-31.5px;top:13px;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+#welcomeModal .wc-ev.now::before{background:#ff9a1f;box-shadow:0 0 0 3px rgba(255,150,60,.22),0 0 12px rgba(255,140,0,.65)}
+#welcomeModal .wc-t{font-weight:700;font-size:14.5px}
+#welcomeModal .wc-t .ic{margin-right:7px}
+#welcomeModal .wc-d{color:#aeb9ca;font-size:13px;margin-top:1px;line-height:1.5}
+#welcomeModal .wc-info{margin-top:12px;font-size:13px;line-height:1.65;color:#c3cede}
+#welcomeModal .wc-go{margin-top:16px;width:100%;text-align:center;font-family:var(--font);font-weight:800;font-size:15.5px;color:#1c1206;background:linear-gradient(180deg,#ffb03a,#ff8a00);border:0;border-radius:13px;padding:13px 0;box-shadow:0 8px 22px rgba(255,140,0,.35);cursor:pointer}
 /* 2.0.0: EINFÜHRUNG – echte Führung durch die App: Spotlight-Loch mit
    pulsierendem Leucht-Rahmen ums gemeinte Element (Abdunklung per
    9999-px-Schatten), Glas-Panel unten mittig mit ZEITSTRAHL links
@@ -2576,7 +2599,7 @@ body.glass-on #bellPanel,body.gfx-fast #bellPanel,body.glass-on.gfx-blur-set:not
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 2.0.3</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 2.0.4</div>
 <script>
 
 /* =====================================================================
@@ -2788,7 +2811,7 @@ body.glass-on #bellPanel,body.gfx-fast #bellPanel,body.glass-on.gfx-blur-set:not
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '2.0.3';
+const VERSION = '2.0.4';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -5383,8 +5406,10 @@ function enterApp(userId){
   if(typeof applySettings190 === 'function') applySettings190();
   const launches = LS.get('launches_'+userId, 0) + 1;
   LS.set('launches_'+userId, launches);
-  if(!LS.get('welcomed_'+userId, false)){ showWelcome(); }
-  else { showWhatsNew(); }
+  /* 2.0.4: Erster Schritt der Anmelde-Kette läuft über die zentrale
+     Fenster-Queue (oqRequest 'welcome'): Willkommens-Fenster bei der
+     allerersten Anmeldung, sonst „Was ist neu" an derselben Stelle. */
+  oqRequest('welcome');
   /* 1.24.0: Einmaliges Passwort-Warn-Fenster pruefen (kommt erst
      nach allen Pflicht-Fenstern dran, s. handlePwHintAfterLogin). */
   handlePwHintAfterLogin();
@@ -5418,33 +5443,149 @@ function defaultNotifs(){
   n.push({id:'n_upd', icon:'⬇️', title:'BCF-Home '+VERSION, text:'Du hast die aktuellste Version', time:'Heute', view:'settings-updates', read:false, prio:false});
   return n;
 }
+/* =====================================================================
+   2.0.4 (Biel): ZENTRALE FENSTER-WARTESCHLANGE (Queue) nach der
+   Anmeldung. Anlass (Biels Screenshot, erste Anmeldung als Konto m
+   in 2.0.x): Rundnachricht + Einführung + Spotlight kamen ALLE
+   gleichzeitig und buggten übereinander. Ab jetzt gilt: Von den
+   Anmelde-Fenstern ist zu jedem Zeitpunkt immer nur GENAU EINES
+   sichtbar – keine gestapelten Backdrops, nur eine Verdunkelung.
+   Feste Reihenfolge der Kette:
+     1) Willkommens-Fenster (nur allererste Anmeldung des Kontos;
+        sonst „Was ist neu" an derselben Ketten-Position)
+     2) Passwort-Warn-Fenster (nur bei Standard-Passwort, Bestand)
+     3) Rundnachricht(en) (Bestand: jede genau einmal, nur Bestätigen)
+     4) Einführung / Tour (Bestand) – immer ZULETZT
+     5) Update-Anfrage – reiht sich HINTEN ein, drängelt sich nie in
+        die Kette und legt sich nie darüber.
+   Mechanik: Jeder Teilnehmer meldet sich mit oqRequest(key) an.
+   Gezeigt wird nur, wenn kein anderes Ketten-Fenster und kein
+   fremdes Pflicht-Overlay (OQ_FOREIGN_IDS, z. B. die Update-
+   Anzeige) offen ist. Schließen melden die Fenster per
+   oqRelease(key); ein Wächter (300 ms) gleicht zusätzlich den
+   echten DOM-Stand ab, damit auch Schließ-Wege ohne Release-
+   Meldung (ESC u. a.) die Kette weiterlaufen lassen. Die Tour
+   startet NIE, solange ein anderes Fenster offen ist – und
+   umgekehrt poppt während der Tour nichts auf. Alle bestehenden
+   Auslöser (Flags, Server-Stände, Reset-Marker 2.0.0, „schon
+   gesehen"-Logik) bleiben unverändert – die Queue steuert nur
+   den ZEITPUNKT des Öffnens. Gilt auch bei NICHT-erster
+   Anmeldung (z. B. Passwort-Warnung + neue Rundnachricht +
+   Update-Anfrage kommen nacheinander statt übereinander).
+   ===================================================================== */
+const OQ_DEFS = {
+  welcome:   { prio: 1, ids: ['welcomeModal', 'wnModal'] },
+  pwhint:    { prio: 2, ids: ['pwHintOverlay'] },
+  broadcast: { prio: 3, ids: ['broadcastModal'] },
+  tour:      { prio: 4, ids: ['introPanel'] },
+  update:    { prio: 5, ids: ['updatePromptModal'] }
+};
+/* Fremde Pflicht-Overlays außerhalb der Kette, vor denen die Kette
+   ebenfalls wartet: die Update-Anzeige (folgt der Anfrage) und die
+   Gates vor der Anmeldung. */
+const OQ_FOREIGN_IDS = ['updatePanelOverlay', 'loginGateModal', 'pinGate'];
+let oqPendingKeys = [];
+let oqActiveKey = null;
+let oqWatchTimer = null;
+function oqIsOpen(key){
+  const def = OQ_DEFS[key]; if(!def) return false;
+  return def.ids.some(id => !!document.getElementById(id));
+}
+function oqAnyChainOpen(){
+  return Object.keys(OQ_DEFS).some(oqIsOpen) || OQ_FOREIGN_IDS.some(id => !!document.getElementById(id));
+}
+function oqBusy(){ return !!oqActiveKey || oqPendingKeys.length > 0 || oqAnyChainOpen(); }
+function oqEnsureWatch(){
+  if(oqWatchTimer) return;
+  oqWatchTimer = setInterval(oqPump, 300);
+}
+function oqRequest(key){
+  if(!OQ_DEFS[key]) return;
+  if(oqActiveKey !== key && !oqPendingKeys.includes(key) && !oqIsOpen(key)) oqPendingKeys.push(key);
+  oqEnsureWatch();
+  oqPump();
+}
+function oqRelease(key){
+  oqPendingKeys = oqPendingKeys.filter(k => k !== key);
+  if(oqActiveKey === key) oqActiveKey = null;
+  if(key === 'pwhint') pwHintTimer = null;
+  oqPump();
+}
+function oqPump(){
+  /* Abgleich mit dem echten DOM-Stand: Das aktive Fenster wurde
+     geschlossen (egal über welchen Weg) → Kette läuft weiter. */
+  if(oqActiveKey && !oqIsOpen(oqActiveKey)){
+    if(oqActiveKey === 'pwhint') pwHintTimer = null;
+    oqActiveKey = null;
+  }
+  if(!oqActiveKey && !oqPendingKeys.length && !oqAnyChainOpen()){
+    if(oqWatchTimer){ clearInterval(oqWatchTimer); oqWatchTimer = null; }
+    return;
+  }
+  if(oqActiveKey || oqAnyChainOpen()) return;
+  if(!oqPendingKeys.length) return;
+  const key = oqPendingKeys.slice().sort((a, b) => OQ_DEFS[a].prio - OQ_DEFS[b].prio)[0];
+  oqPendingKeys = oqPendingKeys.filter(k => k !== key);
+  oqActiveKey = key;
+  try { oqShow(key); } catch(e){ oqActiveKey = null; }
+  /* Zeigen hat nichts geöffnet (z. B. „Was ist neu" ohne ungelesene
+     Einträge, Rundnachricht ohne anzeigbare Nachricht) → der
+     Schlüssel wird wieder freigegeben, die Kette hängt nicht. */
+  if(oqActiveKey === key && !oqIsOpen(key)) oqActiveKey = null;
+}
+function oqShow(key){
+  if(key === 'welcome') oqShowWelcomeStep();
+  else if(key === 'pwhint') showPwHint();
+  else if(key === 'broadcast') showBroadcastNow();
+  else if(key === 'tour') openIntroTour(false);
+  else if(key === 'update') showUpdatePromptNow();
+}
+/* Ketten-Position 1: Willkommens-Fenster nur bei der allerersten
+   Anmeldung des Kontos (welcomed-Flag wie bisher), sonst „Was ist
+   neu" (Bestand) an derselben Stelle der Kette. */
+function oqShowWelcomeStep(){
+  if(!currentUser) return;
+  if(!LS.get('welcomed_' + currentUser, false)) showWelcome();
+  else showWhatsNew();
+}
+/* Die Schritte, die den Nutzer bei seinem ersten Start erwarten –
+   als Zeitstrahl-Stationen im Willkommens-Fenster (2.0.4, Biel:
+   „Mit Zeitstrahl"). Aufgeführt wird nur, was für DIESES Konto
+   gleich wirklich drankommt: Passwort-Hinweis nur bei Standard-
+   Passwort, Rundnachricht nur, wenn eine unbestätigte anliegt,
+   Einführung nur, wenn sie für das Konto noch nicht gesehen ist. */
+function welcomeSteps(){
+  const steps = [{ icon: '👋', title: 'Willkommen', text: 'Schön, dass du da bist – dein erster Start bei BCF-Home.', now: true }];
+  if(loginWithDefaultPw) steps.push({ icon: '🔑', title: 'Passwort-Hinweis', text: 'Du bist mit dem Standard-Passwort angemeldet – gleich kommt ein kurzer Sicherheitshinweis.' });
+  if(broadcastList.some(b => broadcastEligible(b))) steps.push({ icon: '📣', title: 'Rundnachricht', text: 'Eine Nachricht vom Admin wartet auf dich – sie kommt in der Reihe als Nächstes.' });
+  if(!(settingsNow() || {}).introSeen) steps.push({ icon: '🧭', title: 'Einführung', text: 'Zum Schluss zeigt dir eine kurze Tour die wichtigsten Ecken von BCF-Home.' });
+  return steps;
+}
+/* 2.0.4 (Biel): Das Willkommens-Fenster ist ein EIGENES In-App-
+   Fenster im BCF-Design (dunkles Rauchglas, Orange nur Akzent,
+   Zeitstrahl-Stil wie „Was ist neu" Variante C) – KEIN separates
+   OS-Fenster, kein fremder Stil. Begrüßung oben, darunter die
+   Zeitstrahl-Stationen der kommenden Schritte, „Los geht's"
+   schließt und lässt die Queue weiterlaufen. Das alte Scroll-
+   Tor („Ich habe gelesen" erst nach Scrollen) ist durch den
+   neuen Aufbau ersetzt; das welcomed-Flag wird wie bisher beim
+   Bestätigen gesetzt. */
 function showWelcome(){
+  const steps = welcomeSteps();
   const wrap = document.createElement('div');
   wrap.className = 'modal-wrap'; wrap.id = 'welcomeModal';
-  wrap.innerHTML = `<div class="card">
-    <span class="badge">👋 Willkommen</span>
-    <h1 style="font-size:22px;margin:10px 0">Willkommen bei BCF-Home, ${esc(displayName(currentUser))}! 🎉</h1>
-    <div style="max-height:300px;overflow-y:auto;font-size:14px;line-height:1.65;color:#e8ded0;padding-right:6px">
-      <p>🚧 <b>Platzhalter:</b> Hier steht bald Die persönliche Willkommens-Nachricht von BCF. Der genaue Wortlaut wird noch diktiert und dann 1:1 hier eingesetzt.</p>
-      <hr class="sep">
-      <p>🏠 <b>Was dich hier erwartet</b></p>
-      <p>✉️ E-Mails und Labels an einem Ort<br>💬 Chats mit deinen Brüdern<br>📰 News und 🌦️ Wetter für deinen Ort<br>📂 Eure Projekte, z. B. das BC V1 Mod Menü</p>
-      <hr class="sep">
-      <p>🔒 <b>Privat bleibt privat</b></p>
-      <p>Alles nur lokal auf diesem PC. Kein Server, kein WhatsApp, keine Zahlungsdaten.</p>
-      <hr class="sep">
-      <p>Viel Spaß! 🚀<br>Bitte bis ganz nach unten scrollen und dann bestätigen.</p>
+  wrap.innerHTML = `<div class="wc-box">
+    <span class="wc-cap">👋 WILLKOMMEN</span>
+    <div class="card">
+    <h1 class="wc-h1">Willkommen bei BCF-Home, ${esc(displayName(currentUser))}! 🎉</h1>
+    <div class="wc-sub">So läuft dein erster Start – alles der Reihe nach, ein Fenster nach dem anderen:</div>
+    <div class="wc-tl">${steps.map(s => `<div class="wc-ev${s.now ? ' now' : ''}"><div class="wc-t"><span class="ic">${s.icon}</span>${esc(s.title)}</div><div class="wc-d">${esc(s.text)}</div></div>`).join('')}</div>
+    <div class="wc-info">🏠 <b>Was dich hier erwartet:</b> ✉️ E-Mails und Labels an einem Ort · 💬 Chats mit deinen Brüdern · 📰 News und 🌦️ Wetter für deinen Ort · 📂 Eure Projekte, z. B. das BC V1 Mod Menü<br>🔒 <b>Privat bleibt privat:</b> Alles nur in eurer Runde – kein WhatsApp, keine Zahlungsdaten.</div>
+    <button class="wc-go" id="welcomeOk">Los geht's 🚀</button>
     </div>
-    <hr class="sep">
-    <button class="btn green" id="welcomeOk" disabled>✅ Ich habe gelesen</button>
   </div>`;
   document.body.appendChild(wrap);
-  const box = wrap.querySelector('div div');
-  const btn = wrap.querySelector('#welcomeOk');
-  const checkScroll = ()=>{ if(box.scrollTop + box.clientHeight >= box.scrollHeight - 8) btn.disabled = false; };
-  box.addEventListener('scroll', checkScroll);
-  setTimeout(checkScroll, 300);
-  btn.addEventListener('click', ()=>{ LS.set('welcomed_'+currentUser, true); wrap.remove(); });
+  wrap.querySelector('#welcomeOk').addEventListener('click', ()=>{ LS.set('welcomed_'+currentUser, true); wrap.remove(); oqRelease('welcome'); });
 }
 /* 1.25.0: Tages-Schluessel fuer die „Was ist neu"-Gruppierung
    (Variante C: Eintraege nach Tagen gruppiert). Reihenfolge der
@@ -5515,9 +5656,9 @@ function showWhatsNew(){
     </div>
   </div>`;
   document.body.appendChild(wrap);
-  wrap.querySelector('#wnClose').addEventListener('click', ()=>wrap.remove());
+  wrap.querySelector('#wnClose').addEventListener('click', ()=>{ wrap.remove(); oqRelease('welcome'); });
   wrap.querySelectorAll('.wn-ev').forEach(e=>e.addEventListener('click', ()=>{
-    wrap.remove(); go(e.dataset.view); if(e.dataset.mail) setTimeout(()=>openMail(e.dataset.mail), 60);
+    wrap.remove(); oqRelease('welcome'); go(e.dataset.view); if(e.dataset.mail) setTimeout(()=>openMail(e.dataset.mail), 60);
   }));
 }
 /* ---------- Shell ---------- */
@@ -10722,6 +10863,18 @@ function showNextBroadcast(){
   if(broadcastShowing || !currentUser) return;
   const bc = broadcastList.find(b => broadcastEligible(b));
   if(!bc) return;
+  /* 2.0.4: Die Rundnachricht poppt NICHT mehr sofort auf – sie
+     reiht sich in die zentrale Fenster-Queue ein (Position 3 der
+     Anmelde-Kette) und wird erst gezeigt, wenn kein anderes
+     Ketten-Fenster offen ist (nie über Willkommen/Warnung, nie
+     während der Tour). Ist die Kette frei, zeigt die Queue sie
+     sofort wie bisher. */
+  oqRequest('broadcast');
+}
+function showBroadcastNow(){
+  if(broadcastShowing || !currentUser) return;
+  const bc = broadcastList.find(b => broadcastEligible(b));
+  if(!bc) return;
   broadcastShowing = true;
   const wrap = document.createElement('div');
   wrap.className = 'bc-wrap';
@@ -10747,6 +10900,7 @@ function showNextBroadcast(){
     uset('broadcastSeen', seen);
     wrap.remove();
     broadcastShowing = false;
+    oqRelease('broadcast');
     showNextBroadcast();
   });
 }
@@ -14673,11 +14827,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'2.0.4', date:'2026-12-28' },
   { ver:'2.0.3', date:'2026-12-28' },
   { ver:'2.0.2', date:'2026-12-28' },
   { ver:'2.0.1', date:'2026-12-28' },
-  { ver:'2.0.0', date:'2026-12-28' },
-  { ver:'1.25.0', date:'2026-12-27' }
+  { ver:'2.0.0', date:'2026-12-28' }
 ];
 /* 2.0.1 (Biel): Versionsliste GROSS anzeigen. Die Liste (#relList)
    wird als DOM-Knoten ins Overlay gehaengt – Aufklappen, Installieren-
@@ -15315,12 +15469,16 @@ function endIntroTour(){
   introState = null;
   ['introDim', 'introSpot', 'introPanel'].forEach(id=>{ const el = document.getElementById(id); if(el) el.remove(); });
   markIntroSeen();
+  oqRelease('tour');
   if(currentView !== 'start') go('start');
 }
 /* Auto-Start EINMAL pro Konto: wartet, bis alle Pflicht-Fenster durch
    sind (Willkommen/Was-ist-neu/Update/Passwort-Warnung) und – im
    Server-Modus – der 2.0.0-Reset gelaufen ist. Reihenfolge damit:
-   Willkommen → Passwort-Warnung → Einführung. */
+   Willkommen → Passwort-Warnung → Einführung.
+   2.0.4: Das Öffnen selbst läuft über die zentrale Fenster-Queue
+   (Position 4, nach der Rundnachricht) – s. oqRequest('tour') unten
+   und den Queue-Block bei showWelcome. */
 function scheduleIntroTour(){
   if(IS_SECOND_WIN || introPlanned) return;
   if(!currentUser) return;
@@ -15335,7 +15493,13 @@ function scheduleIntroTour(){
     const waitReset = (BE.mode === 'server' && !stateReset200Settled && tries < 8);
     if(blocked || waitReset){ if(tries > 600) clearInterval(iv); return; }
     clearInterval(iv);
-    openIntroTour(false);
+    /* 2.0.4: Nicht mehr selbst öffnen – die Tour meldet sich bei
+       der zentralen Fenster-Queue an (Position 4, immer zuletzt).
+       Die Queue startet sie erst, wenn Willkommen, Passwort-
+       Warnung und Rundnachricht durch sind; eine Rundnachricht,
+       die erst nach dieser Anmeldung eintrifft, geht der Tour
+       trotzdem noch vor (Priorität 3 < 4). */
+    oqRequest('tour');
   }, 800);
 }
 function setInfo(b, s){
@@ -15460,6 +15624,7 @@ if(window.bcfAPI && window.bcfAPI.onUpdateReady){
    Version wie bisher dauerhaft.
    ===================================================================== */
 let updatePromptFor = '';
+let updatePromptReq = null;
 function showUpdatePrompt(v, downloaded){
   v = String(v || updateReadyVersion || 'neu');
   /* 1.25.0: Die Anfrage kommt schon bei update-available – solange
@@ -15478,6 +15643,25 @@ function showUpdatePrompt(v, downloaded){
     return;
   }
   if(updatePromptFor === v) return;
+  /* 2.0.4: Die Anfrage drängelt sich NICHT mehr in die Anmelde-
+     Kette – sie meldet sich bei der zentralen Fenster-Queue an
+     (Position 5, hinten) und erscheint erst, wenn Willkommen,
+     Passwort-Warnung, Rundnachricht und Einführung durch sind.
+     Ist die Kette frei, zeigt die Queue sie sofort wie bisher.
+     Ein erneuter Aufruf (Download-Ende) frischt die wartende
+     Anfrage auf den neuesten Stand auf. */
+  updatePromptReq = { v: v, downloaded: downloaded };
+  oqRequest('update');
+}
+function showUpdatePromptNow(){
+  const req = updatePromptReq || { v: String(updateReadyVersion || 'neu'), downloaded: true };
+  const v = String(req.v || 'neu');
+  const downloaded = req.downloaded;
+  const subText = downloaded
+    ? 'Version ' + v + ' ist heruntergeladen und bereit zur Installation.'
+    : 'Version ' + v + ' ist verfügbar – der Download läuft schon im Hintergrund.';
+  if(document.getElementById('updatePromptModal')) return;
+  if(updatePromptFor === v) return;
   updatePromptFor = v;
   const wrap = document.createElement('div');
   wrap.className = 'modal-wrap'; wrap.id = 'updatePromptModal';
@@ -15485,11 +15669,13 @@ function showUpdatePrompt(v, downloaded){
   document.body.appendChild(wrap);
   wrap.querySelector('#updPromptNo').addEventListener('click', ()=>{
     wrap.remove();
+    oqRelease('update');
     if(window.bcfAPI && window.bcfAPI.updatePromptAnswer) window.bcfAPI.updatePromptAnswer(false, v);
     toast('⬆️ Update '+v+' bleibt unten links bereit – per „Jetzt neu starten", wenn du willst.');
   });
   wrap.querySelector('#updPromptYes').addEventListener('click', ()=>{
     wrap.remove();
+    oqRelease('update');
     if(window.bcfAPI && window.bcfAPI.updatePromptAnswer) window.bcfAPI.updatePromptAnswer(true, v);
   });
 }
@@ -15879,7 +16065,9 @@ const WIN_SVG = {
      setKonto – nichts Neues erfunden).
    - Reihenfolge: NIE mit Pflicht-Fenstern stapeln – das Fenster
      wartet, bis Willkommen/Was-ist-neu/Update-Anfrage/Update-
-     Anzeige/PIN/Login-Freigabe geschlossen sind (Warte-Schleife).
+     Anzeige/PIN/Login-Freigabe geschlossen sind. (Bis 2.0.3 per
+     eigener Warte-Schleife, seit 2.0.4 über die zentrale Fenster-
+     Queue, Position 2 – s. Queue-Block bei showWelcome.)
    ===================================================================== */
 let loginWithDefaultPw = false;
 let pwHintTimer = null;
@@ -15927,9 +16115,9 @@ function showPwHint(){
     <div class="updov-foot">🔔 <b>Solange du 12345 nutzt, kommt diese Meldung bei jedem Anmelden.</b><br><span style="color:var(--muted)">„Später" schließt sie nur für dieses Mal. Sobald du dein Passwort geändert hast, erscheint sie nie wieder. Ändern geht jederzeit in den Einstellungen unter „Konto & Profil".</span></div>
   </div>`;
   document.body.appendChild(wrap);
-  wrap.querySelector('#pwHintNo').addEventListener('click', ()=>{ wrap.remove(); });
+  wrap.querySelector('#pwHintNo').addEventListener('click', ()=>{ wrap.remove(); oqRelease('pwhint'); });
   wrap.querySelector('#pwHintYes').addEventListener('click', ()=>{
-    wrap.remove();
+    wrap.remove(); oqRelease('pwhint');
     go('settings-konto');
     setTimeout(()=>{ const f = document.getElementById('kPw'); if(f){ f.focus(); try{ f.scrollIntoView({ block:'center' }); }catch(e){} } }, 150);
     toast('🔑 Hier tippst du dein neues Passwort ein – danach unten auf „💾 Speichern" tippen.');
@@ -15937,14 +16125,15 @@ function showPwHint(){
 }
 function schedulePwHint(){
   if(pwHintTimer) return;
-  let tries = 0;
-  pwHintTimer = setInterval(()=>{
-    tries++;
-    if(!currentUser || !loginWithDefaultPw || tries > 600){ clearInterval(pwHintTimer); pwHintTimer = null; return; }
-    if(pwHintBlockerOpen()) return;
-    clearInterval(pwHintTimer); pwHintTimer = null;
-    showPwHint();
-  }, 700);
+  /* 2.0.4: Kein eigenes Warte-Intervall mehr – die zentrale
+     Fenster-Queue zeigt die Warnung an Position 2 der Anmelde-
+     Kette (nach dem Willkommens-Fenster, vor Rundnachricht und
+     Einführung). pwHintTimer bleibt als Merker „Warnung
+     angefordert/offen" bestehen (die Tour-Warte-Prüfung in
+     scheduleIntroTour nutzt ihn weiter); die Queue setzt ihn
+     beim Schließen des Fensters zurück (oqRelease / oqPump). */
+  pwHintTimer = 1;
+  oqRequest('pwhint');
 }
 function handlePwHintAfterLogin(){
   // Nur wer sich mit dem Standard-Passwort angemeldet hat,
