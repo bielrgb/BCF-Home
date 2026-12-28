@@ -367,6 +367,28 @@ select.inp{width:auto}
 .ver-chev{color:var(--accent);font-weight:800;font-size:15px;transition:transform .18s ease}
 .ver-card.open .ver-chev{transform:rotate(180deg)}
 .ver-notes{border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;background:var(--surface);padding:10px 14px 12px}
+/* Versions-Verlauf GROSS (2.0.1, Biel): Knopf „⛶ Groß anzeigen" in
+   Einstellungen → Updates oeffnet die GLEICHE Liste (gleiche Karten,
+   gleiches Glas) als Overlay fast fensterfuellend – nur groesser und
+   besser lesbar. Kein neues Design, kein Zeitstrahl. Die Liste wird
+   als DOM-Knoten ins Overlay gehaengt (alle Verdrahtungen bleiben),
+   beim Schliessen wandert sie zurueck an ihren Platz. */
+#relBigOverlay{position:fixed;inset:0;z-index:1400;background:rgba(3,5,10,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+#relBigOverlay.hidden{display:none}
+.rel-big-card{width:min(1280px,97vw);height:94vh;max-height:94vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden}
+.rel-big-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);flex:none}
+.rel-big-title{font-size:17px;font-weight:800}
+.rel-big-title span{color:var(--muted);font-weight:600;font-size:13.5px}
+.rel-big-body{overflow-y:auto;padding:16px 18px;flex:1;min-height:0}
+#relBigOverlay .ver-card{margin-bottom:10px}
+#relBigOverlay .ver-head{font-size:16.5px;padding:13px 16px}
+#relBigOverlay .ver-head>span:first-child span{font-size:14px !important}
+#relBigOverlay .ver-right>span:not(.ver-chev){font-size:14.5px !important}
+#relBigOverlay .ver-chev{font-size:19px}
+#relBigOverlay .ver-right .btn{font-size:14px;padding:9px 15px}
+#relBigOverlay .ver-notes{padding:14px 18px 16px;font-size:16px}
+#relBigOverlay .ver-notes>div{font-size:14px !important}
+#relBigOverlay .ver-notes p,#relBigOverlay .ver-notes ul{font-size:16px !important;line-height:1.7 !important}
 .apply-bar{position:sticky;bottom:0;margin-top:18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;font-size:14px}
 .bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
 .bg-tile{height:74px;border-radius:10px;cursor:pointer;border:1px solid var(--border)}
@@ -2478,7 +2500,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 2.0.0</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 2.0.1</div>
 <script>
 
 /* =====================================================================
@@ -2690,7 +2712,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '2.0.0';
+const VERSION = '2.0.1';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -8409,6 +8431,9 @@ function escTop(){
   // Stapel von oben nach unten (z-Index / DOM-Stapel).
   if(document.getElementById('imgLightbox')){ closeImgLightbox(); return true; }
   if(document.getElementById('profileCard')){ closeProfileCard(); return true; }
+  // Versionsliste GROSS (2.0.1): ESC wirkt wie „Klein anzeigen"
+  // (Liste wandert zurueck in Einstellungen → Updates).
+  if(document.getElementById('relBigOverlay')){ closeRelBigView(); return true; }
   // Update-Anzeige: ESC wirkt wie „Später" (Version unterdrueckt,
   // blinkender Neustart-Knopf unten links bleibt) – bewusstes
   // Schliessen durch den Nutzer, kein automatisches Schliessen.
@@ -14439,12 +14464,44 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'2.0.1', date:'2026-12-28' },
   { ver:'2.0.0', date:'2026-12-28' },
   { ver:'1.25.0', date:'2026-12-27' },
   { ver:'1.24.0', date:'2026-12-27' },
-  { ver:'1.23.0', date:'2026-12-27' },
-  { ver:'1.22.0', date:'2026-12-27' }
+  { ver:'1.23.0', date:'2026-12-27' }
 ];
+/* 2.0.1 (Biel): Versionsliste GROSS anzeigen. Die Liste (#relList)
+   wird als DOM-Knoten ins Overlay gehaengt – Aufklappen, Installieren-
+   Knoepfe, „Installiert"-Marke und Akkordeon sind dadurch in beiden
+   Ansichten exakt dieselben Elemente mit derselben Verdrahtung.
+   Schliessen: „↙️ Klein anzeigen", Klick auf den dunklen Rand oder
+   ESC (escTop). Wandert die Liste zurueck, landet sie in
+   #relListHome (ihr fester Platz in Einstellungen → Updates). */
+function openRelBigView(){
+  const list = document.getElementById('relList'); if(!list) return;
+  let ov = document.getElementById('relBigOverlay');
+  if(!ov){
+    ov = document.createElement('div');
+    ov.id = 'relBigOverlay';
+    ov.className = 'hidden';
+    ov.innerHTML = `<div class="rel-big-card"><div class="rel-big-head"><div class="rel-big-title">🔀 Version wechseln <span>· große Ansicht – Änderungen bequem lesen</span></div><button class="btn small" id="relBigClose">↙️ Klein anzeigen</button></div><div class="rel-big-body" id="relBigBody"></div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#relBigClose').addEventListener('click', closeRelBigView);
+    ov.addEventListener('click', (e)=>{ if(e.target === ov) closeRelBigView(); });
+  }
+  const body = ov.querySelector('#relBigBody');
+  if(body && list.parentElement !== body) body.appendChild(list);
+  ov.classList.remove('hidden');
+}
+function closeRelBigView(){
+  const ov = document.getElementById('relBigOverlay'); if(!ov) return;
+  const list = document.getElementById('relList');
+  const home = document.getElementById('relListHome');
+  if(list && list.parentElement && list.parentElement.id === 'relBigBody'){
+    if(home) home.appendChild(list); else list.remove();
+  }
+  ov.remove();
+}
 async function setUpdates(b, s){
   b.innerHTML = `<h3>⬇️ Updates</h3>
   <div class="rowline"><span>📦 Installierte Version</span><span>BCF-Home ${VERSION}</span></div>
@@ -14453,9 +14510,14 @@ async function setUpdates(b, s){
   <button class="btn" id="updCheck">🔄 Nach Updates suchen</button>
   <div style="display:flex;gap:9px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost" id="updRepo">🔗 GitHub-Repo öffnen</button><button class="btn ghost" id="updRel">⬇️ Releases-Seite öffnen</button></div>
   <p id="updMsg" style="font-size:13.5px;color:var(--muted);margin-top:10px">Die App prüft zusätzlich bei jedem Start und alle 60 Sekunden automatisch. Wenn ein Update da ist, lädt es von selbst herunter – neu gestartet wird erst per Button „🔄 Jetzt neu starten" unten links, damit du erst fertig machen kannst, was du gerade tust.</p>
-  <h4 class="sub">🔀 Version wechseln</h4>
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap"><h4 class="sub">🔀 Version wechseln</h4><button class="btn ghost small" id="relBigBtn" title="Versionsliste groß anzeigen – Änderungen bequem lesen">⛶ Groß anzeigen</button></div>
   <p style="font-size:13.5px;color:var(--muted)">Alle Versionen liegen als eigenes Release auf GitHub. Einfach unten eine Version auswählen – der Installer dieser Version lädt herunter, danach startest du ihn und die Version wird ersetzt. Per-User-Installation, keine Adminrechte nötig. 🔓 Gezeigt werden die sechs neuesten Versionen – neuere Versionen stehen oben (Marke „Neu ⬆️") und können direkt installiert werden, noch ältere stehen nicht mehr in dieser Liste. 📜 Auf eine Version tippen klappt ihren <b>Verlauf</b> auf – dort steht komplett, was in dieser Version neu dazugekommen ist (die echten Notizen vom GitHub-Release).</p>
-  <div id="relList"><p style="font-size:13.5px;color:var(--muted)">⏳ Releases werden von GitHub geladen …</p></div>`;
+  <div id="relListHome"><div id="relList"><p style="font-size:13.5px;color:var(--muted)">⏳ Releases werden von GitHub geladen …</p></div></div>`;
+  /* 2.0.1: Ein altes Groß-Overlay (z. B. offen gelassen und Bereich
+     neu gezeichnet) fliegt raus – die Liste wurde gerade frisch in
+     #relListHome gebaut, nichts geht verloren. */
+  const staleRelOv = document.getElementById('relBigOverlay'); if(staleRelOv) staleRelOv.remove();
+  const relBigBtn = b.querySelector('#relBigBtn'); if(relBigBtn) relBigBtn.addEventListener('click', openRelBigView);
   b.querySelector('#updCheck').addEventListener('click', ()=>{
     if(window.bcfAPI && window.bcfAPI.checkForUpdates){
       window.bcfAPI.checkForUpdates();
