@@ -157,6 +157,23 @@ contextBridge.exposeInMainWorld('bcfAPI', {
     transfer: (owner, args) => ipcRenderer.invoke('spotify:transfer', Object.assign({ owner }, args || {})),
     onPlayerEvent: (callback) => ipcRenderer.on('spotify:playerEvent', (_event, data) => callback(data))
   },
+  // Steam-Anschluss (ab 2.2.0): Steam Web API. Der API-Key bleibt im
+  // Main-Prozess (safeStorage-verschlüsselt, pro Launcher-Konto in
+  // bcf-steam.bin) – die Oberfläche sieht ihn nie wieder. Spiele
+  // starten über den Steam-Client (steam:launch → steam://-Link).
+  steam: {
+    getState: (owner) => ipcRenderer.invoke('steam:getState', { owner }),
+    setup: (owner, args) => ipcRenderer.invoke('steam:setup', Object.assign({ owner }, args || {})),
+    disconnect: (owner) => ipcRenderer.invoke('steam:disconnect', { owner }),
+    overview: (owner) => ipcRenderer.invoke('steam:overview', { owner }),
+    friends: (owner) => ipcRenderer.invoke('steam:friends', { owner }),
+    friendLevel: (owner, steamId) => ipcRenderer.invoke('steam:friendLevel', { owner, steamId }),
+    library: (owner) => ipcRenderer.invoke('steam:library', { owner }),
+    achievements: (owner, appId) => ipcRenderer.invoke('steam:achievements', { owner, appId }),
+    wishlist: (owner) => ipcRenderer.invoke('steam:wishlist', { owner }),
+    launch: (appId) => ipcRenderer.invoke('steam:launch', { appId }),
+    openStore: (appId) => ipcRenderer.invoke('steam:openStore', { appId })
+  },
   backend: {
     ping: () => ipcRenderer.invoke('backend:ping'),
     login: (username, password, remember) => ipcRenderer.invoke('backend:login', { username, password, remember }),
