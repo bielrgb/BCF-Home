@@ -2532,6 +2532,20 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 .nav-item.drag-src{opacity:.4}
 .nav-item.drag-over-top{box-shadow:inset 0 2px 0 var(--accent)}
 .nav-item.drag-over-bot{box-shadow:inset 0 -2px 0 var(--accent)}
+/* ---------- 2.0.3 (Biel, Screenshot aus 2.0.2): Glocken-Panel
+   DECKEND – der Seiten-Text dahinter schien durchs Panel durch
+   (die Glas-Regeln gaben ihm nur 52–58 % Deckkraft, bei niedrigem
+   Glas-Blur-Regler oder im Schnell-Modus war der „Was ist neu"-
+   Text durchs Panel lesbar). Das Panel bekommt jetzt 92 %
+   Deckkraft + starken, festen Blur – es gewinnt damit gegen die
+   allgemeinen Glas-Regeln weiter oben, gegen den Glas-Blur-Regler
+   (gfx-blur-set) und gegen das Blur-Aus im Schnell-Modus
+   (gfx-fast): Hinter dem Panel ist nichts mehr lesbar, der
+   Rauchglas-Look (Verlauf + helle Oberkante) bleibt wie Bestand. */
+body.glass-on #bellPanel{
+  background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%,rgba(255,255,255,.04)),color-mix(in srgb,var(--surface) 92%,transparent)}
+body.glass-on #bellPanel,body.gfx-fast #bellPanel,body.glass-on.gfx-blur-set:not(.gfx-fast) #bellPanel{
+  -webkit-backdrop-filter:blur(34px) saturate(155%)!important;backdrop-filter:blur(34px) saturate(155%)!important}
 </style>
 </head>
 <body>
@@ -2562,7 +2576,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
 <div id="root"></div>
 <div id="bgPhoto"></div>
 <div id="glassBg"></div>
-<div class="mini-line hidden" id="globalMini">BCF-Home · 2.0.2</div>
+<div class="mini-line hidden" id="globalMini">BCF-Home · 2.0.3</div>
 <script>
 
 /* =====================================================================
@@ -2774,7 +2788,7 @@ body .bubble.them,body.glass-on .bubble.them{background:var(--bubThemBg,linear-g
    Geräten gleich. Ohne Netz zeigt die App ehrlich den lokalen Stand.
    News und Wetter werden, wenn möglich, live geladen.
    ===================================================================== */
-const VERSION = '2.0.2';
+const VERSION = '2.0.3';
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem('bcf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('bcf_'+k, JSON.stringify(v)); }catch(e){} }
@@ -6185,18 +6199,28 @@ function toggleBell(force){
   const p = $('#bellPanel');
   p.classList.toggle('hidden', !bellOpen);
   if(!bellOpen) return;
-  // Position (1.17.1, Biel): Das Panel dockt beim Oeffnen IMMER direkt
-  // unter der Glocke oben rechts an – exakt an der echten Position des
-  // Glocken-Buttons in der Top-Leiste. Eine frueher gespeicherte
-  // Zieh-Position (bellPos) verbiegt die Oeffnungs-Position NICHT mehr
-  // (sie oeffnete das Panel sonst an der alten Stelle, z. B. links).
-  // Frei herumziehen NACH dem Oeffnen bleibt wie bisher moeglich.
+  // Position (1.17.1, Biel; Hoehe 2.0.3 angepasst): Das Panel dockt
+  // beim Oeffnen IMMER oben rechts an – horizontal exakt an der
+  // echten Position des Glocken-Buttons, vertikal mit Abstand unter
+  // der Glas-Kopfleiste (Details unten bei topPx). Eine frueher
+  // gespeicherte Zieh-Position (bellPos) verbiegt die Oeffnungs-
+  // Position NICHT mehr (sie oeffnete das Panel sonst an der alten
+  // Stelle, z. B. links). Frei herumziehen NACH dem Oeffnen bleibt
+  // wie bisher moeglich.
   p.style.right = 'auto'; p.style.bottom = 'auto';
   const bellBtnEl = $('#bellBtn');
   const br = bellBtnEl ? bellBtnEl.getBoundingClientRect() : null;
   const pw = p.offsetWidth || 440;
   p.style.left = Math.max(8, (br ? br.right : innerWidth - 16) - pw) + 'px';
-  const topPx = (br ? br.bottom : 64) + 10;
+  // 2.0.3 (Biel): Das Panel dockt WEITER UNTEN an – sauber UNTER der
+  // Glas-Kopfleiste mit ordentlichem Abstand (16 px), statt wie
+  // bisher 10 px unter der Glocke praktisch an der Leiste zu kleben
+  // und sie zu ueberlagern. Massgeblich ist die UNTERKANTE der
+  // Kopfleiste (#topbar): Die Glocke sitzt mittig in der Leiste,
+  // ihre eigene Unterkante liegt hoeher als die der Leiste.
+  const tbEl = $('#topbar');
+  const tbBottom = tbEl ? tbEl.getBoundingClientRect().bottom : 0;
+  const topPx = Math.max(br ? br.bottom : 64, tbBottom) + 16;
   p.style.top = topPx + 'px';
   // Hoehen-Fix (1.22.0, Biels Screenshot): Die Panel-Hoehe wird beim
   // Oeffnen fest auf den Platz unter der Glocke begrenzt – das Panel
@@ -14649,11 +14673,11 @@ function setAccounts(b, s){
    OHNE API. Beim naechsten Release: neueste Version oben ergaenzen,
    aelteste streichen. Stand dieser Liste: 1.14.1 bis 1.13.0. */
 const FALLBACK_RELEASES = [
+  { ver:'2.0.3', date:'2026-12-28' },
   { ver:'2.0.2', date:'2026-12-28' },
   { ver:'2.0.1', date:'2026-12-28' },
   { ver:'2.0.0', date:'2026-12-28' },
-  { ver:'1.25.0', date:'2026-12-27' },
-  { ver:'1.24.0', date:'2026-12-27' }
+  { ver:'1.25.0', date:'2026-12-27' }
 ];
 /* 2.0.1 (Biel): Versionsliste GROSS anzeigen. Die Liste (#relList)
    wird als DOM-Knoten ins Overlay gehaengt – Aufklappen, Installieren-
